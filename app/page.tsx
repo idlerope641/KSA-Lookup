@@ -14,12 +14,18 @@ const TYPE_LABEL: Record<string, { text: string; cls: string }> = {
 
 export default function Page() {
   const [tab, setTab] = useState<Tab>('lookup')
+  const [settings, setSettings] = useState({ theme: 'dark', size: 'normal', aliases: true, compact: false })
+  const [sheet, setSheet] = useState(false)
   const [q, setQ] = useState('')
   const [filter, setFilter] = useState<Filter>('All')
   const [favs, setFavs] = useState<string[]>([])
   const inputRef = useRef<HTMLInputElement>(null)
 
   useEffect(() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem('ksa.settings') ?? 'null')
+      if (saved) setSettings((s) => ({ ...s, ...saved }))
+    } catch {}
     try {
       setFavs(JSON.parse(localStorage.getItem(FAV_KEY) ?? '[]'))
     } catch {}
@@ -54,6 +60,16 @@ export default function Page() {
     return () => document.removeEventListener('visibilitychange', onVisible)
   }, [])
 
+  useEffect(() => {
+    const root = document.documentElement
+    const dark =
+      settings.theme === 'dark' ||
+      (settings.theme === 'system' && matchMedia('(prefers-color-scheme: dark)').matches)
+    root.dataset.theme = dark ? 'dark' : 'light'
+    root.dataset.size = settings.size
+    localStorage.setItem('ksa.settings', JSON.stringify(settings))
+  }, [settings])
+
   const toggleFav = (k: string) => {
     const next = favs.includes(k) ? favs.filter((x) => x !== k) : [...favs, k]
     setFavs(next)
@@ -71,7 +87,15 @@ export default function Page() {
         <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-400">
           KSA Lookup
         </p>
-        <span className="text-[11px] text-slate-500">{offenses.length} entries</span>
+        <div className="flex items-center gap-2">
+          <span className="text-[11px] text-slate-500">{offenses.length} entries</span>
+          <button onClick={() => setSheet(true)} aria-label="Settings" className="grid h-9 w-9 place-items-center rounded-full border border-slate-700 bg-slate-900/70">
+            <svg viewBox="0 0 24 24" className="h-4 w-4 fill-none stroke-slate-300 stroke-[1.8]">
+              <circle cx="12" cy="12" r="3.2" />
+              <path d="M12 3.5v2M12 18.5v2M3.5 12h2M18.5 12h2M6 6l1.5 1.5M16.5 16.5L18 18M18 6l-1.5 1.5M7.5 16.5L6 18" strokeLinecap="round" />
+            </svg>
+          </button>
+        </div>
       </header>
 
       <div className="mb-3 flex rounded-xl bg-slate-800/60 p-1">
@@ -131,7 +155,14 @@ export default function Page() {
           ) : (
             <ul className="space-y-3">
               {results.map((o) => (
-                <Card key={keyOf(o)} o={o} fav={favs.includes(keyOf(o))} onFav={() => toggleFav(keyOf(o))} />
+                <Card
+                  key={keyOf(o)}
+                  o={o}
+                  fav={favs.includes(keyOf(o))}
+                  onFav={() => toggleFav(keyOf(o))}
+                  showAliases={settings.aliases}
+                  compact={settings.compact}
+                />
               ))}
               {!results.length && (
                 <li className="rounded-xl border border-slate-800 bg-slate-900/60 p-4 text-sm text-slate-400">
@@ -143,6 +174,85 @@ export default function Page() {
         </>
       </div>
 
+
+      {sheet && (
+        <div className="fixed inset-0 z-40 flex items-end bg-black/60" onClick={() => setSheet(false)}>
+          <div className="w-full rounded-t-3xl border-t border-slate-700 bg-slate-900 p-4 pb-[calc(env(safe-area-inset-bottom)+16px)]" onClick={(e) => e.stopPropagation()}>
+            <div className="mb-3 flex items-center justify-between">
+              <h2 className="text-lg font-bold">Settings</h2>
+              <button onClick={() => setSheet(false)} aria-label="Close" className="grid h-9 w-9 place-items-center rounded-full bg-slate-800">
+                ✕
+              </button>
+            </div>
+
+            <p className="mb-1 text-[11px] font-semibold uppercase tracking-wide text-slate-500">Theme</p>
+            <div className="mb-4 flex gap-2">
+              {(['system', 'light', 'dark'] as const).map((t) => (
+                <button
+                  key={t}
+                  onClick={() => setSettings((v) => ({ ...v, theme: t }))}
+                  className={`flex-1 rounded-xl border py-2 text-sm font-semibold ${settings.theme === t ? 'border-blue-500 bg-blue-600 text-white' : 'border-slate-700 bg-slate-800 text-slate-300'}`}
+                >
+                  {t === 'system' ? 'Auto' : t === 'light' ? 'Light' : 'Dark'}
+                </button>
+              ))}
+            </div>
+
+            <p className="mb-1 text-[11px] font-semibold uppercase tracking-wide text-slate-500">Text size</p>
+            <div className="mb-4 flex gap-2">
+              {(['normal', 'large'] as const).map((sz) => (
+                <button
+                  key={sz}
+                  onClick={() => setSettings((v) => ({ ...v, size: sz }))}
+                  className={`flex-1 rounded-xl border py-2 text-sm font-semibold ${settings.size === sz ? 'border-blue-500 bg-blue-600 text-white' : 'border-slate-700 bg-slate-800 text-slate-300'}`}
+                >
+                  {sz === 'normal' ? 'Normal' : 'Large'}
+                </button>
+              ))}
+            </div>
+
+            {([
+              ['aliases', 'Show street aliases on cards'],
+              ['compact', 'Compact cards, no element list'],
+            ] as const).map(([key, label]) => (
+              <button
+                key={key}
+                onClick={() => setSettings((v) => ({ ...v, [key]: !v[key] }))}
+                className="mb-2 flex w-full items-center justify-between rounded-xl border border-slate-700 bg-slate-800 px-3 py-3 text-sm"
+              >
+                <span>{label}</span>
+                <span className={`h-6 w-10 rounded-full p-0.5 ${settings[key] ? 'bg-blue-600' : 'bg-slate-600'}`}>
+                  <span className={`block h-5 w-5 rounded-full bg-white transition ${settings[key] ? 'translate-x-4' : ''}`} />
+                </span>
+              </button>
+            ))}
+
+            <div className="mt-3 flex gap-2">
+              <button
+                onClick={() => {
+                  const next = favs.length ? [] : Array.from(new Set(offenses.slice(0, 8).map(keyOf)))
+                  setFavs(next)
+                  localStorage.setItem(FAV_KEY, JSON.stringify(next))
+                }}
+                className="flex-1 rounded-xl border border-slate-700 py-2 text-sm"
+              >
+                {favs.length ? 'Clear favourites' : 'Star 8 common offences'}
+              </button>
+              <button
+                onClick={() => setSettings({ theme: 'dark', size: 'normal', aliases: true, compact: false })}
+                className="flex-1 rounded-xl border border-slate-700 py-2 text-sm"
+              >
+                Reset settings
+              </button>
+            </div>
+
+            <p className="mt-4 text-[11px] text-slate-500">
+              {offenses.length} entries · works offline · favourites: {favs.length}
+            </p>
+          </div>
+        </div>
+      )}
+
       <div hidden={tab !== 'sheet'}>
         <CheatSheet />
       </div>
@@ -151,7 +261,7 @@ export default function Page() {
   )
 }
 
-const Card = memo(function Card({ o, fav, onFav }: { o: Offense; fav: boolean; onFav: () => void }) {
+const Card = memo(function Card({ o, fav, onFav, showAliases, compact }: { o: Offense; fav: boolean; onFav: () => void; showAliases: boolean; compact: boolean }) {
   const type = TYPE_LABEL[o.offense_type]
   return (
     <li className="rounded-2xl border border-slate-800 bg-slate-900/70 p-3">
@@ -183,12 +293,16 @@ const Card = memo(function Card({ o, fav, onFav }: { o: Offense; fav: boolean; o
         <span className="text-slate-500">+ court {o.court_cost}</span>
       </div>
 
-      <p className="mt-2 text-[11px] font-semibold uppercase tracking-wide text-slate-500">Required elements</p>
-      <ul className="mt-1 list-disc pl-4 text-sm text-slate-300">
-        {o.elements.map((el) => (
-          <li key={el}>{el}</li>
-        ))}
-      </ul>
+      {!compact && (
+        <>
+          <p className="mt-2 text-[11px] font-semibold uppercase tracking-wide text-slate-500">Required elements</p>
+          <ul className="mt-1 list-disc pl-4 text-sm text-slate-300">
+            {o.elements.map((el) => (
+              <li key={el}>{el}</li>
+            ))}
+          </ul>
+        </>
+      )}
 
       {o.quick_notes && (
         <div className="mt-2 rounded-xl bg-slate-800/70 p-2">
@@ -197,7 +311,7 @@ const Card = memo(function Card({ o, fav, onFav }: { o: Offense; fav: boolean; o
         </div>
       )}
 
-      {!!o.aliases.length && (
+      {showAliases && !!o.aliases.length && (
         <p className="mt-2 text-[11px] text-slate-500">Also: {o.aliases.join(' · ')}</p>
       )}
     </li>

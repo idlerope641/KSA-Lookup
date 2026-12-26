@@ -31,3 +31,27 @@ body {
   color: var(--foreground);
   font-family: Arial, Helvetica, sans-serif;
 }
+
+/* Light theme: overrides for the utilities actually used. */
+html[data-theme='light'] body { background: #eef1f6; color: #0e1726; }
+html[data-theme='light'] .bg-\[\#0b0f16\] { background: #eef1f6; }
+html[data-theme='light'] .bg-slate-900\/80,
+html[data-theme='light'] .bg-slate-900\/70,
+html[data-theme='light'] .bg-slate-900\/60,
+html[data-theme='light'] .bg-slate-900\/95 { background: #ffffff; }
+html[data-theme='light'] .bg-slate-800,
+html[data-theme='light'] .bg-slate-800\/60,
+html[data-theme='light'] .bg-slate-800\/70 { background: #eceff4; }
+html[data-theme='light'] .border-slate-700,
+html[data-theme='light'] .border-slate-800,
+html[data-theme='light'] .border-slate-600 { border-color: #d3dae4; }
+html[data-theme='light'] .text-slate-100,
+html[data-theme='light'] .text-white { color: #0e1726; }
+html[data-theme='light'] .text-slate-300 { color: #33404f; }
+html[data-theme='light'] .text-slate-400 { color: #55617248; color: #556172; }
+html[data-theme='light'] .text-slate-500 { color: #6b7787; }
+html[data-theme='light'] .text-slate-600 { color: #8b95a3; }
+html[data-theme='light'] .divide-slate-800 { border-color: #e2e8f0; }
+
+/* Text size */
+html[data-size='large'] { font-size: 18px; }
