@@ -19,7 +19,7 @@
   "elements": [
    "Establish: disobeying traffic control device.",
    "Identify the vehicle, location and time in your report.",
-   "Note the condition or conduct that made it an offence."
+   "Note the condition or conduct that made it an offense."
   ],
   "quick_notes": "Sign or signal must be in place and visible."
  },
@@ -42,9 +42,9 @@
   "elements": [
    "Establish: violating traffic control signal.",
    "Identify the vehicle, location and time in your report.",
-   "Note the condition or conduct that made it an offence."
+   "Note the condition or conduct that made it an offense."
   ],
-  "quick_notes": "Colour and phase must be observed; note if the light was still red."
+  "quick_notes": "Color and phase must be observed; note if the light was still red."
  },
  {
   "ksa_code": "8-1510",
@@ -64,7 +64,7 @@
   "elements": [
    "Establish: violating flashing traffic signal.",
    "Identify the vehicle, location and time in your report.",
-   "Note the condition or conduct that made it an offence."
+   "Note the condition or conduct that made it an offense."
   ],
   "quick_notes": "Flashing red is a stop; flashing yellow is caution."
  },
@@ -86,7 +86,7 @@
   "elements": [
    "Establish: failure to remain at accident (death or injury).",
    "Identify the vehicle, location and time in your report.",
-   "Note the condition or conduct that made it an offence."
+   "Note the condition or conduct that made it an offense."
   ],
   "quick_notes": "Mandatory appearance; injury or death raises it above a fine."
  },
@@ -108,7 +108,7 @@
   "elements": [
    "Establish: failure to remain at accident (damage).",
    "Identify the vehicle, location and time in your report.",
-   "Note the condition or conduct that made it an offence."
+   "Note the condition or conduct that made it an offense."
   ],
   "quick_notes": "Damage-only still requires stopping and exchanging details."
  },
@@ -130,7 +130,7 @@
   "elements": [
    "Establish: duty upon striking unoccupied vehicle.",
    "Identify the vehicle, location and time in your report.",
-   "Note the condition or conduct that made it an offence."
+   "Note the condition or conduct that made it an offense."
   ],
   "quick_notes": "Look for a note left on the struck vehicle before charging."
  },
@@ -151,7 +151,7 @@
   "elements": [
    "Establish: failure to report an accident.",
    "Identify the vehicle, location and time in your report.",
-   "Note the condition or conduct that made it an offence."
+   "Note the condition or conduct that made it an offense."
   ],
   "quick_notes": "Report is due promptly to the agency that has jurisdiction."
  },
@@ -223,7 +223,7 @@
    "Alcohol or drug in the body above the legal limit, or impaired",
    "Test result, refusal or observations recorded"
   ],
-  "quick_notes": "Lower thresholds apply to commercial licence holders."
+  "quick_notes": "Lower thresholds apply to commercial license holders."
  },
  {
   "ksa_code": "8-1599",
@@ -243,7 +243,7 @@
   "elements": [
    "Establish: transportation of alcoholic beverage or cmb.",
    "Identify the vehicle, location and time in your report.",
-   "Note the condition or conduct that made it an offence."
+   "Note the condition or conduct that made it an offense."
   ],
   "quick_notes": "Open container in the passenger area is the usual hook."
  },
@@ -265,7 +265,7 @@
   "elements": [
    "Establish: reckless driving.",
    "Identify the vehicle, location and time in your report.",
-   "Note the condition or conduct that made it an offence."
+   "Note the condition or conduct that made it an offense."
   ],
   "quick_notes": "Describe the specific conduct, not just a speed."
  },
@@ -288,7 +288,7 @@
   "elements": [
    "Establish: fleeing or attempting to elude a police officer.",
    "Identify the vehicle, location and time in your report.",
-   "Note the condition or conduct that made it an offence."
+   "Note the condition or conduct that made it an offense."
   ],
   "quick_notes": "Note lights and siren, distance and speeds. Felony if injury or damage."
  },
@@ -310,7 +310,7 @@
   "elements": [
    "Establish: unsafe speed for prevailing conditions.",
    "Identify the vehicle, location and time in your report.",
-   "Note the condition or conduct that made it an offence."
+   "Note the condition or conduct that made it an offense."
   ],
   "quick_notes": "Use when under the limit but not safe for conditions."
  },
@@ -335,7 +335,7 @@
   "elements": [
    "Establish: racing on highways or roads.",
    "Identify the vehicle, location and time in your report.",
-   "Note the condition or conduct that made it an offence."
+   "Note the condition or conduct that made it an offense."
   ],
   "quick_notes": "Two vehicles side by side, or a single exhibition run."
  },
@@ -359,7 +359,7 @@
   "elements": [
    "Establish: speed (exceeding maximum posted limits).",
    "Identify the vehicle, location and time in your report.",
-   "Note the condition or conduct that made it an offence."
+   "Note the condition or conduct that made it an offense."
   ],
   "quick_notes": "Use the calculator for the band; school zone adds $10.00."
  },
@@ -367,10 +367,10 @@
   "ksa_code": "8-1514",
   "city_ordinance": "Ord. 6667",
   "city_section": "38",
-  "title": "Driving on left of centre",
+  "title": "Driving on left of center",
   "aliases": [
-   "left of centre",
-   "crossed centre line",
+   "left of center",
+   "crossed center line",
    "wrong side of road"
   ],
   "category": "Traffic",
@@ -379,9 +379,9 @@
   "court_cost": "$80.50",
   "offense_type": "I",
   "elements": [
-   "Establish: driving on left of centre.",
+   "Establish: driving on left of center.",
    "Identify the vehicle, location and time in your report.",
-   "Note the condition or conduct that made it an offence."
+   "Note the condition or conduct that made it an offense."
   ],
   "quick_notes": "Note whether a solid line was crossed."
  },
@@ -403,7 +403,7 @@
   "elements": [
    "Establish: improper passing on the right.",
    "Identify the vehicle, location and time in your report.",
-   "Note the condition or conduct that made it an offence."
+   "Note the condition or conduct that made it an offense."
   ],
   "quick_notes": "Legal only where a lane exists or the lead vehicle is turning left."
  },
@@ -425,7 +425,7 @@
   "elements": [
    "Establish: driving on the left in a no-passing zone.",
    "Identify the vehicle, location and time in your report.",
-   "Note the condition or conduct that made it an offence."
+   "Note the condition or conduct that made it an offense."
   ],
   "quick_notes": "Zone must be posted or marked."
  },
@@ -447,7 +447,7 @@
   "elements": [
    "Establish: driving the wrong way on a one-way street.",
    "Identify the vehicle, location and time in your report.",
-   "Note the condition or conduct that made it an offence."
+   "Note the condition or conduct that made it an offense."
   ],
   "quick_notes": "Signs at the entry point matter."
  },
@@ -470,7 +470,7 @@
   "elements": [
    "Establish: improper lane change.",
    "Identify the vehicle, location and time in your report.",
-   "Note the condition or conduct that made it an offence."
+   "Note the condition or conduct that made it an offense."
   ],
   "quick_notes": "Note signal, spacing and whether the lane was clear."
  },
@@ -493,7 +493,7 @@
   "elements": [
    "Establish: following too closely.",
    "Identify the vehicle, location and time in your report.",
-   "Note the condition or conduct that made it an offence."
+   "Note the condition or conduct that made it an offense."
   ],
   "quick_notes": "Commonly charged after a rear-end collision."
  },
@@ -515,7 +515,7 @@
   "elements": [
    "Establish: improper u-turn.",
    "Identify the vehicle, location and time in your report.",
-   "Note the condition or conduct that made it an offence."
+   "Note the condition or conduct that made it an offense."
   ],
   "quick_notes": "Check for a sign or a marked median break."
  },
@@ -537,7 +537,7 @@
   "elements": [
    "Establish: failure to give a proper turn signal.",
    "Identify the vehicle, location and time in your report.",
-   "Note the condition or conduct that made it an offence."
+   "Note the condition or conduct that made it an offense."
   ],
   "quick_notes": "Signal must be given before the movement."
  },
@@ -558,7 +558,7 @@
   "elements": [
    "Establish: failure to yield to approaching vehicle turning left.",
    "Identify the vehicle, location and time in your report.",
-   "Note the condition or conduct that made it an offence."
+   "Note the condition or conduct that made it an offense."
   ],
   "quick_notes": "Usually after a left-turn collision."
  },
@@ -581,7 +581,7 @@
   "elements": [
    "Establish: failure to yield at stop or yield sign.",
    "Identify the vehicle, location and time in your report.",
-   "Note the condition or conduct that made it an offence."
+   "Note the condition or conduct that made it an offense."
   ],
   "quick_notes": "Note the sign and the point of entry."
  },
@@ -603,7 +603,7 @@
   "elements": [
    "Establish: failure to yield entering a roadway.",
    "Identify the vehicle, location and time in your report.",
-   "Note the condition or conduct that made it an offence."
+   "Note the condition or conduct that made it an offense."
   ],
   "quick_notes": "Applies from a driveway, parking lot or side road."
  },
@@ -626,7 +626,7 @@
   "elements": [
    "Establish: failure to yield to emergency vehicle.",
    "Identify the vehicle, location and time in your report.",
-   "Note the condition or conduct that made it an offence."
+   "Note the condition or conduct that made it an offense."
   ],
   "quick_notes": "Note lights and siren in use."
  },
@@ -648,7 +648,7 @@
   "elements": [
    "Establish: improper backing of a motor vehicle.",
    "Identify the vehicle, location and time in your report.",
-   "Note the condition or conduct that made it an offence."
+   "Note the condition or conduct that made it an offense."
   ],
   "quick_notes": "Backing driver must yield."
  },
@@ -670,7 +670,7 @@
   "elements": [
    "Establish: failure to yield to school bus, church or daycare bus.",
    "Identify the vehicle, location and time in your report.",
-   "Note the condition or conduct that made it an offence."
+   "Note the condition or conduct that made it an offense."
   ],
   "quick_notes": "Stop arm and flashing red lights must be deployed."
  },
@@ -693,9 +693,9 @@
   "elements": [
    "Establish: use of a wireless communication device.",
    "Identify the vehicle, location and time in your report.",
-   "Note the condition or conduct that made it an offence."
+   "Note the condition or conduct that made it an offense."
   ],
-  "quick_notes": "City-only offence; no K.S.A. equivalent."
+  "quick_notes": "City-only offense; no K.S.A. equivalent."
  },
  {
   "ksa_code": null,
@@ -715,9 +715,9 @@
   "elements": [
    "Establish: unlawful operation of an atv.",
    "Identify the vehicle, location and time in your report.",
-   "Note the condition or conduct that made it an offence."
+   "Note the condition or conduct that made it an offense."
   ],
-  "quick_notes": "City-only offence."
+  "quick_notes": "City-only offense."
  },
  {
   "ksa_code": "8-1533",
@@ -737,7 +737,7 @@
   "elements": [
    "Establish: improper pedestrian crossing.",
    "Identify the vehicle, location and time in your report.",
-   "Note the condition or conduct that made it an offence."
+   "Note the condition or conduct that made it an offense."
   ],
   "quick_notes": "Pedestrian crossed against the signal or outside the crosswalk."
  },
@@ -759,7 +759,7 @@
   "elements": [
    "Establish: failure to yield at pedestrian crosswalk.",
    "Identify the vehicle, location and time in your report.",
-   "Note the condition or conduct that made it an offence."
+   "Note the condition or conduct that made it an offense."
   ],
   "quick_notes": "Pedestrian must be in the crosswalk on the driver’s half of the road."
  },
@@ -781,7 +781,7 @@
   "elements": [
    "Establish: pedestrian under the influence of alcohol or drugs.",
    "Identify the vehicle, location and time in your report.",
-   "Note the condition or conduct that made it an offence."
+   "Note the condition or conduct that made it an offense."
   ],
   "quick_notes": "Applies to a pedestrian on a roadway."
  },
@@ -789,7 +789,7 @@
   "ksa_code": "8-235",
   "city_ordinance": "Ord. 6667",
   "city_section": "192",
-  "title": "Operating a motor vehicle without a valid licence",
+  "title": "Operating a motor vehicle without a valid license",
   "aliases": [
    "no license",
    "never had a license",
@@ -802,17 +802,17 @@
   "court_cost": "$80.50",
   "offense_type": "M",
   "elements": [
-   "Establish: operating a motor vehicle without a valid licence.",
+   "Establish: operating a motor vehicle without a valid license.",
    "Identify the vehicle, location and time in your report.",
-   "Note the condition or conduct that made it an offence."
+   "Note the condition or conduct that made it an offense."
   ],
-  "quick_notes": "Check the record; an expired licence differs from never issued."
+  "quick_notes": "Check the record; an expired license differs from never issued."
  },
  {
   "ksa_code": "8-244",
   "city_ordinance": "Ord. 6667",
   "city_section": "193",
-  "title": "Operating without a licence on the person",
+  "title": "Operating without a license on the person",
   "aliases": [
    "left license at home",
    "no license on me",
@@ -824,9 +824,9 @@
   "court_cost": "$80.50",
   "offense_type": "M",
   "elements": [
-   "Establish: operating without a licence on the person.",
+   "Establish: operating without a license on the person.",
    "Identify the vehicle, location and time in your report.",
-   "Note the condition or conduct that made it an offence."
+   "Note the condition or conduct that made it an offense."
   ],
   "quick_notes": "Dismissible on proof in many courts."
  },
@@ -834,7 +834,7 @@
   "ksa_code": "8-262",
   "city_ordinance": "Ord. 6667",
   "city_section": "194",
-  "title": "Driving while licence is suspended or revoked",
+  "title": "Driving while license is suspended or revoked",
   "aliases": [
    "suspended license",
    "dws",
@@ -849,7 +849,7 @@
   "offense_type": "M/F",
   "elements": [
    "Operating a motor vehicle on a public highway",
-   "Licence was suspended, cancelled or revoked at the time",
+   "License was suspended, cancelled or revoked at the time",
    "Notice of the suspension received, or record proves it"
   ],
   "quick_notes": "Confirm the suspension with dispatch. Notice is needed for the criminal level."
@@ -858,7 +858,7 @@
   "ksa_code": "8-291",
   "city_ordinance": "Ord. 6667",
   "city_section": "195",
-  "title": "Driving in violation of licence restrictions",
+  "title": "Driving in violation of license restrictions",
   "aliases": [
    "restricted license",
    "violated restriction",
@@ -870,11 +870,11 @@
   "court_cost": "$80.50",
   "offense_type": "M",
   "elements": [
-   "Establish: driving in violation of licence restrictions.",
+   "Establish: driving in violation of license restrictions.",
    "Identify the vehicle, location and time in your report.",
-   "Note the condition or conduct that made it an offence."
+   "Note the condition or conduct that made it an offense."
   ],
-  "quick_notes": "Read the restriction on the licence itself."
+  "quick_notes": "Read the restriction on the license itself."
  },
  {
   "ksa_code": "8-142",
@@ -897,7 +897,7 @@
   "elements": [
    "Establish: vehicle tag expired, altered, cancelled or revoked.",
    "Identify the vehicle, location and time in your report.",
-   "Note the condition or conduct that made it an offence."
+   "Note the condition or conduct that made it an offense."
   ],
   "quick_notes": "Compare the plate to the registration and to the VIN."
  },
@@ -905,7 +905,7 @@
   "ksa_code": "8-260",
   "city_ordinance": "Ord. 6667",
   "city_section": "199",
-  "title": "Unlawful use of a licence (fictitious or other)",
+  "title": "Unlawful use of a license (fictitious or other)",
   "aliases": [
    "fake id",
    "fictitious license",
@@ -917,11 +917,11 @@
   "court_cost": "$80.50",
   "offense_type": "M",
   "elements": [
-   "Establish: unlawful use of a licence (fictitious or other).",
+   "Establish: unlawful use of a license (fictitious or other).",
    "Identify the vehicle, location and time in your report.",
-   "Note the condition or conduct that made it an offence."
+   "Note the condition or conduct that made it an offense."
   ],
-  "quick_notes": "Seize a fictitious licence where policy allows."
+  "quick_notes": "Seize a fictitious license where policy allows."
  },
  {
   "ksa_code": "8-1571",
@@ -941,7 +941,7 @@
   "elements": [
    "Establish: parking, standing or stopping in a prohibited area.",
    "Identify the vehicle, location and time in your report.",
-   "Note the condition or conduct that made it an offence."
+   "Note the condition or conduct that made it an offense."
   ],
   "quick_notes": "Note the sign or marking and the time."
  },
@@ -963,9 +963,9 @@
   "elements": [
    "Establish: improper parking, too far from the curb.",
    "Identify the vehicle, location and time in your report.",
-   "Note the condition or conduct that made it an offence."
+   "Note the condition or conduct that made it an offense."
   ],
-  "quick_notes": "City-only offence."
+  "quick_notes": "City-only offense."
  },
  {
   "ksa_code": "8-1,129",
@@ -985,7 +985,7 @@
   "elements": [
    "Establish: illegal parking in a handicapped space.",
    "Identify the vehicle, location and time in your report.",
-   "Note the condition or conduct that made it an offence."
+   "Note the condition or conduct that made it an offense."
   ],
   "quick_notes": "Placard must be displayed and belong to an occupant."
  },
@@ -1006,9 +1006,9 @@
   "elements": [
    "Establish: parking in an alley.",
    "Identify the vehicle, location and time in your report.",
-   "Note the condition or conduct that made it an offence."
+   "Note the condition or conduct that made it an offense."
   ],
-  "quick_notes": "City-only offence."
+  "quick_notes": "City-only offense."
  },
  {
   "ksa_code": null,
@@ -1027,9 +1027,9 @@
   "elements": [
    "Establish: improper parking, blocking traffic.",
    "Identify the vehicle, location and time in your report.",
-   "Note the condition or conduct that made it an offence."
+   "Note the condition or conduct that made it an offense."
   ],
-  "quick_notes": "City-only offence."
+  "quick_notes": "City-only offense."
  },
  {
   "ksa_code": "8-1102",
@@ -1049,7 +1049,7 @@
   "elements": [
    "Establish: improper parking, abandoned vehicle.",
    "Identify the vehicle, location and time in your report.",
-   "Note the condition or conduct that made it an offence."
+   "Note the condition or conduct that made it an offense."
   ],
   "quick_notes": "Tag and time it before towing."
  },
@@ -1070,9 +1070,9 @@
   "elements": [
    "Establish: improper parking in a school zone.",
    "Identify the vehicle, location and time in your report.",
-   "Note the condition or conduct that made it an offence."
+   "Note the condition or conduct that made it an offense."
   ],
-  "quick_notes": "City-only offence."
+  "quick_notes": "City-only offense."
  },
  {
   "ksa_code": null,
@@ -1091,9 +1091,9 @@
   "elements": [
    "Establish: improper parking in a loading zone.",
    "Identify the vehicle, location and time in your report.",
-   "Note the condition or conduct that made it an offence."
+   "Note the condition or conduct that made it an offense."
   ],
-  "quick_notes": "City-only offence."
+  "quick_notes": "City-only offense."
  },
  {
   "ksa_code": "8-1703",
@@ -1113,7 +1113,7 @@
   "elements": [
    "Establish: driving without lights when required.",
    "Identify the vehicle, location and time in your report.",
-   "Note the condition or conduct that made it an offence."
+   "Note the condition or conduct that made it an offense."
   ],
   "quick_notes": "Required from sunset to sunrise and in weather."
  },
@@ -1135,7 +1135,7 @@
   "elements": [
    "Establish: defective headlamps.",
    "Identify the vehicle, location and time in your report.",
-   "Note the condition or conduct that made it an offence."
+   "Note the condition or conduct that made it an offense."
   ],
   "quick_notes": "Note which lamp and whether it is a burned bulb or wiring."
  },
@@ -1157,7 +1157,7 @@
   "elements": [
    "Establish: defective tail lamps.",
    "Identify the vehicle, location and time in your report.",
-   "Note the condition or conduct that made it an offence."
+   "Note the condition or conduct that made it an offense."
   ],
   "quick_notes": "Includes the plate lamp."
  },
@@ -1179,7 +1179,7 @@
   "elements": [
    "Establish: improper stop lamps or turn signals.",
    "Identify the vehicle, location and time in your report.",
-   "Note the condition or conduct that made it an offence."
+   "Note the condition or conduct that made it an offense."
   ],
   "quick_notes": "Have the driver operate them while you watch."
  },
@@ -1201,7 +1201,7 @@
   "elements": [
    "Establish: no lamp or marker on a projecting load.",
    "Identify the vehicle, location and time in your report.",
-   "Note the condition or conduct that made it an offence."
+   "Note the condition or conduct that made it an offense."
   ],
   "quick_notes": "Flag by day, lamp at night."
  },
@@ -1223,7 +1223,7 @@
   "elements": [
    "Establish: failure to dim headlights.",
    "Identify the vehicle, location and time in your report.",
-   "Note the condition or conduct that made it an offence."
+   "Note the condition or conduct that made it an offense."
   ],
   "quick_notes": "Applies to oncoming traffic and to following."
  },
@@ -1244,7 +1244,7 @@
   "elements": [
    "Establish: improper single-beam headlights.",
    "Identify the vehicle, location and time in your report.",
-   "Note the condition or conduct that made it an offence."
+   "Note the condition or conduct that made it an offense."
   ],
   "quick_notes": "One lamp or a stuck beam."
  },
@@ -1265,7 +1265,7 @@
   "elements": [
    "Establish: defective mirror.",
    "Identify the vehicle, location and time in your report.",
-   "Note the condition or conduct that made it an offence."
+   "Note the condition or conduct that made it an offense."
   ],
   "quick_notes": "Requires a view to the rear."
  },
@@ -1287,7 +1287,7 @@
   "elements": [
    "Establish: defective windshield.",
    "Identify the vehicle, location and time in your report.",
-   "Note the condition or conduct that made it an offence."
+   "Note the condition or conduct that made it an offense."
   ],
   "quick_notes": "Crack or obstruction in the driver’s view."
  },
@@ -1310,7 +1310,7 @@
    "Occupant in a position required to be restrained",
    "Belt was available and not worn"
   ],
-  "quick_notes": "Primary offence for the driver and front occupants."
+  "quick_notes": "Primary offense for the driver and front occupants."
  },
  {
   "ksa_code": null,
@@ -1329,9 +1329,9 @@
   "elements": [
    "Establish: failure to use a seatbelt, occupant under 18.",
    "Identify the vehicle, location and time in your report.",
-   "Note the condition or conduct that made it an offence."
+   "Note the condition or conduct that made it an offense."
   ],
-  "quick_notes": "City-only offence; driver is responsible."
+  "quick_notes": "City-only offense; driver is responsible."
  },
  {
   "ksa_code": "8-1344",
@@ -1351,7 +1351,7 @@
   "elements": [
    "Establish: failure to use a child restraint system.",
    "Identify the vehicle, location and time in your report.",
-   "Note the condition or conduct that made it an offence."
+   "Note the condition or conduct that made it an offense."
   ],
   "quick_notes": "Under 8 and under 80 lb needs a restraint."
  },
@@ -1372,7 +1372,7 @@
   "elements": [
    "Establish: riding on vehicles.",
    "Identify the vehicle, location and time in your report.",
-   "Note the condition or conduct that made it an offence."
+   "Note the condition or conduct that made it an offense."
   ],
   "quick_notes": "Riders must be secured."
  },
@@ -1413,7 +1413,7 @@
   "elements": [
    "Establish: defective motorcycle headlamp.",
    "Identify the vehicle, location and time in your report.",
-   "Note the condition or conduct that made it an offence."
+   "Note the condition or conduct that made it an offense."
   ],
   "quick_notes": "Single lamp required."
  },
@@ -1433,7 +1433,7 @@
   "elements": [
    "Establish: defective motorcycle tail lamp.",
    "Identify the vehicle, location and time in your report.",
-   "Note the condition or conduct that made it an offence."
+   "Note the condition or conduct that made it an offense."
   ],
   "quick_notes": "Includes the plate lamp."
  },
@@ -1454,7 +1454,7 @@
   "elements": [
    "Establish: defective motorcycle stop lamps and turn signals.",
    "Identify the vehicle, location and time in your report.",
-   "Note the condition or conduct that made it an offence."
+   "Note the condition or conduct that made it an offense."
   ],
   "quick_notes": "Have the rider operate them."
  },
@@ -1474,7 +1474,7 @@
   "elements": [
    "Establish: defective multiple-beam motorcycle lighting.",
    "Identify the vehicle, location and time in your report.",
-   "Note the condition or conduct that made it an offence."
+   "Note the condition or conduct that made it an offense."
   ],
   "quick_notes": "Dimming required for oncoming traffic."
  },
@@ -1496,7 +1496,7 @@
   "elements": [
    "Establish: violation of heavy vehicle routes.",
    "Identify the vehicle, location and time in your report.",
-   "Note the condition or conduct that made it an offence."
+   "Note the condition or conduct that made it an offense."
   ],
   "quick_notes": "City ordinance; posted routes control."
  },
@@ -1518,9 +1518,9 @@
   "elements": [
    "Establish: loud sound amplification system prohibited.",
    "Identify the vehicle, location and time in your report.",
-   "Note the condition or conduct that made it an offence."
+   "Note the condition or conduct that made it an offense."
   ],
-  "quick_notes": "Audible from a set distance; repeat offences escalate."
+  "quick_notes": "Audible from a set distance; repeat offenses escalate."
  },
  {
   "ksa_code": null,
@@ -1539,7 +1539,7 @@
   "elements": [
    "Establish: certain vehicles prohibited in a residential area.",
    "Identify the vehicle, location and time in your report.",
-   "Note the condition or conduct that made it an offence."
+   "Note the condition or conduct that made it an offense."
   ],
   "quick_notes": "City ordinance."
  },
@@ -1561,7 +1561,7 @@
   "elements": [
    "Establish: engine brake (jake braking) prohibited.",
    "Identify the vehicle, location and time in your report.",
-   "Note the condition or conduct that made it an offence."
+   "Note the condition or conduct that made it an offense."
   ],
   "quick_notes": "Sign posted at the city limits."
  },
@@ -1584,7 +1584,7 @@
   "elements": [
    "Establish: battery.",
    "Identify the vehicle, location and time in your report.",
-   "Note the condition or conduct that made it an offence."
+   "Note the condition or conduct that made it an offense."
   ],
   "quick_notes": ""
  },
@@ -1606,7 +1606,7 @@
   "elements": [
    "Establish: assault.",
    "Identify the vehicle, location and time in your report.",
-   "Note the condition or conduct that made it an offence."
+   "Note the condition or conduct that made it an offense."
   ],
   "quick_notes": ""
  },
@@ -1627,7 +1627,7 @@
   "elements": [
    "Establish: unlawful interference with a firefighter.",
    "Identify the vehicle, location and time in your report.",
-   "Note the condition or conduct that made it an offence."
+   "Note the condition or conduct that made it an offense."
   ],
   "quick_notes": ""
  },
@@ -1649,7 +1649,7 @@
   "elements": [
    "Establish: violation of a protection from abuse order or stalking order.",
    "Identify the vehicle, location and time in your report.",
-   "Note the condition or conduct that made it an offence."
+   "Note the condition or conduct that made it an offense."
   ],
   "quick_notes": "Confirm the order is in force and served."
  },
@@ -1657,7 +1657,7 @@
   "ksa_code": "21-5513",
   "city_ordinance": "Ord. 6666",
   "city_section": "4.1",
-  "title": "Lewd and lascivious behaviour",
+  "title": "Lewd and lascivious behavior",
   "aliases": [
    "lewd",
    "indecent exposure",
@@ -1669,9 +1669,9 @@
   "court_cost": "$80.50",
   "offense_type": "M",
   "elements": [
-   "Establish: lewd and lascivious behaviour.",
+   "Establish: lewd and lascivious behavior.",
    "Identify the vehicle, location and time in your report.",
-   "Note the condition or conduct that made it an offence."
+   "Note the condition or conduct that made it an offense."
   ],
   "quick_notes": ""
  },
@@ -1692,7 +1692,7 @@
   "elements": [
    "Establish: contributing to a child misconduct.",
    "Identify the vehicle, location and time in your report.",
-   "Note the condition or conduct that made it an offence."
+   "Note the condition or conduct that made it an offense."
   ],
   "quick_notes": ""
  },
@@ -1714,7 +1714,7 @@
   "elements": [
    "Establish: furnishing alcohol to a minor.",
    "Identify the vehicle, location and time in your report.",
-   "Note the condition or conduct that made it an offence."
+   "Note the condition or conduct that made it an offense."
   ],
   "quick_notes": ""
  },
@@ -1735,7 +1735,7 @@
   "elements": [
    "Establish: child endangerment.",
    "Identify the vehicle, location and time in your report.",
-   "Note the condition or conduct that made it an offence."
+   "Note the condition or conduct that made it an offense."
   ],
   "quick_notes": ""
  },
@@ -1756,7 +1756,7 @@
   "elements": [
    "Establish: sell, give or furnish cigarettes or tobacco to a minor.",
    "Identify the vehicle, location and time in your report.",
-   "Note the condition or conduct that made it an offence."
+   "Note the condition or conduct that made it an offense."
   ],
   "quick_notes": ""
  },
@@ -1778,7 +1778,7 @@
   "elements": [
    "Establish: buy, consume or possess alcohol or cmb by a minor.",
    "Identify the vehicle, location and time in your report.",
-   "Note the condition or conduct that made it an offence."
+   "Note the condition or conduct that made it an offense."
   ],
   "quick_notes": ""
  },
@@ -1800,7 +1800,7 @@
   "elements": [
    "Establish: theft.",
    "Identify the vehicle, location and time in your report.",
-   "Note the condition or conduct that made it an offence."
+   "Note the condition or conduct that made it an offense."
   ],
   "quick_notes": "Value sets the level; record it."
  },
@@ -1821,7 +1821,7 @@
   "elements": [
    "Establish: theft of lost or mislaid property.",
    "Identify the vehicle, location and time in your report.",
-   "Note the condition or conduct that made it an offence."
+   "Note the condition or conduct that made it an offense."
   ],
   "quick_notes": ""
  },
@@ -1842,7 +1842,7 @@
   "elements": [
    "Establish: theft of service (water, gas, cable).",
    "Identify the vehicle, location and time in your report.",
-   "Note the condition or conduct that made it an offence."
+   "Note the condition or conduct that made it an offense."
   ],
   "quick_notes": ""
  },
@@ -1864,7 +1864,7 @@
   "elements": [
    "Establish: theft of gasoline (drive offs).",
    "Identify the vehicle, location and time in your report.",
-   "Note the condition or conduct that made it an offence."
+   "Note the condition or conduct that made it an offense."
   ],
   "quick_notes": ""
  },
@@ -1885,7 +1885,7 @@
   "elements": [
    "Establish: criminal deprivation of property.",
    "Identify the vehicle, location and time in your report.",
-   "Note the condition or conduct that made it an offence."
+   "Note the condition or conduct that made it an offense."
   ],
   "quick_notes": ""
  },
@@ -1907,7 +1907,7 @@
   "elements": [
    "Establish: criminal damage to property.",
    "Identify the vehicle, location and time in your report.",
-   "Note the condition or conduct that made it an offence."
+   "Note the condition or conduct that made it an offense."
   ],
   "quick_notes": "Photograph the damage."
  },
@@ -1928,7 +1928,7 @@
   "elements": [
    "Establish: criminal trespass.",
    "Identify the vehicle, location and time in your report.",
-   "Note the condition or conduct that made it an offence."
+   "Note the condition or conduct that made it an offense."
   ],
   "quick_notes": "Notice to leave must be shown."
  },
@@ -1949,7 +1949,7 @@
   "elements": [
    "Establish: trespass on railroad property.",
    "Identify the vehicle, location and time in your report.",
-   "Note the condition or conduct that made it an offence."
+   "Note the condition or conduct that made it an offense."
   ],
   "quick_notes": ""
  },
@@ -1970,7 +1970,7 @@
   "elements": [
    "Establish: littering.",
    "Identify the vehicle, location and time in your report.",
-   "Note the condition or conduct that made it an offence."
+   "Note the condition or conduct that made it an offense."
   ],
   "quick_notes": ""
  },
@@ -1991,7 +1991,7 @@
   "elements": [
    "Establish: tampering with landmarks.",
    "Identify the vehicle, location and time in your report.",
-   "Note the condition or conduct that made it an offence."
+   "Note the condition or conduct that made it an offense."
   ],
   "quick_notes": ""
  },
@@ -2012,7 +2012,7 @@
   "elements": [
    "Establish: tampering with traffic signs.",
    "Identify the vehicle, location and time in your report.",
-   "Note the condition or conduct that made it an offence."
+   "Note the condition or conduct that made it an offense."
   ],
   "quick_notes": ""
  },
@@ -2033,7 +2033,7 @@
   "elements": [
    "Establish: altering or defacing a serial number on a weapon.",
    "Identify the vehicle, location and time in your report.",
-   "Note the condition or conduct that made it an offence."
+   "Note the condition or conduct that made it an offense."
   ],
   "quick_notes": ""
  },
@@ -2054,7 +2054,7 @@
   "elements": [
    "Establish: unlawful deposit into a sewer system.",
    "Identify the vehicle, location and time in your report.",
-   "Note the condition or conduct that made it an offence."
+   "Note the condition or conduct that made it an offense."
   ],
   "quick_notes": "City-only."
  },
@@ -2075,7 +2075,7 @@
   "elements": [
    "Establish: damaging a sewer system.",
    "Identify the vehicle, location and time in your report.",
-   "Note the condition or conduct that made it an offence."
+   "Note the condition or conduct that made it an offense."
   ],
   "quick_notes": "City-only."
  },
@@ -2083,10 +2083,10 @@
   "ksa_code": "21-5821",
   "city_ordinance": "Ord. 6666",
   "city_section": "6.16",
-  "title": "Giving a worthless cheque",
+  "title": "Giving a worthless check",
   "aliases": [
    "bad check",
-   "bounced cheque"
+   "bounced check"
   ],
   "category": "Criminal",
   "sub_category": "Criminal Offenses",
@@ -2094,9 +2094,9 @@
   "court_cost": "$80.50",
   "offense_type": "M",
   "elements": [
-   "Establish: giving a worthless cheque.",
+   "Establish: giving a worthless check.",
    "Identify the vehicle, location and time in your report.",
-   "Note the condition or conduct that made it an offence."
+   "Note the condition or conduct that made it an offense."
   ],
   "quick_notes": ""
  },
@@ -2117,7 +2117,7 @@
   "elements": [
    "Establish: criminal use of a bank card.",
    "Identify the vehicle, location and time in your report.",
-   "Note the condition or conduct that made it an offence."
+   "Note the condition or conduct that made it an offense."
   ],
   "quick_notes": ""
  },
@@ -2160,7 +2160,7 @@
   "elements": [
    "Establish: escape from custody.",
    "Identify the vehicle, location and time in your report.",
-   "Note the condition or conduct that made it an offence."
+   "Note the condition or conduct that made it an offense."
   ],
   "quick_notes": ""
  },
@@ -2168,7 +2168,7 @@
   "ksa_code": "21-5904",
   "city_ordinance": "Ord. 6666",
   "city_section": "7.5",
-  "title": "Falsely reporting an offence",
+  "title": "Falsely reporting an offense",
   "aliases": [
    "false report",
    "lied about a crime"
@@ -2203,7 +2203,7 @@
   "elements": [
    "Establish: false impersonation.",
    "Identify the vehicle, location and time in your report.",
-   "Note the condition or conduct that made it an offence."
+   "Note the condition or conduct that made it an offense."
   ],
   "quick_notes": ""
  },
@@ -2246,7 +2246,7 @@
   "elements": [
    "Establish: disorderly conduct.",
    "Identify the vehicle, location and time in your report.",
-   "Note the condition or conduct that made it an offence."
+   "Note the condition or conduct that made it an offense."
   ],
   "quick_notes": ""
  },
@@ -2267,7 +2267,7 @@
   "elements": [
    "Establish: unlawful assembly.",
    "Identify the vehicle, location and time in your report.",
-   "Note the condition or conduct that made it an offence."
+   "Note the condition or conduct that made it an offense."
   ],
   "quick_notes": ""
  },
@@ -2288,7 +2288,7 @@
   "elements": [
    "Establish: riot.",
    "Identify the vehicle, location and time in your report.",
-   "Note the condition or conduct that made it an offence."
+   "Note the condition or conduct that made it an offense."
   ],
   "quick_notes": ""
  },
@@ -2309,7 +2309,7 @@
   "elements": [
    "Establish: having or maintaining a public nuisance.",
    "Identify the vehicle, location and time in your report.",
-   "Note the condition or conduct that made it an offence."
+   "Note the condition or conduct that made it an offense."
   ],
   "quick_notes": ""
  },
@@ -2329,7 +2329,7 @@
   "elements": [
    "Establish: permitting a public nuisance.",
    "Identify the vehicle, location and time in your report.",
-   "Note the condition or conduct that made it an offence."
+   "Note the condition or conduct that made it an offense."
   ],
   "quick_notes": ""
  },
@@ -2350,7 +2350,7 @@
   "elements": [
    "Establish: giving a false alarm.",
    "Identify the vehicle, location and time in your report.",
-   "Note the condition or conduct that made it an offence."
+   "Note the condition or conduct that made it an offense."
   ],
   "quick_notes": "City-only."
  },
@@ -2371,7 +2371,7 @@
   "elements": [
    "Establish: criminal desecration.",
    "Identify the vehicle, location and time in your report.",
-   "Note the condition or conduct that made it an offence."
+   "Note the condition or conduct that made it an offense."
   ],
   "quick_notes": "City-only."
  },
@@ -2393,7 +2393,7 @@
   "elements": [
    "Establish: harassment by telephone, text or fax.",
    "Identify the vehicle, location and time in your report.",
-   "Note the condition or conduct that made it an offence."
+   "Note the condition or conduct that made it an offense."
   ],
   "quick_notes": ""
  },
@@ -2414,7 +2414,7 @@
   "elements": [
    "Establish: unlawful posting of political pictures or commercials.",
    "Identify the vehicle, location and time in your report.",
-   "Note the condition or conduct that made it an offence."
+   "Note the condition or conduct that made it an offense."
   ],
   "quick_notes": "City-only."
  },
@@ -2435,7 +2435,7 @@
   "elements": [
    "Establish: criminal use of a weapon.",
    "Identify the vehicle, location and time in your report.",
-   "Note the condition or conduct that made it an offence."
+   "Note the condition or conduct that made it an offense."
   ],
   "quick_notes": ""
  },
@@ -2456,7 +2456,7 @@
   "elements": [
    "Establish: drawing a weapon upon another.",
    "Identify the vehicle, location and time in your report.",
-   "Note the condition or conduct that made it an offence."
+   "Note the condition or conduct that made it an offense."
   ],
   "quick_notes": "City-only."
  },
@@ -2476,7 +2476,7 @@
   "elements": [
    "Establish: criminal disposal of a firearm.",
    "Identify the vehicle, location and time in your report.",
-   "Note the condition or conduct that made it an offence."
+   "Note the condition or conduct that made it an offense."
   ],
   "quick_notes": ""
  },
@@ -2497,7 +2497,7 @@
   "elements": [
    "Establish: criminal possession of a firearm.",
    "Identify the vehicle, location and time in your report.",
-   "Note the condition or conduct that made it an offence."
+   "Note the condition or conduct that made it an offense."
   ],
   "quick_notes": ""
  },
@@ -2518,7 +2518,7 @@
   "elements": [
    "Establish: unlawful discharge of a weapon.",
    "Identify the vehicle, location and time in your report.",
-   "Note the condition or conduct that made it an offence."
+   "Note the condition or conduct that made it an offense."
   ],
   "quick_notes": ""
  },
@@ -2540,7 +2540,7 @@
   "elements": [
    "Establish: air guns, bow, slingshot, bb gun.",
    "Identify the vehicle, location and time in your report.",
-   "Note the condition or conduct that made it an offence."
+   "Note the condition or conduct that made it an offense."
   ],
   "quick_notes": "City-only."
  },
@@ -2561,7 +2561,7 @@
   "elements": [
    "Establish: unlawful aiding and abetting.",
    "Identify the vehicle, location and time in your report.",
-   "Note the condition or conduct that made it an offence."
+   "Note the condition or conduct that made it an offense."
   ],
   "quick_notes": ""
  },
@@ -2582,7 +2582,7 @@
   "elements": [
    "Establish: carrying a concealed explosive.",
    "Identify the vehicle, location and time in your report.",
-   "Note the condition or conduct that made it an offence."
+   "Note the condition or conduct that made it an offense."
   ],
   "quick_notes": ""
  },
@@ -2603,7 +2603,7 @@
   "elements": [
    "Establish: defacing identification marks on firearms.",
    "Identify the vehicle, location and time in your report.",
-   "Note the condition or conduct that made it an offence."
+   "Note the condition or conduct that made it an offense."
   ],
   "quick_notes": ""
  },
@@ -2624,7 +2624,7 @@
   "elements": [
    "Establish: creating a hazard.",
    "Identify the vehicle, location and time in your report.",
-   "Note the condition or conduct that made it an offence."
+   "Note the condition or conduct that made it an offense."
   ],
   "quick_notes": ""
  },
@@ -2645,7 +2645,7 @@
   "elements": [
    "Establish: unlawful failure to report a wound.",
    "Identify the vehicle, location and time in your report.",
-   "Note the condition or conduct that made it an offence."
+   "Note the condition or conduct that made it an offense."
   ],
   "quick_notes": ""
  },
@@ -2666,7 +2666,7 @@
   "elements": [
    "Establish: communicable disease prohibited activities.",
    "Identify the vehicle, location and time in your report.",
-   "Note the condition or conduct that made it an offence."
+   "Note the condition or conduct that made it an offense."
   ],
   "quick_notes": ""
  },
@@ -2687,7 +2687,7 @@
   "elements": [
    "Establish: boating under the influence.",
    "Identify the vehicle, location and time in your report.",
-   "Note the condition or conduct that made it an offence."
+   "Note the condition or conduct that made it an offense."
   ],
   "quick_notes": ""
  },
@@ -2708,7 +2708,7 @@
   "elements": [
    "Establish: throwing objects from a bridge or overpass.",
    "Identify the vehicle, location and time in your report.",
-   "Note the condition or conduct that made it an offence."
+   "Note the condition or conduct that made it an offense."
   ],
   "quick_notes": ""
  },
@@ -2729,7 +2729,7 @@
   "elements": [
    "Establish: material harmful to minors.",
    "Identify the vehicle, location and time in your report.",
-   "Note the condition or conduct that made it an offence."
+   "Note the condition or conduct that made it an offense."
   ],
   "quick_notes": ""
  },
@@ -2750,7 +2750,7 @@
   "elements": [
    "Establish: gambling.",
    "Identify the vehicle, location and time in your report.",
-   "Note the condition or conduct that made it an offence."
+   "Note the condition or conduct that made it an offense."
   ],
   "quick_notes": ""
  },
@@ -2771,7 +2771,7 @@
   "elements": [
    "Establish: permitting premises for commercial gambling.",
    "Identify the vehicle, location and time in your report.",
-   "Note the condition or conduct that made it an offence."
+   "Note the condition or conduct that made it an offense."
   ],
   "quick_notes": ""
  },
@@ -2792,7 +2792,7 @@
   "elements": [
    "Establish: possession of a gambling device.",
    "Identify the vehicle, location and time in your report.",
-   "Note the condition or conduct that made it an offence."
+   "Note the condition or conduct that made it an offense."
   ],
   "quick_notes": ""
  },
@@ -2813,7 +2813,7 @@
   "elements": [
    "Establish: purchase, possession or consumption by a minor.",
    "Identify the vehicle, location and time in your report.",
-   "Note the condition or conduct that made it an offence."
+   "Note the condition or conduct that made it an offense."
   ],
   "quick_notes": ""
  },
@@ -2834,7 +2834,7 @@
   "elements": [
    "Establish: misrepresentation of age by a minor.",
    "Identify the vehicle, location and time in your report.",
-   "Note the condition or conduct that made it an offence."
+   "Note the condition or conduct that made it an offense."
   ],
   "quick_notes": ""
  },
@@ -2855,7 +2855,7 @@
   "elements": [
    "Establish: consumption of liquor in a public place.",
    "Identify the vehicle, location and time in your report.",
-   "Note the condition or conduct that made it an offence."
+   "Note the condition or conduct that made it an offense."
   ],
   "quick_notes": ""
  },
@@ -2863,7 +2863,7 @@
   "ksa_code": "41-210",
   "city_ordinance": "Ord. 6666",
   "city_section": "5/32",
-  "title": "Selling liquor without a licence",
+  "title": "Selling liquor without a license",
   "aliases": [
    "unlicensed liquor",
    "sold without license"
@@ -2874,9 +2874,9 @@
   "court_cost": "$80.50",
   "offense_type": "M",
   "elements": [
-   "Establish: selling liquor without a licence.",
+   "Establish: selling liquor without a license.",
    "Identify the vehicle, location and time in your report.",
-   "Note the condition or conduct that made it an offence."
+   "Note the condition or conduct that made it an offense."
   ],
   "quick_notes": ""
  },
@@ -2897,7 +2897,7 @@
   "elements": [
    "Establish: consumption of cmb in a public place.",
    "Identify the vehicle, location and time in your report.",
-   "Note the condition or conduct that made it an offence."
+   "Note the condition or conduct that made it an offense."
   ],
   "quick_notes": ""
  },
@@ -2918,7 +2918,7 @@
   "elements": [
    "Establish: [bar law] selling cmb or liquor after hours.",
    "Identify the vehicle, location and time in your report.",
-   "Note the condition or conduct that made it an offence."
+   "Note the condition or conduct that made it an offense."
   ],
   "quick_notes": ""
  },
@@ -2939,7 +2939,7 @@
   "elements": [
    "Establish: allowing consumption or sale to a minor.",
    "Identify the vehicle, location and time in your report.",
-   "Note the condition or conduct that made it an offence."
+   "Note the condition or conduct that made it an offense."
   ],
   "quick_notes": ""
  },
@@ -2960,7 +2960,7 @@
   "elements": [
    "Establish: selling liquor when only licensed for cmb.",
    "Identify the vehicle, location and time in your report.",
-   "Note the condition or conduct that made it an offence."
+   "Note the condition or conduct that made it an offense."
   ],
   "quick_notes": ""
  },
@@ -2981,7 +2981,7 @@
   "elements": [
    "Establish: false id or purchased entry on a licensed cmb.",
    "Identify the vehicle, location and time in your report.",
-   "Note the condition or conduct that made it an offence."
+   "Note the condition or conduct that made it an offense."
   ],
   "quick_notes": "City-only."
  },
@@ -2989,7 +2989,7 @@
   "ksa_code": "41-2702(d)(2)",
   "city_ordinance": "Ord. 6666",
   "city_section": "5/68",
-  "title": "Sale of CMB without a licence",
+  "title": "Sale of CMB without a license",
   "aliases": [
    "unlicensed cmb sale"
   ],
@@ -2999,9 +2999,9 @@
   "court_cost": "$80.50",
   "offense_type": "M",
   "elements": [
-   "Establish: sale of cmb without a licence.",
+   "Establish: sale of cmb without a license.",
    "Identify the vehicle, location and time in your report.",
-   "Note the condition or conduct that made it an offence."
+   "Note the condition or conduct that made it an offense."
   ],
   "quick_notes": ""
  },
@@ -3022,7 +3022,7 @@
   "elements": [
    "Establish: unlawful interference with animal control.",
    "Identify the vehicle, location and time in your report.",
-   "Note the condition or conduct that made it an offence."
+   "Note the condition or conduct that made it an offense."
   ],
   "quick_notes": "City-only."
  },
@@ -3043,7 +3043,7 @@
   "elements": [
    "Establish: breaking into the city dog pound.",
    "Identify the vehicle, location and time in your report.",
-   "Note the condition or conduct that made it an offence."
+   "Note the condition or conduct that made it an offense."
   ],
   "quick_notes": "City-only."
  },
@@ -3065,7 +3065,7 @@
   "elements": [
    "Establish: cruelty to animals.",
    "Identify the vehicle, location and time in your report.",
-   "Note the condition or conduct that made it an offence."
+   "Note the condition or conduct that made it an offense."
   ],
   "quick_notes": ""
  },
@@ -3086,9 +3086,9 @@
   "elements": [
    "Establish: dog at large.",
    "Identify the vehicle, location and time in your report.",
-   "Note the condition or conduct that made it an offence."
+   "Note the condition or conduct that made it an offense."
   ],
-  "quick_notes": "Repeat offences escalate."
+  "quick_notes": "Repeat offenses escalate."
  },
  {
   "ksa_code": null,
@@ -3107,7 +3107,7 @@
   "elements": [
    "Establish: keeping exotic animals.",
    "Identify the vehicle, location and time in your report.",
-   "Note the condition or conduct that made it an offence."
+   "Note the condition or conduct that made it an offense."
   ],
   "quick_notes": "City-only."
  },
@@ -3131,7 +3131,7 @@
   "elements": [
    "Establish: possession of marijuana.",
    "Identify the vehicle, location and time in your report.",
-   "Note the condition or conduct that made it an offence."
+   "Note the condition or conduct that made it an offense."
   ],
   "quick_notes": "Field test and weight recorded."
  },
@@ -3154,7 +3154,7 @@
   "elements": [
    "Establish: possession of drug paraphernalia.",
    "Identify the vehicle, location and time in your report.",
-   "Note the condition or conduct that made it an offence."
+   "Note the condition or conduct that made it an offense."
   ],
   "quick_notes": ""
  },
@@ -3176,7 +3176,7 @@
   "elements": [
    "Establish: possession of cocaine or methamphetamine.",
    "Identify the vehicle, location and time in your report.",
-   "Note the condition or conduct that made it an offence."
+   "Note the condition or conduct that made it an offense."
   ],
   "quick_notes": ""
  },
@@ -3197,7 +3197,7 @@
   "elements": [
    "Establish: failure to appear.",
    "Identify the vehicle, location and time in your report.",
-   "Note the condition or conduct that made it an offence."
+   "Note the condition or conduct that made it an offense."
   ],
   "quick_notes": ""
  },
@@ -3218,7 +3218,7 @@
   "elements": [
    "Establish: unlawful removal of a theft detection device (walmart).",
    "Identify the vehicle, location and time in your report.",
-   "Note the condition or conduct that made it an offence."
+   "Note the condition or conduct that made it an offense."
   ],
   "quick_notes": ""
  },
@@ -3239,7 +3239,7 @@
   "elements": [
    "Establish: warrant arrest.",
    "Identify the vehicle, location and time in your report.",
-   "Note the condition or conduct that made it an offence."
+   "Note the condition or conduct that made it an offense."
   ],
   "quick_notes": ""
  },
@@ -3260,7 +3260,7 @@
   "elements": [
    "Establish: child in need of care (cinc).",
    "Identify the vehicle, location and time in your report.",
-   "Note the condition or conduct that made it an offence."
+   "Note the condition or conduct that made it an offense."
   ],
   "quick_notes": ""
  },
@@ -3281,7 +3281,7 @@
   "elements": [
    "Establish: protective custody (pc).",
    "Identify the vehicle, location and time in your report.",
-   "Note the condition or conduct that made it an offence."
+   "Note the condition or conduct that made it an offense."
   ],
   "quick_notes": ""
  },
@@ -3302,7 +3302,7 @@
   "elements": [
    "Establish: parole violation.",
    "Identify the vehicle, location and time in your report.",
-   "Note the condition or conduct that made it an offence."
+   "Note the condition or conduct that made it an offense."
   ],
   "quick_notes": ""
  }

@@ -5,11 +5,11 @@ import { search, keyOf, offenses } from '../lib/search'
 import { COURT_COST, FILTERS, SCHOOL_ZONE_ADD, SPEEDING, type Filter, type Offense, type Tab } from '../lib/types'
 import { ago, codesFor, hide, hiddenIds, load as loadNews, markSeen, seenIds, type NewsItem } from '../lib/news'
 
-const FAV_KEY = 'kslaw.favourites'
+const FAV_KEY = 'kslaw.favorites'
 const TYPE_LABEL: Record<string, { text: string; cls: string }> = {
   I: { text: 'Infraction', cls: 'border-amber-500/40 bg-amber-500/10 text-amber-300' },
-  M: { text: 'Misdemeanour', cls: 'border-red-500/40 bg-red-500/10 text-red-300' },
-  'M/F': { text: 'Misdemeanour / Felony', cls: 'border-red-500/50 bg-red-500/15 text-red-200' },
+  M: { text: 'Misdemeanor', cls: 'border-red-500/40 bg-red-500/10 text-red-300' },
+  'M/F': { text: 'Misdemeanor / Felony', cls: 'border-red-500/50 bg-red-500/15 text-red-200' },
   F: { text: 'Felony', cls: 'border-red-500/60 bg-red-500/20 text-red-200' },
 }
 
@@ -204,7 +204,7 @@ export default function Page() {
                 }}
                 className="flex-1 rounded-xl border border-slate-700 bg-slate-800 py-2 text-sm text-slate-100"
               >
-                {favs.length ? 'Clear favourites' : 'Star 8 common offences'}
+                {favs.length ? 'Clear favorites' : 'Star 8 common offenses'}
               </button>
               <button
                 onClick={() => setSettings({ theme: 'dark', size: 'normal', aliases: true, compact: false })}
@@ -215,7 +215,7 @@ export default function Page() {
             </div>
 
             <p className="mt-4 text-[11px] text-slate-500">
-              {offenses.length} entries · works offline · favourites: {favs.length}
+              {offenses.length} offenses · works offline · favorites: {favs.length}
             </p>
       </div>
     )
@@ -228,7 +228,6 @@ export default function Page() {
           KSA Lookup
         </p>
         <div className="flex items-center gap-2">
-          <span className="text-[11px] text-slate-500">{offenses.length} entries</span>
           <button onClick={() => setScreen('settings')} aria-label="Settings" className="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-slate-700 bg-slate-900/70">
             <svg viewBox="0 0 24 24" className="h-4 w-4 fill-none stroke-slate-300 stroke-[1.7]">
               <circle cx="12" cy="12" r="3.1" />
@@ -454,7 +453,7 @@ const Card = memo(function Card({ o, fav, onFav, showAliases, compact }: { o: Of
             </span>
           )}
         </div>
-        <button onClick={onFav} aria-label="Favourite" className="text-lg leading-none">
+        <button onClick={onFav} aria-label="Favorite" className="text-lg leading-none">
           <span className={fav ? 'text-amber-400' : 'text-slate-600'}>{fav ? '★' : '☆'}</span>
         </button>
       </div>
@@ -583,7 +582,7 @@ function CheatSheet() {
         <p className="font-semibold">Ordinances in force</p>
         <p className="mt-1 text-slate-400">Ord. 6667 — traffic. Ord. 6666 — criminal.</p>
         <p className="mt-2 text-slate-400">
-          Mandatory appearance offences (M/A) cannot be fined on the spot; the speeding table and the
+          Mandatory appearance offenses (M/A) cannot be fined on the spot; the speeding table and the
           calculator under the Speeding pill cover the bands.
         </p>
       </div>

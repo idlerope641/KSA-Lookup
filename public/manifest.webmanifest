@@ -1,7 +1,7 @@
 {
   "name": "KSA Lookup",
   "short_name": "KSA Lookup",
-  "description": "Atchison PD offence sheet and Kansas statutes, offline.",
+  "description": "Atchison PD offense sheet and Kansas statutes, offline.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

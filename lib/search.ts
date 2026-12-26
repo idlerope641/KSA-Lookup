@@ -29,8 +29,8 @@ const SYNS: Record<string, string[]> = {
   parked: ['parking'],
   tag: ['plate', 'registration', 'tags'],
   plate: ['tag', 'registration'],
-  license: ['licence', 'dl', 'drivers'],
-  licence: ['license', 'dl'],
+  license: ['license', 'dl', 'drivers'],
+  license: ['license', 'dl'],
   insurance: ['insured', 'coverage', 'uninsured'],
   speeding: ['speed', 'fast', 'over'],
   dui: ['dwi', 'drunk', 'impaired'],
@@ -52,10 +52,10 @@ const SYNS: Record<string, string[]> = {
 const STOP = new Set(['in', 'on', 'at', 'the', 'a', 'an', 'of', 'for', 'to', 'with', 'no'])
 const expand = (t: string) => [t, ...(SYNS[t] ?? [])]
 
-export function search(q: string, filter: string, favourites: string[]): Offense[] {
+export function search(q: string, filter: string, favorites: string[]): Offense[] {
   const pool =
     filter === 'Favorites'
-      ? offenses.filter((o) => favourites.includes(keyOf(o)))
+      ? offenses.filter((o) => favorites.includes(keyOf(o)))
       : filter === 'Traffic' || filter === 'Criminal'
         ? offenses.filter((o) => o.category === filter)
         : filter === 'City Ordinances'

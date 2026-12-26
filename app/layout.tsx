@@ -3,7 +3,7 @@ import './globals.css'
 
 export const metadata: Metadata = {
   title: 'KSA Lookup',
-  description: 'KSA Lookup — Atchison PD offence sheet and Kansas statutes, offline.',
+  description: 'KSA Lookup — Atchison PD offense sheet and Kansas statutes, offline.',
   manifest: './manifest.webmanifest',
   appleWebApp: { capable: true, title: 'KSA Lookup', statusBarStyle: 'black-translucent' },
   icons: { icon: './icons/icon-192.png', apple: './icons/icon-180.png' },
