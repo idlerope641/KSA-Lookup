@@ -17,10 +17,6 @@ export default function Page() {
   const [q, setQ] = useState('')
   const [filter, setFilter] = useState<Filter>('All')
   const [favs, setFavs] = useState<string[]>([])
-  const [aiOpen, setAiOpen] = useState(false)
-  const [aiQ, setAiQ] = useState('')
-  const [aiAnswer, setAiAnswer] = useState('')
-  const [aiBusy, setAiBusy] = useState(false)
   const inputRef = useRef<HTMLInputElement>(null)
 
   useEffect(() => {
@@ -69,45 +65,8 @@ export default function Page() {
     [q, filter, favs],
   )
 
-  async function ask() {
-    if (!aiQ.trim() || aiBusy) return
-    setAiBusy(true)
-    setAiAnswer('')
-    const context = results.slice(0, 5)
-    const lines = context
-      .map((o) => `- ${o.ksa_code ? `K.S.A. ${o.ksa_code}` : ''}${o.city_section ? ` / Ord. ${o.city_ordinance?.replace('Ord. ', '')} §${o.city_section}` : ''} — ${o.title} (${o.fine}, ${o.offense_type})`)
-      .join('\n')
-    try {
-      const res = await fetch('https://api.venice.ai/api/v1/chat/completions', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${process.env.NEXT_PUBLIC_VENICE_API_KEY ?? ''}`,
-        },
-        body: JSON.stringify({
-          model: 'deepseek-v4-1-flash-uncensored',
-          messages: [
-            {
-              role: 'system',
-              content:
-                'You are an Atchison PD field reference. Answer only from the supplied entries and say so when they do not cover it. Be brief and operational.',
-            },
-            { role: 'user', content: `Entries:\n${lines || '(none)'}\n\nQuestion: ${aiQ}` },
-          ],
-          max_tokens: 400,
-        }),
-      })
-      const json = await res.json()
-      setAiAnswer(json?.choices?.[0]?.message?.content ?? 'No answer.')
-    } catch {
-      setAiAnswer('Could not reach Venice. Check signal or your key.')
-    } finally {
-      setAiBusy(false)
-    }
-  }
-
   return (
-    <div className="mx-auto flex min-h-dvh max-w-2xl flex-col px-4 pt-[calc(env(safe-area-inset-top)+14px)] pb-28">
+    <div className="mx-auto flex min-h-dvh max-w-2xl flex-col px-4 pt-[calc(env(safe-area-inset-top)+14px)] pb-[calc(env(safe-area-inset-bottom)+16px)]">
       <header className="mb-3 flex items-center justify-between">
         <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-400">
           KSA Lookup
@@ -188,39 +147,6 @@ export default function Page() {
         <CheatSheet />
       </div>
 
-      <div className="fixed inset-x-0 bottom-0 z-30 mx-auto max-w-2xl px-4 pb-[calc(env(safe-area-inset-bottom)+10px)]">
-        <div className="rounded-2xl border border-slate-700 bg-slate-900/95 backdrop-blur">
-          {aiOpen && (
-            <div className="border-b border-slate-800 p-3">
-              <textarea
-                value={aiQ}
-                onChange={(e) => setAiQ(e.target.value)}
-                rows={2}
-                placeholder="Scenario question…"
-                className="w-full resize-none rounded-lg bg-slate-800 p-2 text-sm outline-none"
-              />
-              <div className="mt-2 flex items-center gap-2">
-                <button
-                  onClick={ask}
-                  disabled={aiBusy}
-                  className="rounded-lg bg-blue-600 px-3 py-2 text-sm font-semibold disabled:opacity-50"
-                >
-                  {aiBusy ? 'Asking…' : 'Ask'}
-                </button>
-                <span className="text-[11px] text-slate-500">Grounded in the matches above</span>
-              </div>
-              {aiAnswer && <p className="mt-2 whitespace-pre-wrap text-sm text-slate-200">{aiAnswer}</p>}
-            </div>
-          )}
-          <button
-            onClick={() => setAiOpen((v) => !v)}
-            className="flex w-full items-center justify-between px-4 py-3 text-sm font-semibold text-slate-300"
-          >
-            Ask AI (Venice) — scenario check
-            <span className="text-blue-400">✦</span>
-          </button>
-        </div>
-      </div>
     </div>
   )
 }
