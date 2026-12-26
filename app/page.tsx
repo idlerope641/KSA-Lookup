@@ -447,9 +447,9 @@ const Card = memo(function Card({ o, fav, onFav, showAliases, compact }: { o: Of
           {o.city_section && (
             <span className="inline-flex items-center gap-1 rounded-full border border-amber-500/50 bg-amber-500/10 px-2 py-0.5 text-[11px] text-amber-200">
               <span className="text-[9px] font-semibold uppercase tracking-wide opacity-70">Ord</span>
-              <span className="font-mono font-semibold">
-                {o.city_ordinance?.replace('Ord. ', '')} §{o.city_section}
-              </span>
+              <span className="font-mono font-semibold">{o.city_ordinance?.replace('Ord. ', '')}</span>
+              <span className="text-[9px] font-semibold uppercase tracking-wide opacity-70">Section</span>
+              <span className="font-mono font-semibold">{o.city_section}</span>
             </span>
           )}
         </div>
