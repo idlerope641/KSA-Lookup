@@ -223,7 +223,7 @@ export default function Page() {
   }
 
   return (
-    <div className="mx-auto flex min-h-dvh max-w-2xl flex-col px-4 pt-[calc(env(safe-area-inset-top)+14px)] pb-[calc(env(safe-area-inset-bottom)+16px)]">
+    <div className={`mx-auto flex min-h-dvh max-w-2xl flex-col px-4 pt-[calc(env(safe-area-inset-top)+14px)] ${basket.length ? "pb-[calc(env(safe-area-inset-bottom)+190px)]" : "pb-[calc(env(safe-area-inset-bottom)+16px)]"}`}>
       <header className="mb-3 flex items-center justify-between gap-2 pr-1">
         <p className="min-w-0 truncate text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-400">
           KSA Lookup
@@ -377,26 +377,35 @@ export default function Page() {
         const appear = basket.length - fined.length
         return (
           <div className="fixed inset-x-0 bottom-0 z-30 mx-auto max-w-2xl px-3 pb-[calc(env(safe-area-inset-bottom)+10px)]">
-            <div className="rounded-2xl border border-slate-700 bg-slate-900/95 p-3 backdrop-blur">
-              <div className="mb-2 flex flex-wrap gap-1.5">
+            <div className="rounded-2xl border border-blue-500/40 bg-slate-900/95 p-3 shadow-[0_10px_30px_rgba(0,0,0,0.6)] backdrop-blur">
+              <div className="mb-2 flex items-center justify-between">
+                <span className="text-[11px] font-bold uppercase tracking-[0.12em] text-blue-300">Citation total</span>
+                <button
+                  onClick={() => setBasket([])}
+                  className="rounded-full border border-slate-600 px-2.5 py-0.5 text-xs text-slate-300"
+                >
+                  Clear
+                </button>
+              </div>
+              <div className="mb-2 flex max-h-24 flex-wrap gap-1.5 overflow-y-auto">
                 {basket.map((b) => (
                   <button
                     key={keyOf(b)}
                     onClick={() => setBasket((l) => l.filter((x) => keyOf(x) !== keyOf(b)))}
                     className="flex items-center gap-1 rounded-full border border-slate-600 px-2 py-0.5 text-[11px] text-slate-300"
                   >
-                    {b.ksa_code ?? b.city_section ?? 'Ord.'} <span className="text-slate-500">{b.fine}</span> ✕
+                    {b.ksa_code ?? b.city_section ?? 'Ord.'}
+                    <span className="text-slate-500">{b.fine}</span>
+                    <span className="text-slate-500">✕</span>
                   </button>
                 ))}
               </div>
-              <div className="flex items-center justify-between text-sm">
-                <button onClick={() => setBasket([])} className="text-slate-400 underline">Clear</button>
-                <p className="text-slate-400">
-                  Fines ${sum.toFixed(2)}
-                  {court ? ` · court $${court.toFixed(2)}` : ' · no court cost'}
-                  {appear ? ` · ${appear} M/A` : ''}
-                </p>
-                <p className="font-mono text-lg font-bold">${(sum + court).toFixed(2)}</p>
+              <div className="flex items-end justify-between border-t border-slate-700 pt-2">
+                <div className="text-xs leading-relaxed text-slate-400">
+                  <p>Fines ${sum.toFixed(2)}</p>
+                  <p>{court ? `Court cost $${court.toFixed(2)}` : 'No court cost'}{appear ? ` · ${appear} M/A` : ''}</p>
+                </div>
+                <p className="font-mono text-2xl font-extrabold text-slate-100">${(sum + court).toFixed(2)}</p>
               </div>
             </div>
           </div>
