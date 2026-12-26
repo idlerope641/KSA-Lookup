@@ -17,6 +17,7 @@ export default function Page() {
   const [tab, setTab] = useState<Tab>('lookup')
   const [settings, setSettings] = useState({ theme: 'dark', size: 'normal', aliases: true, compact: false })
   const [screen, setScreen] = useState<'main' | 'settings'>('main')
+  const [basket, setBasket] = useState<Offense[]>([])
   const [news, setNews] = useState<NewsItem[]>([])
   const [unread, setUnread] = useState(0)
   const [swiped, setSwiped] = useState<{ id: string; dx: number } | null>(null)
@@ -341,6 +342,14 @@ export default function Page() {
                   onFav={() => toggleFav(keyOf(o))}
                   showAliases={settings.aliases}
                   compact={settings.compact}
+                  inBasket={basket.some((b) => keyOf(b) === keyOf(o))}
+                  onAdd={() =>
+                    setBasket((list) =>
+                      list.some((b) => keyOf(b) === keyOf(o))
+                        ? list.filter((b) => keyOf(b) !== keyOf(o))
+                        : [...list, o],
+                    )
+                  }
                 />
               ))}
               {!results.length && (
@@ -359,6 +368,40 @@ export default function Page() {
       <div hidden={tab !== 'sheet'}>
         <CheatSheet />
       </div>
+
+
+      {basket.length > 0 && (() => {
+        const fined = basket.filter((b) => b.fine.startsWith('$'))
+        const sum = fined.reduce((n, b) => n + Number(b.fine.replace(/[$,]/g, '')), 0)
+        const court = fined.some((b) => !b.no_court_cost) ? COURT_COST : 0
+        const appear = basket.length - fined.length
+        return (
+          <div className="fixed inset-x-0 bottom-0 z-30 mx-auto max-w-2xl px-3 pb-[calc(env(safe-area-inset-bottom)+10px)]">
+            <div className="rounded-2xl border border-slate-700 bg-slate-900/95 p-3 backdrop-blur">
+              <div className="mb-2 flex flex-wrap gap-1.5">
+                {basket.map((b) => (
+                  <button
+                    key={keyOf(b)}
+                    onClick={() => setBasket((l) => l.filter((x) => keyOf(x) !== keyOf(b)))}
+                    className="flex items-center gap-1 rounded-full border border-slate-600 px-2 py-0.5 text-[11px] text-slate-300"
+                  >
+                    {b.ksa_code ?? b.city_section ?? 'Ord.'} <span className="text-slate-500">{b.fine}</span> ✕
+                  </button>
+                ))}
+              </div>
+              <div className="flex items-center justify-between text-sm">
+                <button onClick={() => setBasket([])} className="text-slate-400 underline">Clear</button>
+                <p className="text-slate-400">
+                  Fines ${sum.toFixed(2)}
+                  {court ? ` · court $${court.toFixed(2)}` : ' · no court cost'}
+                  {appear ? ` · ${appear} M/A` : ''}
+                </p>
+                <p className="font-mono text-lg font-bold">${(sum + court).toFixed(2)}</p>
+              </div>
+            </div>
+          </div>
+        )
+      })()}
 
       <div hidden={tab !== 'news'}>
         {!news.length ? (
@@ -432,7 +475,7 @@ export default function Page() {
   )
 }
 
-const Card = memo(function Card({ o, fav, onFav, showAliases, compact }: { o: Offense; fav: boolean; onFav: () => void; showAliases: boolean; compact: boolean }) {
+const Card = memo(function Card({ o, fav, onFav, showAliases, compact, inBasket, onAdd }: { o: Offense; fav: boolean; onFav: () => void; showAliases: boolean; compact: boolean; inBasket: boolean; onAdd: () => void }) {
   const type = TYPE_LABEL[o.offense_type]
   return (
     <li className="rounded-2xl border border-slate-800 bg-slate-900/70 p-3">
@@ -465,7 +508,11 @@ const Card = memo(function Card({ o, fav, onFav, showAliases, compact }: { o: Of
         <span className="rounded-full border border-slate-600 bg-slate-800 px-2 py-0.5 font-mono text-white">
           Fine {o.fine}
         </span>
-        <span className="text-slate-500">+ court {o.court_cost}</span>
+        {o.no_court_cost ? (
+          <span className="text-slate-500">no court cost</span>
+        ) : (
+          <span className="text-slate-500">+ court {o.court_cost}</span>
+        )}
       </div>
 
       {!compact && (

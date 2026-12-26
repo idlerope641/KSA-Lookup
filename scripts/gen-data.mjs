@@ -49,14 +49,14 @@ const T = [
   ['195', '8-291', 'Driving in violation of license restrictions', 'M/A', 'M', 'License / Registration', ['restricted license', 'violated restriction', 'wrong glasses restriction'], 'Read the restriction on the license itself.'],
   ['198', '8-142', 'Vehicle tag expired, altered, cancelled or revoked', '$55.00', 'M', 'License / Registration', ['illegal tag', 'expired tag', 'fictitious plate', 'switched tag', 'altered tag', 'wrong plate'], 'Compare the plate to the registration and to the VIN.'],
   ['199', '8-260', 'Unlawful use of a license (fictitious or other)', '$75.00', 'M', 'License / Registration', ['fake id', 'fictitious license', 'borrowed license'], 'Seize a fictitious license where policy allows.'],
-  ['85', '8-1571', 'Parking, standing or stopping in a prohibited area', '$20.00', 'I', 'Parking Offenses', ['illegal parking', 'parked in no parking', 'blocked hydrant'], 'Note the sign or marking and the time.'],
-  ['86', null, 'Improper parking, too far from the curb', '$20.00', 'I', 'Parking Offenses', ['parked off the curb', 'far from curb', 'crooked parking'], 'City-only offense.'],
+  ['85', '8-1571', 'Parking, standing or stopping in a prohibited area', '$20.00', 'I', 'Parking Offenses', ['illegal parking', 'parked in no parking', 'blocked hydrant'], 'Note the sign or marking and the time.', 1],
+  ['86', null, 'Improper parking, too far from the curb', '$20.00', 'I', 'Parking Offenses', ['parked off the curb', 'far from curb', 'crooked parking'], 'City-only offense.', 1],
   ['87', '8-1,129', 'Illegal parking in a handicapped space', '$100.00', 'M', 'Parking Offenses', ['handicap parking', 'disabled spot', 'no placard'], 'Placard must be displayed and belong to an occupant.'],
-  ['92', null, 'Parking in an alley', '$20.00', 'I', 'Parking Offenses', ['blocked alley', 'parked in alley'], 'City-only offense.'],
-  ['90', null, 'Improper parking, blocking traffic', '$20.00', 'I', 'Parking Offenses', ['blocked the road', 'parked in traffic'], 'City-only offense.'],
-  ['93', '8-1102', 'Improper parking, abandoned vehicle', '$50.00', 'I', 'Parking Offenses', ['abandoned car', 'junk car', 'dead vehicle'], 'Tag and time it before towing.'],
-  ['94', null, 'Improper parking in a school zone', '$50.00', 'I', 'Parking Offenses', ['parked at school', 'school zone parking'], 'City-only offense.'],
-  ['99', null, 'Improper parking in a loading zone', '$50.00', 'I', 'Parking Offenses', ['loading zone', 'delivery zone parking'], 'City-only offense.'],
+  ['92', null, 'Parking in an alley', '$20.00', 'I', 'Parking Offenses', ['blocked alley', 'parked in alley'], 'City-only offense.', 1],
+  ['90', null, 'Improper parking, blocking traffic', '$20.00', 'I', 'Parking Offenses', ['blocked the road', 'parked in traffic'], 'City-only offense.', 1],
+  ['93', '8-1102', 'Improper parking, abandoned vehicle', '$50.00', 'I', 'Parking Offenses', ['abandoned car', 'junk car', 'dead vehicle'], 'Tag and time it before towing.', 1],
+  ['94', null, 'Improper parking in a school zone', '$50.00', 'I', 'Parking Offenses', ['parked at school', 'school zone parking'], 'City-only offense.', 1],
+  ['99', null, 'Improper parking in a loading zone', '$50.00', 'I', 'Parking Offenses', ['loading zone', 'delivery zone parking'], 'City-only offense.', 1],
   ['144', '8-1703', 'Driving without lights when required', '$55.00', 'I', 'Improper Equip. Vehicle', ['no lights', 'drove dark', 'lights off at night'], 'Required from sunset to sunrise and in weather.'],
   ['146', '8-1705', 'Defective headlamps', '$55.00', 'I', 'Improper Equip. Vehicle', ['headlight out', 'burned out headlight', 'one headlight'], 'Note which lamp and whether it is a burned bulb or wiring.'],
   ['147', '8-1706', 'Defective tail lamps', '$55.00', 'I', 'Improper Equip. Vehicle', ['tail light out', 'no tail light', 'broken tail light'], 'Includes the plate lamp.'],
@@ -177,7 +177,8 @@ const pick = (r, category) => ({
   category,
   sub_category: r[5],
   fine: r[3],
-  court_cost: COURT,
+  court_cost: r[8] ? '' : COURT,
+  no_court_cost: !!r[8],
   offense_type: r[4],
   elements: [
     `Establish: ${r[2].toLowerCase()}.`,
@@ -219,6 +220,7 @@ const ELEMENTS = {
   ],
 }
 
+// Parking rows are marked with an 8th column: the sheet charges them no court cost.
 const rows = [...T.map((r) => pick(r, 'Traffic')), ...C.map((r) => pick(r, 'Criminal'))].map((o) => ({
   ...o,
   elements: ELEMENTS[o.ksa_code ?? ''] ?? o.elements,

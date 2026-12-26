@@ -8,6 +8,8 @@ export type Offense = {
   sub_category: string
   fine: string
   court_cost: string
+  /** Parking rows carry no court cost on the sheet. */
+  no_court_cost?: boolean
   offense_type: 'I' | 'M' | 'M/F' | 'F'
   elements: string[]
   quick_notes: string
