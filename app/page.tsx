@@ -342,13 +342,14 @@ export default function Page() {
                   onFav={() => toggleFav(keyOf(o))}
                   showAliases={settings.aliases}
                   compact={settings.compact}
-                  inBasket={basket.some((b) => keyOf(b) === keyOf(o))}
-                  onAdd={() =>
-                    setBasket((list) =>
-                      list.some((b) => keyOf(b) === keyOf(o))
-                        ? list.filter((b) => keyOf(b) !== keyOf(o))
-                        : [...list, o],
-                    )
+                  inBasket={basket.some((b) => keyOf(b) === keyOf(o) && b.fine === o.fine)}
+                  onAdd={(fine) =>
+                    setBasket((list) => {
+                      const k = `${keyOf(o)}|${fine}`
+                      return list.some((b) => `${keyOf(b)}|${b.fine}` === k)
+                        ? list.filter((b) => `${keyOf(b)}|${b.fine}` !== k)
+                        : [...list, { ...o, fine: fine ?? o.fine }]
+                    })
                   }
                 />
               ))}
@@ -390,8 +391,8 @@ export default function Page() {
               <div className="mb-2 flex max-h-24 flex-wrap gap-1.5 overflow-y-auto">
                 {basket.map((b) => (
                   <button
-                    key={keyOf(b)}
-                    onClick={() => setBasket((l) => l.filter((x) => keyOf(x) !== keyOf(b)))}
+                    key={`${keyOf(b)}|${b.fine}`}
+                    onClick={() => setBasket((l) => l.filter((x) => `${keyOf(x)}|${x.fine}` !== `${keyOf(b)}|${b.fine}`))}
                     className="flex items-center gap-1 rounded-full border border-slate-600 px-2 py-0.5 text-[11px] text-slate-300"
                   >
                     {b.ksa_code ?? b.city_section ?? 'Ord.'}
@@ -484,7 +485,11 @@ export default function Page() {
   )
 }
 
-const Card = memo(function Card({ o, fav, onFav, showAliases, compact, inBasket, onAdd }: { o: Offense; fav: boolean; onFav: () => void; showAliases: boolean; compact: boolean; inBasket: boolean; onAdd: () => void }) {
+const Card = memo(function Card({ o, fav, onFav, showAliases, compact, inBasket, onAdd }: { o: Offense; fav: boolean; onFav: () => void; showAliases: boolean; compact: boolean; inBasket: boolean; onAdd: (fine?: string) => void }) {
+  // Some offences carry two fines on the sheet; the card has to say which.
+  const isTiered = /^\$?1st:/.test(o.fine)
+  const [tier, setTier] = useState<1 | 2>(1)
+  const tierFine = isTiered ? (tier === 1 ? '$400.00' : '$800.00') : o.fine
   const type = TYPE_LABEL[o.offense_type]
   return (
     <li className="rounded-2xl border border-slate-800 bg-slate-900/70 p-3">
@@ -506,7 +511,7 @@ const Card = memo(function Card({ o, fav, onFav, showAliases, compact, inBasket,
           )}
         </div>
         <button
-          onClick={onAdd}
+          onClick={() => onAdd(tierFine)}
           aria-label="Add to total"
           className={`grid h-7 w-7 place-items-center rounded-full border text-sm leading-none ${inBasket ? 'border-blue-500 bg-blue-600 text-white' : 'border-slate-600 text-slate-300'}`}
         >
@@ -522,7 +527,7 @@ const Card = memo(function Card({ o, fav, onFav, showAliases, compact, inBasket,
       <div className="mt-1.5 flex flex-wrap items-center gap-1.5 text-[11px]">
         <span className={`rounded-full border px-2 py-0.5 font-semibold ${type.cls}`}>{type.text}</span>
         <span className="rounded-full border border-slate-600 bg-slate-800 px-2 py-0.5 font-mono text-white">
-          Fine {o.fine}
+          Fine {tierFine}
         </span>
         {o.no_court_cost ? (
           <span className="text-slate-500">no court cost</span>
@@ -530,6 +535,20 @@ const Card = memo(function Card({ o, fav, onFav, showAliases, compact, inBasket,
           <span className="text-slate-500">+ court {o.court_cost}</span>
         )}
       </div>
+
+      {isTiered && (
+        <div className="mt-2 flex gap-2">
+          {([1, 2] as const).map((t) => (
+            <button
+              key={t}
+              onClick={() => setTier(t)}
+              className={`rounded-lg border px-2.5 py-1 text-xs font-semibold ${tier === t ? 'border-blue-500 bg-blue-600 text-white' : 'border-slate-600 text-slate-300'}`}
+            >
+              {t === 1 ? 'First offense' : 'Second offense'}
+            </button>
+          ))}
+        </div>
+      )}
 
       {!compact && (
         <>

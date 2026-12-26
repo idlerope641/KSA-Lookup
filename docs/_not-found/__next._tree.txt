@@ -1,4 +1,4 @@
-:HL["/KSA-Lookup/_next/static/chunks/3ocd005iq26p7.css","style"]
+:HL["/KSA-Lookup/_next/static/chunks/0-78dfowtocg-.css","style"]
 2:[["children",{"s":"__PAGE__","h":160}]]
 1:[["children",{"s":"/_not-found","h":96,"c":"$Q2"}]]
-0:{"b":"jb2KqdrmE6RHvP_yuNTj6","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
+0:{"b":"ivT8xwV_1uk3FuJsCgWgX","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
