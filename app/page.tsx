@@ -166,7 +166,22 @@ export default function Page() {
               onChange={(e) => setQ(e.target.value)}
               placeholder="Statute, ordinance, street term…"
               className="h-12 grow bg-transparent text-[15px] outline-none placeholder:text-slate-500"
+              enterKeyHint="search"
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === 'Go') e.currentTarget.blur()
+              }}
             />
+            {q && (
+              <button
+                onClick={() => inputRef.current?.blur()}
+                aria-label="Hide keyboard"
+                className="grid h-8 w-8 place-items-center rounded-full bg-blue-600 text-white"
+              >
+                <svg viewBox="0 0 24 24" className="h-4 w-4 fill-none stroke-current stroke-2">
+                  <path d="M5 12h13M13 6l6 6-6 6" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+              </button>
+            )}
             {q && (
               <button onClick={() => setQ('')} aria-label="Clear" className="text-slate-400">
                 <svg viewBox="0 0 24 24" className="h-5 w-5 fill-none stroke-current stroke-2">
