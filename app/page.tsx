@@ -342,13 +342,18 @@ export default function Page() {
                   onFav={() => toggleFav(keyOf(o))}
                   showAliases={settings.aliases}
                   compact={settings.compact}
-                  inBasket={basket.some((b) => keyOf(b) === keyOf(o) && b.fine === o.fine)}
+                  inBasket={basket.some((b) => keyOf(b) === keyOf(o))}
                   onAdd={(fine) =>
                     setBasket((list) => {
-                      const k = `${keyOf(o)}|${fine}`
-                      return list.some((b) => `${keyOf(b)}|${b.fine}` === k)
-                        ? list.filter((b) => `${keyOf(b)}|${b.fine}` !== k)
-                        : [...list, { ...o, fine: fine ?? o.fine }]
+                      const next = fine ?? o.fine
+                      const existing = list.find((b) => keyOf(b) === keyOf(o))
+                      // Same offence, different tier: swap the amount in place.
+                      if (existing) {
+                        return existing.fine === next
+                          ? list.filter((b) => b !== existing)
+                          : list.map((b) => (b === existing ? { ...b, fine: next } : b))
+                      }
+                      return [...list, { ...o, fine: next }]
                     })
                   }
                 />
