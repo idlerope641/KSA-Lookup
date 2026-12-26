@@ -343,6 +343,11 @@ export default function Page() {
                   showAliases={settings.aliases}
                   compact={settings.compact}
                   inBasket={basket.some((b) => keyOf(b) === keyOf(o))}
+                  onTier={(fine) =>
+                    setBasket((list) =>
+                      list.map((b) => (keyOf(b) === keyOf(o) ? { ...b, fine } : b)),
+                    )
+                  }
                   onAdd={(fine) =>
                     setBasket((list) => {
                       const next = fine ?? o.fine
@@ -401,6 +406,7 @@ export default function Page() {
                     className="flex items-center gap-1 rounded-full border border-slate-600 px-2 py-0.5 text-[11px] text-slate-300"
                   >
                     {b.ksa_code ?? b.city_section ?? 'Ord.'}
+                    {b.fine === '$400.00' || b.fine === '$800.00' ? (b.fine === '$400.00' ? ' 1st' : ' 2nd') : ''}
                     <span className="text-slate-500">{b.fine}</span>
                     <span className="text-slate-500">✕</span>
                   </button>
@@ -495,7 +501,7 @@ export default function Page() {
   )
 }
 
-const Card = memo(function Card({ o, fav, onFav, showAliases, compact, inBasket, onAdd }: { o: Offense; fav: boolean; onFav: () => void; showAliases: boolean; compact: boolean; inBasket: boolean; onAdd: (fine?: string) => void }) {
+const Card = memo(function Card({ o, fav, onFav, showAliases, compact, inBasket, onAdd, onTier }: { o: Offense; fav: boolean; onFav: () => void; showAliases: boolean; compact: boolean; inBasket: boolean; onAdd: (fine?: string) => void; onTier: (fine: string) => void }) {
   // Some offences carry two fines on the sheet; the card has to say which.
   const isTiered = /^\$?1st:/.test(o.fine)
   const [tier, setTier] = useState<1 | 2>(1)
@@ -557,7 +563,10 @@ const Card = memo(function Card({ o, fav, onFav, showAliases, compact, inBasket,
           {([1, 2] as const).map((t) => (
             <button
               key={t}
-              onClick={() => setTier(t)}
+              onClick={() => {
+                setTier(t)
+                onTier(t === 1 ? '$400.00' : '$800.00')
+              }}
               className={`rounded-lg border px-2.5 py-1 text-xs font-semibold ${tier === t ? 'border-blue-500 bg-blue-600 text-white' : 'border-slate-600 text-slate-300'}`}
             >
               {t === 1 ? 'First offense' : 'Second offense'}
