@@ -221,8 +221,10 @@ function Card({ o, fav, onFav }: { o: Offense; fav: boolean; onFav: () => void }
 
       <div className="mt-1.5 flex flex-wrap items-center gap-1.5 text-[11px]">
         <span className={`rounded-full border px-2 py-0.5 font-semibold ${type.cls}`}>{type.text}</span>
-        <span className="text-slate-400">Fine {o.fine}</span>
-        <span className="text-slate-500">· court {o.court_cost}</span>
+        <span className="rounded-full border border-slate-600 bg-slate-800 px-2 py-0.5 font-mono text-white">
+          Fine {o.fine}
+        </span>
+        <span className="text-slate-500">+ court {o.court_cost}</span>
       </div>
 
       <p className="mt-2 text-[11px] font-semibold uppercase tracking-wide text-slate-500">Required elements</p>
