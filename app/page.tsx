@@ -411,13 +411,17 @@ const Card = memo(function Card({ o, fav, onFav, showAliases, compact }: { o: Of
       <div className="mb-2 flex items-start gap-2">
         <div className="flex grow flex-wrap gap-1.5">
           {o.ksa_code && (
-            <span className="rounded-full border border-blue-500/50 bg-blue-600/20 px-2 py-0.5 font-mono text-[11px] text-blue-200">
-              K.S.A. {o.ksa_code}
+            <span className="inline-flex items-center gap-1 rounded-full border border-blue-500/50 bg-blue-600/20 px-2 py-0.5 text-[11px] text-blue-200">
+              <span className="text-[9px] font-semibold uppercase tracking-wide opacity-70">Statute</span>
+              <span className="font-mono font-semibold">{o.ksa_code}</span>
             </span>
           )}
           {o.city_section && (
-            <span className="rounded-full border border-amber-500/50 bg-amber-500/10 px-2 py-0.5 font-mono text-[11px] text-amber-200">
-              {o.city_ordinance} §{o.city_section}
+            <span className="inline-flex items-center gap-1 rounded-full border border-amber-500/50 bg-amber-500/10 px-2 py-0.5 text-[11px] text-amber-200">
+              <span className="text-[9px] font-semibold uppercase tracking-wide opacity-70">Ord</span>
+              <span className="font-mono font-semibold">
+                {o.city_ordinance?.replace('Ord. ', '')} §{o.city_section}
+              </span>
             </span>
           )}
         </div>
