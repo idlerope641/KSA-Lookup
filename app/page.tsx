@@ -248,6 +248,20 @@ function Card({ o, fav, onFav }: { o: Offense; fav: boolean; onFav: () => void }
 
 function Speeding() {
   const [zone, setZone] = useState(false)
+  const [over, setOver] = useState('')
+
+  const mph = Number(over)
+  const band =
+    !mph || mph < 6
+      ? null
+      : SPEEDING.find((s, i) => {
+          const lo = [6, 11, 16, 21, 26, 31, 36, 41][i]
+          const hi = [10, 15, 20, 25, 30, 35, 40, 999][i]
+          return mph >= lo && mph <= hi
+        }) ?? null
+  const base = band && band.fine !== 'M/A' ? Number(band.fine.replace(/[$,]/g, '')) : null
+  const total = base === null ? null : base + (zone ? SCHOOL_ZONE_ADD : 0) + COURT_COST
+
   return (
     <div className="space-y-3">
       <div className="rounded-2xl border border-slate-800 bg-slate-900/70 p-3">
@@ -258,6 +272,31 @@ function Speeding() {
           School zone (+${SCHOOL_ZONE_ADD}.00)
           <input type="checkbox" checked={zone} onChange={(e) => setZone(e.target.checked)} className="h-5 w-5" />
         </label>
+      </div>
+
+      <div className="rounded-2xl border border-slate-800 bg-slate-900/70 p-3">
+        <label className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">
+          How many mph over
+        </label>
+        <input
+          value={over}
+          onChange={(e) => setOver(e.target.value.replace(/\D/g, '').slice(0, 3))}
+          inputMode="numeric"
+          placeholder="e.g. 17"
+          className="mt-1 w-full rounded-xl bg-slate-800 px-3 py-2 font-mono text-lg outline-none"
+        />
+        <p className="mt-2 text-sm">
+          {band ? (
+            <>
+              <span className="text-slate-400">{band.band}: </span>
+              <span className="font-mono">{band.fine}</span>
+              <span className="text-slate-400"> → total </span>
+              <span className="font-mono text-white">{total === null ? 'M/A' : `$${total.toFixed(2)}`}</span>
+            </>
+          ) : (
+            <span className="text-slate-500">Enter a number over the limit.</span>
+          )}
+        </p>
       </div>
 
       <table className="w-full overflow-hidden rounded-2xl border border-slate-800 text-sm">
