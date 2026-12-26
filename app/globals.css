@@ -80,3 +80,6 @@ html[data-theme='light'] .bg-slate-900\/95 { background: #ffffff; }
 
 /* Card interiors */
 html[data-theme='light'] .bg-slate-800\/70 { background: #f1f4f8; }
+
+/* Plain slate-900 surfaces (the filter pills) were left black in light mode. */
+html[data-theme='light'] .bg-slate-900 { background: #ffffff; }
