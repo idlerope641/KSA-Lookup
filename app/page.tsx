@@ -194,6 +194,7 @@ export default function Page() {
           {filter === 'Speeding' ? (
             <Speeding />
           ) : (
+            <>
             {q.trim() && newsMatches.length > 0 && (
               <div className="mb-3 space-y-2">
                 <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">Law updates</p>
@@ -224,6 +225,7 @@ export default function Page() {
                 </li>
               )}
             </ul>
+            </>
           )}
         </>
       </div>

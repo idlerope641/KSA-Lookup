@@ -1,0 +1,22 @@
+{
+  "updated": "2026-12-25T00:00:00Z",
+  "source": "Kansas Legislature — new and amended law affecting enforcement",
+  "items": [
+    {
+      "id": "seed-1",
+      "date": "2026-01-13",
+      "title": "Session opens: bills affecting Chapter 8 traffic law",
+      "summary": "New session bills are filed from the second week of January. Watch 8-15xx traffic control and 8-1567 DUI amendments.",
+      "ksa": ["8-1567", "8-1507"],
+      "severity": "info"
+    },
+    {
+      "id": "seed-2",
+      "date": "2026-01-13",
+      "title": "Chapter 21 criminal code changes",
+      "summary": "21-5904 interference and 21-5706 possession are the two most-amended sections in recent sessions.",
+      "ksa": ["21-5904", "21-5706"],
+      "severity": "watch"
+    }
+  ]
+}
