@@ -82,7 +82,7 @@ export default function Page() {
     <div className="mx-auto flex min-h-dvh max-w-2xl flex-col px-4 pt-[calc(env(safe-area-inset-top)+14px)] pb-28">
       <header className="mb-3 flex items-center justify-between">
         <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-400">
-          Kansas Law &amp; City Cheat Sheet
+          KSA Lookup
         </p>
         <span className="text-[11px] text-slate-500">{offenses.length} entries</span>
       </header>

@@ -2,10 +2,10 @@ import type { Metadata, Viewport } from 'next'
 import './globals.css'
 
 export const metadata: Metadata = {
-  title: 'Kansas Law & City Cheat Sheet',
-  description: 'Atchison PD offence sheet and Kansas traffic and criminal statutes, searchable offline.',
+  title: 'KSA Lookup',
+  description: 'KSA Lookup — Atchison PD offence sheet and Kansas statutes, offline.',
   manifest: './manifest.webmanifest',
-  appleWebApp: { capable: true, title: 'KS Law', statusBarStyle: 'black-translucent' },
+  appleWebApp: { capable: true, title: 'KSA Lookup', statusBarStyle: 'black-translucent' },
   icons: { icon: './icons/icon.svg', apple: './icons/icon-180.png' },
 }
 

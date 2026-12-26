@@ -1,4 +1,4 @@
-:HL["/ks-law/_next/static/chunks/0cha_rc2py1xv.css","style"]
+:HL["/KSA-Lookup/_next/static/chunks/0cha_rc2py1xv.css","style"]
 2:[["children",{"s":"__PAGE__","h":160}]]
 1:[["children",{"s":"/_not-found","h":96,"c":"$Q2"}]]
-0:{"b":"7MMX64pAG9EI4sG7t8K0g","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
+0:{"b":"N6jUOXtQ999Hxwa91CvFe","t":{"t":{"s":"","h":80,"c":"$Q1"}}}

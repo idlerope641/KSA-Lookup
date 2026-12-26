@@ -7,8 +7,8 @@ const nextConfig: NextConfig = {
   trailingSlash: true,
   images: { unoptimized: true },
   // Served from a sub-path on Pages, so assets must carry it.
-  basePath: '/ks-law',
-  assetPrefix: '/ks-law',
+  basePath: '/KSA-Lookup',
+  assetPrefix: '/KSA-Lookup',
 }
 
 export default nextConfig
