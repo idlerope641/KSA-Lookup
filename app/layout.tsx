@@ -28,7 +28,7 @@ const themeBoot = `(function(){try{
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className="dark">
+    <html lang="en" className="dark" style={{ backgroundColor: '#0b0f16' }}>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeBoot }} />
       </head>

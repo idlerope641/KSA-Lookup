@@ -63,7 +63,7 @@ export function search(q: string, filter: string, favourites: string[]): Offense
           : offenses
 
   const term = q.trim()
-  if (!term) return pool.slice(0, 60)
+  if (!term) return pool.slice(0, 20)
 
   const rel = (o: Offense) => `${o.ksa_code ?? ''} ${o.city_ordinance ?? ''} ${o.city_section ?? ''} ${o.title} ${o.aliases.join(' ')}`.toLowerCase()
   const tokens = term
