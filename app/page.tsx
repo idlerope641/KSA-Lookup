@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { memo, useEffect, useMemo, useRef, useState } from 'react'
 import { search, keyOf, offenses } from '../lib/search'
 import { COURT_COST, FILTERS, SCHOOL_ZONE_ADD, SPEEDING, type Filter, type Offense, type Tab } from '../lib/types'
 
@@ -127,7 +127,7 @@ export default function Page() {
         ))}
       </div>
 
-      {tab === 'lookup' ? (
+      <div hidden={tab !== 'lookup'}>
         <>
           <div className="mb-3 flex items-center gap-2 rounded-2xl border border-slate-700 bg-slate-900/80 px-3">
             <svg viewBox="0 0 24 24" className="h-5 w-5 shrink-0 fill-none stroke-slate-400 stroke-2">
@@ -182,9 +182,11 @@ export default function Page() {
             </ul>
           )}
         </>
-      ) : (
+      </div>
+
+      <div hidden={tab !== 'sheet'}>
         <CheatSheet />
-      )}
+      </div>
 
       <div className="fixed inset-x-0 bottom-0 z-30 mx-auto max-w-2xl px-4 pb-[calc(env(safe-area-inset-bottom)+10px)]">
         <div className="rounded-2xl border border-slate-700 bg-slate-900/95 backdrop-blur">
@@ -223,7 +225,7 @@ export default function Page() {
   )
 }
 
-function Card({ o, fav, onFav }: { o: Offense; fav: boolean; onFav: () => void }) {
+const Card = memo(function Card({ o, fav, onFav }: { o: Offense; fav: boolean; onFav: () => void }) {
   const type = TYPE_LABEL[o.offense_type]
   return (
     <li className="rounded-2xl border border-slate-800 bg-slate-900/70 p-3">
@@ -274,7 +276,7 @@ function Card({ o, fav, onFav }: { o: Offense; fav: boolean; onFav: () => void }
       )}
     </li>
   )
-}
+})
 
 function Speeding() {
   const [zone, setZone] = useState(false)
