@@ -4,9 +4,9 @@ import './globals.css'
 export const metadata: Metadata = {
   title: 'Kansas Law & City Cheat Sheet',
   description: 'Atchison PD offence sheet and Kansas traffic and criminal statutes, searchable offline.',
-  manifest: '/manifest.webmanifest',
+  manifest: './manifest.webmanifest',
   appleWebApp: { capable: true, title: 'KS Law', statusBarStyle: 'black-translucent' },
-  icons: { icon: '/icons/icon.svg', apple: '/icons/icon-180.png' },
+  icons: { icon: './icons/icon.svg', apple: './icons/icon-180.png' },
 }
 
 export const viewport: Viewport = {

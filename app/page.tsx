@@ -27,7 +27,7 @@ export default function Page() {
     try {
       setFavs(JSON.parse(localStorage.getItem(FAV_KEY) ?? '[]'))
     } catch {}
-    if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {})
+    if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {})
   }, [])
 
   const toggleFav = (k: string) => {
