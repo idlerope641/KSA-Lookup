@@ -179,17 +179,15 @@ export default function Page() {
                 if (navigator.share) {
                   try {
                     await navigator.share(data)
-                    return
                   } catch {
-                    // Whatever the cancellation looks like on this iOS, the
-                    // share sheet is gone: just leave the link on the clipboard
-                    // and stay quiet.
+                    /* swipe away: nothing at all */
                   }
+                  return
                 }
                 try {
                   await navigator.clipboard.writeText(url)
                 } catch {
-                  alert(url)
+                  /* silent fallback */
                 }
               }}
               className="mt-3 w-full rounded-xl border border-blue-500 bg-blue-600 py-3 text-sm font-semibold text-white"
