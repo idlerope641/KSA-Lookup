@@ -1,0 +1,33 @@
+export type Offense = {
+  ksa_code: string | null
+  city_ordinance: string | null
+  city_section: string | null
+  title: string
+  aliases: string[]
+  category: 'Traffic' | 'Criminal' | 'City Ordinance' | 'Drug / Common KSA'
+  sub_category: string
+  fine: string
+  court_cost: string
+  offense_type: 'I' | 'M' | 'M/F' | 'F'
+  elements: string[]
+  quick_notes: string
+}
+
+export type Tab = 'lookup' | 'sheet'
+
+export const FILTERS = ['All', 'Traffic', 'Criminal', 'City Ordinances', 'Favorites', 'Speeding'] as const
+export type Filter = (typeof FILTERS)[number]
+
+export const SPEEDING: { band: string; fine: string }[] = [
+  { band: '6–10 mph', fine: '$40.00' },
+  { band: '11–15 mph', fine: '$55.00' },
+  { band: '16–20 mph', fine: '$75.00' },
+  { band: '21–25 mph', fine: '$100.00' },
+  { band: '26–30 mph', fine: '$125.00' },
+  { band: '31–35 mph', fine: '$350.00' },
+  { band: '36–40 mph', fine: '$400.00' },
+  { band: '41 and over', fine: 'M/A' },
+]
+
+export const SCHOOL_ZONE_ADD = 10
+export const COURT_COST = 80.5
