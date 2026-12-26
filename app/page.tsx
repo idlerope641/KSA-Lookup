@@ -172,7 +172,29 @@ export default function Page() {
               </button>
             ))}
 
-            <div className="mt-3 flex gap-2">
+            <button
+              onClick={async () => {
+                const url = `${location.origin}/KSA-Lookup/`
+                const data = { title: 'KSA Lookup', text: 'Kansas law and Atchison PD sheet, offline', url }
+                if (navigator.share) {
+                  try {
+                    await navigator.share(data)
+                    return
+                  } catch {}
+                }
+                try {
+                  await navigator.clipboard.writeText(url)
+                  alert('Link copied')
+                } catch {
+                  alert(url)
+                }
+              }}
+              className="mt-3 w-full rounded-xl border border-blue-500 bg-blue-600 py-3 text-sm font-semibold text-white"
+            >
+              Share this app
+            </button>
+
+            <div className="mt-2 flex gap-2">
               <button
                 onClick={() => {
                   const next = favs.length ? [] : Array.from(new Set(offenses.slice(0, 8).map(keyOf)))
