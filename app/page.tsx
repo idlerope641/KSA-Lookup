@@ -401,6 +401,11 @@ export default function Page() {
                   </button>
                 ))}
               </div>
+              {basket.some((b) => b.must_appear) && (
+                <p className="mb-2 rounded-lg border border-red-500/50 bg-red-500/10 px-2 py-1 text-[11px] font-bold uppercase tracking-wide text-red-300">
+                  Must appear — leave the fine off the citation
+                </p>
+              )}
               <div className="flex items-end justify-between border-t border-slate-700 pt-2">
                 <div className="text-xs leading-relaxed text-slate-400">
                   <p>Fines ${sum.toFixed(2)}</p>
@@ -535,6 +540,12 @@ const Card = memo(function Card({ o, fav, onFav, showAliases, compact, inBasket,
           <span className="text-slate-500">+ court {o.court_cost}</span>
         )}
       </div>
+
+      {o.must_appear && (
+        <p className="mt-2 rounded-lg border border-red-500/50 bg-red-500/10 px-2 py-1 text-[11px] font-bold uppercase tracking-wide text-red-300">
+          Must appear — do not write a fine on the citation
+        </p>
+      )}
 
       {isTiered && (
         <div className="mt-2 flex gap-2">

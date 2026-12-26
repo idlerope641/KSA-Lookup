@@ -185,7 +185,8 @@
    "No liability insurance in force for that vehicle",
    "Owner or driver failed to show proof when asked"
   ],
-  "quick_notes": "Confirm with the carrier, not just the paper card. Prior conviction doubles it."
+  "quick_notes": "Confirm with the carrier, not just the paper card. Prior conviction doubles it.",
+  "must_appear": true
  },
  {
   "ksa_code": "8-1567",

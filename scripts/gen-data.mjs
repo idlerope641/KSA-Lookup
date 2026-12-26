@@ -221,9 +221,13 @@ const ELEMENTS = {
 }
 
 // Parking rows are marked with an 8th column: the sheet charges them no court cost.
+// Sections that cannot be disposed of by fine.
+const MUST_APPEAR = new Set(['40-3104'])
+
 const rows = [...T.map((r) => pick(r, 'Traffic')), ...C.map((r) => pick(r, 'Criminal'))].map((o) => ({
   ...o,
   elements: ELEMENTS[o.ksa_code ?? ''] ?? o.elements,
+  must_appear: MUST_APPEAR.has(o.ksa_code ?? '') || undefined,
 }))
 mkdirSync('data', { recursive: true })
 writeFileSync('data/offenses.json', JSON.stringify(rows, null, 1))

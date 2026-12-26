@@ -10,6 +10,8 @@ export type Offense = {
   court_cost: string
   /** Parking rows carry no court cost on the sheet. */
   no_court_cost?: boolean
+  /** Mandatory appearance: no fine is written on the citation. */
+  must_appear?: boolean
   offense_type: 'I' | 'M' | 'M/F' | 'F'
   elements: string[]
   quick_notes: string
