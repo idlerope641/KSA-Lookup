@@ -3,6 +3,7 @@
 import { memo, useEffect, useMemo, useRef, useState } from 'react'
 import { search, keyOf, offenses } from '../lib/search'
 import { COURT_COST, FILTERS, SCHOOL_ZONE_ADD, SPEEDING, type Filter, type Offense, type Tab } from '../lib/types'
+import { codesFor, load as loadNews, markSeen, seenIds, type NewsItem } from '../lib/news'
 
 const FAV_KEY = 'kslaw.favourites'
 const TYPE_LABEL: Record<string, { text: string; cls: string }> = {
@@ -16,6 +17,8 @@ export default function Page() {
   const [tab, setTab] = useState<Tab>('lookup')
   const [settings, setSettings] = useState({ theme: 'dark', size: 'normal', aliases: true, compact: false })
   const [sheet, setSheet] = useState(false)
+  const [news, setNews] = useState<NewsItem[]>([])
+  const [unread, setUnread] = useState(0)
   const [q, setQ] = useState('')
   const [filter, setFilter] = useState<Filter>('All')
   const [favs, setFavs] = useState<string[]>([])
@@ -61,6 +64,30 @@ export default function Page() {
   }, [])
 
   useEffect(() => {
+    const pull = async () => {
+      const items = await loadNews()
+      setNews(items)
+      const seen = new Set(seenIds())
+      setUnread(items.filter((i) => !seen.has(i.id)).length)
+    }
+    void pull()
+    const t = window.setInterval(pull, 5 * 60 * 1000)
+    const onLine = () => void pull()
+    window.addEventListener('online', onLine)
+    return () => {
+      window.clearInterval(t)
+      window.removeEventListener('online', onLine)
+    }
+  }, [])
+
+  useEffect(() => {
+    if (tab === 'news' && news.length) {
+      markSeen(news.map((i) => i.id))
+      setUnread(0)
+    }
+  }, [tab, news])
+
+  useEffect(() => {
     const root = document.documentElement
     const dark =
       settings.theme === 'dark' ||
@@ -75,6 +102,15 @@ export default function Page() {
     setFavs(next)
     localStorage.setItem(FAV_KEY, JSON.stringify(next))
   }
+
+  const newsMatches = useMemo(() => {
+    const words = q.trim().toLowerCase().split(/\s+/).filter(Boolean)
+    if (!words.length) return []
+    return news.filter((n) => {
+      const hay = `${n.title} ${n.summary} ${(n.ksa ?? []).join(' ')}`.toLowerCase()
+      return words.every((w) => hay.includes(w))
+    })
+  }, [q, news])
 
   const results = useMemo(
     () => (filter === 'Speeding' ? [] : search(q, filter, favs)),
@@ -99,13 +135,18 @@ export default function Page() {
       </header>
 
       <div className="mb-3 flex rounded-xl bg-slate-800/60 p-1">
-        {(['lookup', 'sheet'] as Tab[]).map((t) => (
+        {(['lookup', 'sheet', 'news'] as Tab[]).map((t) => (
           <button
             key={t}
             onClick={() => setTab(t)}
             className={`flex-1 rounded-lg py-2 text-sm font-semibold ${tab === t ? 'bg-slate-700 text-white' : 'text-slate-400'}`}
           >
-            {t === 'lookup' ? 'Lookup' : 'Cheat sheet'}
+            {t === 'lookup' ? 'Lookup' : t === 'sheet' ? 'Cheat sheet' : (
+              <span className="inline-flex items-center gap-1">
+                News
+                {unread > 0 && <span className="grid h-4 min-w-4 place-items-center rounded-full bg-blue-600 px-1 text-[10px] text-white">{unread}</span>}
+              </span>
+            )}
           </button>
         ))}
       </div>
@@ -153,6 +194,19 @@ export default function Page() {
           {filter === 'Speeding' ? (
             <Speeding />
           ) : (
+            {q.trim() && newsMatches.length > 0 && (
+              <div className="mb-3 space-y-2">
+                <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">Law updates</p>
+                {newsMatches.slice(0, 3).map((n) => (
+                  <article key={n.id} className="rounded-xl border border-blue-500/40 bg-blue-600/10 p-3">
+                    <p className="text-[11px] text-blue-300">{n.date}</p>
+                    <h3 className="text-sm font-semibold">{n.title}</h3>
+                    <p className="mt-1 text-xs text-slate-300">{n.summary}</p>
+                  </article>
+                ))}
+              </div>
+            )}
+
             <ul className="space-y-3">
               {results.map((o) => (
                 <Card
@@ -255,6 +309,41 @@ export default function Page() {
 
       <div hidden={tab !== 'sheet'}>
         <CheatSheet />
+      </div>
+
+      <div hidden={tab !== 'news'}>
+        {!news.length ? (
+          <p className="rounded-xl border border-slate-800 bg-slate-900/60 p-4 text-sm text-slate-400">
+            No law updates cached yet. They arrive when the phone has signal.
+          </p>
+        ) : (
+          <ul className="space-y-3">
+            {news.map((n) => (
+              <li key={n.id} className="rounded-2xl border border-slate-800 bg-slate-900/70 p-3">
+                <p className="text-[11px] text-slate-500">{n.date}</p>
+                <h2 className="text-[15px] font-bold leading-snug">{n.title}</h2>
+                <p className="mt-1 text-sm text-slate-300">{n.summary}</p>
+                <div className="mt-2 flex flex-wrap gap-1.5">
+                  {codesFor(n).map((code) => (
+                    <button
+                      key={code}
+                      onClick={() => {
+                        setTab('lookup')
+                        setQ(code)
+                      }}
+                      className="rounded-full border border-blue-500/50 bg-blue-600/20 px-2 py-0.5 font-mono text-[11px] text-blue-200"
+                    >
+                      {code}
+                    </button>
+                  ))}
+                </div>
+              </li>
+            ))}
+          </ul>
+        )}
+        <p className="mt-4 text-[11px] text-slate-500">
+          Checked against the sheet, not the statute book. Confirm before charging.
+        </p>
       </div>
 
     </div>

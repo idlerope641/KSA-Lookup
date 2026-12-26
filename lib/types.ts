@@ -13,7 +13,7 @@ export type Offense = {
   quick_notes: string
 }
 
-export type Tab = 'lookup' | 'sheet'
+export type Tab = 'lookup' | 'sheet' | 'news'
 
 export const FILTERS = ['All', 'Traffic', 'Criminal', 'City Ordinances', 'Favorites', 'Speeding'] as const
 export type Filter = (typeof FILTERS)[number]
