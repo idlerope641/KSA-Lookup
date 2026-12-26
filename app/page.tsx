@@ -3,7 +3,7 @@
 import { memo, useEffect, useMemo, useRef, useState } from 'react'
 import { search, keyOf, offenses } from '../lib/search'
 import { COURT_COST, FILTERS, SCHOOL_ZONE_ADD, SPEEDING, type Filter, type Offense, type Tab } from '../lib/types'
-import { codesFor, load as loadNews, markSeen, seenIds, type NewsItem } from '../lib/news'
+import { ago, codesFor, hide, hiddenIds, load as loadNews, markSeen, seenIds, type NewsItem } from '../lib/news'
 
 const FAV_KEY = 'kslaw.favourites'
 const TYPE_LABEL: Record<string, { text: string; cls: string }> = {
@@ -19,6 +19,8 @@ export default function Page() {
   const [sheet, setSheet] = useState(false)
   const [news, setNews] = useState<NewsItem[]>([])
   const [unread, setUnread] = useState(0)
+  const [swiped, setSwiped] = useState<{ id: string; dx: number } | null>(null)
+  const drag = useRef<{ id: string; x: number; dx: number } | null>(null)
   const [q, setQ] = useState('')
   const [filter, setFilter] = useState<Filter>('All')
   const [favs, setFavs] = useState<string[]>([])
@@ -65,7 +67,7 @@ export default function Page() {
 
   useEffect(() => {
     const pull = async () => {
-      const items = await loadNews()
+      const items = (await loadNews()).filter((i) => !hiddenIds().includes(i.id))
       setNews(items)
       const seen = new Set(seenIds())
       setUnread(items.filter((i) => !seen.has(i.id)).length)
@@ -321,8 +323,40 @@ export default function Page() {
         ) : (
           <ul className="space-y-3">
             {news.map((n) => (
-              <li key={n.id} className="rounded-2xl border border-slate-800 bg-slate-900/70 p-3">
-                <p className="text-[11px] text-slate-500">{n.date}</p>
+              <li key={n.id} className={`swipe-row${swiped?.id === n.id ? ' open' : ''}`}>
+                <button
+                  className="swipe-del"
+                  onClick={() => {
+                    hide(n.id)
+                    setNews((list) => list.filter((x) => x.id !== n.id))
+                    setSwiped(null)
+                  }}
+                  aria-label="Delete update"
+                >
+                  ✕
+                </button>
+                <article
+                  className="swipe-face rounded-2xl border border-slate-800 bg-slate-900/70 p-3"
+                  style={{ transform: `translateX(${swiped?.id === n.id ? swiped.dx : 0}px)` }}
+                  onPointerDown={(e) => {
+                    drag.current = { id: n.id, x: e.clientX, dx: swiped?.id === n.id ? swiped.dx : 0 }
+                  }}
+                  onPointerMove={(e) => {
+                    const d = drag.current
+                    if (!d || d.id !== n.id) return
+                    const dx = Math.min(0, Math.max(-96, d.dx + e.clientX - d.x))
+                    if (Math.abs(dx) > 4) setSwiped({ id: n.id, dx })
+                  }}
+                  onPointerUp={() => {
+                    const d = drag.current
+                    drag.current = null
+                    if (!d) return
+                    setSwiped((swiped?.id === n.id ? swiped.dx : 0) < -48 ? { id: n.id, dx: -96 } : null)
+                  }}
+                >
+                <p className="text-[11px] text-slate-500">
+                  {ago(n.date)} · {n.date}
+                </p>
                 <h2 className="text-[15px] font-bold leading-snug">{n.title}</h2>
                 <p className="mt-1 text-sm text-slate-300">{n.summary}</p>
                 <div className="mt-2 flex flex-wrap gap-1.5">
@@ -339,6 +373,7 @@ export default function Page() {
                     </button>
                   ))}
                 </div>
+                </article>
               </li>
             ))}
           </ul>

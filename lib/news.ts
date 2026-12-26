@@ -9,6 +9,7 @@ export type NewsItem = {
 
 const KEY = 'ksa.news'
 const SEEN = 'ksa.news.seen'
+const HIDDEN = 'ksa.news.hidden'
 
 export function cached(): NewsItem[] {
   try {
@@ -24,6 +25,32 @@ export function seenIds(): string[] {
   } catch {
     return []
   }
+}
+
+export function hiddenIds(): string[] {
+  try {
+    return JSON.parse(localStorage.getItem(HIDDEN) ?? '[]')
+  } catch {
+    return []
+  }
+}
+
+export function hide(id: string) {
+  localStorage.setItem(HIDDEN, JSON.stringify(Array.from(new Set([...hiddenIds(), id]))))
+  try {
+    localStorage.setItem(KEY, JSON.stringify(cached().filter((i) => i.id !== id)))
+  } catch {}
+}
+
+/** "3 days ago", so an old item cannot pass for new. */
+export function ago(date: string): string {
+  const days = Math.floor((Date.now() - new Date(date + 'T12:00:00').getTime()) / 86400000)
+  if (Number.isNaN(days)) return date
+  if (days <= 0) return 'today'
+  if (days === 1) return 'yesterday'
+  if (days < 30) return `${days} days ago`
+  const months = Math.round(days / 30)
+  return months <= 1 ? 'a month ago' : `${months} months ago`
 }
 
 export function markSeen(ids: string[]) {
