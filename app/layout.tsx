@@ -6,7 +6,7 @@ export const metadata: Metadata = {
   description: 'KSA Lookup — Atchison PD offence sheet and Kansas statutes, offline.',
   manifest: './manifest.webmanifest',
   appleWebApp: { capable: true, title: 'KSA Lookup', statusBarStyle: 'black-translucent' },
-  icons: { icon: './icons/icon.svg', apple: './icons/icon-180.png' },
+  icons: { icon: './icons/icon-192.png', apple: './icons/icon-180.png' },
 }
 
 export const viewport: Viewport = {
