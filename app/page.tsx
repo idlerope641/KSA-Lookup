@@ -496,6 +496,13 @@ const Card = memo(function Card({ o, fav, onFav, showAliases, compact, inBasket,
             </span>
           )}
         </div>
+        <button
+          onClick={onAdd}
+          aria-label="Add to total"
+          className={`grid h-7 w-7 place-items-center rounded-full border text-sm leading-none ${inBasket ? 'border-blue-500 bg-blue-600 text-white' : 'border-slate-600 text-slate-300'}`}
+        >
+          {inBasket ? '✓' : '+'}
+        </button>
         <button onClick={onFav} aria-label="Favorite" className="text-lg leading-none">
           <span className={fav ? 'text-amber-400' : 'text-slate-600'}>{fav ? '★' : '☆'}</span>
         </button>
