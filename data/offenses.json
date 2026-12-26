@@ -722,6 +722,28 @@
  {
   "ksa_code": "8-1533",
   "city_ordinance": "Ord. 6667",
+  "city_section": "65",
+  "title": "Improper pedestrian crossing",
+  "aliases": [
+   "jaywalking",
+   "crossed mid block",
+   "pedestrian violation"
+  ],
+  "category": "Traffic",
+  "sub_category": "Pedestrian Related",
+  "fine": "$55.00",
+  "court_cost": "$80.50",
+  "offense_type": "I",
+  "elements": [
+   "Establish: improper pedestrian crossing.",
+   "Identify the vehicle, location and time in your report.",
+   "Note the condition or conduct that made it an offence."
+  ],
+  "quick_notes": "Pedestrian crossed against the signal or outside the crosswalk."
+ },
+ {
+  "ksa_code": "8-1533",
+  "city_ordinance": "Ord. 6667",
   "city_section": "64",
   "title": "Failure to yield at pedestrian crosswalk",
   "aliases": [
@@ -1522,17 +1544,37 @@
   "quick_notes": "City ordinance."
  },
  {
-  "ksa_code": "21-5904",
-  "city_ordinance": "Ord. 6666",
-  "city_section": null,
-  "title": "Interference with a law enforcement officer",
+  "ksa_code": "21-4310",
+  "city_ordinance": "Ord. 6667",
+  "city_section": "1-1",
+  "title": "Engine brake (Jake braking) prohibited",
   "aliases": [
-   "interference",
-   "obstructing",
-   "obstruction",
-   "false report",
-   "lying to a cop",
-   "resisting"
+   "jake brake",
+   "engine brake",
+   "compression brake"
+  ],
+  "category": "Traffic",
+  "sub_category": "Atchison City Ordinances",
+  "fine": "$40.00",
+  "court_cost": "$80.50",
+  "offense_type": "I",
+  "elements": [
+   "Establish: engine brake (jake braking) prohibited.",
+   "Identify the vehicle, location and time in your report.",
+   "Note the condition or conduct that made it an offence."
+  ],
+  "quick_notes": "Sign posted at the city limits."
+ },
+ {
+  "ksa_code": "21-5413",
+  "city_ordinance": "Ord. 6666",
+  "city_section": "3.1",
+  "title": "Battery",
+  "aliases": [
+   "battery",
+   "hit him",
+   "shoved",
+   "struck"
   ],
   "category": "Criminal",
   "sub_category": "Criminal Offenses",
@@ -1540,21 +1582,21 @@
   "court_cost": "$80.50",
   "offense_type": "M",
   "elements": [
-   "A peace officer was lawfully performing a duty",
-   "Suspect knowingly obstructed, or gave false information",
-   "Note the specific act and the words used"
+   "Establish: battery.",
+   "Identify the vehicle, location and time in your report.",
+   "Note the condition or conduct that made it an offence."
   ],
-  "quick_notes": "Note the act: physical obstruction, false information or refusal to identify."
+  "quick_notes": ""
  },
  {
-  "ksa_code": "21-5915",
+  "ksa_code": "21-5412",
   "city_ordinance": "Ord. 6666",
-  "city_section": null,
-  "title": "Obstructing legal process",
+  "city_section": "3.3",
+  "title": "Assault",
   "aliases": [
-   "obstructing service",
-   "resisting service",
-   "evading service"
+   "assault",
+   "threatened",
+   "swung at"
   ],
   "category": "Criminal",
   "sub_category": "Criminal Offenses",
@@ -1562,109 +1604,188 @@
   "court_cost": "$80.50",
   "offense_type": "M",
   "elements": [
-   "Establish: obstructing legal process.",
+   "Establish: assault.",
    "Identify the vehicle, location and time in your report.",
    "Note the condition or conduct that made it an offence."
   ],
-  "quick_notes": "Civil process context."
+  "quick_notes": ""
  },
  {
-  "ksa_code": "21-5706",
+  "ksa_code": "21-6325",
   "city_ordinance": "Ord. 6666",
-  "city_section": null,
-  "title": "Possession of a controlled substance",
+  "city_section": "3.5",
+  "title": "Unlawful interference with a firefighter",
   "aliases": [
-   "possession",
-   "dope",
-   "weed",
-   "meth",
-   "pills",
-   "thc"
+   "interfered with fire",
+   "blocked fire crew"
   ],
   "category": "Criminal",
-  "sub_category": "Drug Related Charges",
+  "sub_category": "Criminal Offenses",
+  "fine": "$300.00",
+  "court_cost": "$80.50",
+  "offense_type": "M",
+  "elements": [
+   "Establish: unlawful interference with a firefighter.",
+   "Identify the vehicle, location and time in your report.",
+   "Note the condition or conduct that made it an offence."
+  ],
+  "quick_notes": ""
+ },
+ {
+  "ksa_code": "21-5924",
+  "city_ordinance": "Ord. 6666",
+  "city_section": "3.8",
+  "title": "Violation of a protection from abuse order or stalking order",
+  "aliases": [
+   "pfa violation",
+   "protection order",
+   "stalking"
+  ],
+  "category": "Criminal",
+  "sub_category": "Criminal Offenses",
   "fine": "M/A",
   "court_cost": "$80.50",
   "offense_type": "M",
   "elements": [
-   "Establish: possession of a controlled substance.",
+   "Establish: violation of a protection from abuse order or stalking order.",
    "Identify the vehicle, location and time in your report.",
    "Note the condition or conduct that made it an offence."
   ],
-  "quick_notes": "Field test and weight both matter for level."
+  "quick_notes": "Confirm the order is in force and served."
  },
  {
-  "ksa_code": "21-5709",
+  "ksa_code": "21-5513",
   "city_ordinance": "Ord. 6666",
-  "city_section": null,
-  "title": "Possession of drug paraphernalia",
+  "city_section": "4.1",
+  "title": "Lewd and lascivious behaviour",
   "aliases": [
-   "paraphernalia",
-   "pipe",
-   "bowl",
-   "syringe"
+   "lewd",
+   "indecent exposure",
+   "flashing"
   ],
   "category": "Criminal",
-  "sub_category": "Drug Related Charges",
+  "sub_category": "Criminal Offenses",
   "fine": "M/A",
   "court_cost": "$80.50",
   "offense_type": "M",
   "elements": [
-   "Establish: possession of drug paraphernalia.",
+   "Establish: lewd and lascivious behaviour.",
    "Identify the vehicle, location and time in your report.",
    "Note the condition or conduct that made it an offence."
   ],
-  "quick_notes": "Charged with the underlying possession or alone."
+  "quick_notes": ""
  },
  {
-  "ksa_code": "21-5705",
+  "ksa_code": "21-5603",
   "city_ordinance": "Ord. 6666",
-  "city_section": null,
-  "title": "Distribution of a controlled substance",
+  "city_section": "5.1",
+  "title": "Contributing to a child misconduct",
   "aliases": [
-   "dealing",
-   "selling dope",
-   "distribution",
-   "intent to distribute"
+   "contributing",
+   "child misconduct"
   ],
   "category": "Criminal",
-  "sub_category": "Drug Related Charges",
+  "sub_category": "Criminal Offenses",
   "fine": "M/A",
   "court_cost": "$80.50",
-  "offense_type": "M/F",
+  "offense_type": "M",
   "elements": [
-   "Establish: distribution of a controlled substance.",
+   "Establish: contributing to a child misconduct.",
    "Identify the vehicle, location and time in your report.",
    "Note the condition or conduct that made it an offence."
   ],
-  "quick_notes": "Weight bands and packaging indicate intent."
+  "quick_notes": ""
  },
  {
-  "ksa_code": "21-5708",
+  "ksa_code": "21-5607",
   "city_ordinance": "Ord. 6666",
-  "city_section": null,
-  "title": "Cultivation or manufacture of a controlled substance",
+  "city_section": "5.2",
+  "title": "Furnishing alcohol to a minor",
   "aliases": [
-   "grow operation",
-   "meth lab",
-   "manufacture"
+   "supplying minor",
+   "buying for kids",
+   "minor in possession supply"
   ],
   "category": "Criminal",
-  "sub_category": "Drug Related Charges",
-  "fine": "M/A",
+  "sub_category": "Criminal Offenses",
+  "fine": "$250.00",
   "court_cost": "$80.50",
-  "offense_type": "M/F",
+  "offense_type": "M",
   "elements": [
-   "Establish: cultivation or manufacture of a controlled substance.",
+   "Establish: furnishing alcohol to a minor.",
    "Identify the vehicle, location and time in your report.",
    "Note the condition or conduct that made it an offence."
   ],
-  "quick_notes": "Count plants or equipment."
+  "quick_notes": ""
+ },
+ {
+  "ksa_code": "21-5601",
+  "city_ordinance": "Ord. 6666",
+  "city_section": "5.4",
+  "title": "Child endangerment",
+  "aliases": [
+   "endanger child",
+   "kid in danger"
+  ],
+  "category": "Criminal",
+  "sub_category": "Criminal Offenses",
+  "fine": "M/A",
+  "court_cost": "$80.50",
+  "offense_type": "M",
+  "elements": [
+   "Establish: child endangerment.",
+   "Identify the vehicle, location and time in your report.",
+   "Note the condition or conduct that made it an offence."
+  ],
+  "quick_notes": ""
+ },
+ {
+  "ksa_code": "21-3322",
+  "city_ordinance": "Ord. 6666",
+  "city_section": "5.7",
+  "title": "Sell, give or furnish cigarettes or tobacco to a minor",
+  "aliases": [
+   "tobacco to minor",
+   "vape to kid"
+  ],
+  "category": "Criminal",
+  "sub_category": "Criminal Offenses",
+  "fine": "$250.00",
+  "court_cost": "$80.50",
+  "offense_type": "M",
+  "elements": [
+   "Establish: sell, give or furnish cigarettes or tobacco to a minor.",
+   "Identify the vehicle, location and time in your report.",
+   "Note the condition or conduct that made it an offence."
+  ],
+  "quick_notes": ""
+ },
+ {
+  "ksa_code": "21-5607",
+  "city_ordinance": "Ord. 6666",
+  "city_section": "5.8",
+  "title": "Buy, consume or possess alcohol or CMB by a minor",
+  "aliases": [
+   "mip",
+   "minor in possession",
+   "underage drinking"
+  ],
+  "category": "Criminal",
+  "sub_category": "Criminal Offenses",
+  "fine": "$250.00",
+  "court_cost": "$80.50",
+  "offense_type": "M",
+  "elements": [
+   "Establish: buy, consume or possess alcohol or cmb by a minor.",
+   "Identify the vehicle, location and time in your report.",
+   "Note the condition or conduct that made it an offence."
+  ],
+  "quick_notes": ""
  },
  {
   "ksa_code": "21-5801",
   "city_ordinance": "Ord. 6666",
-  "city_section": null,
+  "city_section": "6.1",
   "title": "Theft",
   "aliases": [
    "stealing",
@@ -1681,39 +1802,123 @@
    "Identify the vehicle, location and time in your report.",
    "Note the condition or conduct that made it an offence."
   ],
-  "quick_notes": "Value bands set the level; note the exact value."
+  "quick_notes": "Value sets the level; record it."
  },
  {
-  "ksa_code": "21-5807",
+  "ksa_code": "21-5802",
   "city_ordinance": "Ord. 6666",
-  "city_section": null,
-  "title": "Burglary",
+  "city_section": "6.3",
+  "title": "Theft of lost or mislaid property",
   "aliases": [
-   "broke in",
-   "break in",
-   "entered building"
+   "found property",
+   "kept lost item"
   ],
   "category": "Criminal",
   "sub_category": "Criminal Offenses",
   "fine": "M/A",
   "court_cost": "$80.50",
-  "offense_type": "M/F",
+  "offense_type": "M",
   "elements": [
-   "Establish: burglary.",
+   "Establish: theft of lost or mislaid property.",
    "Identify the vehicle, location and time in your report.",
    "Note the condition or conduct that made it an offence."
   ],
-  "quick_notes": "Note the structure and the intent."
+  "quick_notes": ""
+ },
+ {
+  "ksa_code": "21-5801",
+  "city_ordinance": "Ord. 6666",
+  "city_section": "6.4",
+  "title": "Theft of service (water, gas, cable)",
+  "aliases": [
+   "stole service",
+   "bypassed meter"
+  ],
+  "category": "Criminal",
+  "sub_category": "Criminal Offenses",
+  "fine": "M/A",
+  "court_cost": "$80.50",
+  "offense_type": "M",
+  "elements": [
+   "Establish: theft of service (water, gas, cable).",
+   "Identify the vehicle, location and time in your report.",
+   "Note the condition or conduct that made it an offence."
+  ],
+  "quick_notes": ""
+ },
+ {
+  "ksa_code": "21-5801",
+  "city_ordinance": "Ord. 6666",
+  "city_section": "6.4.1",
+  "title": "Theft of gasoline (drive offs)",
+  "aliases": [
+   "drive off",
+   "gas and go",
+   "fuel theft"
+  ],
+  "category": "Criminal",
+  "sub_category": "Criminal Offenses",
+  "fine": "M/A",
+  "court_cost": "$80.50",
+  "offense_type": "M",
+  "elements": [
+   "Establish: theft of gasoline (drive offs).",
+   "Identify the vehicle, location and time in your report.",
+   "Note the condition or conduct that made it an offence."
+  ],
+  "quick_notes": ""
+ },
+ {
+  "ksa_code": "21-5803",
+  "city_ordinance": "Ord. 6666",
+  "city_section": "6.5",
+  "title": "Criminal deprivation of property",
+  "aliases": [
+   "kept the car",
+   "withheld property"
+  ],
+  "category": "Criminal",
+  "sub_category": "Criminal Offenses",
+  "fine": "M/A",
+  "court_cost": "$80.50",
+  "offense_type": "M",
+  "elements": [
+   "Establish: criminal deprivation of property.",
+   "Identify the vehicle, location and time in your report.",
+   "Note the condition or conduct that made it an offence."
+  ],
+  "quick_notes": ""
+ },
+ {
+  "ksa_code": "21-5813",
+  "city_ordinance": "Ord. 6666",
+  "city_section": "6.6",
+  "title": "Criminal damage to property",
+  "aliases": [
+   "vandalism",
+   "broke window",
+   "damaged"
+  ],
+  "category": "Criminal",
+  "sub_category": "Criminal Offenses",
+  "fine": "M/A",
+  "court_cost": "$80.50",
+  "offense_type": "M",
+  "elements": [
+   "Establish: criminal damage to property.",
+   "Identify the vehicle, location and time in your report.",
+   "Note the condition or conduct that made it an offence."
+  ],
+  "quick_notes": "Photograph the damage."
  },
  {
   "ksa_code": "21-5808",
   "city_ordinance": "Ord. 6666",
-  "city_section": null,
+  "city_section": "6.7",
   "title": "Criminal trespass",
   "aliases": [
    "trespass",
-   "on private property",
-   "no trespass"
+   "on private property"
   ],
   "category": "Criminal",
   "sub_category": "Criminal Offenses",
@@ -1728,58 +1933,76 @@
   "quick_notes": "Notice to leave must be shown."
  },
  {
-  "ksa_code": "21-5413",
+  "ksa_code": "21-5809",
   "city_ordinance": "Ord. 6666",
-  "city_section": null,
-  "title": "Battery",
+  "city_section": "6.7.1",
+  "title": "Trespass on railroad property",
   "aliases": [
-   "battery",
-   "hit him",
-   "shoved"
+   "on the tracks",
+   "railroad trespass"
   ],
   "category": "Criminal",
   "sub_category": "Criminal Offenses",
-  "fine": "M/A",
+  "fine": "$250.00",
   "court_cost": "$80.50",
   "offense_type": "M",
   "elements": [
-   "Establish: battery.",
+   "Establish: trespass on railroad property.",
    "Identify the vehicle, location and time in your report.",
    "Note the condition or conduct that made it an offence."
   ],
-  "quick_notes": "Note whether injury is visible and photographed."
+  "quick_notes": ""
  },
  {
-  "ksa_code": "21-5414",
+  "ksa_code": "21-5815",
   "city_ordinance": "Ord. 6666",
-  "city_section": null,
-  "title": "Domestic battery",
+  "city_section": "6.8",
+  "title": "Littering",
   "aliases": [
-   "dv",
-   "domestic",
-   "family fight"
+   "litter",
+   "threw trash"
   ],
   "category": "Criminal",
   "sub_category": "Criminal Offenses",
-  "fine": "M/A",
+  "fine": "$100.00",
   "court_cost": "$80.50",
   "offense_type": "M",
   "elements": [
-   "Establish: domestic battery.",
+   "Establish: littering.",
    "Identify the vehicle, location and time in your report.",
    "Note the condition or conduct that made it an offence."
   ],
-  "quick_notes": "Note relationship and prior DV history."
+  "quick_notes": ""
  },
  {
-  "ksa_code": "21-5804",
+  "ksa_code": "21-5816",
   "city_ordinance": "Ord. 6666",
-  "city_section": null,
-  "title": "Criminal damage to property",
+  "city_section": "6.9",
+  "title": "Tampering with landmarks",
   "aliases": [
-   "vandalism",
-   "broke window",
-   "damaged property"
+   "moved survey marker",
+   "property marker"
+  ],
+  "category": "Criminal",
+  "sub_category": "Criminal Offenses",
+  "fine": "$250.00",
+  "court_cost": "$80.50",
+  "offense_type": "M",
+  "elements": [
+   "Establish: tampering with landmarks.",
+   "Identify the vehicle, location and time in your report.",
+   "Note the condition or conduct that made it an offence."
+  ],
+  "quick_notes": ""
+ },
+ {
+  "ksa_code": "21-5817",
+  "city_ordinance": "Ord. 6666",
+  "city_section": "6.10",
+  "title": "Tampering with traffic signs",
+  "aliases": [
+   "stole sign",
+   "pulled down sign"
   ],
   "category": "Criminal",
   "sub_category": "Criminal Offenses",
@@ -1787,10 +2010,1300 @@
   "court_cost": "$80.50",
   "offense_type": "M",
   "elements": [
-   "Establish: criminal damage to property.",
+   "Establish: tampering with traffic signs.",
    "Identify the vehicle, location and time in your report.",
    "Note the condition or conduct that made it an offence."
   ],
-  "quick_notes": "Photograph the damage and get a repair estimate."
+  "quick_notes": ""
+ },
+ {
+  "ksa_code": "21-6306",
+  "city_ordinance": "Ord. 6666",
+  "city_section": "6.12",
+  "title": "Altering or defacing a serial number on a weapon",
+  "aliases": [
+   "ground serial",
+   "defaced gun"
+  ],
+  "category": "Criminal",
+  "sub_category": "Criminal Offenses",
+  "fine": "$200.00",
+  "court_cost": "$80.50",
+  "offense_type": "M",
+  "elements": [
+   "Establish: altering or defacing a serial number on a weapon.",
+   "Identify the vehicle, location and time in your report.",
+   "Note the condition or conduct that made it an offence."
+  ],
+  "quick_notes": ""
+ },
+ {
+  "ksa_code": null,
+  "city_ordinance": "Ord. 6666",
+  "city_section": "6.14",
+  "title": "Unlawful deposit into a sewer system",
+  "aliases": [
+   "dumped in sewer",
+   "grease in sewer"
+  ],
+  "category": "Criminal",
+  "sub_category": "Criminal Offenses",
+  "fine": "$200.00",
+  "court_cost": "$80.50",
+  "offense_type": "M",
+  "elements": [
+   "Establish: unlawful deposit into a sewer system.",
+   "Identify the vehicle, location and time in your report.",
+   "Note the condition or conduct that made it an offence."
+  ],
+  "quick_notes": "City-only."
+ },
+ {
+  "ksa_code": null,
+  "city_ordinance": "Ord. 6666",
+  "city_section": "6.15",
+  "title": "Damaging a sewer system",
+  "aliases": [
+   "broke sewer",
+   "sewer damage"
+  ],
+  "category": "Criminal",
+  "sub_category": "Criminal Offenses",
+  "fine": "$350.00",
+  "court_cost": "$80.50",
+  "offense_type": "M",
+  "elements": [
+   "Establish: damaging a sewer system.",
+   "Identify the vehicle, location and time in your report.",
+   "Note the condition or conduct that made it an offence."
+  ],
+  "quick_notes": "City-only."
+ },
+ {
+  "ksa_code": "21-5821",
+  "city_ordinance": "Ord. 6666",
+  "city_section": "6.16",
+  "title": "Giving a worthless cheque",
+  "aliases": [
+   "bad check",
+   "bounced cheque"
+  ],
+  "category": "Criminal",
+  "sub_category": "Criminal Offenses",
+  "fine": "M/A",
+  "court_cost": "$80.50",
+  "offense_type": "M",
+  "elements": [
+   "Establish: giving a worthless cheque.",
+   "Identify the vehicle, location and time in your report.",
+   "Note the condition or conduct that made it an offence."
+  ],
+  "quick_notes": ""
+ },
+ {
+  "ksa_code": "21-5828",
+  "city_ordinance": "Ord. 6666",
+  "city_section": "6.17",
+  "title": "Criminal use of a bank card",
+  "aliases": [
+   "used stolen card",
+   "bank card fraud"
+  ],
+  "category": "Criminal",
+  "sub_category": "Criminal Offenses",
+  "fine": "M/A",
+  "court_cost": "$80.50",
+  "offense_type": "M",
+  "elements": [
+   "Establish: criminal use of a bank card.",
+   "Identify the vehicle, location and time in your report.",
+   "Note the condition or conduct that made it an offence."
+  ],
+  "quick_notes": ""
+ },
+ {
+  "ksa_code": "21-5904",
+  "city_ordinance": "Ord. 6666",
+  "city_section": "7.2",
+  "title": "Interference with a law enforcement officer",
+  "aliases": [
+   "interference",
+   "obstructing",
+   "resisting"
+  ],
+  "category": "Criminal",
+  "sub_category": "Criminal Offenses",
+  "fine": "M/A",
+  "court_cost": "$80.50",
+  "offense_type": "M",
+  "elements": [
+   "A peace officer was lawfully performing a duty",
+   "Suspect knowingly obstructed, or gave false information",
+   "Note the specific act and the words used"
+  ],
+  "quick_notes": "Note the act and words."
+ },
+ {
+  "ksa_code": "21-5911",
+  "city_ordinance": "Ord. 6666",
+  "city_section": "7.3",
+  "title": "Escape from custody",
+  "aliases": [
+   "escaped",
+   "ran from custody"
+  ],
+  "category": "Criminal",
+  "sub_category": "Criminal Offenses",
+  "fine": "M/A",
+  "court_cost": "$80.50",
+  "offense_type": "M",
+  "elements": [
+   "Establish: escape from custody.",
+   "Identify the vehicle, location and time in your report.",
+   "Note the condition or conduct that made it an offence."
+  ],
+  "quick_notes": ""
+ },
+ {
+  "ksa_code": "21-5904",
+  "city_ordinance": "Ord. 6666",
+  "city_section": "7.5",
+  "title": "Falsely reporting an offence",
+  "aliases": [
+   "false report",
+   "lied about a crime"
+  ],
+  "category": "Criminal",
+  "sub_category": "Criminal Offenses",
+  "fine": "$500.00",
+  "court_cost": "$80.50",
+  "offense_type": "M",
+  "elements": [
+   "A peace officer was lawfully performing a duty",
+   "Suspect knowingly obstructed, or gave false information",
+   "Note the specific act and the words used"
+  ],
+  "quick_notes": ""
+ },
+ {
+  "ksa_code": "21-5917",
+  "city_ordinance": "Ord. 6666",
+  "city_section": "7.11",
+  "title": "False impersonation",
+  "aliases": [
+   "impersonating",
+   "fake cop",
+   "gave false name"
+  ],
+  "category": "Criminal",
+  "sub_category": "Criminal Offenses",
+  "fine": "$500.00",
+  "court_cost": "$80.50",
+  "offense_type": "M",
+  "elements": [
+   "Establish: false impersonation.",
+   "Identify the vehicle, location and time in your report.",
+   "Note the condition or conduct that made it an offence."
+  ],
+  "quick_notes": ""
+ },
+ {
+  "ksa_code": "21-5904",
+  "city_ordinance": "Ord. 6666",
+  "city_section": "7.13",
+  "title": "Interference with a police dog",
+  "aliases": [
+   "kicked the dog",
+   "interfered with k9"
+  ],
+  "category": "Criminal",
+  "sub_category": "Criminal Offenses",
+  "fine": "$500.00",
+  "court_cost": "$80.50",
+  "offense_type": "M",
+  "elements": [
+   "A peace officer was lawfully performing a duty",
+   "Suspect knowingly obstructed, or gave false information",
+   "Note the specific act and the words used"
+  ],
+  "quick_notes": ""
+ },
+ {
+  "ksa_code": "21-6203",
+  "city_ordinance": "Ord. 6666",
+  "city_section": "9.1",
+  "title": "Disorderly conduct",
+  "aliases": [
+   "disorderly",
+   "causing a scene",
+   "fighting"
+  ],
+  "category": "Criminal",
+  "sub_category": "Criminal Offenses",
+  "fine": "$150.00",
+  "court_cost": "$80.50",
+  "offense_type": "M",
+  "elements": [
+   "Establish: disorderly conduct.",
+   "Identify the vehicle, location and time in your report.",
+   "Note the condition or conduct that made it an offence."
+  ],
+  "quick_notes": ""
+ },
+ {
+  "ksa_code": "21-6202",
+  "city_ordinance": "Ord. 6666",
+  "city_section": "9.2",
+  "title": "Unlawful assembly",
+  "aliases": [
+   "unlawful gathering",
+   "crowd"
+  ],
+  "category": "Criminal",
+  "sub_category": "Criminal Offenses",
+  "fine": "$100.00",
+  "court_cost": "$80.50",
+  "offense_type": "M",
+  "elements": [
+   "Establish: unlawful assembly.",
+   "Identify the vehicle, location and time in your report.",
+   "Note the condition or conduct that made it an offence."
+  ],
+  "quick_notes": ""
+ },
+ {
+  "ksa_code": "21-6201",
+  "city_ordinance": "Ord. 6666",
+  "city_section": "9.4",
+  "title": "Riot",
+  "aliases": [
+   "riot",
+   "riotous"
+  ],
+  "category": "Criminal",
+  "sub_category": "Criminal Offenses",
+  "fine": "$500.00",
+  "court_cost": "$80.50",
+  "offense_type": "M",
+  "elements": [
+   "Establish: riot.",
+   "Identify the vehicle, location and time in your report.",
+   "Note the condition or conduct that made it an offence."
+  ],
+  "quick_notes": ""
+ },
+ {
+  "ksa_code": "21-6204",
+  "city_ordinance": "Ord. 6666",
+  "city_section": "9.5",
+  "title": "Having or maintaining a public nuisance",
+  "aliases": [
+   "nuisance property",
+   "public nuisance"
+  ],
+  "category": "Criminal",
+  "sub_category": "Criminal Offenses",
+  "fine": "M/A",
+  "court_cost": "$80.50",
+  "offense_type": "M",
+  "elements": [
+   "Establish: having or maintaining a public nuisance.",
+   "Identify the vehicle, location and time in your report.",
+   "Note the condition or conduct that made it an offence."
+  ],
+  "quick_notes": ""
+ },
+ {
+  "ksa_code": "21-6204",
+  "city_ordinance": "Ord. 6666",
+  "city_section": "9.6",
+  "title": "Permitting a public nuisance",
+  "aliases": [
+   "allowed nuisance"
+  ],
+  "category": "Criminal",
+  "sub_category": "Criminal Offenses",
+  "fine": "M/A",
+  "court_cost": "$80.50",
+  "offense_type": "M",
+  "elements": [
+   "Establish: permitting a public nuisance.",
+   "Identify the vehicle, location and time in your report.",
+   "Note the condition or conduct that made it an offence."
+  ],
+  "quick_notes": ""
+ },
+ {
+  "ksa_code": null,
+  "city_ordinance": "Ord. 6666",
+  "city_section": "9.7",
+  "title": "Giving a false alarm",
+  "aliases": [
+   "false alarm",
+   "pulled alarm"
+  ],
+  "category": "Criminal",
+  "sub_category": "Criminal Offenses",
+  "fine": "$500.00",
+  "court_cost": "$80.50",
+  "offense_type": "M",
+  "elements": [
+   "Establish: giving a false alarm.",
+   "Identify the vehicle, location and time in your report.",
+   "Note the condition or conduct that made it an offence."
+  ],
+  "quick_notes": "City-only."
+ },
+ {
+  "ksa_code": null,
+  "city_ordinance": "Ord. 6666",
+  "city_section": "9.8",
+  "title": "Criminal desecration",
+  "aliases": [
+   "desecration",
+   "vandalised memorial"
+  ],
+  "category": "Criminal",
+  "sub_category": "Criminal Offenses",
+  "fine": "M/C",
+  "court_cost": "$80.50",
+  "offense_type": "M",
+  "elements": [
+   "Establish: criminal desecration.",
+   "Identify the vehicle, location and time in your report.",
+   "Note the condition or conduct that made it an offence."
+  ],
+  "quick_notes": "City-only."
+ },
+ {
+  "ksa_code": "21-6202",
+  "city_ordinance": "Ord. 6666",
+  "city_section": "9.10/9.12",
+  "title": "Harassment by telephone, text or fax",
+  "aliases": [
+   "phone harassment",
+   "harassing texts",
+   "repeated calls"
+  ],
+  "category": "Criminal",
+  "sub_category": "Criminal Offenses",
+  "fine": "M/C",
+  "court_cost": "$80.50",
+  "offense_type": "M",
+  "elements": [
+   "Establish: harassment by telephone, text or fax.",
+   "Identify the vehicle, location and time in your report.",
+   "Note the condition or conduct that made it an offence."
+  ],
+  "quick_notes": ""
+ },
+ {
+  "ksa_code": null,
+  "city_ordinance": "Ord. 6666",
+  "city_section": "9.13",
+  "title": "Unlawful posting of political pictures or commercials",
+  "aliases": [
+   "political signs",
+   "posted flyers"
+  ],
+  "category": "Criminal",
+  "sub_category": "Criminal Offenses",
+  "fine": "$55.00",
+  "court_cost": "$80.50",
+  "offense_type": "M",
+  "elements": [
+   "Establish: unlawful posting of political pictures or commercials.",
+   "Identify the vehicle, location and time in your report.",
+   "Note the condition or conduct that made it an offence."
+  ],
+  "quick_notes": "City-only."
+ },
+ {
+  "ksa_code": "21-6301",
+  "city_ordinance": "Ord. 6666",
+  "city_section": "10.1",
+  "title": "Criminal use of a weapon",
+  "aliases": [
+   "brandished",
+   "used a weapon"
+  ],
+  "category": "Criminal",
+  "sub_category": "Criminal Offenses",
+  "fine": "M/C",
+  "court_cost": "$80.50",
+  "offense_type": "M",
+  "elements": [
+   "Establish: criminal use of a weapon.",
+   "Identify the vehicle, location and time in your report.",
+   "Note the condition or conduct that made it an offence."
+  ],
+  "quick_notes": ""
+ },
+ {
+  "ksa_code": null,
+  "city_ordinance": "Ord. 6666",
+  "city_section": "10.2",
+  "title": "Drawing a weapon upon another",
+  "aliases": [
+   "drew a gun",
+   "pulled a knife"
+  ],
+  "category": "Criminal",
+  "sub_category": "Criminal Offenses",
+  "fine": "M/C",
+  "court_cost": "$80.50",
+  "offense_type": "M",
+  "elements": [
+   "Establish: drawing a weapon upon another.",
+   "Identify the vehicle, location and time in your report.",
+   "Note the condition or conduct that made it an offence."
+  ],
+  "quick_notes": "City-only."
+ },
+ {
+  "ksa_code": "21-6301",
+  "city_ordinance": "Ord. 6666",
+  "city_section": "10.3",
+  "title": "Criminal disposal of a firearm",
+  "aliases": [
+   "discharged firearm in city"
+  ],
+  "category": "Criminal",
+  "sub_category": "Criminal Offenses",
+  "fine": "M/C",
+  "court_cost": "$80.50",
+  "offense_type": "M",
+  "elements": [
+   "Establish: criminal disposal of a firearm.",
+   "Identify the vehicle, location and time in your report.",
+   "Note the condition or conduct that made it an offence."
+  ],
+  "quick_notes": ""
+ },
+ {
+  "ksa_code": "21-6301",
+  "city_ordinance": "Ord. 6666",
+  "city_section": "10.3.1",
+  "title": "Criminal possession of a firearm",
+  "aliases": [
+   "felon with gun",
+   "prohibited possessor"
+  ],
+  "category": "Criminal",
+  "sub_category": "Criminal Offenses",
+  "fine": "M/C",
+  "court_cost": "$80.50",
+  "offense_type": "M",
+  "elements": [
+   "Establish: criminal possession of a firearm.",
+   "Identify the vehicle, location and time in your report.",
+   "Note the condition or conduct that made it an offence."
+  ],
+  "quick_notes": ""
+ },
+ {
+  "ksa_code": "21-6308",
+  "city_ordinance": "Ord. 6666",
+  "city_section": "10.5",
+  "title": "Unlawful discharge of a weapon",
+  "aliases": [
+   "shot in city limits",
+   "fired gun"
+  ],
+  "category": "Criminal",
+  "sub_category": "Criminal Offenses",
+  "fine": "M/C",
+  "court_cost": "$80.50",
+  "offense_type": "M",
+  "elements": [
+   "Establish: unlawful discharge of a weapon.",
+   "Identify the vehicle, location and time in your report.",
+   "Note the condition or conduct that made it an offence."
+  ],
+  "quick_notes": ""
+ },
+ {
+  "ksa_code": null,
+  "city_ordinance": "Ord. 6666",
+  "city_section": "10.6",
+  "title": "Air guns, bow, slingshot, BB gun",
+  "aliases": [
+   "bb gun",
+   "airsoft",
+   "slingshot"
+  ],
+  "category": "Criminal",
+  "sub_category": "Criminal Offenses",
+  "fine": "$200.00",
+  "court_cost": "$80.50",
+  "offense_type": "M",
+  "elements": [
+   "Establish: air guns, bow, slingshot, bb gun.",
+   "Identify the vehicle, location and time in your report.",
+   "Note the condition or conduct that made it an offence."
+  ],
+  "quick_notes": "City-only."
+ },
+ {
+  "ksa_code": "21-4201",
+  "city_ordinance": "Ord. 6666",
+  "city_section": "10.8",
+  "title": "Unlawful aiding and abetting",
+  "aliases": [
+   "aiding",
+   "abetting"
+  ],
+  "category": "Criminal",
+  "sub_category": "Criminal Offenses",
+  "fine": "$200.00",
+  "court_cost": "$80.50",
+  "offense_type": "M",
+  "elements": [
+   "Establish: unlawful aiding and abetting.",
+   "Identify the vehicle, location and time in your report.",
+   "Note the condition or conduct that made it an offence."
+  ],
+  "quick_notes": ""
+ },
+ {
+  "ksa_code": "21-6312",
+  "city_ordinance": "Ord. 6666",
+  "city_section": "10.9",
+  "title": "Carrying a concealed explosive",
+  "aliases": [
+   "concealed explosive",
+   "fireworks"
+  ],
+  "category": "Criminal",
+  "sub_category": "Criminal Offenses",
+  "fine": "M/C",
+  "court_cost": "$80.50",
+  "offense_type": "M",
+  "elements": [
+   "Establish: carrying a concealed explosive.",
+   "Identify the vehicle, location and time in your report.",
+   "Note the condition or conduct that made it an offence."
+  ],
+  "quick_notes": ""
+ },
+ {
+  "ksa_code": "21-6306",
+  "city_ordinance": "Ord. 6666",
+  "city_section": "10.10",
+  "title": "Defacing identification marks on firearms",
+  "aliases": [
+   "ground serial",
+   "defaced gun"
+  ],
+  "category": "Criminal",
+  "sub_category": "Criminal Offenses",
+  "fine": "$200.00",
+  "court_cost": "$80.50",
+  "offense_type": "M",
+  "elements": [
+   "Establish: defacing identification marks on firearms.",
+   "Identify the vehicle, location and time in your report.",
+   "Note the condition or conduct that made it an offence."
+  ],
+  "quick_notes": ""
+ },
+ {
+  "ksa_code": "21-6318",
+  "city_ordinance": "Ord. 6666",
+  "city_section": "10.11",
+  "title": "Creating a hazard",
+  "aliases": [
+   "hazard",
+   "unsafe condition"
+  ],
+  "category": "Criminal",
+  "sub_category": "Criminal Offenses",
+  "fine": "$55.00",
+  "court_cost": "$80.50",
+  "offense_type": "M",
+  "elements": [
+   "Establish: creating a hazard.",
+   "Identify the vehicle, location and time in your report.",
+   "Note the condition or conduct that made it an offence."
+  ],
+  "quick_notes": ""
+ },
+ {
+  "ksa_code": "21-6319",
+  "city_ordinance": "Ord. 6666",
+  "city_section": "10.12",
+  "title": "Unlawful failure to report a wound",
+  "aliases": [
+   "gunshot wound not reported",
+   "wound report"
+  ],
+  "category": "Criminal",
+  "sub_category": "Criminal Offenses",
+  "fine": "$55.00",
+  "court_cost": "$80.50",
+  "offense_type": "M",
+  "elements": [
+   "Establish: unlawful failure to report a wound.",
+   "Identify the vehicle, location and time in your report.",
+   "Note the condition or conduct that made it an offence."
+  ],
+  "quick_notes": ""
+ },
+ {
+  "ksa_code": "21-5424",
+  "city_ordinance": "Ord. 6666",
+  "city_section": "10.14",
+  "title": "Communicable disease prohibited activities",
+  "aliases": [
+   "exposed disease",
+   "quarantine violation"
+  ],
+  "category": "Criminal",
+  "sub_category": "Criminal Offenses",
+  "fine": "M/C",
+  "court_cost": "$80.50",
+  "offense_type": "M",
+  "elements": [
+   "Establish: communicable disease prohibited activities.",
+   "Identify the vehicle, location and time in your report.",
+   "Note the condition or conduct that made it an offence."
+  ],
+  "quick_notes": ""
+ },
+ {
+  "ksa_code": "32-1131",
+  "city_ordinance": "Ord. 6666",
+  "city_section": "10.15",
+  "title": "Boating under the influence",
+  "aliases": [
+   "bui",
+   "drunk boating"
+  ],
+  "category": "Criminal",
+  "sub_category": "Criminal Offenses",
+  "fine": "$255.00",
+  "court_cost": "$80.50",
+  "offense_type": "M",
+  "elements": [
+   "Establish: boating under the influence.",
+   "Identify the vehicle, location and time in your report.",
+   "Note the condition or conduct that made it an offence."
+  ],
+  "quick_notes": ""
+ },
+ {
+  "ksa_code": "21-3742",
+  "city_ordinance": "Ord. 6666",
+  "city_section": "10.16",
+  "title": "Throwing objects from a bridge or overpass",
+  "aliases": [
+   "threw from bridge",
+   "overpass"
+  ],
+  "category": "Criminal",
+  "sub_category": "Criminal Offenses",
+  "fine": "$500.00",
+  "court_cost": "$80.50",
+  "offense_type": "M",
+  "elements": [
+   "Establish: throwing objects from a bridge or overpass.",
+   "Identify the vehicle, location and time in your report.",
+   "Note the condition or conduct that made it an offence."
+  ],
+  "quick_notes": ""
+ },
+ {
+  "ksa_code": "21-3608",
+  "city_ordinance": "Ord. 6666",
+  "city_section": "11.7.1",
+  "title": "Material harmful to minors",
+  "aliases": [
+   "harmful to minors",
+   "obscene material"
+  ],
+  "category": "Criminal",
+  "sub_category": "Criminal Offenses",
+  "fine": "$150.00",
+  "court_cost": "$80.50",
+  "offense_type": "M",
+  "elements": [
+   "Establish: material harmful to minors.",
+   "Identify the vehicle, location and time in your report.",
+   "Note the condition or conduct that made it an offence."
+  ],
+  "quick_notes": ""
+ },
+ {
+  "ksa_code": "21-6404",
+  "city_ordinance": "Ord. 6666",
+  "city_section": "11.8",
+  "title": "Gambling",
+  "aliases": [
+   "gambling",
+   "betting"
+  ],
+  "category": "Criminal",
+  "sub_category": "Criminal Offenses",
+  "fine": "$150.00",
+  "court_cost": "$80.50",
+  "offense_type": "M",
+  "elements": [
+   "Establish: gambling.",
+   "Identify the vehicle, location and time in your report.",
+   "Note the condition or conduct that made it an offence."
+  ],
+  "quick_notes": ""
+ },
+ {
+  "ksa_code": "21-6406",
+  "city_ordinance": "Ord. 6666",
+  "city_section": "11.9",
+  "title": "Permitting premises for commercial gambling",
+  "aliases": [
+   "gambling house",
+   "allowed betting"
+  ],
+  "category": "Criminal",
+  "sub_category": "Criminal Offenses",
+  "fine": "$150.00",
+  "court_cost": "$80.50",
+  "offense_type": "M",
+  "elements": [
+   "Establish: permitting premises for commercial gambling.",
+   "Identify the vehicle, location and time in your report.",
+   "Note the condition or conduct that made it an offence."
+  ],
+  "quick_notes": ""
+ },
+ {
+  "ksa_code": "21-6408",
+  "city_ordinance": "Ord. 6666",
+  "city_section": "11.10",
+  "title": "Possession of a gambling device",
+  "aliases": [
+   "gambling device",
+   "slot machine"
+  ],
+  "category": "Criminal",
+  "sub_category": "Criminal Offenses",
+  "fine": "$150.00",
+  "court_cost": "$80.50",
+  "offense_type": "M",
+  "elements": [
+   "Establish: possession of a gambling device.",
+   "Identify the vehicle, location and time in your report.",
+   "Note the condition or conduct that made it an offence."
+  ],
+  "quick_notes": ""
+ },
+ {
+  "ksa_code": "41-727",
+  "city_ordinance": "Ord. 6666",
+  "city_section": "5/13",
+  "title": "Purchase, possession or consumption by a minor",
+  "aliases": [
+   "minor consuming",
+   "underage drinking"
+  ],
+  "category": "Criminal",
+  "sub_category": "Atchison City Ordinances",
+  "fine": "M/C",
+  "court_cost": "$80.50",
+  "offense_type": "M",
+  "elements": [
+   "Establish: purchase, possession or consumption by a minor.",
+   "Identify the vehicle, location and time in your report.",
+   "Note the condition or conduct that made it an offence."
+  ],
+  "quick_notes": ""
+ },
+ {
+  "ksa_code": "21-3610",
+  "city_ordinance": "Ord. 6666",
+  "city_section": "5/14",
+  "title": "Misrepresentation of age by a minor",
+  "aliases": [
+   "fake id",
+   "lied about age"
+  ],
+  "category": "Criminal",
+  "sub_category": "Atchison City Ordinances",
+  "fine": "$150.00",
+  "court_cost": "$80.50",
+  "offense_type": "M",
+  "elements": [
+   "Establish: misrepresentation of age by a minor.",
+   "Identify the vehicle, location and time in your report.",
+   "Note the condition or conduct that made it an offence."
+  ],
+  "quick_notes": ""
+ },
+ {
+  "ksa_code": "41-719",
+  "city_ordinance": "Ord. 6666",
+  "city_section": "5/17",
+  "title": "Consumption of liquor in a public place",
+  "aliases": [
+   "open container in public",
+   "drinking in public"
+  ],
+  "category": "Criminal",
+  "sub_category": "Atchison City Ordinances",
+  "fine": "$55.00",
+  "court_cost": "$80.50",
+  "offense_type": "M",
+  "elements": [
+   "Establish: consumption of liquor in a public place.",
+   "Identify the vehicle, location and time in your report.",
+   "Note the condition or conduct that made it an offence."
+  ],
+  "quick_notes": ""
+ },
+ {
+  "ksa_code": "41-210",
+  "city_ordinance": "Ord. 6666",
+  "city_section": "5/32",
+  "title": "Selling liquor without a licence",
+  "aliases": [
+   "unlicensed liquor",
+   "sold without license"
+  ],
+  "category": "Criminal",
+  "sub_category": "Atchison City Ordinances",
+  "fine": "$155.00",
+  "court_cost": "$80.50",
+  "offense_type": "M",
+  "elements": [
+   "Establish: selling liquor without a licence.",
+   "Identify the vehicle, location and time in your report.",
+   "Note the condition or conduct that made it an offence."
+  ],
+  "quick_notes": ""
+ },
+ {
+  "ksa_code": "41-265",
+  "city_ordinance": "Ord. 6666",
+  "city_section": "5/50",
+  "title": "Consumption of CMB in a public place",
+  "aliases": [
+   "open beer in public",
+   "cmb in public"
+  ],
+  "category": "Criminal",
+  "sub_category": "Atchison City Ordinances",
+  "fine": "$55.00",
+  "court_cost": "$80.50",
+  "offense_type": "M",
+  "elements": [
+   "Establish: consumption of cmb in a public place.",
+   "Identify the vehicle, location and time in your report.",
+   "Note the condition or conduct that made it an offence."
+  ],
+  "quick_notes": ""
+ },
+ {
+  "ksa_code": "41-102",
+  "city_ordinance": "Ord. 6666",
+  "city_section": "5/51",
+  "title": "[Bar law] selling CMB or liquor after hours",
+  "aliases": [
+   "after hours",
+   "late sale"
+  ],
+  "category": "Criminal",
+  "sub_category": "Atchison City Ordinances",
+  "fine": "$55.00",
+  "court_cost": "$80.50",
+  "offense_type": "M",
+  "elements": [
+   "Establish: [bar law] selling cmb or liquor after hours.",
+   "Identify the vehicle, location and time in your report.",
+   "Note the condition or conduct that made it an offence."
+  ],
+  "quick_notes": ""
+ },
+ {
+  "ksa_code": "41-2605",
+  "city_ordinance": "Ord. 6666",
+  "city_section": "5/57",
+  "title": "Allowing consumption or sale to a minor",
+  "aliases": [
+   "sold to minor",
+   "served a minor"
+  ],
+  "category": "Criminal",
+  "sub_category": "Atchison City Ordinances",
+  "fine": "$105.00",
+  "court_cost": "$80.50",
+  "offense_type": "M",
+  "elements": [
+   "Establish: allowing consumption or sale to a minor.",
+   "Identify the vehicle, location and time in your report.",
+   "Note the condition or conduct that made it an offence."
+  ],
+  "quick_notes": ""
+ },
+ {
+  "ksa_code": "41-102",
+  "city_ordinance": "Ord. 6666",
+  "city_section": "5/59",
+  "title": "Selling liquor when only licensed for CMB",
+  "aliases": [
+   "cmb only",
+   "sold liquor"
+  ],
+  "category": "Criminal",
+  "sub_category": "Atchison City Ordinances",
+  "fine": "$55.00",
+  "court_cost": "$80.50",
+  "offense_type": "M",
+  "elements": [
+   "Establish: selling liquor when only licensed for cmb.",
+   "Identify the vehicle, location and time in your report.",
+   "Note the condition or conduct that made it an offence."
+  ],
+  "quick_notes": ""
+ },
+ {
+  "ksa_code": null,
+  "city_ordinance": "Ord. 6666",
+  "city_section": "5/64",
+  "title": "False ID or purchased entry on a licensed CMB",
+  "aliases": [
+   "false id at bar",
+   "fake id entry"
+  ],
+  "category": "Criminal",
+  "sub_category": "Atchison City Ordinances",
+  "fine": "$150.00",
+  "court_cost": "$80.50",
+  "offense_type": "M",
+  "elements": [
+   "Establish: false id or purchased entry on a licensed cmb.",
+   "Identify the vehicle, location and time in your report.",
+   "Note the condition or conduct that made it an offence."
+  ],
+  "quick_notes": "City-only."
+ },
+ {
+  "ksa_code": "41-2702(d)(2)",
+  "city_ordinance": "Ord. 6666",
+  "city_section": "5/68",
+  "title": "Sale of CMB without a licence",
+  "aliases": [
+   "unlicensed cmb sale"
+  ],
+  "category": "Criminal",
+  "sub_category": "Atchison City Ordinances",
+  "fine": "$250.00",
+  "court_cost": "$80.50",
+  "offense_type": "M",
+  "elements": [
+   "Establish: sale of cmb without a licence.",
+   "Identify the vehicle, location and time in your report.",
+   "Note the condition or conduct that made it an offence."
+  ],
+  "quick_notes": ""
+ },
+ {
+  "ksa_code": null,
+  "city_ordinance": "Ord. 6666",
+  "city_section": "7/4",
+  "title": "Unlawful interference with animal control",
+  "aliases": [
+   "interfered with animal control",
+   "warden"
+  ],
+  "category": "Criminal",
+  "sub_category": "Atchison City Ordinances",
+  "fine": "$500.00",
+  "court_cost": "$80.50",
+  "offense_type": "M",
+  "elements": [
+   "Establish: unlawful interference with animal control.",
+   "Identify the vehicle, location and time in your report.",
+   "Note the condition or conduct that made it an offence."
+  ],
+  "quick_notes": "City-only."
+ },
+ {
+  "ksa_code": null,
+  "city_ordinance": "Ord. 6666",
+  "city_section": "7/6",
+  "title": "Breaking into the city dog pound",
+  "aliases": [
+   "broke into pound",
+   "dog pound"
+  ],
+  "category": "Criminal",
+  "sub_category": "Atchison City Ordinances",
+  "fine": "$155.00",
+  "court_cost": "$80.50",
+  "offense_type": "M",
+  "elements": [
+   "Establish: breaking into the city dog pound.",
+   "Identify the vehicle, location and time in your report.",
+   "Note the condition or conduct that made it an offence."
+  ],
+  "quick_notes": "City-only."
+ },
+ {
+  "ksa_code": "21-4310",
+  "city_ordinance": "Ord. 6666",
+  "city_section": "7/7",
+  "title": "Cruelty to animals",
+  "aliases": [
+   "cruelty",
+   "neglected animal",
+   "abused dog"
+  ],
+  "category": "Criminal",
+  "sub_category": "Atchison City Ordinances",
+  "fine": "M/C",
+  "court_cost": "$80.50",
+  "offense_type": "M",
+  "elements": [
+   "Establish: cruelty to animals.",
+   "Identify the vehicle, location and time in your report.",
+   "Note the condition or conduct that made it an offence."
+  ],
+  "quick_notes": ""
+ },
+ {
+  "ksa_code": null,
+  "city_ordinance": "Ord. 6666",
+  "city_section": "7/40",
+  "title": "Dog at large",
+  "aliases": [
+   "loose dog",
+   "dog running"
+  ],
+  "category": "Criminal",
+  "sub_category": "Atchison City Ordinances",
+  "fine": "1st: $50.00 / 2nd: $100.00 / 3rd: $200.00",
+  "court_cost": "$80.50",
+  "offense_type": "M",
+  "elements": [
+   "Establish: dog at large.",
+   "Identify the vehicle, location and time in your report.",
+   "Note the condition or conduct that made it an offence."
+  ],
+  "quick_notes": "Repeat offences escalate."
+ },
+ {
+  "ksa_code": null,
+  "city_ordinance": "Ord. 6666",
+  "city_section": "7/53",
+  "title": "Keeping exotic animals",
+  "aliases": [
+   "exotic pet",
+   "kept a snake"
+  ],
+  "category": "Criminal",
+  "sub_category": "Atchison City Ordinances",
+  "fine": "$100.00",
+  "court_cost": "$80.50",
+  "offense_type": "M",
+  "elements": [
+   "Establish: keeping exotic animals.",
+   "Identify the vehicle, location and time in your report.",
+   "Note the condition or conduct that made it an offence."
+  ],
+  "quick_notes": "City-only."
+ },
+ {
+  "ksa_code": "21-36(a)06(b)(1)",
+  "city_ordinance": "Ord. 6666",
+  "city_section": "5970",
+  "title": "Possession of marijuana",
+  "aliases": [
+   "marijuana",
+   "weed",
+   "pot",
+   "thc",
+   "possession of marijuana"
+  ],
+  "category": "Criminal",
+  "sub_category": "Drug Related Charges",
+  "fine": "M/A",
+  "court_cost": "$80.50",
+  "offense_type": "M",
+  "elements": [
+   "Establish: possession of marijuana.",
+   "Identify the vehicle, location and time in your report.",
+   "Note the condition or conduct that made it an offence."
+  ],
+  "quick_notes": "Field test and weight recorded."
+ },
+ {
+  "ksa_code": "21-36(a)09(b)(2)",
+  "city_ordinance": "Ord. 6666",
+  "city_section": "6006",
+  "title": "Possession of drug paraphernalia",
+  "aliases": [
+   "paraphernalia",
+   "pipe",
+   "bowl",
+   "syringe"
+  ],
+  "category": "Criminal",
+  "sub_category": "Drug Related Charges",
+  "fine": "$500.00",
+  "court_cost": "$80.50",
+  "offense_type": "M",
+  "elements": [
+   "Establish: possession of drug paraphernalia.",
+   "Identify the vehicle, location and time in your report.",
+   "Note the condition or conduct that made it an offence."
+  ],
+  "quick_notes": ""
+ },
+ {
+  "ksa_code": "65-4160(a)",
+  "city_ordinance": "Ord. 6666",
+  "city_section": null,
+  "title": "Possession of cocaine or methamphetamine",
+  "aliases": [
+   "coke",
+   "meth",
+   "possession of meth"
+  ],
+  "category": "Criminal",
+  "sub_category": "Drug Related Charges",
+  "fine": "M/A",
+  "court_cost": "$80.50",
+  "offense_type": "M",
+  "elements": [
+   "Establish: possession of cocaine or methamphetamine.",
+   "Identify the vehicle, location and time in your report.",
+   "Note the condition or conduct that made it an offence."
+  ],
+  "quick_notes": ""
+ },
+ {
+  "ksa_code": "21-5915",
+  "city_ordinance": "Ord. 6666",
+  "city_section": null,
+  "title": "Failure to appear",
+  "aliases": [
+   "fta",
+   "missed court"
+  ],
+  "category": "Criminal",
+  "sub_category": "Common Used Offenses",
+  "fine": "M/A",
+  "court_cost": "$80.50",
+  "offense_type": "M",
+  "elements": [
+   "Establish: failure to appear.",
+   "Identify the vehicle, location and time in your report.",
+   "Note the condition or conduct that made it an offence."
+  ],
+  "quick_notes": ""
+ },
+ {
+  "ksa_code": "21-3764(d)",
+  "city_ordinance": "Ord. 6666",
+  "city_section": null,
+  "title": "Unlawful removal of a theft detection device (Walmart)",
+  "aliases": [
+   "took the tag off",
+   "security tag removal"
+  ],
+  "category": "Criminal",
+  "sub_category": "Common Used Offenses",
+  "fine": "M/A",
+  "court_cost": "$80.50",
+  "offense_type": "M",
+  "elements": [
+   "Establish: unlawful removal of a theft detection device (walmart).",
+   "Identify the vehicle, location and time in your report.",
+   "Note the condition or conduct that made it an offence."
+  ],
+  "quick_notes": ""
+ },
+ {
+  "ksa_code": "21-2401",
+  "city_ordinance": "Ord. 6666",
+  "city_section": null,
+  "title": "Warrant arrest",
+  "aliases": [
+   "warrant",
+   "picked up on a warrant"
+  ],
+  "category": "Criminal",
+  "sub_category": "Common Used Offenses",
+  "fine": "M/A",
+  "court_cost": "$80.50",
+  "offense_type": "M",
+  "elements": [
+   "Establish: warrant arrest.",
+   "Identify the vehicle, location and time in your report.",
+   "Note the condition or conduct that made it an offence."
+  ],
+  "quick_notes": ""
+ },
+ {
+  "ksa_code": "38-1502",
+  "city_ordinance": "Ord. 6666",
+  "city_section": null,
+  "title": "Child in need of care (CINC)",
+  "aliases": [
+   "cinc",
+   "child in need"
+  ],
+  "category": "Criminal",
+  "sub_category": "Common Used Offenses",
+  "fine": "M/A",
+  "court_cost": "$80.50",
+  "offense_type": "M",
+  "elements": [
+   "Establish: child in need of care (cinc).",
+   "Identify the vehicle, location and time in your report.",
+   "Note the condition or conduct that made it an offence."
+  ],
+  "quick_notes": ""
+ },
+ {
+  "ksa_code": "59-2908",
+  "city_ordinance": "Ord. 6666",
+  "city_section": null,
+  "title": "Protective custody (PC)",
+  "aliases": [
+   "pc hold",
+   "protective custody"
+  ],
+  "category": "Criminal",
+  "sub_category": "Common Used Offenses",
+  "fine": "M/A",
+  "court_cost": "$80.50",
+  "offense_type": "M",
+  "elements": [
+   "Establish: protective custody (pc).",
+   "Identify the vehicle, location and time in your report.",
+   "Note the condition or conduct that made it an offence."
+  ],
+  "quick_notes": ""
+ },
+ {
+  "ksa_code": "75-5217",
+  "city_ordinance": "Ord. 6666",
+  "city_section": null,
+  "title": "Parole violation",
+  "aliases": [
+   "parole violation",
+   "pv"
+  ],
+  "category": "Criminal",
+  "sub_category": "Common Used Offenses",
+  "fine": "M/A",
+  "court_cost": "$80.50",
+  "offense_type": "M",
+  "elements": [
+   "Establish: parole violation.",
+   "Identify the vehicle, location and time in your report.",
+   "Note the condition or conduct that made it an offence."
+  ],
+  "quick_notes": ""
  }
 ]
