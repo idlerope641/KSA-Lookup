@@ -28,6 +28,34 @@ export default function Page() {
       setFavs(JSON.parse(localStorage.getItem(FAV_KEY) ?? '[]'))
     } catch {}
     if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {})
+
+    // A new build must arrive by itself: compare the stamp on every resume and
+    // reload once when it moved.
+    const checkFresh = async () => {
+      try {
+        const res = await fetch(`./version.json?t=${Date.now()}`, { cache: 'no-store' })
+        if (!res.ok) return
+        const { v } = await res.json()
+        const seen = localStorage.getItem('ksa.seen')
+        localStorage.setItem('ksa.seen', v)
+        if (!seen || seen === v) return
+        const reg = await navigator.serviceWorker.getRegistration()
+        if (reg?.waiting) {
+          reg.waiting.postMessage({ type: 'SKIP_WAITING' })
+          navigator.serviceWorker.addEventListener('controllerchange', () => location.reload(), { once: true })
+          return
+        }
+        location.reload()
+      } catch {
+        /* offline */
+      }
+    }
+    void checkFresh()
+    const onVisible = () => {
+      if (!document.hidden) void checkFresh()
+    }
+    document.addEventListener('visibilitychange', onVisible)
+    return () => document.removeEventListener('visibilitychange', onVisible)
   }, [])
 
   const toggleFav = (k: string) => {
