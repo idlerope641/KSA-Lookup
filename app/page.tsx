@@ -290,13 +290,13 @@ export default function Page() {
                   setFavs(next)
                   localStorage.setItem(FAV_KEY, JSON.stringify(next))
                 }}
-                className="flex-1 rounded-xl border border-slate-700 py-2 text-sm"
+                className="flex-1 rounded-xl border border-slate-700 bg-slate-800 py-2 text-sm text-slate-100"
               >
                 {favs.length ? 'Clear favourites' : 'Star 8 common offences'}
               </button>
               <button
                 onClick={() => setSettings({ theme: 'dark', size: 'normal', aliases: true, compact: false })}
-                className="flex-1 rounded-xl border border-slate-700 py-2 text-sm"
+                className="flex-1 rounded-xl border border-slate-700 bg-slate-800 py-2 text-sm text-slate-100"
               >
                 Reset settings
               </button>
