@@ -244,8 +244,14 @@ export default function Page() {
               value={q}
               onChange={(e) => setQ(e.target.value)}
               placeholder="Statute, ordinance, street term…"
-              className="h-12 grow bg-transparent text-[15px] outline-none placeholder:text-slate-500"
+              className="h-12 grow bg-transparent text-[16px] outline-none placeholder:text-slate-500"
               enterKeyHint="search"
+              onFocus={() => {
+                // iOS zooms a field under 16px and can leave the page scrolled
+                // sideways; put it back once the keyboard settles.
+                window.setTimeout(() => window.scrollTo(0, window.scrollY), 250)
+                window.setTimeout(() => window.scrollTo(0, window.scrollY), 500)
+              }}
               onKeyDown={(e) => {
                 if (e.key === 'Enter' || e.key === 'Go') e.currentTarget.blur()
               }}
