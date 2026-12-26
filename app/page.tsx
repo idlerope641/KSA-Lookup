@@ -180,11 +180,14 @@ export default function Page() {
                   try {
                     await navigator.share(data)
                     return
-                  } catch {}
+                  } catch {
+                    // Whatever the cancellation looks like on this iOS, the
+                    // share sheet is gone: just leave the link on the clipboard
+                    // and stay quiet.
+                  }
                 }
                 try {
                   await navigator.clipboard.writeText(url)
-                  alert('Link copied')
                 } catch {
                   alert(url)
                 }

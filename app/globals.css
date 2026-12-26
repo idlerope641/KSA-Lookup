@@ -1,5 +1,10 @@
 @import "tailwindcss";
 
+/* Only real source, or the committed docs/ build gets scanned too and the
+   build crawls. */
+@source "../app";
+@source "../lib";
+
 :root {
   color-scheme: dark;
 }

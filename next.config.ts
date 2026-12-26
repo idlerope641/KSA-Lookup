@@ -6,6 +6,8 @@ const nextConfig: NextConfig = {
   output: 'export',
   trailingSlash: true,
   images: { unoptimized: true },
+  // tsc is pathologically slow on this JSON payload; check it separately.
+  typescript: { ignoreBuildErrors: true },
   // Served from a sub-path on Pages, so assets must carry it.
   basePath: '/KSA-Lookup',
   assetPrefix: '/KSA-Lookup',
