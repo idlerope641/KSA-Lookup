@@ -16,7 +16,7 @@ const TYPE_LABEL: Record<string, { text: string; cls: string }> = {
 export default function Page() {
   const [tab, setTab] = useState<Tab>('lookup')
   const [settings, setSettings] = useState({ theme: 'dark', size: 'normal', aliases: true, compact: false })
-  const [sheet, setSheet] = useState(false)
+  const [screen, setScreen] = useState<'main' | 'settings'>('main')
   const [news, setNews] = useState<NewsItem[]>([])
   const [unread, setUnread] = useState(0)
   const [swiped, setSwiped] = useState<{ id: string; dx: number } | null>(null)
@@ -119,6 +119,85 @@ export default function Page() {
     [q, filter, favs],
   )
 
+  if (screen === 'settings') {
+    return (
+      <div className="mx-auto min-h-dvh max-w-2xl px-4 pt-[calc(env(safe-area-inset-top)+14px)] pb-[calc(env(safe-area-inset-bottom)+20px)]">
+        <header className="mb-4 flex items-center gap-3">
+          <button onClick={() => setScreen('main')} aria-label="Back" className="grid h-9 w-9 place-items-center rounded-full border border-slate-700 bg-slate-900/70">
+            <svg viewBox="0 0 24 24" className="h-4 w-4 fill-none stroke-slate-300 stroke-2">
+              <path d="M15 5l-7 7 7 7" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+          </button>
+          <h1 className="text-lg font-bold">Settings</h1>
+        </header>
+            <p className="mb-1 text-[11px] font-semibold uppercase tracking-wide text-slate-500">Theme</p>
+            <div className="mb-4 flex gap-2">
+              {(['system', 'light', 'dark'] as const).map((t) => (
+                <button
+                  key={t}
+                  onClick={() => setSettings((v) => ({ ...v, theme: t }))}
+                  className={`flex-1 rounded-xl border py-2 text-sm font-semibold ${settings.theme === t ? 'border-blue-500 bg-blue-600 text-white' : 'border-slate-700 bg-slate-800 text-slate-300'}`}
+                >
+                  {t === 'system' ? 'Auto' : t === 'light' ? 'Light' : 'Dark'}
+                </button>
+              ))}
+            </div>
+
+            <p className="mb-1 text-[11px] font-semibold uppercase tracking-wide text-slate-500">Text size</p>
+            <div className="mb-4 flex gap-2">
+              {(['normal', 'large'] as const).map((sz) => (
+                <button
+                  key={sz}
+                  onClick={() => setSettings((v) => ({ ...v, size: sz }))}
+                  className={`flex-1 rounded-xl border py-2 text-sm font-semibold ${settings.size === sz ? 'border-blue-500 bg-blue-600 text-white' : 'border-slate-700 bg-slate-800 text-slate-300'}`}
+                >
+                  {sz === 'normal' ? 'Normal' : 'Large'}
+                </button>
+              ))}
+            </div>
+
+            {([
+              ['aliases', 'Show street aliases on cards'],
+              ['compact', 'Compact cards, no element list'],
+            ] as const).map(([key, label]) => (
+              <button
+                key={key}
+                onClick={() => setSettings((v) => ({ ...v, [key]: !v[key] }))}
+                className="mb-2 flex w-full items-center justify-between rounded-xl border border-slate-700 bg-slate-800 px-3 py-3 text-sm"
+              >
+                <span>{label}</span>
+                <span className={`h-6 w-10 rounded-full p-0.5 ${settings[key] ? 'bg-blue-600' : 'bg-slate-600'}`}>
+                  <span className={`block h-5 w-5 rounded-full bg-white transition ${settings[key] ? 'translate-x-4' : ''}`} />
+                </span>
+              </button>
+            ))}
+
+            <div className="mt-3 flex gap-2">
+              <button
+                onClick={() => {
+                  const next = favs.length ? [] : Array.from(new Set(offenses.slice(0, 8).map(keyOf)))
+                  setFavs(next)
+                  localStorage.setItem(FAV_KEY, JSON.stringify(next))
+                }}
+                className="flex-1 rounded-xl border border-slate-700 bg-slate-800 py-2 text-sm text-slate-100"
+              >
+                {favs.length ? 'Clear favourites' : 'Star 8 common offences'}
+              </button>
+              <button
+                onClick={() => setSettings({ theme: 'dark', size: 'normal', aliases: true, compact: false })}
+                className="flex-1 rounded-xl border border-slate-700 bg-slate-800 py-2 text-sm text-slate-100"
+              >
+                Reset settings
+              </button>
+            </div>
+
+            <p className="mt-4 text-[11px] text-slate-500">
+              {offenses.length} entries · works offline · favourites: {favs.length}
+            </p>
+      </div>
+    )
+  }
+
   return (
     <div className="mx-auto flex min-h-dvh max-w-2xl flex-col px-4 pt-[calc(env(safe-area-inset-top)+14px)] pb-[calc(env(safe-area-inset-bottom)+16px)]">
       <header className="mb-3 flex items-center justify-between">
@@ -127,7 +206,7 @@ export default function Page() {
         </p>
         <div className="flex items-center gap-2">
           <span className="text-[11px] text-slate-500">{offenses.length} entries</span>
-          <button onClick={() => setSheet(true)} aria-label="Settings" className="grid h-9 w-9 place-items-center rounded-full border border-slate-700 bg-slate-900/70">
+          <button onClick={() => setScreen('settings')} aria-label="Settings" className="grid h-9 w-9 place-items-center rounded-full border border-slate-700 bg-slate-900/70">
             <svg viewBox="0 0 24 24" className="h-4 w-4 fill-none stroke-slate-300 stroke-[1.7]">
               <circle cx="12" cy="12" r="3.1" />
               <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" strokeLinejoin="round" />
@@ -248,83 +327,6 @@ export default function Page() {
       </div>
 
 
-      {sheet && (
-        <div className="fixed inset-0 z-40 flex items-end bg-black/60" onClick={() => setSheet(false)}>
-          <div className="w-full rounded-t-3xl border-t border-slate-700 bg-slate-900 p-4 pb-[calc(env(safe-area-inset-bottom)+16px)]" onClick={(e) => e.stopPropagation()}>
-            <div className="mb-3 flex items-center justify-between">
-              <h2 className="text-lg font-bold">Settings</h2>
-              <button onClick={() => setSheet(false)} aria-label="Close" className="grid h-9 w-9 place-items-center rounded-full bg-slate-800">
-                ✕
-              </button>
-            </div>
-
-            <p className="mb-1 text-[11px] font-semibold uppercase tracking-wide text-slate-500">Theme</p>
-            <div className="mb-4 flex gap-2">
-              {(['system', 'light', 'dark'] as const).map((t) => (
-                <button
-                  key={t}
-                  onClick={() => setSettings((v) => ({ ...v, theme: t }))}
-                  className={`flex-1 rounded-xl border py-2 text-sm font-semibold ${settings.theme === t ? 'border-blue-500 bg-blue-600 text-white' : 'border-slate-700 bg-slate-800 text-slate-300'}`}
-                >
-                  {t === 'system' ? 'Auto' : t === 'light' ? 'Light' : 'Dark'}
-                </button>
-              ))}
-            </div>
-
-            <p className="mb-1 text-[11px] font-semibold uppercase tracking-wide text-slate-500">Text size</p>
-            <div className="mb-4 flex gap-2">
-              {(['normal', 'large'] as const).map((sz) => (
-                <button
-                  key={sz}
-                  onClick={() => setSettings((v) => ({ ...v, size: sz }))}
-                  className={`flex-1 rounded-xl border py-2 text-sm font-semibold ${settings.size === sz ? 'border-blue-500 bg-blue-600 text-white' : 'border-slate-700 bg-slate-800 text-slate-300'}`}
-                >
-                  {sz === 'normal' ? 'Normal' : 'Large'}
-                </button>
-              ))}
-            </div>
-
-            {([
-              ['aliases', 'Show street aliases on cards'],
-              ['compact', 'Compact cards, no element list'],
-            ] as const).map(([key, label]) => (
-              <button
-                key={key}
-                onClick={() => setSettings((v) => ({ ...v, [key]: !v[key] }))}
-                className="mb-2 flex w-full items-center justify-between rounded-xl border border-slate-700 bg-slate-800 px-3 py-3 text-sm"
-              >
-                <span>{label}</span>
-                <span className={`h-6 w-10 rounded-full p-0.5 ${settings[key] ? 'bg-blue-600' : 'bg-slate-600'}`}>
-                  <span className={`block h-5 w-5 rounded-full bg-white transition ${settings[key] ? 'translate-x-4' : ''}`} />
-                </span>
-              </button>
-            ))}
-
-            <div className="mt-3 flex gap-2">
-              <button
-                onClick={() => {
-                  const next = favs.length ? [] : Array.from(new Set(offenses.slice(0, 8).map(keyOf)))
-                  setFavs(next)
-                  localStorage.setItem(FAV_KEY, JSON.stringify(next))
-                }}
-                className="flex-1 rounded-xl border border-slate-700 bg-slate-800 py-2 text-sm text-slate-100"
-              >
-                {favs.length ? 'Clear favourites' : 'Star 8 common offences'}
-              </button>
-              <button
-                onClick={() => setSettings({ theme: 'dark', size: 'normal', aliases: true, compact: false })}
-                className="flex-1 rounded-xl border border-slate-700 bg-slate-800 py-2 text-sm text-slate-100"
-              >
-                Reset settings
-              </button>
-            </div>
-
-            <p className="mt-4 text-[11px] text-slate-500">
-              {offenses.length} entries · works offline · favourites: {favs.length}
-            </p>
-          </div>
-        </div>
-      )}
 
       <div hidden={tab !== 'sheet'}>
         <CheatSheet />
