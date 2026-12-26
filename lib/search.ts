@@ -19,6 +19,39 @@ export const fuse = new Fuse(offenses, {
   ],
 })
 
+// Street words for the same thing. A person says "illegal parking"; the sheet
+// says "improper parking". Both have to land.
+const SYNS: Record<string, string[]> = {
+  illegal: ['improper', 'unlawful', 'prohibited'],
+  improper: ['illegal', 'unlawful', 'wrong'],
+  unlawful: ['illegal', 'improper'],
+  parking: ['park', 'parked', 'standing', 'stopping'],
+  parked: ['parking'],
+  tag: ['plate', 'registration', 'tags'],
+  plate: ['tag', 'registration'],
+  license: ['licence', 'dl', 'drivers'],
+  licence: ['license', 'dl'],
+  insurance: ['insured', 'coverage', 'uninsured'],
+  speeding: ['speed', 'fast', 'over'],
+  dui: ['dwi', 'drunk', 'impaired'],
+  dws: ['suspended', 'revoked'],
+  suspended: ['dws', 'revoked'],
+  light: ['lamp', 'lights', 'headlight', 'headlamp'],
+  lamp: ['light'],
+  belt: ['seatbelt', 'restraint'],
+  seatbelt: ['belt', 'restraint'],
+  wreck: ['accident', 'collision', 'crash'],
+  crash: ['accident', 'wreck'],
+  fight: ['battery', 'disorderly'],
+  steal: ['theft', 'stole', 'shoplifting'],
+  theft: ['steal', 'stole', 'shoplifting'],
+  weed: ['marijuana', 'thc', 'pot'],
+  meth: ['methamphetamine', 'cocaine'],
+}
+
+const STOP = new Set(['in', 'on', 'at', 'the', 'a', 'an', 'of', 'for', 'to', 'with', 'no'])
+const expand = (t: string) => [t, ...(SYNS[t] ?? [])]
+
 export function search(q: string, filter: string, favourites: string[]): Offense[] {
   const pool =
     filter === 'Favorites'
@@ -33,12 +66,31 @@ export function search(q: string, filter: string, favourites: string[]): Offense
   if (!term) return pool.slice(0, 60)
 
   const rel = (o: Offense) => `${o.ksa_code ?? ''} ${o.city_ordinance ?? ''} ${o.city_section ?? ''} ${o.title} ${o.aliases.join(' ')}`.toLowerCase()
-  const tokens = term.toLowerCase().split(/\s+/).filter(Boolean)
+  const tokens = term
+    .toLowerCase()
+    .split(/\s+/)
+    .filter((t) => t && !STOP.has(t))
+    .map(expand)
 
   // Exact-ish substring first ("6667 194", "8-262"), then fuzzy per token.
-  const direct = pool.filter((o) => tokens.every((t) => rel(o).includes(t)))
+  const score = (o: Offense) => {
+    const title = o.title.toLowerCase()
+    const al = o.aliases.join(' ').toLowerCase()
+    let n = 0
+    for (const group of tokens) {
+      if (group.some((t) => title.includes(t))) n += 3
+      else if (group.some((t) => al.includes(t))) n += 2
+      else if (group.some((t) => rel(o).includes(t))) n += 1
+    }
+    return n
+  }
+  const direct = pool
+    .filter((o) => tokens.every((group) => group.some((t) => rel(o).includes(t))))
+    .sort((a, b) => score(b) - score(a))
   const fuzzy: Offense[] = []
-  for (const t of tokens) for (const hit of fuse.search(t)) if (!fuzzy.includes(hit.item)) fuzzy.push(hit.item)
+  for (const group of tokens)
+    for (const t of group)
+      for (const hit of fuse.search(t)) if (!fuzzy.includes(hit.item)) fuzzy.push(hit.item)
 
   const merged = [...direct, ...fuzzy.filter((o) => !direct.includes(o))]
   return filter === 'All' || !pool.length ? merged : merged.filter((o) => pool.includes(o))
