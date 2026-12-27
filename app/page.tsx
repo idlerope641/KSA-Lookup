@@ -109,10 +109,6 @@ export default function Page() {
   }, [standalone])
 
   useEffect(() => {
-    if (notes) dialog.current?.showModal()
-  }, [notes])
-
-  useEffect(() => {
     if (installDismissed || standalone) return
     const t = window.setTimeout(() => setInstallDismissed(true), 9000)
     return () => window.clearTimeout(t)
@@ -461,31 +457,41 @@ export default function Page() {
       </div>
 
 
-      <dialog
-        ref={dialog}
-        onCancel={() => dialog.current?.close()}
-        className="whatsnew"
-        aria-labelledby="whatsnewTitle"
-      >
-        {notes && (
-          <>
-            <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-slate-500">What’s new</p>
-            <h2 id="whatsnewTitle" className="mt-1 text-lg font-bold">{notes.title}</h2>
-            {notes.items.map((it) => (
-              <p key={it} className="mt-3 text-sm leading-relaxed text-slate-300">{it}</p>
-            ))}
-            <button
-              onClick={() => {
-                dialog.current?.close()
-                setNotes(null)
-              }}
-              className="mt-5 w-full rounded-xl bg-blue-600 py-3 text-sm font-semibold text-white"
-            >
-              Got it
-            </button>
-          </>
-        )}
-      </dialog>
+      {notes && (
+        <dialog
+          ref={(el) => {
+            // Mounted only while there is something to show, so a closed
+            // dialog can never be left behind as an empty pill.
+            if (!el) return
+            dialog.current = el
+            if (!el.open) el.showModal()
+          }}
+          onCancel={() => setNotes(null)}
+          onClick={(e) => {
+            // Tapping the backdrop (not the card) dismisses it too.
+            if (e.target === e.currentTarget) dialog.current?.close()
+          }}
+
+          onClose={() => {
+            dialog.current = null
+            setNotes(null)
+          }}
+          className="whatsnew"
+          aria-labelledby="whatsnewTitle"
+        >
+          <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-slate-500">What’s new</p>
+          <h2 id="whatsnewTitle" className="mt-1 text-lg font-bold">{notes.title}</h2>
+          {notes.items.map((it) => (
+            <p key={it} className="mt-3 text-sm leading-relaxed text-slate-300">{it}</p>
+          ))}
+          <button
+            onClick={() => dialog.current?.close()}
+            className="mt-5 w-full rounded-xl bg-blue-600 py-3 text-sm font-semibold text-white"
+          >
+            Got it
+          </button>
+        </dialog>
+      )}
 
       {charged &&
         (() => {
