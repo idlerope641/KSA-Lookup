@@ -1,7 +1,7 @@
 'use client'
 
 import { memo, useEffect, useMemo, useRef, useState } from 'react'
-import { search, keyOf, offenses } from '../lib/search'
+import { search, keyOf, offenses, suggestions } from '../lib/search'
 import { COURT_COST, FILTERS, SCHOOL_ZONE_ADD, SPEEDING, type Filter, type Offense, type Tab } from '../lib/types'
 import { ago, codesFor, hide, hiddenIds, load as loadNews, markSeen, seenIds, type NewsItem } from '../lib/news'
 
@@ -154,6 +154,8 @@ export default function Page() {
     () => (filter === 'Speeding' ? [] : search(q, filter, favs)),
     [q, filter, favs],
   )
+
+  const nearest = useMemo(() => (results.length ? [] : suggestions(q)), [q, results.length])
 
   if (screen === 'settings') {
     return (
@@ -390,6 +392,7 @@ export default function Page() {
                       list.map((b) => (keyOf(b) === keyOf(o) ? { ...b, fine } : b)),
                     )
                   }
+                  atLimit={basket.length >= 4}
                   onAdd={(fine) =>
                     setBasket((list) => {
                       const next = fine ?? o.fine
@@ -407,7 +410,23 @@ export default function Page() {
               ))}
               {!results.length && (
                 <li className="rounded-xl border border-slate-800 bg-slate-900/60 p-4 text-sm text-slate-400">
-                  Nothing matched “{q}”. Try a street term, a statute number, or a section.
+                  Nothing matched “{q}”.
+                  {nearest.length > 0 && (
+                    <>
+                      <p className="mt-2 text-[11px] font-semibold uppercase tracking-wide text-slate-500">Did you mean</p>
+                      <div className="mt-1.5 flex flex-wrap gap-1.5">
+                        {nearest.map((n) => (
+                          <button
+                            key={keyOf(n)}
+                            onClick={() => setQ(n.title)}
+                            className="rounded-full border border-blue-500/50 bg-blue-600/20 px-2 py-1 text-[12px] text-blue-200"
+                          >
+                            {n.title}
+                          </button>
+                        ))}
+                      </div>
+                    </>
+                  )}
                 </li>
               )}
             </ul>
@@ -455,7 +474,7 @@ export default function Page() {
           <div className="fixed inset-x-0 bottom-0 z-30 mx-auto max-w-2xl px-3 pb-[calc(env(safe-area-inset-bottom)+10px)]">
             <div className="rounded-2xl border border-blue-500/40 bg-slate-900/95 p-3 shadow-[0_10px_30px_rgba(0,0,0,0.6)] backdrop-blur">
               <div className="mb-2 flex items-center justify-between">
-                <span className="text-[11px] font-bold uppercase tracking-[0.12em] text-blue-300">Citation total</span>
+                <span className="text-[11px] font-bold uppercase tracking-[0.12em] text-blue-300">Citation total · {basket.length}/4 charges</span>
                 <button
                   onClick={() => setBasket([])}
                   className="rounded-full border border-slate-600 px-2.5 py-0.5 text-xs text-slate-300"
@@ -591,7 +610,7 @@ export default function Page() {
   )
 }
 
-const Card = memo(function Card({ o, fav, onFav, showAliases, compact, inBasket, onAdd, onTier }: { o: Offense; fav: boolean; onFav: () => void; showAliases: boolean; compact: boolean; inBasket: boolean; onAdd: (fine?: string) => void; onTier: (fine: string) => void }) {
+const Card = memo(function Card({ o, fav, onFav, showAliases, compact, inBasket, onAdd, onTier, atLimit }: { o: Offense; fav: boolean; onFav: () => void; showAliases: boolean; compact: boolean; inBasket: boolean; onAdd: (fine?: string) => void; onTier: (fine: string) => void; atLimit: boolean }) {
   // Some offences carry two fines on the sheet; the card has to say which.
   const isTiered = /^\$?1st:/.test(o.fine)
   const [tier, setTier] = useState<1 | 2>(1)
@@ -618,8 +637,9 @@ const Card = memo(function Card({ o, fav, onFav, showAliases, compact, inBasket,
         </div>
         <button
           onClick={() => onAdd(tierFine)}
+          disabled={atLimit && !inBasket}
           aria-label="Add to total"
-          className={`grid h-7 w-7 place-items-center rounded-full border text-sm leading-none ${inBasket ? 'border-blue-500 bg-blue-600 text-white' : 'border-slate-600 text-slate-300'}`}
+          className={`grid h-7 w-7 place-items-center rounded-full border text-sm leading-none ${inBasket ? 'border-blue-500 bg-blue-600 text-white' : atLimit ? 'border-slate-700 text-slate-600' : 'border-slate-600 text-slate-300'}`}
         >
           {inBasket ? '✓' : '+'}
         </button>

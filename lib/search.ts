@@ -95,4 +95,22 @@ export function search(q: string, filter: string, favorites: string[]): Offense[
   return filter === 'All' || !pool.length ? merged : merged.filter((o) => pool.includes(o))
 }
 
+/** Looser second pass, only ever used to offer "did you mean" choices. */
+const loose = new Fuse(offenses, {
+  includeScore: true,
+  threshold: 0.62,
+  ignoreLocation: true,
+  minMatchCharLength: 3,
+  keys: [
+    { name: 'title', weight: 0.5 },
+    { name: 'aliases', weight: 0.4 },
+    { name: 'ksa_code', weight: 0.3 },
+  ],
+})
+
+export function suggestions(q: string, limit = 3): Offense[] {
+  if (q.trim().length < 3) return []
+  return loose.search(q).slice(0, limit).map((h) => h.item)
+}
+
 export const keyOf = (o: Offense) => `${o.ksa_code ?? ''}|${o.city_section ?? ''}|${o.title}`
