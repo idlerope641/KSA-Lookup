@@ -34,7 +34,7 @@ export default function Page() {
       (window.navigator as { standalone?: boolean }).standalone === true ||
       matchMedia('(display-mode: standalone)').matches
     setStandalone(alone)
-    setInstallDismissed(localStorage.getItem('ksa.installDismissed') === '1' || alone)
+    setInstallDismissed(sessionStorage.getItem('ksa.installDismissed') === 'dismissed' || alone)
     try {
       const saved = JSON.parse(localStorage.getItem('ksa.settings') ?? 'null')
       if (saved) setSettings((s) => ({ ...s, ...saved }))
@@ -89,6 +89,12 @@ export default function Page() {
       window.removeEventListener('online', onLine)
     }
   }, [])
+
+  useEffect(() => {
+    if (installDismissed || standalone) return
+    const t = window.setTimeout(() => setInstallDismissed(true), 9000)
+    return () => window.clearTimeout(t)
+  }, [installDismissed, standalone])
 
   useEffect(() => {
     if (tab === 'news' && news.length) {
@@ -442,6 +448,31 @@ export default function Page() {
           </div>
         )
       })()}
+
+      {!standalone && !installDismissed && (
+        <div
+          className="install-banner"
+          role="status"
+          style={{ bottom: basket.length ? 'calc(env(safe-area-inset-bottom) + 176px)' : undefined }}
+        >
+          <div className="grow">
+            <p className="text-[13.5px] font-bold tracking-[-0.01em]">Add KSA Lookup to your Home Screen</p>
+            <p className="mt-0.5 text-[12.5px] leading-snug text-slate-400">
+              Tap Share, then <b>Add to Home Screen</b> — it opens full screen and searches offline.
+            </p>
+          </div>
+          <button
+            className="shrink-0 px-2 py-1 text-base text-slate-500"
+            aria-label="Dismiss"
+            onClick={() => {
+              sessionStorage.setItem('ksa.installDismissed', 'dismissed')
+              setInstallDismissed(true)
+            }}
+          >
+            ✕
+          </button>
+        </div>
+      )}
 
       <div hidden={tab !== 'news'}>
         {!news.length ? (
