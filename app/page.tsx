@@ -20,6 +20,8 @@ export default function Page() {
   const [basket, setBasket] = useState<Offense[]>([])
   const [installDismissed, setInstallDismissed] = useState(true)
   const [standalone, setStandalone] = useState(true)
+  const [notes, setNotes] = useState<{ id: string; title: string; items: string[] } | null>(null)
+  const dialog = useRef<HTMLDialogElement>(null)
   const [news, setNews] = useState<NewsItem[]>([])
   const [unread, setUnread] = useState(0)
   const [swiped, setSwiped] = useState<{ id: string; dx: number } | null>(null)
@@ -89,6 +91,26 @@ export default function Page() {
       window.removeEventListener('online', onLine)
     }
   }, [])
+
+  useEffect(() => {
+    if (!standalone) return
+    void (async () => {
+      try {
+        const res = await fetch(`./whatsnew.json?t=${Date.now()}`, { cache: 'no-store' })
+        if (!res.ok) return
+        const doc = await res.json()
+        if (!doc?.id || localStorage.getItem('ksa.seenRelease') === doc.id) return
+        setNotes(doc)
+        localStorage.setItem('ksa.seenRelease', doc.id)
+      } catch {
+        /* nothing to show offline */
+      }
+    })()
+  }, [standalone])
+
+  useEffect(() => {
+    if (notes) dialog.current?.showModal()
+  }, [notes])
 
   useEffect(() => {
     if (installDismissed || standalone) return
