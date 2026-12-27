@@ -463,7 +463,7 @@ export default function Page() {
 
       <dialog
         ref={dialog}
-        onCancel={() => setNotes(null)}
+        onCancel={() => dialog.current?.close()}
         className="whatsnew"
         aria-labelledby="whatsnewTitle"
       >
@@ -475,7 +475,10 @@ export default function Page() {
               <p key={it} className="mt-3 text-sm leading-relaxed text-slate-300">{it}</p>
             ))}
             <button
-              onClick={() => setNotes(null)}
+              onClick={() => {
+                dialog.current?.close()
+                setNotes(null)
+              }}
               className="mt-5 w-full rounded-xl bg-blue-600 py-3 text-sm font-semibold text-white"
             >
               Got it
