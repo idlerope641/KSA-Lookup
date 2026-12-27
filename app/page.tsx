@@ -541,7 +541,9 @@ export default function Page() {
                           {t.appear ? ` · ${t.appear} M/A` : ''}
                         </span>
                         <span className="flex items-baseline gap-1.5">
-                          <span className="font-mono font-bold text-slate-100">${(t.sum + t.court).toFixed(2)}</span>
+                          <span className="font-mono font-bold text-slate-100">
+                            {t.sum + t.court === 0 ? '—' : `$${(t.sum + t.court).toFixed(2)}`}
+                          </span>
                           {t.hard && <span className="text-[9.5px] font-bold text-red-300">REFERENCE</span>}
                         </span>
                       </div>
