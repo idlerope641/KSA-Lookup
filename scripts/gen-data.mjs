@@ -48,6 +48,7 @@ const T = [
   ['194', '8-262', 'Driving while license is suspended or revoked', 'M/A', 'M/F', 'License / Registration', ['suspended license', 'dws', 'driving while suspended', 'revoked license', 'suspended dl'], 'Confirm the suspension with dispatch. Notice is needed for the criminal level.'],
   ['195', '8-291', 'Driving in violation of license restrictions', 'M/A', 'M', 'License / Registration', ['restricted license', 'violated restriction', 'wrong glasses restriction'], 'Read the restriction on the license itself.'],
   ['198', '8-142', 'Vehicle tag expired, altered, cancelled or revoked', '$55.00', 'M', 'License / Registration', ['illegal tag', 'expired tag', 'fictitious plate', 'switched tag', 'altered tag', 'wrong plate'], 'Compare the plate to the registration and to the VIN.'],
+  ['none', '8-15,110', 'Covering or blocking a license plate (frame or cover)', 'No sheet fine', 'I', 'License / Registration', ['plate frame', 'blocked plate', 'covered plate', 'license plate cover', 'tinted plate cover', 'obscured plate', 'plate not visible', 'plate cover'], 'K.S.A. 8-15,110 (eff. 7/1/26). Plate must stay clearly visible and legible. Frames — subsection (a)(2) — take a WARNING citation until Jan 1, 2027, then become an infraction. No Atchison amount on the sheet; penalty is a traffic infraction, not a city fine.', 'S'],
   ['199', '8-260', 'Unlawful use of a license (fictitious or other)', '$75.00', 'M', 'License / Registration', ['fake id', 'fictitious license', 'borrowed license'], 'Seize a fictitious license where policy allows.'],
   ['85', '8-1571', 'Parking, standing or stopping in a prohibited area', '$20.00', 'I', 'Parking Offenses', ['illegal parking', 'parked in no parking', 'blocked hydrant'], 'Note the sign or marking and the time.', 1],
   ['86', null, 'Improper parking, too far from the curb', '$20.00', 'I', 'Parking Offenses', ['parked off the curb', 'far from curb', 'crooked parking'], 'City-only offense.', 1],
@@ -168,25 +169,30 @@ const C = [
   ['none', '75-5217', 'Parole violation', 'M/A', 'M', 'Common Used Offenses', ['parole violation', 'pv'], ''],
 ]
 
-const pick = (r, category) => ({
-  ksa_code: r[1],
-  city_ordinance: category === 'Criminal' ? 'Ord. 6666' : 'Ord. 6667',
-  city_section: r[0] === 'none' ? null : r[0],
-  title: r[2],
-  aliases: r[6],
-  category,
-  sub_category: r[5],
-  fine: r[3],
-  court_cost: r[8] ? '' : COURT,
-  no_court_cost: !!r[8],
-  offense_type: r[4],
-  elements: [
-    `Establish: ${r[2].toLowerCase()}.`,
-    'Identify the vehicle, location and time in your report.',
-    'Note the condition or conduct that made it an offense.',
-  ],
-  quick_notes: r[7],
-})
+const pick = (r, category) => {
+  const flag = r[8]
+  const stateLaw = flag === 'S'
+  return {
+    ksa_code: r[1],
+    city_ordinance: stateLaw ? null : category === 'Criminal' ? 'Ord. 6666' : 'Ord. 6667',
+    city_section: r[0] === 'none' || stateLaw ? null : r[0],
+    title: r[2],
+    aliases: r[6],
+    category,
+    sub_category: r[5],
+    fine: r[3],
+    court_cost: flag ? '' : COURT,
+    no_court_cost: flag === 1,
+    state_law: stateLaw || undefined,
+    offense_type: r[4],
+    elements: [
+      `Establish: ${r[2].toLowerCase()}.`,
+      'Identify the vehicle, location and time in your report.',
+      'Note the condition or conduct that made it an offense.',
+    ],
+    quick_notes: r[7],
+  }
+}
 
 // Element lists that need to be specific rather than templated.
 const ELEMENTS = {
@@ -218,10 +224,16 @@ const ELEMENTS = {
     'Suspect knowingly obstructed, or gave false information',
     'Note the specific act and the words used',
   ],
+  '8-15,110': [
+    'Vehicle displaying or operating with a license plate required under article 1 of chapter 8',
+    'Plate covered in whole or part by clear/opaque material, or a frame/object, so it is not clearly visible or legible',
+    'Alphanumeric registration, state, month and decal color not readable from a reasonably safe distance',
+  ],
 }
 
-// Parking rows are marked with an 8th column: the sheet charges them no court cost.
+// Parking rows are marked with an 8th column = 1: the sheet charges them no court cost.
 // A fine of M/A on the sheet means mandatory appearance, not a dollar figure.
+// An 8th column = 'S' marks a statewide law with no Atchison fine (no Ord. 6667 section).
 
 const rows = [...T.map((r) => pick(r, 'Traffic')), ...C.map((r) => pick(r, 'Criminal'))].map((o) => ({
   ...o,

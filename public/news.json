@@ -1,7 +1,17 @@
 {
- "updated": "2026-12-25T00:00:00Z",
- "source": "Kansas Legislature \u2014 watch list",
+ "updated": "2026-12-27T00:00:00Z",
+ "source": "Kansas Legislature — watch list",
  "items": [
+  {
+   "id": "2026-12-27-plate-8115110",
+   "date": "2026-12-27",
+   "title": "New law: license plate frames — warning until Jan 1, 2027",
+   "summary": "K.S.A. 8-15,110 (eff. 7/1/26) bans covering a plate with material, or a frame/object, that affects visibility or legibility. Frames — subsection (a)(2) — get a warning citation until Jan 1, 2027, then an infraction. No Atchison fine on the sheet.",
+   "ksa": [
+    "8-15,110"
+   ],
+   "severity": "watch"
+  },
   {
    "id": "2026-12-a",
    "date": "2026-12-23",

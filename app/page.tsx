@@ -157,6 +157,7 @@ export default function Page() {
 
   /** Add to the current citation, opening a new one when it holds four. */
   function addCharge(o: Offense, fine?: string) {
+    if (o.state_law) return
     setCitations((groups) => {
       const next = groups.map((g) => [...g])
       const existing = next.findIndex((g) => g.some((b) => keyOf(b) === keyOf(o)))
@@ -696,9 +697,10 @@ const Card = memo(function Card({ o, fav, onFav, showAliases, compact, inBasket,
         </div>
         <button
           onClick={() => onAdd(tierFine)}
-          disabled={atLimit && !inBasket}
+          disabled={o.state_law || (atLimit && !inBasket)}
           aria-label="Add to total"
-          className={`grid h-7 w-7 place-items-center rounded-full border text-sm leading-none ${inBasket ? 'border-blue-500 bg-blue-600 text-white' : atLimit ? 'border-slate-700 text-slate-600' : 'border-slate-600 text-slate-300'}`}
+          title={o.state_law ? 'State law — no Atchison fine' : undefined}
+          className={`grid h-7 w-7 place-items-center rounded-full border text-sm leading-none ${inBasket ? 'border-blue-500 bg-blue-600 text-white' : o.state_law || atLimit ? 'border-slate-700 text-slate-600' : 'border-slate-600 text-slate-300'}`}
         >
           {inBasket ? '✓' : '+'}
         </button>
@@ -711,13 +713,21 @@ const Card = memo(function Card({ o, fav, onFav, showAliases, compact, inBasket,
 
       <div className="mt-1.5 flex flex-wrap items-center gap-1.5 text-[11px]">
         <span className={`rounded-full border px-2 py-0.5 font-semibold ${type.cls}`}>{type.text}</span>
-        <span className="rounded-full border border-slate-600 bg-slate-800 px-2 py-0.5 font-mono text-white">
-          Fine {tierFine}
-        </span>
-        {o.no_court_cost ? (
-          <span className="text-slate-500">no court cost</span>
+        {o.state_law ? (
+          <span className="rounded-full border border-blue-400/50 bg-blue-500/15 px-2 py-0.5 font-mono text-blue-200">
+            State law · no Atchison amount
+          </span>
         ) : (
-          <span className="text-slate-500">+ court {o.court_cost}</span>
+          <>
+            <span className="rounded-full border border-slate-600 bg-slate-800 px-2 py-0.5 font-mono text-white">
+              Fine {tierFine}
+            </span>
+            {o.no_court_cost ? (
+              <span className="text-slate-500">no court cost</span>
+            ) : (
+              <span className="text-slate-500">+ court {o.court_cost}</span>
+            )}
+          </>
         )}
       </div>
 

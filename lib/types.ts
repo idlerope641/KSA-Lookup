@@ -12,6 +12,8 @@ export type Offense = {
   no_court_cost?: boolean
   /** Mandatory appearance: no fine is written on the citation. */
   must_appear?: boolean
+  /** Statewide law with no Atchison fine on the sheet (there is no Ord. 6667 section to charge). */
+  state_law?: boolean
   offense_type: 'I' | 'M' | 'M/F' | 'F'
   elements: string[]
   quick_notes: string

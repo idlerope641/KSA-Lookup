@@ -951,6 +951,35 @@
   "quick_notes": "Compare the plate to the registration and to the VIN."
  },
  {
+  "ksa_code": "8-15,110",
+  "city_ordinance": null,
+  "city_section": null,
+  "title": "Covering or blocking a license plate (frame or cover)",
+  "aliases": [
+   "plate frame",
+   "blocked plate",
+   "covered plate",
+   "license plate cover",
+   "tinted plate cover",
+   "obscured plate",
+   "plate not visible",
+   "plate cover"
+  ],
+  "category": "Traffic",
+  "sub_category": "License / Registration",
+  "fine": "No sheet fine",
+  "court_cost": "",
+  "no_court_cost": false,
+  "state_law": true,
+  "offense_type": "I",
+  "elements": [
+   "Vehicle displaying or operating with a license plate required under article 1 of chapter 8",
+   "Plate covered in whole or part by clear/opaque material, or a frame/object, so it is not clearly visible or legible",
+   "Alphanumeric registration, state, month and decal color not readable from a reasonably safe distance"
+  ],
+  "quick_notes": "K.S.A. 8-15,110 (eff. 7/1/26). Plate must stay clearly visible and legible. Frames — subsection (a)(2) — take a WARNING citation until Jan 1, 2027, then become an infraction. No Atchison amount on the sheet; penalty is a traffic infraction, not a city fine."
+ },
+ {
   "ksa_code": "8-260",
   "city_ordinance": "Ord. 6667",
   "city_section": "199",
