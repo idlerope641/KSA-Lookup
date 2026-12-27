@@ -18,6 +18,8 @@ export default function Page() {
   const [settings, setSettings] = useState({ theme: 'dark', size: 'normal', aliases: true, compact: false })
   const [screen, setScreen] = useState<'main' | 'settings'>('main')
   const [basket, setBasket] = useState<Offense[]>([])
+  const [installDismissed, setInstallDismissed] = useState(true)
+  const [standalone, setStandalone] = useState(true)
   const [news, setNews] = useState<NewsItem[]>([])
   const [unread, setUnread] = useState(0)
   const [swiped, setSwiped] = useState<{ id: string; dx: number } | null>(null)
@@ -28,6 +30,11 @@ export default function Page() {
   const inputRef = useRef<HTMLInputElement>(null)
 
   useEffect(() => {
+    const alone =
+      (window.navigator as { standalone?: boolean }).standalone === true ||
+      matchMedia('(display-mode: standalone)').matches
+    setStandalone(alone)
+    setInstallDismissed(localStorage.getItem('ksa.installDismissed') === '1' || alone)
     try {
       const saved = JSON.parse(localStorage.getItem('ksa.settings') ?? 'null')
       if (saved) setSettings((s) => ({ ...s, ...saved }))
@@ -215,7 +222,14 @@ export default function Page() {
               </button>
             </div>
 
-            <p className="mt-4 text-[11px] text-slate-500">
+            <p className="mt-4 text-[11px] font-semibold uppercase tracking-wide text-slate-500">Install</p>
+            <p className="mt-1 text-[12px] text-slate-400">
+              {standalone
+                ? 'Installed — opens full screen and works without signal.'
+                : 'In Safari: tap Share, then Add to Home Screen. Full screen, offline search.'}
+            </p>
+
+            <p className="mt-3 text-[11px] text-slate-500">
               {offenses.length} offenses · works offline · favorites: {favs.length}
             </p>
       </div>
