@@ -17,7 +17,7 @@ export default function Page() {
   const [tab, setTab] = useState<Tab>('lookup')
   const [settings, setSettings] = useState({ theme: 'dark', size: 'normal', aliases: true, compact: false })
   const [screen, setScreen] = useState<'main' | 'settings'>('main')
-  const [basket, setBasket] = useState<Offense[]>([])
+  const [citations, setCitations] = useState<Offense[][]>([[]])
   const [installDismissed, setInstallDismissed] = useState(true)
   const [standalone, setStandalone] = useState(true)
   const [notes, setNotes] = useState<{ id: string; title: string; items: string[] } | null>(null)
@@ -155,6 +155,41 @@ export default function Page() {
     [q, filter, favs],
   )
 
+  const charged = citations.some((c) => c.length)
+  const inBasketEverywhere = (o: Offense) => citations.some((g) => g.some((b) => keyOf(b) === keyOf(o)))
+  const groupOf = (o: Offense) => citations.findIndex((g) => g.some((b) => keyOf(b) === keyOf(o)))
+
+  /** Add to the current citation, opening a new one when it holds four. */
+  function addCharge(o: Offense, fine?: string) {
+    setCitations((groups) => {
+      const next = groups.map((g) => [...g])
+      const existing = next.findIndex((g) => g.some((b) => keyOf(b) === keyOf(o)))
+      if (existing >= 0) {
+        const at = next[existing].findIndex((b) => keyOf(b) === keyOf(o))
+        const item = { ...next[existing][at], fine: fine ?? next[existing][at].fine }
+        next[existing][at] = item
+        return next
+      }
+      let target = next.length - 1
+      while (next[target].length >= 4) {
+        if (target === next.length - 1) next.push([])
+        target = next.length - 1
+      }
+      next[target].push({ ...o, fine: fine ?? o.fine })
+      return next
+    })
+  }
+
+  function removeCharge(o: Offense) {
+    setCitations((groups) => groups.map((g) => g.filter((b) => keyOf(b) !== keyOf(o))))
+  }
+
+  function setFine(o: Offense, fine: string) {
+    setCitations((groups) =>
+      groups.map((g) => g.map((b) => (keyOf(b) === keyOf(o) ? { ...b, fine } : b))),
+    )
+  }
+
   const nearest = useMemo(() => (results.length ? [] : suggestions(q)), [q, results.length])
 
   if (screen === 'settings') {
@@ -267,7 +302,7 @@ export default function Page() {
   }
 
   return (
-    <div className={`mx-auto flex min-h-dvh max-w-2xl flex-col px-4 pt-[calc(env(safe-area-inset-top)+14px)] ${basket.length ? "pb-[calc(env(safe-area-inset-bottom)+190px)]" : "pb-[calc(env(safe-area-inset-bottom)+16px)]"}`}>
+    <div className={`mx-auto flex min-h-dvh max-w-2xl flex-col px-4 pt-[calc(env(safe-area-inset-top)+14px)] ${charged ? "pb-[calc(env(safe-area-inset-bottom)+330px)]" : "pb-[calc(env(safe-area-inset-bottom)+16px)]"}`}>
       <header className="mb-3 flex items-center justify-between gap-2 pr-1">
         <p className="min-w-0 truncate text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-400">
           KSA Lookup
@@ -386,26 +421,10 @@ export default function Page() {
                   onFav={() => toggleFav(keyOf(o))}
                   showAliases={settings.aliases}
                   compact={settings.compact}
-                  inBasket={basket.some((b) => keyOf(b) === keyOf(o))}
-                  onTier={(fine) =>
-                    setBasket((list) =>
-                      list.map((b) => (keyOf(b) === keyOf(o) ? { ...b, fine } : b)),
-                    )
-                  }
-                  atLimit={basket.length >= 4}
-                  onAdd={(fine) =>
-                    setBasket((list) => {
-                      const next = fine ?? o.fine
-                      const existing = list.find((b) => keyOf(b) === keyOf(o))
-                      // Same offence, different tier: swap the amount in place.
-                      if (existing) {
-                        return existing.fine === next
-                          ? list.filter((b) => b !== existing)
-                          : list.map((b) => (b === existing ? { ...b, fine: next } : b))
-                      }
-                      return [...list, { ...o, fine: next }]
-                    })
-                  }
+                  inBasket={inBasketEverywhere(o)}
+                  onTier={(fine) => setFine(o, fine)}
+                  atLimit={false}
+                  onAdd={(fine) => addCharge(o, fine)}
                 />
               ))}
               {!results.length && (
@@ -465,59 +484,88 @@ export default function Page() {
         )}
       </dialog>
 
-      {basket.length > 0 && (() => {
-        const fined = basket.filter((b) => b.fine.startsWith('$'))
-        const sum = fined.reduce((n, b) => n + Number(b.fine.replace(/[$,]/g, '')), 0)
-        const court = fined.some((b) => !b.no_court_cost) ? COURT_COST : 0
-        const appear = basket.length - fined.length
-        return (
-          <div className="fixed inset-x-0 bottom-0 z-30 mx-auto max-w-2xl px-3 pb-[calc(env(safe-area-inset-bottom)+10px)]">
-            <div className="rounded-2xl border border-blue-500/40 bg-slate-900/95 p-3 shadow-[0_10px_30px_rgba(0,0,0,0.6)] backdrop-blur">
-              <div className="mb-2 flex items-center justify-between">
-                <span className="text-[11px] font-bold uppercase tracking-[0.12em] text-blue-300">Citation total · {basket.length}/4 charges</span>
-                <button
-                  onClick={() => setBasket([])}
-                  className="rounded-full border border-slate-600 px-2.5 py-0.5 text-xs text-slate-300"
-                >
-                  Clear
-                </button>
-              </div>
-              <div className="mb-2 flex max-h-24 flex-wrap gap-1.5 overflow-y-auto">
-                {basket.map((b) => (
-                  <button
-                    key={`${keyOf(b)}|${b.fine}`}
-                    onClick={() => setBasket((l) => l.filter((x) => `${keyOf(x)}|${x.fine}` !== `${keyOf(b)}|${b.fine}`))}
-                    className="flex items-center gap-1 rounded-full border border-slate-600 px-2 py-0.5 text-[11px] text-slate-300"
-                  >
-                    {b.ksa_code ?? b.city_section ?? 'Ord.'}
-                    {b.fine === '$400.00' || b.fine === '$800.00' ? (b.fine === '$400.00' ? ' 1st' : ' 2nd') : ''}
-                    <span className="text-slate-500">{b.fine}</span>
-                    <span className="text-slate-500">✕</span>
-                  </button>
-                ))}
-              </div>
-              {basket.some((b) => b.must_appear) && (
-                <p className="mb-2 rounded-lg border border-red-500/50 bg-red-500/10 px-2 py-1 text-[11px] font-bold uppercase tracking-wide text-red-300">
-                  Must appear — leave the fine off the citation
-                </p>
-              )}
-              <div className="flex items-end justify-between border-t border-slate-700 pt-2">
-                <div className="text-xs leading-relaxed text-slate-400">
-                  <p>Fines ${sum.toFixed(2)}</p>
-                  <p>{court ? `Court cost $${court.toFixed(2)}` : 'No court cost'}{appear ? ` · ${appear} M/A` : ''}</p>
-                </div>
-                <p className="font-mono text-2xl font-extrabold text-slate-100">${(sum + court).toFixed(2)}</p>
+      {charged &&
+        (() => {
+          const totals = citations.map((g) => {
+            const fined = g.filter((b) => b.fine.startsWith('$'))
+            const sum = fined.reduce((n, b) => n + Number(b.fine.replace(/[$,]/g, '')), 0)
+            const court = fined.some((b) => !b.no_court_cost) ? COURT_COST : 0
+            return { sum, court, appear: g.length - fined.length, hard: g.some((b) => b.must_appear) }
+          })
+          const grand = totals.reduce((n, t) => n + t.sum + t.court, 0)
+          const hardCount = totals.filter((t) => t.hard).length
+          return (
+            <div className="fixed inset-x-0 bottom-0 z-30 mx-auto max-w-2xl px-3 pb-[calc(env(safe-area-inset-bottom)+10px)]">
+              <div className="rounded-2xl border border-blue-500/40 bg-slate-900/95 p-2.5 shadow-[0_10px_30px_rgba(0,0,0,0.6)] backdrop-blur">
+                {citations.map((group, gi) => {
+                  if (!group.length) return null
+                  const t = totals[gi]
+                  return (
+                    <div
+                      key={gi}
+                      className={`mb-2 rounded-xl border p-2 ${t.hard ? 'border-red-500/50 bg-red-500/[0.07]' : 'border-slate-700 bg-slate-900/60'}`}
+                    >
+                      <div className="mb-1.5 flex items-center justify-between">
+                        <span className="flex items-baseline gap-1.5">
+                          <span className="text-[10.5px] font-extrabold uppercase tracking-[0.1em] text-blue-300">
+                            Citation {gi + 1}
+                          </span>
+                          {t.hard && (
+                            <span className="text-[9.5px] font-extrabold uppercase tracking-[0.07em] text-red-300">
+                              Must appear · leave total off
+                            </span>
+                          )}
+                        </span>
+                        <span className="flex items-center gap-2 text-[10.5px] text-slate-500">
+                          {group.length} / 4
+                          <button onClick={() => setCitations((g) => g.map((x, i) => (i === gi ? [] : x)))} className="underline">
+                            Clear
+                          </button>
+                        </span>
+                      </div>
+                      <div className="flex flex-wrap gap-1.5">
+                        {group.map((b) => (
+                          <button
+                            key={`${keyOf(b)}|${b.fine}`}
+                            onClick={() => removeCharge(b)}
+                            className={`flex items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] ${b.must_appear ? 'border-red-500/50 bg-red-500/10 text-red-200' : 'border-slate-600 text-slate-300'}`}
+                          >
+                            {b.ksa_code ?? b.city_section ?? 'Ord.'}
+                            <span className="opacity-70">{b.fine}</span> ✕
+                          </button>
+                        ))}
+                      </div>
+                      <div className="mt-1.5 flex items-baseline justify-between text-[11.5px] text-slate-400">
+                        <span>
+                          Fines ${t.sum.toFixed(2)} · {t.court ? `court $${t.court.toFixed(2)}` : 'no court cost'}
+                          {t.appear ? ` · ${t.appear} M/A` : ''}
+                        </span>
+                        <span className="flex items-baseline gap-1.5">
+                          <span className="font-mono font-bold text-slate-100">${(t.sum + t.court).toFixed(2)}</span>
+                          {t.hard && <span className="text-[9.5px] font-bold text-red-300">REFERENCE</span>}
+                        </span>
+                      </div>
+                    </div>
+                  )
+                })}
+                {citations.length > 1 && (
+                  <div className="flex items-baseline justify-between border-t border-blue-500/30 pt-2">
+                    <span className="text-[11px] font-bold uppercase tracking-[0.1em] text-blue-300">
+                      Both citations{hardCount ? ' · reference' : ''}
+                    </span>
+                    <span className="font-mono text-xl font-extrabold text-slate-100">${grand.toFixed(2)}</span>
+                  </div>
+                )}
               </div>
             </div>
-          </div>
-        )
-      })()}
+          )
+        })()}
 
       {!standalone && !installDismissed && (
         <div
           className="install-banner"
           role="status"
-          style={{ bottom: basket.length ? 'calc(env(safe-area-inset-bottom) + 176px)' : undefined }}
+          style={{ bottom: charged ? 'calc(env(safe-area-inset-bottom) + 300px)' : undefined }}
         >
           <div className="grow">
             <p className="text-[13.5px] font-bold tracking-[-0.01em]">Add KSA Lookup to your Home Screen</p>
