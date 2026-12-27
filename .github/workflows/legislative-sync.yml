@@ -1,0 +1,63 @@
+name: Legislative sync
+
+on:
+  schedule:
+    # Every day at 07:15 UTC (a quiet window for the Revisor site).
+    - cron: '15 7 * * *'
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+concurrency:
+  group: legislative-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install
+        run: npm ci
+
+      - name: Resolve statute URLs
+        run: npm run sync:resolve
+
+      - name: Fetch authoritative statutes and diff
+        run: npm run sync:fetch
+
+      - name: Emit legislative news feed
+        run: npm run sync:emit
+
+      - name: Validate (halts before publishing bad legal data)
+        run: npm run sync:verify
+
+      - name: Build
+        run: npm run build
+
+      - name: Prepare Pages output
+        run: |
+          rm -rf docs
+          cp -R out docs
+          touch docs/.nojekyll
+          node scripts/stamp.mjs
+
+      - name: Commit and push changes
+        run: |
+          git config user.name 'legislative-sync[bot]'
+          git config user.email 'legislative-sync[bot]@users.noreply.github.com'
+          git add -A
+          if git diff --cached --quiet; then
+            echo "No changes after sync."
+          else
+            git commit -m "sync: legislative update $(date -u +%Y-%m-%d)"
+            git push
+          fi

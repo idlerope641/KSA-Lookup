@@ -5,6 +5,8 @@ export type NewsItem = {
   summary: string
   ksa?: string[]
   severity?: 'info' | 'watch'
+  sourceUrl?: string
+  status?: string
 }
 
 const KEY = 'ksa.news'

@@ -1,0 +1,193 @@
+// Fetch the authoritative Revisor of Statutes text for every tracked K.S.A.
+// section, diff it against the previously committed snapshot, and write:
+//
+//   data/statutes.json         current { code -> entry } map
+//   data/statutes/<code>.json  per-code snapshot history (append on change)
+//   data/sync-status.json      last synced time + a change report
+//   data/quarantine.json       unresolved codes / parse failures for review
+//
+// No dependency beyond Node 18 fetch. Run standalone or from CI (see
+// .github/workflows/sync.yml). Set LIMIT=n to test a prefix of the watchlist.
+import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs'
+import path from 'node:path'
+
+const ROOT = new URL('../../', import.meta.url).pathname
+const sections = JSON.parse(readFileSync(new URL('../../data/sections.json', import.meta.url)))
+const LIMIT = Number(process.env.LIMIT || 0)
+const ONLY = process.env.CODE || process.env.SYNC_CODE || ''
+
+const htmlToText = (s) =>
+  s
+    .replace(/<br\s*\/?\s*>/gi, '\n')
+    .replace(/<p[^>]*>/gi, '\n')
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/&nbsp;/g, ' ')
+    .replace(/&#160;/g, ' ')
+    .replace(/&sect;/g, '§')
+    .replace(/&amp;/g, '&')
+    .replace(/&quot;/g, '"')
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/[ \t]+/g, ' ')
+    .replace(/ *\n */g, '\n')
+    .replace(/\n{3,}/g, '\n\n')
+    .trim()
+
+function parseStatute(html, code) {
+  const start = html.search(/<p class="ksa_stat">/)
+  const histStart = html.search(/<p class="ksa_stat_hist">/)
+  if (start < 0) return { ok: false, reason: 'no ksa_stat block' }
+  // Long statutes are paginated across several <p class="ksa_stat"> blocks.
+  const region = html.slice(start, histStart >= 0 ? histStart : html.length)
+  const num = (region.match(/<span class="stat_number">([\s\S]*?)<\/span>/) ?? [, ''])[1]
+  const cap = (region.match(/<span class="stat_caption">([\s\S]*?)<\/span>/) ?? [, ''])[1]
+  let caption = htmlToText(cap).replace(/\s+/g, ' ').trim()
+  const body = htmlToText(
+    region
+      .replace(/<span class="stat_number">[\s\S]*?<\/span>/, '')
+      .replace(/<span class="stat_caption">[\s\S]*?<\/span>/, ''),
+  )
+  const hist = html.match(/<p class="ksa_stat_hist">([\s\S]*?)<\/p>/)
+  const history = hist ? htmlToText(hist[1]).replace(/^\s*History:\s*/, '').trim() : ''
+  const number = htmlToText(num).replace(/[.,\s]/g, '')
+
+  // Repealed sections have no caption: the repeal is recorded in the history
+  // line ("…; Repealed, L. 2010, ch. 136, § 307; July 1, 2011.").
+  const repealed =
+    /^[;,]\s*repealed\b/i.test(history) || /repealed\s*,\s*L\.\s/i.test(history) || /(^|\(|\s)repealed(\.|\)|\s|$)/i.test(caption + ' ' + body)
+  if (!caption && repealed) caption = 'Repealed'
+  const repealNote = revokedResolution(repealed, history)
+
+  return {
+    ok: true,
+    number,
+    caption,
+    text: repealed && !body.trim() ? (repealNote ? `Repealed — ${repealNote}` : 'Repealed') : `${caption}${body ? '\n\n' + body : ''}`,
+    history,
+    repealed,
+    effective: effectiveFrom(history),
+  }
+}
+
+function revokedResolution(repealed, history) {
+  if (!repealed || !history) return ''
+  const m = history.match(/Repealed\s*,\s*(L\.\s+\d{4}[^;]*)(;|$)/i)
+  return m ? m[1].trim() : ''
+}
+
+function effectiveFrom(history) {
+  // History reads like "L. 2010, ch. 151, § 1; L. 2026, ch. 107, § 5; July 1."
+  // The trailing date (when present) is the latest amendment's effective date.
+  if (!history) return null
+  const tail = history.trim().replace(/[.;]+$/, '')
+  const lastClause = tail.split(';').map((s) => s.trim()).filter(Boolean).pop() ?? ''
+  if (/^[a-z]+\.?\s+\d{1,2}(,\s*\d{4})?$/i.test(lastClause) || /^january|^february|^march|^april|^june|^july|^august|^september|^october|^november|^december/i.test(lastClause)) {
+    return lastClause
+  }
+  return null
+}
+
+function isFuture(dateStr, nowTs) {
+  const m = dateStr?.match(/(january|february|march|april|may|june|july|august|september|october|november|december)\.?\s+(\d{1,2})(?:[, ]+(\d{4}))?/i)
+  if (!m || !m[3]) return false
+  const months = [null, 'january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december'].indexOf(m[1].toLowerCase())
+  const when = new Date(Date.UTC(Number(m[3]), months - 1, Number(m[2])))
+  return when.getTime() > nowTs
+}
+
+const previous = existsSync(new URL('../../data/statutes.json', import.meta.url))
+  ? JSON.parse(readFileSync(new URL('../../data/statutes.json', import.meta.url)))
+  : {}
+
+const codes = ONLY ? Object.keys(sections).filter((c) => c === ONLY) : Object.keys(sections)
+const total = LIMIT ? Math.min(LIMIT, codes.length) : codes.length
+const updates = {}
+const changed = { amended: [], repealed: [], restored: [], added: [], errors: [] }
+const quarantine = { unresolved: [], parse: [] }
+{
+  const urFile = new URL('../../data/sections-unresolved.json', import.meta.url)
+  if (existsSync(urFile)) quarantine.unresolved = JSON.parse(readFileSync(urFile))
+}
+
+let done = 0
+for (const code of codes.slice(0, total)) {
+  const url = sections[code].url
+  try {
+    const res = await fetch(url, { headers: { 'user-agent': 'KSA-Lookup/1.0 (legislative sync)' } })
+    if (!res.ok) {
+      changed.errors.push({ code, reason: `HTTP ${res.status}` })
+      await sleep(150)
+      continue
+    }
+    const html = await res.text()
+    const parsed = parseStatute(html, code)
+    if (!parsed.ok) {
+      quarantine.parse.push({ code, reason: parsed.reason, url })
+      await sleep(150)
+      continue
+    }
+    const now = Date.now()
+    const entry = {
+      code,
+      title: parsed.caption,
+      text: parsed.text,
+      history: parsed.history,
+      repealed: parsed.repealed,
+      effective: parsed.effective,
+      upcoming: parsed.effective ? isFuture(parsed.effective, now) : false,
+      sourceUrl: url,
+      fetchedAt: new Date(now).toISOString(),
+    }
+    updates[code] = entry
+
+    // Snapshot history (append when the statute itself changed).
+    const snapFile = new URL(`../../data/statutes/${code}.json`, import.meta.url)
+    const prevSnap = existsSync(snapFile) ? JSON.parse(readFileSync(snapFile)) : { code, history: [] }
+    const last = prevSnap.history[0]
+    const key = `${parsed.caption}|${parsed.text}|${parsed.history}`
+    if (!last || last.key !== key) {
+      prevSnap.history.unshift({ date: entry.fetchedAt, caption: parsed.caption, text: parsed.text, history: parsed.history, effective: parsed.effective, key })
+      prevSnap.history = prevSnap.history.slice(0, 50)
+      mkdirSync(new URL('../../data/statutes', import.meta.url), { recursive: true })
+      writeFileSync(snapFile, JSON.stringify(prevSnap, null, 1))
+    }
+
+    // Diff against the previous committed map.
+    const prev = previous[code]
+    if (!prev || !prev.title) changed.added.push(code)
+    else if (parsed.repealed && !prev.repealed) changed.repealed.push(code)
+    else if (!parsed.repealed && prev.repealed) changed.restored.push(code)
+    else if (prev.text !== entry.text || prev.history !== entry.history) changed.amended.push(code)
+  } catch (e) {
+    changed.errors.push({ code, reason: String(e?.message ?? e) })
+  }
+  done++
+  if (done % 20 === 0) console.log(`  ${done}/${total}`)
+  await sleep(150)
+}
+
+mkdirSync(new URL('../../data/statutes', import.meta.url), { recursive: true })
+// Merge fetched entries over the previous map so a partial run never drops
+// statutes it did not fetch (resilience / rollback-friendliness).
+const merged = { ...previous, ...updates }
+writeFileSync(new URL('../../data/statutes.json', import.meta.url), JSON.stringify(merged, null, 1))
+
+const status = {
+  lastSyncedAt: new Date().toISOString(),
+  tracked: Object.keys(sections).length,
+  fetched: done,
+  added: changed.added,
+  amended: changed.amended,
+  repealed: changed.repealed,
+  restored: changed.restored,
+  errors: changed.errors,
+}
+writeFileSync(new URL('../../data/sync-status.json', import.meta.url), JSON.stringify(status, null, 1))
+writeFileSync(new URL('../../data/quarantine.json', import.meta.url), JSON.stringify(quarantine, null, 1))
+
+console.log(`\nfetched ${done}/${total}`)
+console.log(`added ${changed.added.length}, amended ${changed.amended.length}, repealed ${changed.repealed.length}, errors ${changed.errors.length}`)
+
+function sleep(ms) {
+  return new Promise((r) => setTimeout(r, ms))
+}

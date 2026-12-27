@@ -4,6 +4,7 @@ import { memo, useEffect, useMemo, useRef, useState } from 'react'
 import { search, keyOf, offenses, suggestions } from '../lib/search'
 import { COURT_COST, FILTERS, SCHOOL_ZONE_ADD, SPEEDING, type Filter, type Offense, type Tab } from '../lib/types'
 import { ago, codesFor, hide, hiddenIds, load as loadNews, markSeen, seenIds, type NewsItem } from '../lib/news'
+import { legislativeItems, lastSyncedLabel, statuteFor, sync } from '../lib/statutes'
 
 const FAV_KEY = 'kslaw.favorites'
 const TYPE_LABEL: Record<string, { text: string; cls: string }> = {
@@ -77,7 +78,9 @@ export default function Page() {
 
   useEffect(() => {
     const pull = async () => {
-      const items = (await loadNews()).filter((i) => !hiddenIds().includes(i.id))
+      const fetched = await loadNews()
+      const merged = Array.from(new Map([...fetched, ...legislativeItems].map((i) => [i.id, i])).values())
+      const items = merged.filter((i) => !hiddenIds().includes(i.id))
       setNews(items)
       const seen = new Set(seenIds())
       setUnread(items.filter((i) => !seen.has(i.id)).length)
@@ -293,6 +296,12 @@ export default function Page() {
 
             <p className="mt-3 text-[11px] text-slate-500">
               {offenses.length} offenses · works offline · favorites: {favs.length}
+            </p>
+
+            <p className="mt-3 text-[11px] font-semibold uppercase tracking-wide text-slate-500">Legislative sync</p>
+            <p className="mt-1 text-[12px] text-slate-400">
+              {sync.tracked} K.S.A. sections tracked · last synced {lastSyncedLabel()}
+              {sync.errors.length ? ` · ${sync.errors.length} fetch error(s)` : ''}
             </p>
       </div>
     )
@@ -663,6 +672,8 @@ export default function Page() {
         )}
         <p className="mt-4 text-[11px] text-slate-500">
           Checked against the sheet, not the statute book. Confirm before charging.
+          <br />
+          Statute text synced from ksrevisor.gov · last {lastSyncedLabel()}.
         </p>
       </div>
 
@@ -676,6 +687,7 @@ const Card = memo(function Card({ o, fav, onFav, showAliases, compact, inBasket,
   const [tier, setTier] = useState<1 | 2>(1)
   const tierFine = isTiered ? (tier === 1 ? '$400.00' : '$800.00') : o.fine
   const type = TYPE_LABEL[o.offense_type]
+  const st = statuteFor(o.ksa_code)
   return (
     <li className="rounded-2xl border border-slate-800 bg-slate-900/70 p-3">
       <div className="mb-2 flex items-start gap-2">
@@ -729,6 +741,16 @@ const Card = memo(function Card({ o, fav, onFav, showAliases, compact, inBasket,
             )}
           </>
         )}
+        {st?.repealed && (
+          <span className="rounded-full border border-red-500/50 bg-red-500/10 px-2 py-0.5 font-semibold text-red-300">
+            Repealed — verify code
+          </span>
+        )}
+        {!st?.repealed && st?.upcoming && st?.effective && (
+          <span className="rounded-full border border-amber-500/40 bg-amber-500/10 px-2 py-0.5 font-semibold text-amber-300">
+            Effective {st.effective}
+          </span>
+        )}
       </div>
 
       {o.must_appear && (
@@ -770,6 +792,31 @@ const Card = memo(function Card({ o, fav, onFav, showAliases, compact, inBasket,
           <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">Quick notes</p>
           <p className="text-sm text-slate-300">{o.quick_notes}</p>
         </div>
+      )}
+
+      {st && (
+        <details className="mt-2 rounded-xl border border-slate-800 bg-slate-900/60 p-2">
+          <summary className="cursor-pointer text-[11px] font-semibold uppercase tracking-wide text-slate-500">
+            Official statute {st?.repealed ? '(repealed)' : ''} · open source
+          </summary>
+          <p className="mt-1.5 text-[13px] font-semibold text-slate-200">{st.title}</p>
+          <p className="mt-1 max-h-48 overflow-y-auto whitespace-pre-wrap text-xs leading-relaxed text-slate-400">
+            {st.text}
+          </p>
+          {st?.history && (
+            <p className="mt-1.5 text-[11px] text-slate-500">
+              <span className="font-semibold uppercase tracking-wide">History:</span> {st.history}
+            </p>
+          )}
+          <a
+            href={st.sourceUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="mt-1.5 inline-block rounded-full border border-blue-500/50 bg-blue-600/20 px-2 py-0.5 font-mono text-[11px] text-blue-200"
+          >
+            {st.code} on ksrevisor.gov ↗
+          </a>
+        </details>
       )}
 
       {showAliases && !!o.aliases.length && (
