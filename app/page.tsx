@@ -423,6 +423,29 @@ export default function Page() {
       </div>
 
 
+      <dialog
+        ref={dialog}
+        onCancel={() => setNotes(null)}
+        className="whatsnew"
+        aria-labelledby="whatsnewTitle"
+      >
+        {notes && (
+          <>
+            <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-slate-500">What’s new</p>
+            <h2 id="whatsnewTitle" className="mt-1 text-lg font-bold">{notes.title}</h2>
+            {notes.items.map((it) => (
+              <p key={it} className="mt-3 text-sm leading-relaxed text-slate-300">{it}</p>
+            ))}
+            <button
+              onClick={() => setNotes(null)}
+              className="mt-5 w-full rounded-xl bg-blue-600 py-3 text-sm font-semibold text-white"
+            >
+              Got it
+            </button>
+          </>
+        )}
+      </dialog>
+
       {basket.length > 0 && (() => {
         const fined = basket.filter((b) => b.fine.startsWith('$'))
         const sum = fined.reduce((n, b) => n + Number(b.fine.replace(/[$,]/g, '')), 0)
