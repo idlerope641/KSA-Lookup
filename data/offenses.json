@@ -92,7 +92,8 @@
    "Identify the vehicle, location and time in your report.",
    "Note the condition or conduct that made it an offense."
   ],
-  "quick_notes": "Mandatory appearance; injury or death raises it above a fine."
+  "quick_notes": "Mandatory appearance; injury or death raises it above a fine.",
+  "must_appear": true
  },
  {
   "ksa_code": "8-1602",
@@ -115,7 +116,8 @@
    "Identify the vehicle, location and time in your report.",
    "Note the condition or conduct that made it an offense."
   ],
-  "quick_notes": "Damage-only still requires stopping and exchanging details."
+  "quick_notes": "Damage-only still requires stopping and exchanging details.",
+  "must_appear": true
  },
  {
   "ksa_code": "8-1605",
@@ -138,7 +140,8 @@
    "Identify the vehicle, location and time in your report.",
    "Note the condition or conduct that made it an offense."
   ],
-  "quick_notes": "Look for a note left on the struck vehicle before charging."
+  "quick_notes": "Look for a note left on the struck vehicle before charging.",
+  "must_appear": true
  },
  {
   "ksa_code": "8-1605",
@@ -185,8 +188,7 @@
    "No liability insurance in force for that vehicle",
    "Owner or driver failed to show proof when asked"
   ],
-  "quick_notes": "Confirm with the carrier, not just the paper card. Prior conviction doubles it.",
-  "must_appear": true
+  "quick_notes": "Confirm with the carrier, not just the paper card. Prior conviction doubles it."
  },
  {
   "ksa_code": "8-1567",
@@ -211,7 +213,8 @@
    "Alcohol or drug in the body above the legal limit, or impaired",
    "Test result, refusal or observations recorded"
   ],
-  "quick_notes": "Mandatory appearance. Note test type, result and refusal."
+  "quick_notes": "Mandatory appearance. Note test type, result and refusal.",
+  "must_appear": true
  },
  {
   "ksa_code": "8-1567",
@@ -234,7 +237,8 @@
    "Alcohol or drug in the body above the legal limit, or impaired",
    "Test result, refusal or observations recorded"
   ],
-  "quick_notes": "Lower thresholds apply to commercial license holders."
+  "quick_notes": "Lower thresholds apply to commercial license holders.",
+  "must_appear": true
  },
  {
   "ksa_code": "8-1599",
@@ -257,7 +261,8 @@
    "Identify the vehicle, location and time in your report.",
    "Note the condition or conduct that made it an offense."
   ],
-  "quick_notes": "Open container in the passenger area is the usual hook."
+  "quick_notes": "Open container in the passenger area is the usual hook.",
+  "must_appear": true
  },
  {
   "ksa_code": "8-1566",
@@ -280,7 +285,8 @@
    "Identify the vehicle, location and time in your report.",
    "Note the condition or conduct that made it an offense."
   ],
-  "quick_notes": "Describe the specific conduct, not just a speed."
+  "quick_notes": "Describe the specific conduct, not just a speed.",
+  "must_appear": true
  },
  {
   "ksa_code": "8-1568",
@@ -891,7 +897,8 @@
    "License was suspended, cancelled or revoked at the time",
    "Notice of the suspension received, or record proves it"
   ],
-  "quick_notes": "Confirm the suspension with dispatch. Notice is needed for the criminal level."
+  "quick_notes": "Confirm the suspension with dispatch. Notice is needed for the criminal level.",
+  "must_appear": true
  },
  {
   "ksa_code": "8-291",
@@ -914,7 +921,8 @@
    "Identify the vehicle, location and time in your report.",
    "Note the condition or conduct that made it an offense."
   ],
-  "quick_notes": "Read the restriction on the license itself."
+  "quick_notes": "Read the restriction on the license itself.",
+  "must_appear": true
  },
  {
   "ksa_code": "8-142",
@@ -1659,7 +1667,8 @@
    "Identify the vehicle, location and time in your report.",
    "Note the condition or conduct that made it an offense."
   ],
-  "quick_notes": ""
+  "quick_notes": "",
+  "must_appear": true
  },
  {
   "ksa_code": "21-5412",
@@ -1682,7 +1691,8 @@
    "Identify the vehicle, location and time in your report.",
    "Note the condition or conduct that made it an offense."
   ],
-  "quick_notes": ""
+  "quick_notes": "",
+  "must_appear": true
  },
  {
   "ksa_code": "21-6325",
@@ -1727,7 +1737,8 @@
    "Identify the vehicle, location and time in your report.",
    "Note the condition or conduct that made it an offense."
   ],
-  "quick_notes": "Confirm the order is in force and served."
+  "quick_notes": "Confirm the order is in force and served.",
+  "must_appear": true
  },
  {
   "ksa_code": "21-5513",
@@ -1750,7 +1761,8 @@
    "Identify the vehicle, location and time in your report.",
    "Note the condition or conduct that made it an offense."
   ],
-  "quick_notes": ""
+  "quick_notes": "",
+  "must_appear": true
  },
  {
   "ksa_code": "21-5603",
@@ -1772,7 +1784,8 @@
    "Identify the vehicle, location and time in your report.",
    "Note the condition or conduct that made it an offense."
   ],
-  "quick_notes": ""
+  "quick_notes": "",
+  "must_appear": true
  },
  {
   "ksa_code": "21-5607",
@@ -1817,7 +1830,8 @@
    "Identify the vehicle, location and time in your report.",
    "Note the condition or conduct that made it an offense."
   ],
-  "quick_notes": ""
+  "quick_notes": "",
+  "must_appear": true
  },
  {
   "ksa_code": "21-3322",
@@ -1885,7 +1899,8 @@
    "Identify the vehicle, location and time in your report.",
    "Note the condition or conduct that made it an offense."
   ],
-  "quick_notes": "Value sets the level; record it."
+  "quick_notes": "Value sets the level; record it.",
+  "must_appear": true
  },
  {
   "ksa_code": "21-5802",
@@ -1907,7 +1922,8 @@
    "Identify the vehicle, location and time in your report.",
    "Note the condition or conduct that made it an offense."
   ],
-  "quick_notes": ""
+  "quick_notes": "",
+  "must_appear": true
  },
  {
   "ksa_code": "21-5801",
@@ -1929,7 +1945,8 @@
    "Identify the vehicle, location and time in your report.",
    "Note the condition or conduct that made it an offense."
   ],
-  "quick_notes": ""
+  "quick_notes": "",
+  "must_appear": true
  },
  {
   "ksa_code": "21-5801",
@@ -1952,7 +1969,8 @@
    "Identify the vehicle, location and time in your report.",
    "Note the condition or conduct that made it an offense."
   ],
-  "quick_notes": ""
+  "quick_notes": "",
+  "must_appear": true
  },
  {
   "ksa_code": "21-5803",
@@ -1974,7 +1992,8 @@
    "Identify the vehicle, location and time in your report.",
    "Note the condition or conduct that made it an offense."
   ],
-  "quick_notes": ""
+  "quick_notes": "",
+  "must_appear": true
  },
  {
   "ksa_code": "21-5813",
@@ -1997,7 +2016,8 @@
    "Identify the vehicle, location and time in your report.",
    "Note the condition or conduct that made it an offense."
   ],
-  "quick_notes": "Photograph the damage."
+  "quick_notes": "Photograph the damage.",
+  "must_appear": true
  },
  {
   "ksa_code": "21-5808",
@@ -2019,7 +2039,8 @@
    "Identify the vehicle, location and time in your report.",
    "Note the condition or conduct that made it an offense."
   ],
-  "quick_notes": "Notice to leave must be shown."
+  "quick_notes": "Notice to leave must be shown.",
+  "must_appear": true
  },
  {
   "ksa_code": "21-5809",
@@ -2107,7 +2128,8 @@
    "Identify the vehicle, location and time in your report.",
    "Note the condition or conduct that made it an offense."
   ],
-  "quick_notes": ""
+  "quick_notes": "",
+  "must_appear": true
  },
  {
   "ksa_code": "21-6306",
@@ -2195,7 +2217,8 @@
    "Identify the vehicle, location and time in your report.",
    "Note the condition or conduct that made it an offense."
   ],
-  "quick_notes": ""
+  "quick_notes": "",
+  "must_appear": true
  },
  {
   "ksa_code": "21-5828",
@@ -2217,7 +2240,8 @@
    "Identify the vehicle, location and time in your report.",
    "Note the condition or conduct that made it an offense."
   ],
-  "quick_notes": ""
+  "quick_notes": "",
+  "must_appear": true
  },
  {
   "ksa_code": "21-5904",
@@ -2240,7 +2264,8 @@
    "Suspect knowingly obstructed, or gave false information",
    "Note the specific act and the words used"
   ],
-  "quick_notes": "Note the act and words."
+  "quick_notes": "Note the act and words.",
+  "must_appear": true
  },
  {
   "ksa_code": "21-5911",
@@ -2262,7 +2287,8 @@
    "Identify the vehicle, location and time in your report.",
    "Note the condition or conduct that made it an offense."
   ],
-  "quick_notes": ""
+  "quick_notes": "",
+  "must_appear": true
  },
  {
   "ksa_code": "21-5904",
@@ -2418,7 +2444,8 @@
    "Identify the vehicle, location and time in your report.",
    "Note the condition or conduct that made it an offense."
   ],
-  "quick_notes": ""
+  "quick_notes": "",
+  "must_appear": true
  },
  {
   "ksa_code": "21-6204",
@@ -2439,7 +2466,8 @@
    "Identify the vehicle, location and time in your report.",
    "Note the condition or conduct that made it an offense."
   ],
-  "quick_notes": ""
+  "quick_notes": "",
+  "must_appear": true
  },
  {
   "ksa_code": null,
@@ -3279,7 +3307,8 @@
    "Identify the vehicle, location and time in your report.",
    "Note the condition or conduct that made it an offense."
   ],
-  "quick_notes": "Field test and weight recorded."
+  "quick_notes": "Field test and weight recorded.",
+  "must_appear": true
  },
  {
   "ksa_code": "21-36(a)09(b)(2)",
@@ -3326,7 +3355,8 @@
    "Identify the vehicle, location and time in your report.",
    "Note the condition or conduct that made it an offense."
   ],
-  "quick_notes": ""
+  "quick_notes": "",
+  "must_appear": true
  },
  {
   "ksa_code": "21-5915",
@@ -3348,7 +3378,8 @@
    "Identify the vehicle, location and time in your report.",
    "Note the condition or conduct that made it an offense."
   ],
-  "quick_notes": ""
+  "quick_notes": "",
+  "must_appear": true
  },
  {
   "ksa_code": "21-3764(d)",
@@ -3370,7 +3401,8 @@
    "Identify the vehicle, location and time in your report.",
    "Note the condition or conduct that made it an offense."
   ],
-  "quick_notes": ""
+  "quick_notes": "",
+  "must_appear": true
  },
  {
   "ksa_code": "21-2401",
@@ -3392,7 +3424,8 @@
    "Identify the vehicle, location and time in your report.",
    "Note the condition or conduct that made it an offense."
   ],
-  "quick_notes": ""
+  "quick_notes": "",
+  "must_appear": true
  },
  {
   "ksa_code": "38-1502",
@@ -3414,7 +3447,8 @@
    "Identify the vehicle, location and time in your report.",
    "Note the condition or conduct that made it an offense."
   ],
-  "quick_notes": ""
+  "quick_notes": "",
+  "must_appear": true
  },
  {
   "ksa_code": "59-2908",
@@ -3436,7 +3470,8 @@
    "Identify the vehicle, location and time in your report.",
    "Note the condition or conduct that made it an offense."
   ],
-  "quick_notes": ""
+  "quick_notes": "",
+  "must_appear": true
  },
  {
   "ksa_code": "75-5217",
@@ -3458,6 +3493,7 @@
    "Identify the vehicle, location and time in your report.",
    "Note the condition or conduct that made it an offense."
   ],
-  "quick_notes": ""
+  "quick_notes": "",
+  "must_appear": true
  }
 ]
