@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-28T03:04:25.265Z",
+ "updated": "2026-12-28T17:47:09.813Z",
  "items": [
   {
    "id": "disc-8-15,117",
@@ -193,6 +193,19 @@
    ],
    "sourceUrl": "https://www.ksrevisor.gov/statutes/chapters/ch21/021_054_0007.html",
    "effective": "July 1, 2011",
+   "status": "new",
+   "severity": "watch"
+  },
+  {
+   "id": "leg-new-8-1561",
+   "date": "2026-12-28",
+   "title": "K.S.A. 8-1561 new in the database",
+   "summary": "Minimum speed regulation. Effective August 15.",
+   "ksa": [
+    "8-1561"
+   ],
+   "sourceUrl": "https://www.ksrevisor.gov/statutes/chapters/ch08/008_015_0061.html",
+   "effective": "August 15",
    "status": "new",
    "severity": "watch"
   }

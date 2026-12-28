@@ -1,11 +1,11 @@
 {
- "lastSuccessfulSyncAt": "2026-12-28T03:04:30.768Z",
- "tracked": 125,
- "fetched": 125,
+ "lastSuccessfulSyncAt": "2026-12-28T17:47:14.802Z",
+ "tracked": 126,
+ "fetched": 126,
  "amended": 0,
  "repealed": 0,
  "discovered": 15,
- "contentChanged": false,
+ "contentChanged": true,
  "years": [
   "2026"
  ]
