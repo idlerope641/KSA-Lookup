@@ -1,12 +1,9 @@
 {
-  "id": "2026-12-26",
+  "id": "2026-12-28",
   "title": "KSA Lookup",
   "items": [
-    "Search by statute, ordinance section, or street term — “illegal tag”, “no insurance”, “parking”.",
-    "Each entry shows the statute, the ordinance section and the fine, with the elements you have to establish.",
-    "Star the ones you use, and add charges to the citation total at the bottom.",
-    "Cheat sheet holds the court cost and the speeding calculator.",
-    "News flags law changes worth knowing about.",
-    "Works with no signal once it is on your Home Screen."
+    "Cheat sheet now has a collapsible Common 10-codes box with Atchison PD's 10-code list.",
+    "Search is smarter: a loose phrase like \"driving too slow\" returns the closest matches instead of a blank screen.",
+    "Added K.S.A. 8-1561 Minimum speed regulation to the lookup."
   ]
 }
