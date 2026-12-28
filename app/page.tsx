@@ -925,14 +925,14 @@ function CheatSheet() {
       </div>
       <details className="rounded-2xl border border-slate-800 bg-slate-900/70 p-4">
         <summary className="cursor-pointer list-none">
-          <span className="text-[14px] font-semibold uppercase tracking-wide text-slate-500">Common 10-codes</span>
-          <span className="float-right text-[12px] text-slate-500">{tenCodes.length} codes ▾</span>
+          <span className="text-[16px] font-semibold uppercase tracking-wide text-slate-500">Common 10-codes</span>
+          <span className="float-right text-[13px] text-slate-500">{tenCodes.length} codes ▾</span>
         </summary>
-        <ul className="mt-3 grid grid-cols-1 gap-x-4 gap-y-1.5 sm:grid-cols-2">
+        <ul className="mt-3 grid grid-cols-1 gap-x-4 gap-y-2 sm:grid-cols-2">
           {tenCodes.map((c) => (
             <li key={c.code} className="flex items-baseline gap-2 border-b border-slate-800/60 pb-1">
-              <span className="ten-code shrink-0 font-mono text-[14px] font-semibold">{c.code}</span>
-              <span className="text-[14px] leading-snug text-slate-300">{c.meaning}</span>
+              <span className="ten-code shrink-0 font-mono text-[16px] font-semibold">{c.code}</span>
+              <span className="text-[16px] leading-snug text-slate-300">{c.meaning}</span>
             </li>
           ))}
         </ul>
