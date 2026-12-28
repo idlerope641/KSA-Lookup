@@ -923,14 +923,6 @@ function CheatSheet() {
         <p className="mt-1 text-2xl font-bold">${COURT_COST.toFixed(2)}</p>
         <p className="text-sm text-slate-400">Court cost applied to every fine on this sheet.</p>
       </div>
-      <div className="rounded-2xl border border-slate-800 bg-slate-900/70 p-4 text-sm text-slate-300">
-        <p className="font-semibold">Ordinances in force</p>
-        <p className="mt-1 text-slate-400">Ord. 6667 — traffic. Ord. 6666 — criminal.</p>
-        <p className="mt-2 text-slate-400">
-          Mandatory appearance offenses (M/A) cannot be fined on the spot; the speeding table and the
-          calculator under the Speeding pill cover the bands.
-        </p>
-      </div>
       <details className="rounded-2xl border border-slate-800 bg-slate-900/70 p-4">
         <summary className="cursor-pointer list-none">
           <span className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">Common 10-codes</span>
@@ -939,12 +931,20 @@ function CheatSheet() {
         <ul className="mt-3 grid grid-cols-1 gap-x-4 gap-y-1.5 sm:grid-cols-2">
           {tenCodes.map((c) => (
             <li key={c.code} className="flex items-baseline gap-2 border-b border-slate-800/60 pb-1">
-              <span className="shrink-0 font-mono text-[12px] font-semibold text-amber-300/90">{c.code}</span>
+              <span className="shrink-0 font-mono text-[12px] font-semibold text-sky-300">{c.code}</span>
               <span className="text-xs leading-snug text-slate-300">{c.meaning}</span>
             </li>
           ))}
         </ul>
       </details>
+      <div className="rounded-2xl border border-slate-800 bg-slate-900/70 p-4 text-sm text-slate-300">
+        <p className="font-semibold">Ordinances in force</p>
+        <p className="mt-1 text-slate-400">Ord. 6667 — traffic. Ord. 6666 — criminal.</p>
+        <p className="mt-2 text-slate-400">
+          Mandatory appearance offenses (M/A) cannot be fined on the spot; the speeding table and the
+          calculator under the Speeding pill cover the bands.
+        </p>
+      </div>
     </div>
   )
 }
