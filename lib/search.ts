@@ -33,7 +33,9 @@ const SYNS: Record<string, string[]> = {
   license: ['licence', 'dl', 'drivers'],
   insurance: ['insured', 'coverage', 'uninsured'],
   speeding: ['speed', 'fast', 'over'],
+  speed: ['speeding', 'fast'],
   dui: ['dwi', 'drunk', 'impaired'],
+  dwi: ['dui', 'drunk', 'impaired'],
   dws: ['suspended', 'revoked'],
   suspended: ['dws', 'revoked'],
   light: ['lamp', 'lights', 'headlight', 'headlamp'],
@@ -47,10 +49,42 @@ const SYNS: Record<string, string[]> = {
   theft: ['steal', 'stole', 'shoplifting'],
   weed: ['marijuana', 'thc', 'pot'],
   meth: ['methamphetamine', 'cocaine'],
+  // slow driving: the sheet says "minimum speed", officers say "too slow".
+  slow: ['minimum speed', 'impede', 'impeding', 'blocking', 'too slow'],
+  driving: ['drive', 'driving'],
+  drive: ['driving'],
 }
 
-const STOP = new Set(['in', 'on', 'at', 'the', 'a', 'an', 'of', 'for', 'to', 'with', 'no'])
-const expand = (t: string) => [t, ...(SYNS[t] ?? [])]
+// Function words that must not sink a whole phrase. "driving too slow" has to
+// match on "driving" and "slow", not die on "too".
+const STOP = new Set(['in', 'on', 'at', 'the', 'a', 'an', 'of', 'for', 'to', 'with', 'no', 'too', 'very', 'much', 'so', 'just', 'how', 'do', 'does', 'did', 'is', 'are', 'was', 'were', 'be', 'been'])
+
+// Very light stemmer: "driving" and "drive" both become "driv", so a phrase
+// typed loosely still matches the sheet's wording.
+const stem = (w: string) => w.replace(/(ing|edly|ies|ied|es|ed|ly|s|e)$/, '')
+
+const expand = (t: string) => {
+  const s = stem(t)
+  const out = new Set<string>([t, s])
+  for (const k of [t, s]) for (const v of SYNS[k] ?? []) {
+    out.add(v)
+    out.add(stem(v))
+  }
+  return [...out]
+}
+
+// Looser second pass: finds near matches and powers the "did you mean" list.
+const loose = new Fuse(offenses, {
+  includeScore: true,
+  threshold: 0.62,
+  ignoreLocation: true,
+  minMatchCharLength: 3,
+  keys: [
+    { name: 'title', weight: 0.5 },
+    { name: 'aliases', weight: 0.4 },
+    { name: 'ksa_code', weight: 0.3 },
+  ],
+})
 
 export function search(q: string, filter: string, favorites: string[]): Offense[] {
   const pool =
@@ -93,25 +127,31 @@ export function search(q: string, filter: string, favorites: string[]): Offense[
       for (const hit of fuse.search(t)) if (!fuzzy.includes(hit.item)) fuzzy.push(hit.item)
 
   const merged = [...direct, ...fuzzy.filter((o) => !direct.includes(o))]
+
+  // Never hand back an empty list for a real query: fall back to near matches
+  // so "driving too slow" (or a mis-typed number) still surfaces something.
+  if (!merged.length && tokens.length) {
+    const seen = new Set<string>()
+    for (const group of tokens)
+      for (const t of group)
+        for (const hit of loose.search(t)) {
+          const k = keyOf(hit.item)
+          if (!seen.has(k)) { seen.add(k); merged.push(hit.item) }
+        }
+  }
+
   return filter === 'All' || !pool.length ? merged : merged.filter((o) => pool.includes(o))
 }
 
-/** Looser second pass, only ever used to offer "did you mean" choices. */
-const loose = new Fuse(offenses, {
-  includeScore: true,
-  threshold: 0.62,
-  ignoreLocation: true,
-  minMatchCharLength: 3,
-  keys: [
-    { name: 'title', weight: 0.5 },
-    { name: 'aliases', weight: 0.4 },
-    { name: 'ksa_code', weight: 0.3 },
-  ],
-})
-
 export function suggestions(q: string, limit = 3): Offense[] {
   if (q.trim().length < 3) return []
-  return loose.search(q).slice(0, limit).map((h) => h.item)
+  const s = q.trim().toLowerCase()
+  const base = loose.search(s)
+  if (base.length) return base.slice(0, limit).map((h) => h.item)
+  // Last resort: search each stemmed word, so a single odd word still gets a pick.
+  const found: Offense[] = []
+  for (const w of s.split(/\s+/).filter(Boolean).map(stem)) for (const h of loose.search(w)) if (!found.includes(h.item)) found.push(h.item)
+  return found.slice(0, limit)
 }
 
 export const keyOf = (o: Offense) => `${o.ksa_code ?? ''}|${o.city_section ?? ''}|${o.title}`

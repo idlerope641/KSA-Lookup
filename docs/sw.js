@@ -1,6 +1,6 @@
 // Offline shell: the data is a bundle, so a cached build means a working app
 // with no signal. Network first on navigations, cache as the fallback.
-const CACHE = 'kslaw-v1'
+const CACHE = 'kslaw-v2'
 const KEEP = ['./', './index.html', './manifest.webmanifest']
 
 self.addEventListener('install', (event) => {
