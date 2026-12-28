@@ -79,10 +79,15 @@ for (const code of codes) {
 
 mkdirSync(new URL('../../data', import.meta.url), { recursive: true })
 // Preserve codes added by discovery (which are not in offenses.json).
-writeFileSync(sectionsFile, JSON.stringify({ ...existing, ...out }, null, 1))
-writeFileSync(new URL('../../data/sections-unresolved.json', import.meta.url), JSON.stringify(unresolved, null, 1))
+writeIfChanged(sectionsFile, JSON.stringify({ ...existing, ...out }, null, 1))
+writeIfChanged(new URL('../../data/sections-unresolved.json', import.meta.url), JSON.stringify(unresolved, null, 1))
 console.log(`resolved ${Object.keys(out).length}/${codes.length}`)
 if (unresolved.length) {
   console.log('UNRESOLVED:')
   for (const u of unresolved) console.log(`  ${u.code} — ${u.reason}`)
+}
+
+function writeIfChanged(file, text) {
+  if (existsSync(file) && readFileSync(file, 'utf8') === text) return
+  writeFileSync(file, text)
 }

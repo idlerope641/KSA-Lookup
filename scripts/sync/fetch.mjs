@@ -10,7 +10,7 @@
 // .github/workflows/sync.yml). Set LIMIT=n to test a prefix of the watchlist.
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs'
 import path from 'node:path'
-import { fetchWithTimeout } from './lib.mjs'
+import { fetchWithTimeout, extractSchedule, isFutureISO } from './lib.mjs'
 
 const ROOT = new URL('../../', import.meta.url).pathname
 const sections = JSON.parse(readFileSync(new URL('../../data/sections.json', import.meta.url)))
@@ -122,6 +122,7 @@ for (const code of codes.slice(0, total)) {
       continue
     }
     const now = Date.now()
+    const sched = extractSchedule(parsed.text, parsed.history)
     const entry = {
       code,
       title: parsed.caption,
@@ -129,9 +130,12 @@ for (const code of codes.slice(0, total)) {
       history: parsed.history,
       repealed: parsed.repealed,
       effective: parsed.effective,
-      upcoming: parsed.effective ? isFuture(parsed.effective, now) : false,
+      effectiveDate: sched.effectiveDate || null,
+      effectiveCertain: sched.effectiveCertain,
+      warningUntil: sched.warningUntil || null,
+      upcoming: sched.effectiveDate ? isFutureISO(sched.effectiveDate, now) : false,
+      notes: sched.notes || [],
       sourceUrl: url,
-      fetchedAt: new Date(now).toISOString(),
     }
     updates[code] = entry
 
@@ -141,7 +145,7 @@ for (const code of codes.slice(0, total)) {
     const last = prevSnap.history[0]
     const key = `${parsed.caption}|${parsed.text}|${parsed.history}`
     if (!last || last.key !== key) {
-      prevSnap.history.unshift({ date: entry.fetchedAt, caption: parsed.caption, text: parsed.text, history: parsed.history, effective: parsed.effective, key })
+      prevSnap.history.unshift({ date: new Date(now).toISOString(), caption: parsed.caption, text: parsed.text, history: parsed.history, effective: parsed.effective, key })
       prevSnap.history = prevSnap.history.slice(0, 50)
       mkdirSync(new URL('../../data/statutes', import.meta.url), { recursive: true })
       writeFileSync(snapFile, JSON.stringify(prevSnap, null, 1))
@@ -165,10 +169,12 @@ mkdirSync(new URL('../../data/statutes', import.meta.url), { recursive: true })
 // Merge fetched entries over the previous map so a partial run never drops
 // statutes it did not fetch (resilience / rollback-friendliness).
 const merged = { ...previous, ...updates }
-writeFileSync(new URL('../../data/statutes.json', import.meta.url), JSON.stringify(merged, null, 1))
+writeIfChanged(new URL('../../data/statutes.json', import.meta.url), JSON.stringify(merged, null, 1))
 
+const contentChanged = !!(changed.added.length || changed.amended.length || changed.repealed.length || changed.restored.length || changed.errors.length)
 const status = {
   lastSyncedAt: new Date().toISOString(),
+  contentChanged,
   tracked: Object.keys(sections).length,
   fetched: done,
   added: changed.added,
@@ -177,11 +183,17 @@ const status = {
   restored: changed.restored,
   errors: changed.errors,
 }
-writeFileSync(new URL('../../data/sync-status.json', import.meta.url), JSON.stringify(status, null, 1))
-writeFileSync(new URL('../../data/quarantine.json', import.meta.url), JSON.stringify(quarantine, null, 1))
+writeIfChanged(new URL('../../data/sync-status.json', import.meta.url), JSON.stringify(status, null, 1))
+writeIfChanged(new URL('../../data/quarantine.json', import.meta.url), JSON.stringify(quarantine, null, 1))
 
 console.log(`\nfetched ${done}/${total}`)
 console.log(`added ${changed.added.length}, amended ${changed.amended.length}, repealed ${changed.repealed.length}, errors ${changed.errors.length}`)
+
+function writeIfChanged(file, text) {
+  if (existsSync(file) && readFileSync(file, 'utf8') === text) return false
+  writeFileSync(file, text)
+  return true
+}
 
 function sleep(ms) {
   return new Promise((r) => setTimeout(r, ms))

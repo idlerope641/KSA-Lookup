@@ -1,15 +1,15 @@
 // Discovery: parse the Revisor's annual "New, Amended & Repealed — By KSA"
-// composite lists, find entirely new law-enforcement statutes (chapters 8, 21,
-// 22, 22a, 41 and controlled-substance article 65-41xx), verify each against
-// its authoritative page, and add them to the watchlist + searchable database.
-// Quarantines anything it cannot verify. Never invents a fine.
+// composite lists, classify every newly-enacted section across all chapters as
+// law-enforcement relevant (or not) from its official caption, verify each
+// relevant statute against its authoritative page, and add it to the watchlist
+// plus the searchable database. Uncertain matches are quarantined, never
+// imported, and no fine is ever invented.
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs'
 import { parseComposite } from './composite.mjs'
 import { extractPdfText } from './pdftotext.mjs'
-import { resolveCode, parseStatute, isFuture, isLERelevant, looksAdministrative, isGarbledCaption, fetchWithTimeout } from './lib.mjs'
+import { resolveCode, parseStatute, classifyCaption, isGarbledCaption, extractSchedule, isFutureISO, fetchWithTimeout, LE_CHAPTERS } from './lib.mjs'
 
 const RPT = 'https://www.ksrevisor.gov/rpts'
-// Years to audit. Defaults to the current calendar year; pass YEARS="2023,2024,2025,2026" for a full audit.
 const yearsArg = process.env.YEARS || String(new Date().getUTCFullYear())
 const years = yearsArg.split(',').map((y) => y.trim()).filter(Boolean)
 
@@ -22,9 +22,19 @@ const sections = JSON.parse(readFileSync(sectionsFile))
 const statutes = existsSync(statutesFile) ? JSON.parse(readFileSync(statutesFile)) : {}
 const discovered = existsSync(discoveredFile) ? JSON.parse(readFileSync(discoveredFile)) : []
 
-const newCodes = new Map() // code -> { effective, year }
-const allRecords = []
+const cacheFile = new URL('../../data/discovery-cache.json', import.meta.url)
+const cache = existsSync(cacheFile) ? JSON.parse(readFileSync(cacheFile)) : {}
+let cacheDirty = false
 
+function writeIfChanged(file, text) {
+  if (existsSync(file) && readFileSync(file, 'utf8') === text) return false
+  writeFileSync(file, text)
+  return true
+}
+
+// ==== 1. Collect new sections from the composite lists ======================
+const newCodes = new Map() // code -> { effective, year, delayed }
+let allRecords = 0
 for (const year of years) {
   const url = `${RPT}/${year}NewAmendsAndRepealsKSAOrder.pdf`
   let bytes
@@ -36,51 +46,109 @@ for (const year of years) {
   }
   const text = await extractPdfText(bytes)
   const records = parseComposite(text)
-  allRecords.push(...records)
+  allRecords += records.length
   for (const r of records) if (r.type === 'new') newCodes.set(r.code, { effective: r.effective, year, delayed: r.delayed })
   console.log(`  ${year}: ${records.length} records, ${records.filter((r) => r.type === 'new').length} new`)
 }
 
-const relevant = [...newCodes.keys()].filter(isLERelevant).filter((c) => !(c in sections))
-const quarantine = []
-const imported = []
-const skippedRepealed = []
+// ==== 2. What has already been classified ===================================
+const priorStatus = existsSync(statusFile) ? JSON.parse(readFileSync(statusFile)) : {}
+const processed = new Set([
+  ...discovered.map((d) => d.ksa_code),
+  ...(priorStatus.quarantine ?? []).map((q) => q.code),
+  ...(priorStatus.excluded ?? []),
+])
+const candidates = [...newCodes.keys()].filter((c) => !(c in sections) && !processed.has(c))
 
-for (const code of relevant) {
+const imported = []
+const quarantine = priorStatus.quarantine ?? []
+const excluded = new Set(priorStatus.excluded ?? [])
+const skippedRepealed = priorStatus.skippedRepealed ?? []
+let scanned = 0
+
+for (const code of candidates) {
   const meta = newCodes.get(code)
-  const resolved = await resolveCode(code)
-  if (!resolved.ok) {
-    quarantine.push({ code, reason: `unresolvable: ${resolved.reason}`, effective: meta.effective, year: meta.year })
-    await sleep(120)
+  // Chapter pre-filter: only criminal/traffic/procedure/intoxicant chapters are
+  // even fetched. Everything else is quarantined from its composite metadata
+  // alone — no network round-trip — so the audit runs in seconds, not minutes.
+  const ch = (code.match(/^(\d+)/) ?? [''])[1]
+  if (!LE_CHAPTERS.has(ch)) {
+    quarantine.push({ code, reason: 'outside criminal/traffic chapters — review', effective: meta.effective, year: meta.year })
     continue
   }
-  let html
-  try {
-    html = await fetchWithTimeout(resolved.url)
-  } catch (e) {
-    quarantine.push({ code, reason: `fetch failed: ${e?.message ?? e}`, url: resolved.url, effective: meta.effective, year: meta.year })
-    await sleep(120)
-    continue
+  scanned++
+  if (scanned % 50 === 0 && cacheDirty) {
+    writeIfChanged(cacheFile, JSON.stringify(cache, null, 1))
+    cacheDirty = false
   }
-  const parsed = parseStatute(html)
+  let parsed
+  let resolvedUrl
+  let resolvedArticle
+  let resolvedSection
+
+  const cached = cache[code]
+  if (cached && (cached.caption || cached.text)) {
+    parsed = {
+      ok: true,
+      caption: cached.caption,
+      text: cached.text ?? '',
+      history: cached.history ?? '',
+      repealed: !!cached.repealed,
+      effective: cached.history ?? '',
+    }
+    resolvedUrl = cached.url
+    resolvedArticle = cached.article
+    resolvedSection = cached.section
+  } else {
+    const resolved = await resolveCode(code)
+    if (!resolved.ok) {
+      quarantine.push({ code, reason: `unresolvable: ${resolved.reason}`, effective: meta.effective, year: meta.year })
+      await sleep(80)
+      continue
+    }
+    let html
+    try {
+      html = await fetchWithTimeout(resolved.url)
+    } catch (e) {
+      quarantine.push({ code, reason: `fetch failed: ${e?.message ?? e}`, url: resolved.url, effective: meta.effective, year: meta.year })
+      await sleep(80)
+      continue
+    }
+    parsed = parseStatute(html)
+    resolvedUrl = resolved.url
+    resolvedArticle = resolved.article
+    resolvedSection = resolved.section
+    cache[code] = { url: resolved.url, article: resolved.article, section: resolved.section, caption: parsed.caption, text: parsed.text, history: parsed.history, repealed: parsed.repealed }
+    cacheDirty = true
+  }
+
   if (!parsed.ok || !parsed.caption || parsed.repealed) {
     const reason = !parsed.ok ? parsed.reason : parsed.repealed ? 'repealed on fetch' : 'no caption'
     ;(parsed.repealed ? skippedRepealed : quarantine).push({ code, reason, effective: meta.effective, year: meta.year })
-    await sleep(120)
-    continue
-  }
-  if (looksAdministrative(parsed.caption)) {
-    quarantine.push({ code, reason: 'administrative, not an offense — review', caption: parsed.caption, effective: meta.effective, year: meta.year })
-    await sleep(120)
+    await sleep(40)
     continue
   }
   if (isGarbledCaption(parsed.caption)) {
     quarantine.push({ code, reason: 'garbled caption — review', caption: parsed.caption, effective: meta.effective, year: meta.year })
-    await sleep(120)
+    await sleep(40)
+    continue
+  }
+  const cls = classifyCaption(parsed.caption, code)
+  if (cls.decision === 'exclude') {
+    excluded.add(code)
+    await sleep(40)
+    continue
+  }
+  if (cls.decision === 'review') {
+    quarantine.push({ code, reason: 'uncertain relevance — review', caption: parsed.caption, effective: meta.effective, year: meta.year })
+    await sleep(40)
     continue
   }
 
-  const upcoming = meta.effective ? isFuture(meta.effective) : false
+  // Verified, enforcement-relevant new statute.
+  const sched = extractSchedule(parsed.text, parsed.history)
+  const effectiveDate = sched.effectiveDate // ISO or null
+  const upcoming = effectiveDate ? isFutureISO(effectiveDate) : meta.effective ? isFutureISH(meta.effective) : false
   const entry = {
     code,
     title: parsed.caption,
@@ -88,14 +156,18 @@ for (const code of relevant) {
     history: parsed.history,
     repealed: false,
     effective: meta.effective || parsed.effective || '',
+    effectiveDate,
+    effectiveCertain: sched.effectiveCertain,
+    warningUntil: sched.warningUntil || null,
     upcoming,
-    sourceUrl: resolved.url,
-    fetchedAt: new Date().toISOString(),
+    notes: sched.notes || [],
+    sourceUrl: resolvedUrl,
   }
   statutes[code] = entry
-  sections[code] = { url: resolved.url, article: resolved.article, section: resolved.section }
+  sections[code] = { url: resolvedUrl, article: resolvedArticle, section: resolvedSection }
 
   const is8 = code.startsWith('8-')
+  const effLabel = upcoming ? ` Effective ${effectiveDate ?? meta.effective} (upcoming).` : effectiveDate ? ` Effective ${effectiveDate}.` : ''
   imported.push({
     ksa_code: code,
     city_ordinance: null,
@@ -113,36 +185,40 @@ for (const code of relevant) {
       'New Kansas statute — no Atchison fine on the sheet.',
       'Confirm the effective date and current text before citing.',
     ],
-    quick_notes: `New in the ${meta.year} session. Effective ${meta.effective || 'see source'}${upcoming ? ' (upcoming)' : ''}. No Atchison fine — verify at ksrevisor.gov.`,
+    quick_notes: `New in the ${meta.year} session.${effLabel} No Atchison fine — verify at ksrevisor.gov.`,
   })
   console.log(`  + ${code} — ${parsed.caption.slice(0, 60)}`)
-  await sleep(150)
+  await sleep(40)
 }
 
-// Merge (keep previously verified discoveries, refresh the just-imported ones).
+// ==== 3. Merge + persist ====================================================
 const byCode = new Map(discovered.map((d) => [d.ksa_code, d]))
 for (const d of imported) byCode.set(d.ksa_code, d)
 const merged = Array.from(byCode.values()).sort((a, b) => (a.ksa_code > b.ksa_code ? 1 : -1))
 
-writeFileSync(sectionsFile, JSON.stringify(sections, null, 1) + '\n')
-writeFileSync(statutesFile, JSON.stringify(statutes, null, 1))
-writeFileSync(discoveredFile, JSON.stringify(merged, null, 1) + '\n')
+writeIfChanged(sectionsFile, JSON.stringify(sections, null, 1) + '\n')
+writeIfChanged(statutesFile, JSON.stringify(statutes, null, 1))
+writeIfChanged(discoveredFile, JSON.stringify(merged, null, 1) + '\n')
+if (cacheDirty) writeIfChanged(cacheFile, JSON.stringify(cache, null, 1))
 
 const status = {
-  lastDiscoveryAt: new Date().toISOString(),
   years,
   newStatutesFound: newCodes.size,
-  allRecords: allRecords.length,
-  leRelevant: newCodes.size ? [...newCodes.keys()].filter(isLERelevant).length : 0,
-  alreadyTracked: [...newCodes.keys()].filter(isLERelevant).filter((c) => c in sections).length,
-  imported: imported.map((i) => i.ksa_code),
-  skippedRepealed: skippedRepealed.map((s) => s.code),
+  allRecords,
+  imported: [...new Set([...(priorStatus.imported ?? []), ...imported.map((i) => i.ksa_code)])],
+  excluded: [...excluded],
+  skippedRepealed,
   quarantine,
 }
-writeFileSync(statusFile, JSON.stringify(status, null, 1))
+writeIfChanged(statusFile, JSON.stringify(status, null, 1))
 
-console.log(`\ndiscovered ${imported.length} new statute(s), quarantined ${quarantine.length}, skipped-repealed ${skippedRepealed.length}`)
+console.log(`\ndiscovered ${imported.length} new (${candidates.length} candidates scanned), quarantined ${quarantine.length} total, excluded ${excluded.size} total`)
 
 function sleep(ms) {
   return new Promise((r) => setTimeout(r, ms))
+}
+function isFutureISH(md) {
+  const m = md?.match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/)
+  if (!m) return false
+  return new Date(`${m[3]}-${m[1].padStart(2, '0')}-${m[2].padStart(2, '0')}T00:00:00Z`).getTime() > Date.now()
 }

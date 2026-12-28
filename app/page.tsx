@@ -25,6 +25,7 @@ export default function Page() {
   const [notes, setNotes] = useState<{ id: string; title: string; items: string[] } | null>(null)
   const dialog = useRef<HTMLDialogElement>(null)
   const [news, setNews] = useState<NewsItem[]>([])
+  const [lastSyncAt, setLastSyncAt] = useState('')
   const [unread, setUnread] = useState(0)
   const [swiped, setSwiped] = useState<{ id: string; dx: number } | null>(null)
   const drag = useRef<{ id: string; x: number; dx: number } | null>(null)
@@ -85,6 +86,15 @@ export default function Page() {
       setNews(items)
       const seen = new Set(seenIds())
       setUnread(items.filter((i) => !seen.has(i.id)).length)
+      try {
+        const r = await fetch(`./last-sync.json?t=${Date.now()}`, { cache: 'no-store' })
+        if (r.ok) {
+          const doc = await r.json()
+          if (doc?.lastSuccessfulSyncAt) setLastSyncAt(doc.lastSuccessfulSyncAt)
+        }
+      } catch {
+        /* offline: keep bundled value */
+      }
     }
     void pull()
     const t = window.setInterval(pull, 5 * 60 * 1000)
@@ -301,7 +311,7 @@ export default function Page() {
 
             <p className="mt-3 text-[11px] font-semibold uppercase tracking-wide text-slate-500">Legislative sync</p>
             <p className="mt-1 text-[12px] text-slate-400">
-              {sync.tracked} K.S.A. sections tracked · last synced {lastSyncedLabel()}
+              {sync.tracked} K.S.A. sections tracked · last synced {lastSyncAt ? lastSyncAt.slice(0, 16).replace('T', ' ') : lastSyncedLabel()}
               {sync.errors.length ? ` · ${sync.errors.length} fetch error(s)` : ''}
             </p>
       </div>
@@ -406,19 +416,6 @@ export default function Page() {
             <Speeding />
           ) : (
             <>
-            {q.trim() && newsMatches.length > 0 && (
-              <div className="mb-3 space-y-2">
-                <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">Law updates</p>
-                {newsMatches.slice(0, 3).map((n) => (
-                  <article key={n.id} className="rounded-xl border border-blue-500/40 bg-blue-600/10 p-3">
-                    <p className="text-[11px] text-blue-300">{n.date}</p>
-                    <h3 className="text-sm font-semibold">{n.title}</h3>
-                    <p className="mt-1 text-xs text-slate-300">{n.summary}</p>
-                  </article>
-                ))}
-              </div>
-            )}
-
             <ul className="space-y-3">
               {results.map((o) => (
                 <Card
@@ -674,7 +671,7 @@ export default function Page() {
         <p className="mt-4 text-[11px] text-slate-500">
           Checked against the sheet, not the statute book. Confirm before charging.
           <br />
-          Statute text synced from ksrevisor.gov · last {lastSyncedLabel()}.
+          Statute text synced from ksrevisor.gov · last {lastSyncAt ? lastSyncAt.slice(0, 16).replace('T', ' ') : lastSyncedLabel()}.
         </p>
       </div>
 
@@ -750,6 +747,18 @@ const Card = memo(function Card({ o, fav, onFav, showAliases, compact, inBasket,
         {!st?.repealed && st?.upcoming && st?.effective && (
           <span className="rounded-full border border-amber-500/40 bg-amber-500/10 px-2 py-0.5 font-semibold text-amber-300">
             Effective {st.effective}
+          </span>
+        )}
+        {!st?.repealed && st?.warningUntil && (
+          <span className="rounded-full border border-amber-500/40 bg-amber-500/10 px-2 py-0.5 font-semibold text-amber-300">
+            {new Date(st.warningUntil + 'T00:00:00Z').getTime() > Date.now()
+              ? `Warning till ${st.warningUntil}`
+              : `Enforcement began ${st.warningUntil}`}
+          </span>
+        )}
+        {!o.state_law && !st?.repealed && sync.amended.includes(o.ksa_code ?? '') && (
+          <span className="rounded-full border border-blue-500/40 bg-blue-600/10 px-2 py-0.5 font-semibold text-blue-200">
+            Recently amended
           </span>
         )}
       </div>

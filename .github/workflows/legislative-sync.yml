@@ -43,15 +43,21 @@ jobs:
       - name: Validate (halts before publishing bad legal data)
         run: npm run sync:verify
 
-      - name: Build
-        run: npm run build
+      - name: Write last-sync marker
+        run: node scripts/sync/last-sync.mjs
 
-      - name: Prepare Pages output
+      - name: Build and prepare Pages (only when content changed)
         run: |
-          rm -rf docs
-          cp -R out docs
-          touch docs/.nojekyll
-          node scripts/stamp.mjs
+          if git diff --quiet HEAD -- data/statutes.json data/discovered.json data/sections.json data/offenses.json data/legislative.json data/quarantine.json data/sections-unresolved.json data/statutes; then
+            echo "No legislative content change — skipping rebuild."
+          else
+            npm run build
+            rm -rf docs
+            cp -R out docs
+            touch docs/.nojekyll
+            node scripts/stamp.mjs
+            node scripts/sync/last-sync.mjs
+          fi
 
       - name: Commit and push changes
         run: |

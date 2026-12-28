@@ -1,34 +1,5862 @@
 {
- "lastDiscoveryAt": "2026-12-28T00:30:21.969Z",
  "years": [
+  "2023",
+  "2024",
+  "2025",
   "2026"
  ],
- "newStatutesFound": 215,
- "allRecords": 796,
- "leRelevant": 10,
- "alreadyTracked": 7,
- "imported": [],
+ "newStatutesFound": 1009,
+ "allRecords": 3950,
+ "imported": [
+  "8-15,115",
+  "21-5432",
+  "21-5407a",
+  "21-5433",
+  "21-5705a",
+  "21-5841",
+  "22-2312",
+  "8-15,116",
+  "8-15,117",
+  "21-6205a",
+  "21-6208",
+  "21-6333",
+  "21-6334",
+  "22-2819",
+  "22-4915"
+ ],
+ "excluded": [
+  "8-1,210",
+  "8-1,211",
+  "8-1,212",
+  "8-1109",
+  "8-2722",
+  "8-1,141a",
+  "8-1,213",
+  "8-1,214",
+  "8-1,215",
+  "8-1,216",
+  "8-1,217",
+  "8-1,218",
+  "8-1,219",
+  "8-1,220",
+  "8-1,222",
+  "8-2,142a",
+  "22-4713",
+  "22-4714",
+  "22-4715",
+  "8-1,224",
+  "8-1,225",
+  "8-1,226",
+  "8-1,227",
+  "8-2447",
+  "8-1,228",
+  "8-1,229",
+  "22-4914"
+ ],
  "skippedRepealed": [],
  "quarantine": [
   {
-   "code": "8-1,228",
-   "reason": "administrative, not an offense — review",
-   "caption": "Pheasants forever license plate; requirements.",
+   "code": "9-551",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "4/27/2023",
+   "year": "2023"
+  },
+  {
+   "code": "9-552",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "4/27/2023",
+   "year": "2023"
+  },
+  {
+   "code": "9-553",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "4/27/2023",
+   "year": "2023"
+  },
+  {
+   "code": "9-554",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "4/27/2023",
+   "year": "2023"
+  },
+  {
+   "code": "12-16,220",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "4/27/2023",
+   "year": "2023"
+  },
+  {
+   "code": "12-2631",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2023",
+   "year": "2023"
+  },
+  {
+   "code": "12-5244a",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "5/4/2023",
+   "year": "2023"
+  },
+  {
+   "code": "17-6016",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2023",
+   "year": "2023"
+  },
+  {
+   "code": "19-124",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2023",
+   "year": "2023"
+  },
+  {
+   "code": "19-1936",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2023",
+   "year": "2023"
+  },
+  {
+   "code": "25-126",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2023",
+   "year": "2023"
+  },
+  {
+   "code": "25-127",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2023",
+   "year": "2023"
+  },
+  {
+   "code": "25-4119h",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "4/20/2023",
+   "year": "2023"
+  },
+  {
+   "code": "25-4413a",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2023",
+   "year": "2023"
+  },
+  {
+   "code": "32-934",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "4/27/2023",
+   "year": "2023"
+  },
+  {
+   "code": "38-152",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2023",
+   "year": "2023"
+  },
+  {
+   "code": "38-2201a",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "5/4/2023",
+   "year": "2023"
+  },
+  {
+   "code": "38-2202a",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2023",
+   "year": "2023"
+  },
+  {
+   "code": "38-2203a",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2023",
+   "year": "2023"
+  },
+  {
+   "code": "38-2226a",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "5/4/2023",
+   "year": "2023"
+  },
+  {
+   "code": "38-2243a",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2023",
+   "year": "2023"
+  },
+  {
+   "code": "38-2292",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2023",
+   "year": "2023"
+  },
+  {
+   "code": "38-23,102",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2023",
+   "year": "2023"
+  },
+  {
+   "code": "40-2,231",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "1/1/2024",
+   "year": "2023"
+  },
+  {
+   "code": "40-2,232",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "1/1/2024",
+   "year": "2023"
+  },
+  {
+   "code": "40-2,233",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "1/1/2024",
+   "year": "2023"
+  },
+  {
+   "code": "40-2,234",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "1/1/2024",
+   "year": "2023"
+  },
+  {
+   "code": "40-2,235",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "1/1/2024",
+   "year": "2023"
+  },
+  {
+   "code": "40-2,236",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "1/1/2024",
+   "year": "2023"
+  },
+  {
+   "code": "40-2,237",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "1/1/2024",
+   "year": "2023"
+  },
+  {
+   "code": "40-2,238",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "1/1/2024",
+   "year": "2023"
+  },
+  {
+   "code": "40-2,239",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "1/1/2024",
+   "year": "2023"
+  },
+  {
+   "code": "40-2,240",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "1/1/2024",
+   "year": "2023"
+  },
+  {
+   "code": "44-132",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2023",
+   "year": "2023"
+  },
+  {
+   "code": "46-3102",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "5/4/2023",
+   "year": "2023"
+  },
+  {
+   "code": "58-3621",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2023",
+   "year": "2023"
+  },
+  {
+   "code": "58-3622",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2023",
+   "year": "2023"
+  },
+  {
+   "code": "58-3623",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2023",
+   "year": "2023"
+  },
+  {
+   "code": "58-3624",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2023",
+   "year": "2023"
+  },
+  {
+   "code": "58-3625",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2023",
+   "year": "2023"
+  },
+  {
+   "code": "58-4907",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2023",
+   "year": "2023"
+  },
+  {
+   "code": "58-5101",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2023",
+   "year": "2023"
+  },
+  {
+   "code": "58-5102",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2023",
+   "year": "2023"
+  },
+  {
+   "code": "58-5103",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2023",
+   "year": "2023"
+  },
+  {
+   "code": "58-5104",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2023",
+   "year": "2023"
+  },
+  {
+   "code": "58-5105",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2023",
+   "year": "2023"
+  },
+  {
+   "code": "58-5106",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2023",
+   "year": "2023"
+  },
+  {
+   "code": "58-5107",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2023",
+   "year": "2023"
+  },
+  {
+   "code": "58-5108",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2023",
+   "year": "2023"
+  },
+  {
+   "code": "58-5109",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2023",
+   "year": "2023"
+  },
+  {
+   "code": "58-5110",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2023",
+   "year": "2023"
+  },
+  {
+   "code": "58-5111",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2023",
+   "year": "2023"
+  },
+  {
+   "code": "58-5112",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2023",
+   "year": "2023"
+  },
+  {
+   "code": "58-5113",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2023",
+   "year": "2023"
+  },
+  {
+   "code": "58-5114",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2023",
+   "year": "2023"
+  },
+  {
+   "code": "58-5115",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2023",
+   "year": "2023"
+  },
+  {
+   "code": "58-5116",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2023",
+   "year": "2023"
+  },
+  {
+   "code": "58-5117",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2023",
+   "year": "2023"
+  },
+  {
+   "code": "58-5118",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2023",
+   "year": "2023"
+  },
+  {
+   "code": "58-5119",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2023",
+   "year": "2023"
+  },
+  {
+   "code": "58-5120",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2023",
+   "year": "2023"
+  },
+  {
+   "code": "58-5121",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2023",
+   "year": "2023"
+  },
+  {
+   "code": "58-5122",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2023",
+   "year": "2023"
+  },
+  {
+   "code": "58-5123",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2023",
+   "year": "2023"
+  },
+  {
+   "code": "58-5124",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2023",
+   "year": "2023"
+  },
+  {
+   "code": "58-5125",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2023",
+   "year": "2023"
+  },
+  {
+   "code": "58-5126",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2023",
+   "year": "2023"
+  },
+  {
+   "code": "58-5127",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2023",
+   "year": "2023"
+  },
+  {
+   "code": "58-5128",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2023",
+   "year": "2023"
+  },
+  {
+   "code": "58-5129",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2023",
+   "year": "2023"
+  },
+  {
+   "code": "58-5130",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2023",
+   "year": "2023"
+  },
+  {
+   "code": "60-5005",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "4/20/2023",
+   "year": "2023"
+  },
+  {
+   "code": "60-5601",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2023",
+   "year": "2023"
+  },
+  {
+   "code": "60-5602",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2023",
+   "year": "2023"
+  },
+  {
+   "code": "60-5603",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2023",
+   "year": "2023"
+  },
+  {
+   "code": "60-5604",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2023",
+   "year": "2023"
+  },
+  {
+   "code": "60-5605",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2023",
+   "year": "2023"
+  },
+  {
+   "code": "60-5606",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2023",
+   "year": "2023"
+  },
+  {
+   "code": "65-536a",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2023",
+   "year": "2023"
+  },
+  {
+   "code": "65-693",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "5/4/2023",
+   "year": "2023"
+  },
+  {
+   "code": "65-1956",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2023",
+   "year": "2023"
+  },
+  {
+   "code": "65-1957",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2023",
+   "year": "2023"
+  },
+  {
+   "code": "65-1958",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2023",
+   "year": "2023"
+  },
+  {
+   "code": "65-28,136",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2023",
+   "year": "2023"
+  },
+  {
+   "code": "65-5808a",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2023",
+   "year": "2023"
+  },
+  {
+   "code": "65-5825",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2023",
+   "year": "2023"
+  },
+  {
+   "code": "65-6716",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2023",
+   "year": "2023"
+  },
+  {
+   "code": "65-6751",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2023",
+   "year": "2023"
+  },
+  {
+   "code": "65-6752",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2023",
+   "year": "2023"
+  },
+  {
+   "code": "65-6753",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2023",
+   "year": "2023"
+  },
+  {
+   "code": "65-6754",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2023",
+   "year": "2023"
+  },
+  {
+   "code": "65-6755",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2023",
+   "year": "2023"
+  },
+  {
+   "code": "65-6756",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2023",
+   "year": "2023"
+  },
+  {
+   "code": "65-6757",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2023",
+   "year": "2023"
+  },
+  {
+   "code": "65-6758",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2023",
+   "year": "2023"
+  },
+  {
+   "code": "65-6759",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2023",
+   "year": "2023"
+  },
+  {
+   "code": "66-1289",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "4/20/2023",
+   "year": "2023"
+  },
+  {
+   "code": "68-10,148",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2023",
+   "year": "2023"
+  },
+  {
+   "code": "68-10,149",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2023",
+   "year": "2023"
+  },
+  {
+   "code": "72-1439",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "6/8/2023",
+   "year": "2023"
+  },
+  {
+   "code": "72-3442",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "6/8/2023",
+   "year": "2023"
+  },
+  {
+   "code": "72-3717",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2023",
+   "year": "2023"
+  },
+  {
+   "code": "72-3825",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "5/4/2023",
+   "year": "2023"
+  },
+  {
+   "code": "72-6286",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2023",
+   "year": "2023"
+  },
+  {
+   "code": "72-7121",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "6/8/2023",
+   "year": "2023"
+  },
+  {
+   "code": "72-7122",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "6/8/2023",
+   "year": "2023"
+  },
+  {
+   "code": "72-7123",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2023",
+   "year": "2023"
+  },
+  {
+   "code": "72-8269",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2023",
+   "year": "2023"
+  },
+  {
+   "code": "74-32,278",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "5/4/2023",
+   "year": "2023"
+  },
+  {
+   "code": "74-32,281",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "5/4/2023",
+   "year": "2023"
+  },
+  {
+   "code": "74-32,282",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "5/4/2023",
+   "year": "2023"
+  },
+  {
+   "code": "74-32,283",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "5/4/2023",
+   "year": "2023"
+  },
+  {
+   "code": "74-32,284",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "5/4/2023",
+   "year": "2023"
+  },
+  {
+   "code": "74-32,285",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "5/4/2023",
+   "year": "2023"
+  },
+  {
+   "code": "74-32,286",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "5/4/2023",
+   "year": "2023"
+  },
+  {
+   "code": "74-32,287",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "5/4/2023",
+   "year": "2023"
+  },
+  {
+   "code": "74-32,288",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "5/4/2023",
+   "year": "2023"
+  },
+  {
+   "code": "74-32,289",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "5/4/2023",
+   "year": "2023"
+  },
+  {
+   "code": "74-32,469",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2023",
+   "year": "2023"
+  },
+  {
+   "code": "74-4978n",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "4/27/2023",
+   "year": "2023"
+  },
+  {
+   "code": "74-50,229",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2023",
+   "year": "2023"
+  },
+  {
+   "code": "74-50,230",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2023",
+   "year": "2023"
+  },
+  {
+   "code": "74-50,231",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2023",
+   "year": "2023"
+  },
+  {
+   "code": "74-50,232",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2023",
+   "year": "2023"
+  },
+  {
+   "code": "74-50,233",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2023",
+   "year": "2023"
+  },
+  {
+   "code": "74-50,234",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2023",
+   "year": "2023"
+  },
+  {
+   "code": "74-50,235",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2023",
+   "year": "2023"
+  },
+  {
+   "code": "74-50,236",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2023",
+   "year": "2023"
+  },
+  {
+   "code": "74-50,237",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2023",
+   "year": "2023"
+  },
+  {
+   "code": "74-7512",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2023",
+   "year": "2023"
+  },
+  {
+   "code": "75-777a",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2023",
+   "year": "2023"
+  },
+  {
+   "code": "75-3101a",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "5/4/2023",
+   "year": "2023"
+  },
+  {
+   "code": "75-3120n",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "5/4/2023",
+   "year": "2023"
+  },
+  {
+   "code": "75-5148a",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2023",
+   "year": "2023"
+  },
+  {
+   "code": "75-7244",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2023",
+   "year": "2023"
+  },
+  {
+   "code": "77-207",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2023",
+   "year": "2023"
+  },
+  {
+   "code": "82a-774",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "5/4/2023",
+   "year": "2023"
+  },
+  {
+   "code": "82a-955",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "4/27/2023",
+   "year": "2023"
+  },
+  {
+   "code": "82a-956",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "4/27/2023",
+   "year": "2023"
+  },
+  {
+   "code": "82a-957",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "4/27/2023",
+   "year": "2023"
+  },
+  {
+   "code": "82a-1043",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2023",
+   "year": "2023"
+  },
+  {
+   "code": "82a-1044",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2023",
+   "year": "2023"
+  },
+  {
+   "code": "82a-1045",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2023",
+   "year": "2023"
+  },
+  {
+   "code": "75-37,162",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2020",
+   "year": "2023"
+  },
+  {
+   "code": "75-37,163",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2020",
+   "year": "2023"
+  },
+  {
+   "code": "75-37,164",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2020",
+   "year": "2023"
+  },
+  {
+   "code": "75-37,165",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2020",
+   "year": "2023"
+  },
+  {
+   "code": "75-37,166",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2020",
+   "year": "2023"
+  },
+  {
+   "code": "75-37,167",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2020",
+   "year": "2023"
+  },
+  {
+   "code": "75-37,168",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2020",
+   "year": "2023"
+  },
+  {
+   "code": "75-37,169",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2020",
+   "year": "2023"
+  },
+  {
+   "code": "75-37,170",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2020",
+   "year": "2023"
+  },
+  {
+   "code": "75-37,171",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2020",
+   "year": "2023"
+  },
+  {
+   "code": "32-819",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2021",
+   "year": "2023"
+  },
+  {
+   "code": "74-50,325",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2021",
+   "year": "2023"
+  },
+  {
+   "code": "74-50,326",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2021",
+   "year": "2023"
+  },
+  {
+   "code": "74-50,327",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2021",
+   "year": "2023"
+  },
+  {
+   "code": "74-50,328",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2021",
+   "year": "2023"
+  },
+  {
+   "code": "74-50,329",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2021",
+   "year": "2023"
+  },
+  {
+   "code": "74-50,330",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2021",
+   "year": "2023"
+  },
+  {
+   "code": "2-2440f",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2024",
+   "year": "2024"
+  },
+  {
+   "code": "8-1,221",
+   "reason": "garbled caption — review",
+   "caption": "1 st",
+   "effective": "7/1/2024",
+   "year": "2024"
+  },
+  {
+   "code": "8-1,223",
+   "reason": "uncertain relevance — review",
+   "caption": "License plates, county of registration designation.",
+   "effective": "7/1/2024",
+   "year": "2024"
+  },
+  {
+   "code": "9-555",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2024",
+   "year": "2024"
+  },
+  {
+   "code": "9-556",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2024",
+   "year": "2024"
+  },
+  {
+   "code": "9-557",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2024",
+   "year": "2024"
+  },
+  {
+   "code": "9-558",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2024",
+   "year": "2024"
+  },
+  {
+   "code": "9-559",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2024",
+   "year": "2024"
+  },
+  {
+   "code": "9-560",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2024",
+   "year": "2024"
+  },
+  {
+   "code": "9-561",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2024",
+   "year": "2024"
+  },
+  {
+   "code": "9-562",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2024",
+   "year": "2024"
+  },
+  {
+   "code": "9-563",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2024",
+   "year": "2024"
+  },
+  {
+   "code": "9-564",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2024",
+   "year": "2024"
+  },
+  {
+   "code": "9-565",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2024",
+   "year": "2024"
+  },
+  {
+   "code": "9-566",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2024",
+   "year": "2024"
+  },
+  {
+   "code": "9-567",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2024",
+   "year": "2024"
+  },
+  {
+   "code": "9-568",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2024",
+   "year": "2024"
+  },
+  {
+   "code": "9-569",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2024",
+   "year": "2024"
+  },
+  {
+   "code": "9-570",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2024",
+   "year": "2024"
+  },
+  {
+   "code": "9-571",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2024",
+   "year": "2024"
+  },
+  {
+   "code": "9-572",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2024",
+   "year": "2024"
+  },
+  {
+   "code": "9-573",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2024",
+   "year": "2024"
+  },
+  {
+   "code": "9-574",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2024",
+   "year": "2024"
+  },
+  {
+   "code": "9-575",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2024",
+   "year": "2024"
+  },
+  {
+   "code": "9-576",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2024",
+   "year": "2024"
+  },
+  {
+   "code": "9-577",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2024",
+   "year": "2024"
+  },
+  {
+   "code": "9-578",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2024",
+   "year": "2024"
+  },
+  {
+   "code": "9-579",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2024",
+   "year": "2024"
+  },
+  {
+   "code": "9-580",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2024",
+   "year": "2024"
+  },
+  {
+   "code": "9-581",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2024",
+   "year": "2024"
+  },
+  {
+   "code": "9-582",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2024",
+   "year": "2024"
+  },
+  {
+   "code": "9-583",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2024",
+   "year": "2024"
+  },
+  {
+   "code": "9-584",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2024",
+   "year": "2024"
+  },
+  {
+   "code": "9-585",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2024",
+   "year": "2024"
+  },
+  {
+   "code": "9-586",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2024",
+   "year": "2024"
+  },
+  {
+   "code": "9-587",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2024",
+   "year": "2024"
+  },
+  {
+   "code": "9-588",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2024",
+   "year": "2024"
+  },
+  {
+   "code": "9-589",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2024",
+   "year": "2024"
+  },
+  {
+   "code": "9-590",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2024",
+   "year": "2024"
+  },
+  {
+   "code": "9-591",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2024",
+   "year": "2024"
+  },
+  {
+   "code": "9-592",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2024",
+   "year": "2024"
+  },
+  {
+   "code": "9-593",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2024",
+   "year": "2024"
+  },
+  {
+   "code": "9-594",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2024",
+   "year": "2024"
+  },
+  {
+   "code": "9-595",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2024",
+   "year": "2024"
+  },
+  {
+   "code": "9-596",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2024",
+   "year": "2024"
+  },
+  {
+   "code": "9-2221",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "1/1/2025",
+   "year": "2024"
+  },
+  {
+   "code": "9-2222",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "1/1/2025",
+   "year": "2024"
+  },
+  {
+   "code": "9-2223",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "1/1/2025",
+   "year": "2024"
+  },
+  {
+   "code": "9-2224",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "1/1/2025",
+   "year": "2024"
+  },
+  {
+   "code": "9-2225",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "1/1/2025",
+   "year": "2024"
+  },
+  {
+   "code": "9-2226",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "1/1/2025",
+   "year": "2024"
+  },
+  {
+   "code": "9-2227",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "1/1/2025",
+   "year": "2024"
+  },
+  {
+   "code": "9-2228",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "1/1/2025",
+   "year": "2024"
+  },
+  {
+   "code": "9-2229",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "1/1/2025",
+   "year": "2024"
+  },
+  {
+   "code": "9-2230",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "1/1/2025",
+   "year": "2024"
+  },
+  {
+   "code": "9-2231",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "1/1/2025",
+   "year": "2024"
+  },
+  {
+   "code": "9-2232",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "1/1/2025",
+   "year": "2024"
+  },
+  {
+   "code": "9-2233",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "1/1/2025",
+   "year": "2024"
+  },
+  {
+   "code": "9-2234",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "1/1/2025",
+   "year": "2024"
+  },
+  {
+   "code": "9-2401",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2024",
+   "year": "2024"
+  },
+  {
+   "code": "9-2402",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2024",
+   "year": "2024"
+  },
+  {
+   "code": "9-2403",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2024",
+   "year": "2024"
+  },
+  {
+   "code": "9-2404",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2024",
+   "year": "2024"
+  },
+  {
+   "code": "9-2405",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2024",
+   "year": "2024"
+  },
+  {
+   "code": "9-2406",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2024",
+   "year": "2024"
+  },
+  {
+   "code": "9-2407",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2024",
+   "year": "2024"
+  },
+  {
+   "code": "9-2408",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2024",
+   "year": "2024"
+  },
+  {
+   "code": "9-2409",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2024",
+   "year": "2024"
+  },
+  {
+   "code": "9-2410",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2024",
+   "year": "2024"
+  },
+  {
+   "code": "9-2411",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2024",
+   "year": "2024"
+  },
+  {
+   "code": "9-2412",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2024",
+   "year": "2024"
+  },
+  {
+   "code": "9-2413",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2024",
+   "year": "2024"
+  },
+  {
+   "code": "9-2414",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2024",
+   "year": "2024"
+  },
+  {
+   "code": "9-2415",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2024",
+   "year": "2024"
+  },
+  {
+   "code": "9-2416",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2024",
+   "year": "2024"
+  },
+  {
+   "code": "12-12,104",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2024",
+   "year": "2024"
+  },
+  {
+   "code": "12-12,105",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2024",
+   "year": "2024"
+  },
+  {
+   "code": "12-12,106",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2024",
+   "year": "2024"
+  },
+  {
+   "code": "12-12,107",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2024",
+   "year": "2024"
+  },
+  {
+   "code": "12-12,108",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2024",
+   "year": "2024"
+  },
+  {
+   "code": "12-12,109",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2024",
+   "year": "2024"
+  },
+  {
+   "code": "12-12,110",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2024",
+   "year": "2024"
+  },
+  {
+   "code": "12-12,111",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2024",
+   "year": "2024"
+  },
+  {
+   "code": "12-12,112",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2024",
+   "year": "2024"
+  },
+  {
+   "code": "12-12,113",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2024",
+   "year": "2024"
+  },
+  {
+   "code": "12-12,114",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2024",
+   "year": "2024"
+  },
+  {
+   "code": "12-12,115",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2024",
+   "year": "2024"
+  },
+  {
+   "code": "12-12,116",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2024",
+   "year": "2024"
+  },
+  {
+   "code": "12-12,117",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2024",
+   "year": "2024"
+  },
+  {
+   "code": "12-12,118",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2024",
+   "year": "2024"
+  },
+  {
+   "code": "12-12,119",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2024",
+   "year": "2024"
+  },
+  {
+   "code": "12-16,221",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2024",
+   "year": "2024"
+  },
+  {
+   "code": "12-5382",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "4/25/2024",
+   "year": "2024"
+  },
+  {
+   "code": "12-5383",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "4/25/2024",
+   "year": "2024"
+  },
+  {
+   "code": "12-5384",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "4/25/2024",
+   "year": "2024"
+  },
+  {
+   "code": "12-5385",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "4/25/2024",
+   "year": "2024"
+  },
+  {
+   "code": "12-5386",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "4/25/2024",
+   "year": "2024"
+  },
+  {
+   "code": "12-5387",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "4/25/2024",
+   "year": "2024"
+  },
+  {
+   "code": "12-5388",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "4/25/2024",
+   "year": "2024"
+  },
+  {
+   "code": "12-5389",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "4/25/2024",
+   "year": "2024"
+  },
+  {
+   "code": "12-5390",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "4/25/2024",
+   "year": "2024"
+  },
+  {
+   "code": "2-311",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "1/1/2025",
+   "year": "2024"
+  },
+  {
+   "code": "3-210",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "1/1/2025",
+   "year": "2024"
+  },
+  {
+   "code": "17-1902a",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2024",
+   "year": "2024"
+  },
+  {
+   "code": "17-2270",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2024",
+   "year": "2024"
+  },
+  {
+   "code": "17-2271",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2024",
+   "year": "2024"
+  },
+  {
+   "code": "17-2272",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2024",
+   "year": "2024"
+  },
+  {
+   "code": "17-7940",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2024",
+   "year": "2024"
+  },
+  {
+   "code": "19-26,121",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2024",
+   "year": "2024"
+  },
+  {
+   "code": "19-26,122",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2024",
+   "year": "2024"
+  },
+  {
+   "code": "19-26,123",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2024",
+   "year": "2024"
+  },
+  {
+   "code": "19-26,124",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2024",
+   "year": "2024"
+  },
+  {
+   "code": "19-26,125",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2024",
+   "year": "2024"
+  },
+  {
+   "code": "19-26,126",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2024",
+   "year": "2024"
+  },
+  {
+   "code": "19-26,127",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2024",
+   "year": "2024"
+  },
+  {
+   "code": "19-26,128",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2024",
+   "year": "2024"
+  },
+  {
+   "code": "19-26,129",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2024",
+   "year": "2024"
+  },
+  {
+   "code": "19-26,130",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2024",
+   "year": "2024"
+  },
+  {
+   "code": "19-26,131",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2024",
+   "year": "2024"
+  },
+  {
+   "code": "19-26,132",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2024",
+   "year": "2024"
+  },
+  {
+   "code": "23-3305",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2024",
+   "year": "2024"
+  },
+  {
+   "code": "23-3306",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2024",
+   "year": "2024"
+  },
+  {
+   "code": "23-3307",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2024",
+   "year": "2024"
+  },
+  {
+   "code": "23-3308",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2024",
+   "year": "2024"
+  },
+  {
+   "code": "23-3309",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2024",
+   "year": "2024"
+  },
+  {
+   "code": "23-3310",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2024",
+   "year": "2024"
+  },
+  {
+   "code": "23-3311",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2024",
+   "year": "2024"
+  },
+  {
+   "code": "23-3312",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2024",
+   "year": "2024"
+  },
+  {
+   "code": "23-3313",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2024",
+   "year": "2024"
+  },
+  {
+   "code": "23-3314",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2024",
+   "year": "2024"
+  },
+  {
+   "code": "23-3315",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2024",
+   "year": "2024"
+  },
+  {
+   "code": "23-3316",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2024",
+   "year": "2024"
+  },
+  {
+   "code": "23-3317",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2024",
+   "year": "2024"
+  },
+  {
+   "code": "23-3318",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2024",
+   "year": "2024"
+  },
+  {
+   "code": "23-3319",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2024",
+   "year": "2024"
+  },
+  {
+   "code": "23-3320",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2024",
+   "year": "2024"
+  },
+  {
+   "code": "23-3321",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2024",
+   "year": "2024"
+  },
+  {
+   "code": "23-3322",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2024",
+   "year": "2024"
+  },
+  {
+   "code": "23-3323",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2024",
+   "year": "2024"
+  },
+  {
+   "code": "23-3324",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2024",
+   "year": "2024"
+  },
+  {
+   "code": "31-172",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2024",
+   "year": "2024"
+  },
+  {
+   "code": "38-1902",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2024",
+   "year": "2024"
+  },
+  {
+   "code": "38-2272a",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2024",
+   "year": "2024"
+  },
+  {
+   "code": "38-2501",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2024",
+   "year": "2024"
+  },
+  {
+   "code": "38-2502",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2024",
+   "year": "2024"
+  },
+  {
+   "code": "38-2503",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2024",
+   "year": "2024"
+  },
+  {
+   "code": "38-2504",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2024",
+   "year": "2024"
+  },
+  {
+   "code": "38-2505",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2024",
+   "year": "2024"
+  },
+  {
+   "code": "38-2506",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2024",
+   "year": "2024"
+  },
+  {
+   "code": "38-2507",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2024",
+   "year": "2024"
+  },
+  {
+   "code": "39-923b",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2024",
+   "year": "2024"
+  },
+  {
+   "code": "39-1444",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2024",
+   "year": "2024"
+  },
+  {
+   "code": "39-1445",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2024",
+   "year": "2024"
+  },
+  {
+   "code": "39-1446",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2024",
+   "year": "2024"
+  },
+  {
+   "code": "39-1447",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2024",
+   "year": "2024"
+  },
+  {
+   "code": "39-1448",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2024",
+   "year": "2024"
+  },
+  {
+   "code": "39-1449",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2024",
+   "year": "2024"
+  },
+  {
+   "code": "39-1450",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2024",
+   "year": "2024"
+  },
+  {
+   "code": "39-1451",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2024",
+   "year": "2024"
+  },
+  {
+   "code": "39-1452",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2024",
+   "year": "2024"
+  },
+  {
+   "code": "39-2009a",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2024",
+   "year": "2024"
+  },
+  {
+   "code": "40-3019",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2024",
+   "year": "2024"
+  },
+  {
+   "code": "40-5805",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2024",
+   "year": "2024"
+  },
+  {
+   "code": "41-214",
+   "reason": "no caption",
+   "effective": "7/1/2024",
+   "year": "2024"
+  },
+  {
+   "code": "44-505g",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2024",
+   "year": "2024"
+  },
+  {
+   "code": "44-1139",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2024",
+   "year": "2024"
+  },
+  {
+   "code": "44-1140",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2024",
+   "year": "2024"
+  },
+  {
+   "code": "44-1141",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2024",
+   "year": "2024"
+  },
+  {
+   "code": "44-1821",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2024",
+   "year": "2024"
+  },
+  {
+   "code": "44-1822",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2024",
+   "year": "2024"
+  },
+  {
+   "code": "44-1823",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2024",
+   "year": "2024"
+  },
+  {
+   "code": "45-229d",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2024",
+   "year": "2024"
+  },
+  {
+   "code": "48-284",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2024",
+   "year": "2024"
+  },
+  {
+   "code": "48-2107",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2024",
+   "year": "2024"
+  },
+  {
+   "code": "48-2209",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2024",
+   "year": "2024"
+  },
+  {
+   "code": "48-2302",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2024",
+   "year": "2024"
+  },
+  {
+   "code": "48-2303",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2024",
+   "year": "2024"
+  },
+  {
+   "code": "48-3015a",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2024",
+   "year": "2024"
+  },
+  {
+   "code": "48-3040a",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2024",
+   "year": "2024"
+  },
+  {
+   "code": "48-3045",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2024",
+   "year": "2024"
+  },
+  {
+   "code": "48-3046",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2024",
+   "year": "2024"
+  },
+  {
+   "code": "48-3047",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2024",
+   "year": "2024"
+  },
+  {
+   "code": "48-3048",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2024",
+   "year": "2024"
+  },
+  {
+   "code": "48-3049",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2024",
+   "year": "2024"
+  },
+  {
+   "code": "48-3050",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2024",
+   "year": "2024"
+  },
+  {
+   "code": "48-3051",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2024",
+   "year": "2024"
+  },
+  {
+   "code": "48-3052",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2024",
+   "year": "2024"
+  },
+  {
+   "code": "48-3053",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2024",
+   "year": "2024"
+  },
+  {
+   "code": "48-3054",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2024",
+   "year": "2024"
+  },
+  {
+   "code": "48-3055",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2024",
+   "year": "2024"
+  },
+  {
+   "code": "48-3056",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2024",
+   "year": "2024"
+  },
+  {
+   "code": "48-3057",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2024",
+   "year": "2024"
+  },
+  {
+   "code": "48-3058",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2024",
+   "year": "2024"
+  },
+  {
+   "code": "48-3059",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2024",
+   "year": "2024"
+  },
+  {
+   "code": "48-3060",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2024",
+   "year": "2024"
+  },
+  {
+   "code": "48-3061",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2024",
+   "year": "2024"
+  },
+  {
+   "code": "48-3062",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2024",
+   "year": "2024"
+  },
+  {
+   "code": "48-3063",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2024",
+   "year": "2024"
+  },
+  {
+   "code": "48-3064",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2024",
+   "year": "2024"
+  },
+  {
+   "code": "48-3065",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2024",
+   "year": "2024"
+  },
+  {
+   "code": "48-3066",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2024",
+   "year": "2024"
+  },
+  {
+   "code": "48-3067",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2024",
+   "year": "2024"
+  },
+  {
+   "code": "48-3068",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2024",
+   "year": "2024"
+  },
+  {
+   "code": "48-3069",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2024",
+   "year": "2024"
+  },
+  {
+   "code": "48-3070",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2024",
+   "year": "2024"
+  },
+  {
+   "code": "48-3115",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2024",
+   "year": "2024"
+  },
+  {
+   "code": "48-3116",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2024",
+   "year": "2024"
+  },
+  {
+   "code": "48-3117",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2024",
+   "year": "2024"
+  },
+  {
+   "code": "50-6,146",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2024",
+   "year": "2024"
+  },
+  {
+   "code": "58-817a",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2024",
+   "year": "2024"
+  },
+  {
+   "code": "58-2274",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2024",
+   "year": "2024"
+  },
+  {
+   "code": "58-5201",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2024",
+   "year": "2024"
+  },
+  {
+   "code": "58-5202",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2024",
+   "year": "2024"
+  },
+  {
+   "code": "58-5203",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2024",
+   "year": "2024"
+  },
+  {
+   "code": "58-5204",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2024",
+   "year": "2024"
+  },
+  {
+   "code": "65-475",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2024",
+   "year": "2024"
+  },
+  {
+   "code": "65-489",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2024",
+   "year": "2024"
+  },
+  {
+   "code": "65-1473",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2024",
+   "year": "2024"
+  },
+  {
+   "code": "65-6324",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2024",
+   "year": "2024"
+  },
+  {
+   "code": "65-6325",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2024",
+   "year": "2024"
+  },
+  {
+   "code": "66-2,124",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2024",
+   "year": "2024"
+  },
+  {
+   "code": "66-1293",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2024",
+   "year": "2024"
+  },
+  {
+   "code": "66-1294",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2024",
+   "year": "2024"
+  },
+  {
+   "code": "68-10,150",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2024",
+   "year": "2024"
+  },
+  {
+   "code": "68-10,151",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2024",
+   "year": "2024"
+  },
+  {
+   "code": "68-10,152",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2024",
+   "year": "2024"
+  },
+  {
+   "code": "68-10,153",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2024",
+   "year": "2024"
+  },
+  {
+   "code": "68-10,154",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2024",
+   "year": "2024"
+  },
+  {
+   "code": "68-10,155",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2024",
+   "year": "2024"
+  },
+  {
+   "code": "72-3128",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "5/30/2024",
+   "year": "2024"
+  },
+  {
+   "code": "72-3422a",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "5/30/2024",
+   "year": "2024"
+  },
+  {
+   "code": "72-3574",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "5/30/2024",
+   "year": "2024"
+  },
+  {
+   "code": "72-5170a",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2024",
+   "year": "2024"
+  },
+  {
+   "code": "72-6287",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2024",
+   "year": "2024"
+  },
+  {
+   "code": "72-6288",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2024",
+   "year": "2024"
+  },
+  {
+   "code": "72-8194",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "5/30/2024",
+   "year": "2024"
+  },
+  {
+   "code": "73-1208g",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2024",
+   "year": "2024"
+  },
+  {
+   "code": "73-1208h",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2024",
+   "year": "2024"
+  },
+  {
+   "code": "73-1208i",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2024",
+   "year": "2024"
+  },
+  {
+   "code": "73-1244",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2024",
+   "year": "2024"
+  },
+  {
+   "code": "73-1245",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2024",
+   "year": "2024"
+  },
+  {
+   "code": "73-4301",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2024",
+   "year": "2024"
+  },
+  {
+   "code": "73-4401",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2024",
+   "year": "2024"
+  },
+  {
+   "code": "74-32,290",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "5/2/2024",
+   "year": "2024"
+  },
+  {
+   "code": "74-32,291",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "5/2/2024",
+   "year": "2024"
+  },
+  {
+   "code": "74-32,292",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "5/2/2024",
+   "year": "2024"
+  },
+  {
+   "code": "74-32,293",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "5/2/2024",
+   "year": "2024"
+  },
+  {
+   "code": "74-32,294",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "5/2/2024",
+   "year": "2024"
+  },
+  {
+   "code": "74-32,295",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "5/2/2024",
+   "year": "2024"
+  },
+  {
+   "code": "74-32,296",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "5/2/2024",
+   "year": "2024"
+  },
+  {
+   "code": "74-32,305",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2024",
+   "year": "2024"
+  },
+  {
+   "code": "74-32,306",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2024",
+   "year": "2024"
+  },
+  {
+   "code": "74-32,307",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2024",
+   "year": "2024"
+  },
+  {
+   "code": "74-32,308",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2024",
+   "year": "2024"
+  },
+  {
+   "code": "74-32,309",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2024",
+   "year": "2024"
+  },
+  {
+   "code": "74-32,310",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2024",
+   "year": "2024"
+  },
+  {
+   "code": "75-754a",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2024",
+   "year": "2024"
+  },
+  {
+   "code": "75-783",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2024",
+   "year": "2024"
+  },
+  {
+   "code": "75-784",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2024",
+   "year": "2024"
+  },
+  {
+   "code": "75-785",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2024",
+   "year": "2024"
+  },
+  {
+   "code": "75-786",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2024",
+   "year": "2024"
+  },
+  {
+   "code": "75-787",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2024",
+   "year": "2024"
+  },
+  {
+   "code": "75-2271",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2024",
+   "year": "2024"
+  },
+  {
+   "code": "75-5747",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "2/15/2024",
+   "year": "2024"
+  },
+  {
+   "code": "75-5748",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "2/15/2024",
+   "year": "2024"
+  },
+  {
+   "code": "75-5749",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "2/15/2024",
+   "year": "2024"
+  },
+  {
+   "code": "75-7206a",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2024",
+   "year": "2024"
+  },
+  {
+   "code": "75-7208a",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2024",
+   "year": "2024"
+  },
+  {
+   "code": "75-7245",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2024",
+   "year": "2024"
+  },
+  {
+   "code": "75-7246",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2024",
+   "year": "2024"
+  },
+  {
+   "code": "75-7601",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2024",
+   "year": "2024"
+  },
+  {
+   "code": "75-7602",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2024",
+   "year": "2024"
+  },
+  {
+   "code": "75-7603",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2024",
+   "year": "2024"
+  },
+  {
+   "code": "75-7604",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2024",
+   "year": "2024"
+  },
+  {
+   "code": "75-7605",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2024",
+   "year": "2024"
+  },
+  {
+   "code": "75-7606",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2024",
+   "year": "2024"
+  },
+  {
+   "code": "76-7,153",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2024",
+   "year": "2024"
+  },
+  {
+   "code": "76-7,154",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2024",
+   "year": "2024"
+  },
+  {
+   "code": "76-7,155",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2024",
+   "year": "2024"
+  },
+  {
+   "code": "76-7,156",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2024",
+   "year": "2024"
+  },
+  {
+   "code": "76-7,157",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2024",
+   "year": "2024"
+  },
+  {
+   "code": "76-7,158",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2024",
+   "year": "2024"
+  },
+  {
+   "code": "76-7,159",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2024",
+   "year": "2024"
+  },
+  {
+   "code": "76-7,160",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2024",
+   "year": "2024"
+  },
+  {
+   "code": "76-7,165",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2024",
+   "year": "2024"
+  },
+  {
+   "code": "77-441",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2024",
+   "year": "2024"
+  },
+  {
+   "code": "79-266",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2024",
+   "year": "2024"
+  },
+  {
+   "code": "79-1476c",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2024",
+   "year": "2024"
+  },
+  {
+   "code": "79-32,316",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2024",
+   "year": "2024"
+  },
+  {
+   "code": "79-3606h",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2024",
+   "year": "2024"
+  },
+  {
+   "code": "79-3697",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2024",
+   "year": "2024"
+  },
+  {
+   "code": "12-17,181",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2024",
+   "year": "2024"
+  },
+  {
+   "code": "72-5133a",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "6/27/2024",
+   "year": "2024"
+  },
+  {
+   "code": "79-2959b",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "6/27/2024",
+   "year": "2024"
+  },
+  {
+   "code": "79-2964b",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "6/27/2024",
+   "year": "2024"
+  },
+  {
+   "code": "9-1410",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2025",
+   "year": "2025"
+  },
+  {
+   "code": "9-1411",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2025",
+   "year": "2025"
+  },
+  {
+   "code": "9-1412",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2025",
+   "year": "2025"
+  },
+  {
+   "code": "12-1675b",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2025",
+   "year": "2025"
+  },
+  {
+   "code": "12-16,222",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2025",
+   "year": "2025"
+  },
+  {
+   "code": "12-16,223",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2025",
+   "year": "2025"
+  },
+  {
+   "code": "12-16,224",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2025",
+   "year": "2025"
+  },
+  {
+   "code": "12-16,225",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2025",
+   "year": "2025"
+  },
+  {
+   "code": "12-16,226",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2025",
+   "year": "2025"
+  },
+  {
+   "code": "12-5368a",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "4/10/2025",
+   "year": "2025"
+  },
+  {
+   "code": "12-5377a",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "4/10/2025",
+   "year": "2025"
+  },
+  {
+   "code": "17-7679a",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2025",
+   "year": "2025"
+  },
+  {
+   "code": "17-76,103a",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2025",
+   "year": "2025"
+  },
+  {
+   "code": "25-322",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "4/10/2025",
+   "year": "2025"
+  },
+  {
+   "code": "25-323",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "4/10/2025",
+   "year": "2025"
+  },
+  {
+   "code": "25-324",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "4/10/2025",
+   "year": "2025"
+  },
+  {
+   "code": "25-325",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "4/10/2025",
+   "year": "2025"
+  },
+  {
+   "code": "25-326",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "4/10/2025",
+   "year": "2025"
+  },
+  {
+   "code": "25-442",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "4/10/2025",
+   "year": "2025"
+  },
+  {
+   "code": "25-2324",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "4/17/2025",
+   "year": "2025"
+  },
+  {
+   "code": "25-2804a",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2025",
+   "year": "2025"
+  },
+  {
+   "code": "25-4190",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2025",
+   "year": "2025"
+  },
+  {
+   "code": "38-2293",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "5/1/2025",
+   "year": "2025"
+  },
+  {
+   "code": "39-7,165",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2025",
+   "year": "2025"
+  },
+  {
+   "code": "40-102a",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2025",
+   "year": "2025"
+  },
+  {
+   "code": "40-2,241",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2025",
+   "year": "2025"
+  },
+  {
+   "code": "40-2,242",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2025",
+   "year": "2025"
+  },
+  {
+   "code": "40-2,243",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2025",
+   "year": "2025"
+  },
+  {
+   "code": "40-2,244",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2025",
+   "year": "2025"
+  },
+  {
+   "code": "40-2,245",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2025",
+   "year": "2025"
+  },
+  {
+   "code": "40-2,246",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2025",
+   "year": "2025"
+  },
+  {
+   "code": "40-2,247",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2025",
+   "year": "2025"
+  },
+  {
+   "code": "40-2,248",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2025",
+   "year": "2025"
+  },
+  {
+   "code": "40-2,249",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2025",
+   "year": "2025"
+  },
+  {
+   "code": "40-2,250",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2025",
+   "year": "2025"
+  },
+  {
+   "code": "40-2,256",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2025",
+   "year": "2025"
+  },
+  {
+   "code": "40-4355",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2025",
+   "year": "2025"
+  },
+  {
+   "code": "40-4361",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2025",
+   "year": "2025"
+  },
+  {
+   "code": "40-4362",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2025",
+   "year": "2025"
+  },
+  {
+   "code": "40-4363",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2025",
+   "year": "2025"
+  },
+  {
+   "code": "40-4364",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2025",
+   "year": "2025"
+  },
+  {
+   "code": "40-4365",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2025",
+   "year": "2025"
+  },
+  {
+   "code": "40-4366",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2025",
+   "year": "2025"
+  },
+  {
+   "code": "40-4367",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2025",
+   "year": "2025"
+  },
+  {
+   "code": "40-4368",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2025",
+   "year": "2025"
+  },
+  {
+   "code": "40-4369",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2025",
+   "year": "2025"
+  },
+  {
+   "code": "40-4370",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2025",
+   "year": "2025"
+  },
+  {
+   "code": "48-3406a",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2025",
+   "year": "2025"
+  },
+  {
+   "code": "48-3801",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2025",
+   "year": "2025"
+  },
+  {
+   "code": "48-3802",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2025",
+   "year": "2025"
+  },
+  {
+   "code": "48-3803",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2025",
+   "year": "2025"
+  },
+  {
+   "code": "48-3804",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2025",
+   "year": "2025"
+  },
+  {
+   "code": "48-3805",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2025",
+   "year": "2025"
+  },
+  {
+   "code": "48-3806",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2025",
+   "year": "2025"
+  },
+  {
+   "code": "48-3807",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2025",
+   "year": "2025"
+  },
+  {
+   "code": "48-3808",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2025",
+   "year": "2025"
+  },
+  {
+   "code": "48-3809",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2025",
+   "year": "2025"
+  },
+  {
+   "code": "50-6,147",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "5/1/2025",
+   "year": "2025"
+  },
+  {
+   "code": "50-6,148",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "5/1/2025",
+   "year": "2025"
+  },
+  {
+   "code": "50-6,149",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "5/1/2025",
+   "year": "2025"
+  },
+  {
+   "code": "50-6,150",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2025",
+   "year": "2025"
+  },
+  {
+   "code": "59-30,101",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "1/1/2026",
+   "year": "2025"
+  },
+  {
+   "code": "59-30,102",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "1/1/2026",
+   "year": "2025"
+  },
+  {
+   "code": "59-30,103",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "1/1/2026",
+   "year": "2025"
+  },
+  {
+   "code": "59-30,104",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "1/1/2026",
+   "year": "2025"
+  },
+  {
+   "code": "59-30,105",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "1/1/2026",
+   "year": "2025"
+  },
+  {
+   "code": "59-30,106",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "1/1/2026",
+   "year": "2025"
+  },
+  {
+   "code": "59-30,107",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "1/1/2026",
+   "year": "2025"
+  },
+  {
+   "code": "59-30,108",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "1/1/2026",
+   "year": "2025"
+  },
+  {
+   "code": "59-30,109",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "1/1/2026",
+   "year": "2025"
+  },
+  {
+   "code": "59-30,110",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "1/1/2026",
+   "year": "2025"
+  },
+  {
+   "code": "59-30,111",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "1/1/2026",
+   "year": "2025"
+  },
+  {
+   "code": "59-30,112",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "1/1/2026",
+   "year": "2025"
+  },
+  {
+   "code": "59-30,113",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "1/1/2026",
+   "year": "2025"
+  },
+  {
+   "code": "59-30,114",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "1/1/2026",
+   "year": "2025"
+  },
+  {
+   "code": "59-30,115",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "1/1/2026",
+   "year": "2025"
+  },
+  {
+   "code": "59-30,116",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "1/1/2026",
+   "year": "2025"
+  },
+  {
+   "code": "59-30,117",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "1/1/2026",
+   "year": "2025"
+  },
+  {
+   "code": "59-30,118",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "1/1/2026",
+   "year": "2025"
+  },
+  {
+   "code": "59-30,119",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "1/1/2026",
+   "year": "2025"
+  },
+  {
+   "code": "59-30,120",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "1/1/2026",
+   "year": "2025"
+  },
+  {
+   "code": "59-30,121",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "1/1/2026",
+   "year": "2025"
+  },
+  {
+   "code": "59-30,122",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "1/1/2026",
+   "year": "2025"
+  },
+  {
+   "code": "59-30,123",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "1/1/2026",
+   "year": "2025"
+  },
+  {
+   "code": "59-30,124",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "1/1/2026",
+   "year": "2025"
+  },
+  {
+   "code": "59-30,125",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "1/1/2026",
+   "year": "2025"
+  },
+  {
+   "code": "59-30,126",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "1/1/2026",
+   "year": "2025"
+  },
+  {
+   "code": "59-30,127",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "1/1/2026",
+   "year": "2025"
+  },
+  {
+   "code": "59-30,128",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "1/1/2026",
+   "year": "2025"
+  },
+  {
+   "code": "59-30,129",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "1/1/2026",
+   "year": "2025"
+  },
+  {
+   "code": "59-30,130",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "1/1/2026",
+   "year": "2025"
+  },
+  {
+   "code": "59-30,131",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "1/1/2026",
+   "year": "2025"
+  },
+  {
+   "code": "59-30,132",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "1/1/2026",
+   "year": "2025"
+  },
+  {
+   "code": "59-30,133",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "1/1/2026",
+   "year": "2025"
+  },
+  {
+   "code": "59-30,134",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "1/1/2026",
+   "year": "2025"
+  },
+  {
+   "code": "59-30,135",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "1/1/2026",
+   "year": "2025"
+  },
+  {
+   "code": "59-30,136",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "1/1/2026",
+   "year": "2025"
+  },
+  {
+   "code": "59-30,137",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "1/1/2026",
+   "year": "2025"
+  },
+  {
+   "code": "59-30,138",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "1/1/2026",
+   "year": "2025"
+  },
+  {
+   "code": "59-30,139",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "1/1/2026",
+   "year": "2025"
+  },
+  {
+   "code": "59-30,140",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "1/1/2026",
+   "year": "2025"
+  },
+  {
+   "code": "59-30,141",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "1/1/2026",
+   "year": "2025"
+  },
+  {
+   "code": "59-30,142",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "1/1/2026",
+   "year": "2025"
+  },
+  {
+   "code": "59-30,143",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "1/1/2026",
+   "year": "2025"
+  },
+  {
+   "code": "59-30,144",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "1/1/2026",
+   "year": "2025"
+  },
+  {
+   "code": "59-30,145",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "1/1/2026",
+   "year": "2025"
+  },
+  {
+   "code": "59-30,146",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "1/1/2026",
+   "year": "2025"
+  },
+  {
+   "code": "59-30,147",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "1/1/2026",
+   "year": "2025"
+  },
+  {
+   "code": "59-30,148",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "1/1/2026",
+   "year": "2025"
+  },
+  {
+   "code": "59-30,149",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "1/1/2026",
+   "year": "2025"
+  },
+  {
+   "code": "59-30,150",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "1/1/2026",
+   "year": "2025"
+  },
+  {
+   "code": "59-30,151",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "1/1/2026",
+   "year": "2025"
+  },
+  {
+   "code": "59-30,152",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "1/1/2026",
+   "year": "2025"
+  },
+  {
+   "code": "59-30,153",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "1/1/2026",
+   "year": "2025"
+  },
+  {
+   "code": "59-30,154",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "1/1/2026",
+   "year": "2025"
+  },
+  {
+   "code": "59-30,155",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "1/1/2026",
+   "year": "2025"
+  },
+  {
+   "code": "59-30,156",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "1/1/2026",
+   "year": "2025"
+  },
+  {
+   "code": "59-30,157",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "1/1/2026",
+   "year": "2025"
+  },
+  {
+   "code": "59-30,158",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "1/1/2026",
+   "year": "2025"
+  },
+  {
+   "code": "59-30,159",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "1/1/2026",
+   "year": "2025"
+  },
+  {
+   "code": "59-30,160",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "1/1/2026",
+   "year": "2025"
+  },
+  {
+   "code": "59-30,161",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "1/1/2026",
+   "year": "2025"
+  },
+  {
+   "code": "59-30,162",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "1/1/2026",
+   "year": "2025"
+  },
+  {
+   "code": "59-30,163",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "1/1/2026",
+   "year": "2025"
+  },
+  {
+   "code": "59-30,164",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "1/1/2026",
+   "year": "2025"
+  },
+  {
+   "code": "59-30,165",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "1/1/2026",
+   "year": "2025"
+  },
+  {
+   "code": "59-30,166",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "1/1/2026",
+   "year": "2025"
+  },
+  {
+   "code": "59-30,167",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "1/1/2026",
+   "year": "2025"
+  },
+  {
+   "code": "59-30,168",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "1/1/2026",
+   "year": "2025"
+  },
+  {
+   "code": "59-30,169",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "1/1/2026",
+   "year": "2025"
+  },
+  {
+   "code": "59-30,170",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "1/1/2026",
+   "year": "2025"
+  },
+  {
+   "code": "59-30,171",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "1/1/2026",
+   "year": "2025"
+  },
+  {
+   "code": "59-30,172",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "1/1/2026",
+   "year": "2025"
+  },
+  {
+   "code": "59-30,173",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "1/1/2026",
+   "year": "2025"
+  },
+  {
+   "code": "59-30,174",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "1/1/2026",
+   "year": "2025"
+  },
+  {
+   "code": "59-30,175",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "1/1/2026",
+   "year": "2025"
+  },
+  {
+   "code": "59-30,176",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "1/1/2026",
+   "year": "2025"
+  },
+  {
+   "code": "59-30,177",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "1/1/2026",
+   "year": "2025"
+  },
+  {
+   "code": "59-30,178",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "1/1/2026",
+   "year": "2025"
+  },
+  {
+   "code": "59-30,179",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "1/1/2026",
+   "year": "2025"
+  },
+  {
+   "code": "59-30,180",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "1/1/2026",
+   "year": "2025"
+  },
+  {
+   "code": "59-30,181",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "1/1/2026",
+   "year": "2025"
+  },
+  {
+   "code": "59-30,182",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "1/1/2026",
+   "year": "2025"
+  },
+  {
+   "code": "59-30,183",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "1/1/2026",
+   "year": "2025"
+  },
+  {
+   "code": "59-30,184",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "1/1/2026",
+   "year": "2025"
+  },
+  {
+   "code": "59-30,185",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "1/1/2026",
+   "year": "2025"
+  },
+  {
+   "code": "59-30,186",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "1/1/2026",
+   "year": "2025"
+  },
+  {
+   "code": "59-30,187",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "1/1/2026",
+   "year": "2025"
+  },
+  {
+   "code": "59-30,188",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "1/1/2026",
+   "year": "2025"
+  },
+  {
+   "code": "59-30,189",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "1/1/2026",
+   "year": "2025"
+  },
+  {
+   "code": "59-30,190",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "1/1/2026",
+   "year": "2025"
+  },
+  {
+   "code": "59-30,191",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "1/1/2026",
+   "year": "2025"
+  },
+  {
+   "code": "59-30,192",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "1/1/2026",
+   "year": "2025"
+  },
+  {
+   "code": "59-30,193",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "1/1/2026",
+   "year": "2025"
+  },
+  {
+   "code": "59-30,194",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "1/1/2026",
+   "year": "2025"
+  },
+  {
+   "code": "59-30,195",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "1/1/2026",
+   "year": "2025"
+  },
+  {
+   "code": "59-30,196",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "1/1/2026",
+   "year": "2025"
+  },
+  {
+   "code": "59-30,197",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "1/1/2026",
+   "year": "2025"
+  },
+  {
+   "code": "59-30,198",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "1/1/2026",
+   "year": "2025"
+  },
+  {
+   "code": "59-30,199",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "1/1/2026",
+   "year": "2025"
+  },
+  {
+   "code": "59-30,200",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "1/1/2026",
+   "year": "2025"
+  },
+  {
+   "code": "59-30,201",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "1/1/2026",
+   "year": "2025"
+  },
+  {
+   "code": "59-30,202",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "1/1/2026",
+   "year": "2025"
+  },
+  {
+   "code": "59-30,203",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "1/1/2026",
+   "year": "2025"
+  },
+  {
+   "code": "59-30,204",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "1/1/2026",
+   "year": "2025"
+  },
+  {
+   "code": "59-30,205",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "1/1/2026",
+   "year": "2025"
+  },
+  {
+   "code": "59-30,206",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "1/1/2026",
+   "year": "2025"
+  },
+  {
+   "code": "59-30,207",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "1/1/2026",
+   "year": "2025"
+  },
+  {
+   "code": "59-30,208",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "1/1/2026",
+   "year": "2025"
+  },
+  {
+   "code": "59-30,209",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "1/1/2026",
+   "year": "2025"
+  },
+  {
+   "code": "59-30,210",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "1/1/2026",
+   "year": "2025"
+  },
+  {
+   "code": "59-30,211",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "1/1/2026",
+   "year": "2025"
+  },
+  {
+   "code": "59-30,212",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "1/1/2026",
+   "year": "2025"
+  },
+  {
+   "code": "59-30,251",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "1/1/2026",
+   "year": "2025"
+  },
+  {
+   "code": "59-30,252",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "1/1/2026",
+   "year": "2025"
+  },
+  {
+   "code": "59-30,253",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "1/1/2026",
+   "year": "2025"
+  },
+  {
+   "code": "59-30,254",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "1/1/2026",
+   "year": "2025"
+  },
+  {
+   "code": "59-30,255",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "1/1/2026",
+   "year": "2025"
+  },
+  {
+   "code": "59-30,256",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "1/1/2026",
+   "year": "2025"
+  },
+  {
+   "code": "59-30,257",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "1/1/2026",
+   "year": "2025"
+  },
+  {
+   "code": "59-30,258",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "1/1/2026",
+   "year": "2025"
+  },
+  {
+   "code": "59-30,259",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "1/1/2026",
+   "year": "2025"
+  },
+  {
+   "code": "59-30,260",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "1/1/2026",
+   "year": "2025"
+  },
+  {
+   "code": "59-30,261",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "1/1/2026",
+   "year": "2025"
+  },
+  {
+   "code": "59-30,262",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "1/1/2026",
+   "year": "2025"
+  },
+  {
+   "code": "59-30,263",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "1/1/2026",
+   "year": "2025"
+  },
+  {
+   "code": "59-30,264",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "1/1/2026",
+   "year": "2025"
+  },
+  {
+   "code": "59-30,265",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "1/1/2026",
+   "year": "2025"
+  },
+  {
+   "code": "59-30,266",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "1/1/2026",
+   "year": "2025"
+  },
+  {
+   "code": "59-30,267",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "1/1/2026",
+   "year": "2025"
+  },
+  {
+   "code": "59-30,268",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "1/1/2026",
+   "year": "2025"
+  },
+  {
+   "code": "59-30,269",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "1/1/2026",
+   "year": "2025"
+  },
+  {
+   "code": "59-30,270",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "1/1/2026",
+   "year": "2025"
+  },
+  {
+   "code": "59-30,271",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "1/1/2026",
+   "year": "2025"
+  },
+  {
+   "code": "59-30,272",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "1/1/2026",
+   "year": "2025"
+  },
+  {
+   "code": "59-30,273",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "1/1/2026",
+   "year": "2025"
+  },
+  {
+   "code": "60-5006",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2025",
+   "year": "2025"
+  },
+  {
+   "code": "60-5323",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "5/1/2025",
+   "year": "2025"
+  },
+  {
+   "code": "60-5402",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2025",
+   "year": "2025"
+  },
+  {
+   "code": "65-180a",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "4/25/2025",
+   "year": "2025"
+  },
+  {
+   "code": "65-1,262",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2025",
+   "year": "2025"
+  },
+  {
+   "code": "65-449",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2025",
+   "year": "2025"
+  },
+  {
+   "code": "65-490",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2025",
+   "year": "2025"
+  },
+  {
+   "code": "65-537",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2025",
+   "year": "2025"
+  },
+  {
+   "code": "65-538",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2025",
+   "year": "2025"
+  },
+  {
+   "code": "65-539",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2025",
+   "year": "2025"
+  },
+  {
+   "code": "65-540",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2025",
+   "year": "2025"
+  },
+  {
+   "code": "65-541",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2025",
+   "year": "2025"
+  },
+  {
+   "code": "65-542",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2025",
+   "year": "2025"
+  },
+  {
+   "code": "65-543",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2025",
+   "year": "2025"
+  },
+  {
+   "code": "65-544",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2025",
+   "year": "2025"
+  },
+  {
+   "code": "65-694",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2025",
+   "year": "2025"
+  },
+  {
+   "code": "65-793",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2025",
+   "year": "2025"
+  },
+  {
+   "code": "65-794",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2025",
+   "year": "2025"
+  },
+  {
+   "code": "65-795",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2025",
+   "year": "2025"
+  },
+  {
+   "code": "65-796",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2025",
+   "year": "2025"
+  },
+  {
+   "code": "65-797",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2025",
+   "year": "2025"
+  },
+  {
+   "code": "65-1959",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2025",
+   "year": "2025"
+  },
+  {
+   "code": "65-28,137",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "2/20/2025",
+   "year": "2025"
+  },
+  {
+   "code": "65-28,138",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "2/20/2025",
+   "year": "2025"
+  },
+  {
+   "code": "65-28,139",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "2/20/2025",
+   "year": "2025"
+  },
+  {
+   "code": "65-28,140",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "2/20/2025",
+   "year": "2025"
+  },
+  {
+   "code": "65-28,141",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "2/20/2025",
+   "year": "2025"
+  },
+  {
+   "code": "65-28,142",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "2/20/2025",
+   "year": "2025"
+  },
+  {
+   "code": "65-5914",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2025",
+   "year": "2025"
+  },
+  {
+   "code": "66-1295",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2025",
+   "year": "2025"
+  },
+  {
+   "code": "68-10,156",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2025",
+   "year": "2025"
+  },
+  {
+   "code": "68-10,157",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2025",
+   "year": "2025"
+  },
+  {
+   "code": "68-10,158",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2025",
+   "year": "2025"
+  },
+  {
+   "code": "68-10,159",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2025",
+   "year": "2025"
+  },
+  {
+   "code": "68-10,160",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2025",
+   "year": "2025"
+  },
+  {
+   "code": "72-3129",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2025",
+   "year": "2025"
+  },
+  {
+   "code": "72-3267",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2025",
+   "year": "2025"
+  },
+  {
+   "code": "72-5170b",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2025",
+   "year": "2025"
+  },
+  {
+   "code": "72-5465",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "3/27/2025",
+   "year": "2025"
+  },
+  {
+   "code": "72-8270",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2025",
+   "year": "2025"
+  },
+  {
+   "code": "74-32,311",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2025",
+   "year": "2025"
+  },
+  {
+   "code": "74-32,312",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "4/24/2025",
+   "year": "2025"
+  },
+  {
+   "code": "74-32,313",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "4/24/2025",
+   "year": "2025"
+  },
+  {
+   "code": "74-32,314",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "4/24/2025",
+   "year": "2025"
+  },
+  {
+   "code": "74-32,470",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "4/17/2025",
+   "year": "2025"
+  },
+  {
+   "code": "74-5005a",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "5/1/2025",
+   "year": "2025"
+  },
+  {
+   "code": "74-50,331",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2025",
+   "year": "2025"
+  },
+  {
+   "code": "74-50,332",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2025",
+   "year": "2025"
+  },
+  {
+   "code": "74-50,333",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2025",
+   "year": "2025"
+  },
+  {
+   "code": "74-50,334",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2025",
+   "year": "2025"
+  },
+  {
+   "code": "75-629",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2025",
+   "year": "2025"
+  },
+  {
+   "code": "75-788",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2025",
+   "year": "2025"
+  },
+  {
+   "code": "75-789",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2025",
+   "year": "2025"
+  },
+  {
+   "code": "75-790",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2025",
+   "year": "2025"
+  },
+  {
+   "code": "75-791",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2025",
+   "year": "2025"
+  },
+  {
+   "code": "75-792",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2025",
+   "year": "2025"
+  },
+  {
+   "code": "75-793",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2025",
+   "year": "2025"
+  },
+  {
+   "code": "75-794",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2025",
+   "year": "2025"
+  },
+  {
+   "code": "75-36,107",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "4/24/2025",
+   "year": "2025"
+  },
+  {
+   "code": "75-36,108",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "4/24/2025",
+   "year": "2025"
+  },
+  {
+   "code": "75-3740h",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2025",
+   "year": "2025"
+  },
+  {
+   "code": "75-3740i",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2025",
+   "year": "2025"
+  },
+  {
+   "code": "75-37,172",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2025",
+   "year": "2025"
+  },
+  {
+   "code": "75-4380",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2025",
+   "year": "2025"
+  },
+  {
+   "code": "75-4381",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2025",
+   "year": "2025"
+  },
+  {
+   "code": "75-4382",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2025",
+   "year": "2025"
+  },
+  {
+   "code": "75-4383",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2025",
+   "year": "2025"
+  },
+  {
+   "code": "75-4720",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2025",
+   "year": "2025"
+  },
+  {
+   "code": "75-5676",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2025",
+   "year": "2025"
+  },
+  {
+   "code": "75-6301a",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2025",
+   "year": "2025"
+  },
+  {
+   "code": "75-6708",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2030",
+   "year": "2025"
+  },
+  {
+   "code": "75-7701",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2025",
+   "year": "2025"
+  },
+  {
+   "code": "75-7702",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2025",
+   "year": "2025"
+  },
+  {
+   "code": "75-7703",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2025",
+   "year": "2025"
+  },
+  {
+   "code": "75-7704",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2025",
+   "year": "2025"
+  },
+  {
+   "code": "75-7705",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2025",
+   "year": "2025"
+  },
+  {
+   "code": "75-7706",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2025",
+   "year": "2025"
+  },
+  {
+   "code": "75-7707",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2025",
+   "year": "2025"
+  },
+  {
+   "code": "75-7708",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2025",
+   "year": "2025"
+  },
+  {
+   "code": "75-7709",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2025",
+   "year": "2025"
+  },
+  {
+   "code": "75-7710",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2025",
+   "year": "2025"
+  },
+  {
+   "code": "75-7711",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2025",
+   "year": "2025"
+  },
+  {
+   "code": "75-7712",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2025",
+   "year": "2025"
+  },
+  {
+   "code": "75-7713",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2025",
+   "year": "2025"
+  },
+  {
+   "code": "75-7714",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2025",
+   "year": "2025"
+  },
+  {
+   "code": "75-7715",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2025",
+   "year": "2025"
+  },
+  {
+   "code": "75-7716",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2025",
+   "year": "2025"
+  },
+  {
+   "code": "75-7717",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2025",
+   "year": "2025"
+  },
+  {
+   "code": "75-7718",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2025",
+   "year": "2025"
+  },
+  {
+   "code": "75-7719",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2025",
+   "year": "2025"
+  },
+  {
+   "code": "75-7720",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2025",
+   "year": "2025"
+  },
+  {
+   "code": "75-7721",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2025",
+   "year": "2025"
+  },
+  {
+   "code": "75-7722",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2025",
+   "year": "2025"
+  },
+  {
+   "code": "75-7723",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2025",
+   "year": "2025"
+  },
+  {
+   "code": "75-7724",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2025",
+   "year": "2025"
+  },
+  {
+   "code": "75-7725",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2025",
+   "year": "2025"
+  },
+  {
+   "code": "75-7726",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2025",
+   "year": "2025"
+  },
+  {
+   "code": "75-7727",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2025",
+   "year": "2025"
+  },
+  {
+   "code": "75-7728",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2025",
+   "year": "2025"
+  },
+  {
+   "code": "76-188",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "4/3/2025",
+   "year": "2025"
+  },
+  {
+   "code": "76-4,118",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "4/17/2025",
+   "year": "2025"
+  },
+  {
+   "code": "76-4,119",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "4/17/2025",
+   "year": "2025"
+  },
+  {
+   "code": "76-3501",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2025",
+   "year": "2025"
+  },
+  {
+   "code": "79-267",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2025",
+   "year": "2025"
+  },
+  {
+   "code": "79-32,110b",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2025",
+   "year": "2025"
+  },
+  {
+   "code": "79-32,110c",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2025",
+   "year": "2025"
+  },
+  {
+   "code": "79-32,110d",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2025",
+   "year": "2025"
+  },
+  {
+   "code": "79-32,121b",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2025",
+   "year": "2025"
+  },
+  {
+   "code": "82a-958",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "4/24/2025",
+   "year": "2025"
+  },
+  {
+   "code": "83-227",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2025",
+   "year": "2025"
+  },
+  {
+   "code": "83-226",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2025",
+   "year": "2025"
+  },
+  {
+   "code": "9-597",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "4/30/2026",
+   "year": "2026"
+  },
+  {
+   "code": "9-5,101",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "4/30/2026",
+   "year": "2026"
+  },
+  {
+   "code": "9-5,102",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "4/30/2026",
+   "year": "2026"
+  },
+  {
+   "code": "9-5,103",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "4/30/2026",
+   "year": "2026"
+  },
+  {
+   "code": "9-5,104",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "4/30/2026",
+   "year": "2026"
+  },
+  {
+   "code": "9-5,105",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "4/30/2026",
+   "year": "2026"
+  },
+  {
+   "code": "9-5,106",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "4/30/2026",
+   "year": "2026"
+  },
+  {
+   "code": "9-5,107",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "4/30/2026",
+   "year": "2026"
+  },
+  {
+   "code": "9-5,108",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "4/30/2026",
+   "year": "2026"
+  },
+  {
+   "code": "9-5,109",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "4/30/2026",
+   "year": "2026"
+  },
+  {
+   "code": "9-5,110",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "4/30/2026",
+   "year": "2026"
+  },
+  {
+   "code": "9-5,111",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "4/30/2026",
+   "year": "2026"
+  },
+  {
+   "code": "9-2328",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "4/30/2026",
+   "year": "2026"
+  },
+  {
+   "code": "12-776",
+   "reason": "outside criminal/traffic chapters — review",
    "effective": "7/1/2026",
    "year": "2026"
   },
   {
-   "code": "8-1,229",
-   "reason": "administrative, not an offense — review",
-   "caption": "Delta waterfowl license plate; requirements.",
+   "code": "12-777",
+   "reason": "outside criminal/traffic chapters — review",
    "effective": "7/1/2026",
    "year": "2026"
   },
   {
-   "code": "22-4914",
-   "reason": "administrative, not an offense — review",
-   "caption": "Statewide offender registration system; submission of registration data by law enforcement agencies; payment of technology fee by offenders; offender registration technology fund. [See Revisor's Note]",
-   "effective": "7/1/2028",
+   "code": "12-778",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2026",
+   "year": "2026"
+  },
+  {
+   "code": "12-12,120",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2026",
+   "year": "2026"
+  },
+  {
+   "code": "12-16,227",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2026",
+   "year": "2026"
+  },
+  {
+   "code": "12-16,228",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2026",
+   "year": "2026"
+  },
+  {
+   "code": "12-16,229",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2026",
+   "year": "2026"
+  },
+  {
+   "code": "12-16,230",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2026",
+   "year": "2026"
+  },
+  {
+   "code": "12-16,231",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2026",
+   "year": "2026"
+  },
+  {
+   "code": "12-16,232",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2026",
+   "year": "2026"
+  },
+  {
+   "code": "12-16,233",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2026",
+   "year": "2026"
+  },
+  {
+   "code": "12-16,234",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2026",
+   "year": "2026"
+  },
+  {
+   "code": "12-16,235",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2026",
+   "year": "2026"
+  },
+  {
+   "code": "12-17,182",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2026",
+   "year": "2026"
+  },
+  {
+   "code": "12-17,183",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2026",
+   "year": "2026"
+  },
+  {
+   "code": "12-17,184",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2026",
+   "year": "2026"
+  },
+  {
+   "code": "12-2632",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2026",
+   "year": "2026"
+  },
+  {
+   "code": "12-4420",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "4/30/2026",
+   "year": "2026"
+  },
+  {
+   "code": "16-1910",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2026",
+   "year": "2026"
+  },
+  {
+   "code": "17-1377",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "4/2/2026",
+   "year": "2026"
+  },
+  {
+   "code": "19-1937",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2026",
+   "year": "2026"
+  },
+  {
+   "code": "20-174",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2026",
+   "year": "2026"
+  },
+  {
+   "code": "25-2325",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2026",
+   "year": "2026"
+  },
+  {
+   "code": "25-2326",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2026",
+   "year": "2026"
+  },
+  {
+   "code": "25-2327",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2026",
+   "year": "2026"
+  },
+  {
+   "code": "25-2328",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2026",
+   "year": "2026"
+  },
+  {
+   "code": "25-2329",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2026",
+   "year": "2026"
+  },
+  {
+   "code": "25-2330",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2026",
+   "year": "2026"
+  },
+  {
+   "code": "25-2331",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2026",
+   "year": "2026"
+  },
+  {
+   "code": "25-2362",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2026",
+   "year": "2026"
+  },
+  {
+   "code": "32-9,102",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "4/16/2026",
+   "year": "2026"
+  },
+  {
+   "code": "35-209",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2026",
+   "year": "2026"
+  },
+  {
+   "code": "38-1207",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2026",
+   "year": "2026"
+  },
+  {
+   "code": "38-1208",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2026",
+   "year": "2026"
+  },
+  {
+   "code": "38-1209",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2026",
+   "year": "2026"
+  },
+  {
+   "code": "38-1210",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2026",
+   "year": "2026"
+  },
+  {
+   "code": "38-1211",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2026",
+   "year": "2026"
+  },
+  {
+   "code": "38-1212",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2026",
+   "year": "2026"
+  },
+  {
+   "code": "38-2230a",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2026",
+   "year": "2026"
+  },
+  {
+   "code": "38-2294",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2026",
+   "year": "2026"
+  },
+  {
+   "code": "39-709k",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2026",
+   "year": "2026"
+  },
+  {
+   "code": "39-7,100c",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2026",
+   "year": "2026"
+  },
+  {
+   "code": "39-7,166",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2026",
+   "year": "2026"
+  },
+  {
+   "code": "40-2443",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2026",
+   "year": "2026"
+  },
+  {
+   "code": "40-3403c",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2026",
+   "year": "2026"
+  },
+  {
+   "code": "40-3832",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2026",
+   "year": "2026"
+  },
+  {
+   "code": "40-3833",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2026",
+   "year": "2026"
+  },
+  {
+   "code": "40-3834",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2026",
+   "year": "2026"
+  },
+  {
+   "code": "40-3835",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2026",
+   "year": "2026"
+  },
+  {
+   "code": "40-3836",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2026",
+   "year": "2026"
+  },
+  {
+   "code": "40-3837",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2026",
+   "year": "2026"
+  },
+  {
+   "code": "40-3838",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2026",
+   "year": "2026"
+  },
+  {
+   "code": "44-348",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2026",
+   "year": "2026"
+  },
+  {
+   "code": "45-229e",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2026",
+   "year": "2026"
+  },
+  {
+   "code": "46-162",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2026",
+   "year": "2026"
+  },
+  {
+   "code": "46-163",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2026",
+   "year": "2026"
+  },
+  {
+   "code": "46-4101",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2026",
+   "year": "2026"
+  },
+  {
+   "code": "46-4201",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2026",
+   "year": "2026"
+  },
+  {
+   "code": "48-939a",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "4/9/2026",
+   "year": "2026"
+  },
+  {
+   "code": "48-1907",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2026",
+   "year": "2026"
+  },
+  {
+   "code": "48-3901",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2026",
+   "year": "2026"
+  },
+  {
+   "code": "50-6,151",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2026",
+   "year": "2026"
+  },
+  {
+   "code": "50-6,152",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2026",
+   "year": "2026"
+  },
+  {
+   "code": "50-6,153",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2026",
+   "year": "2026"
+  },
+  {
+   "code": "50-6,154",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2026",
+   "year": "2026"
+  },
+  {
+   "code": "50-6,155",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2026",
+   "year": "2026"
+  },
+  {
+   "code": "50-6,156",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2026",
+   "year": "2026"
+  },
+  {
+   "code": "50-1401",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2026",
+   "year": "2026"
+  },
+  {
+   "code": "50-1402",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2026",
+   "year": "2026"
+  },
+  {
+   "code": "50-1403",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2026",
+   "year": "2026"
+  },
+  {
+   "code": "50-1404",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2026",
+   "year": "2026"
+  },
+  {
+   "code": "58-5301",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2026",
+   "year": "2026"
+  },
+  {
+   "code": "58-5302",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2026",
+   "year": "2026"
+  },
+  {
+   "code": "58-5303",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2026",
+   "year": "2026"
+  },
+  {
+   "code": "58-5304",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2026",
+   "year": "2026"
+  },
+  {
+   "code": "58-5305",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2026",
+   "year": "2026"
+  },
+  {
+   "code": "58-5306",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2026",
+   "year": "2026"
+  },
+  {
+   "code": "58-5307",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2026",
+   "year": "2026"
+  },
+  {
+   "code": "58-5308",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2026",
+   "year": "2026"
+  },
+  {
+   "code": "58-5309",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2026",
+   "year": "2026"
+  },
+  {
+   "code": "58-5401",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2026",
+   "year": "2026"
+  },
+  {
+   "code": "58-5402",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2026",
+   "year": "2026"
+  },
+  {
+   "code": "58-5403",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2026",
+   "year": "2026"
+  },
+  {
+   "code": "58-5404",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2026",
+   "year": "2026"
+  },
+  {
+   "code": "58-5405",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2026",
+   "year": "2026"
+  },
+  {
+   "code": "58-5406",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2026",
+   "year": "2026"
+  },
+  {
+   "code": "58-5407",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2026",
+   "year": "2026"
+  },
+  {
+   "code": "58a-114",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2026",
+   "year": "2026"
+  },
+  {
+   "code": "58a-115",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2026",
+   "year": "2026"
+  },
+  {
+   "code": "59-30,149a",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2026",
+   "year": "2026"
+  },
+  {
+   "code": "60-525",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2026",
+   "year": "2026"
+  },
+  {
+   "code": "60-526",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2026",
+   "year": "2026"
+  },
+  {
+   "code": "60-5007",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2026",
+   "year": "2026"
+  },
+  {
+   "code": "60-5324",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2026",
+   "year": "2026"
+  },
+  {
+   "code": "60-5403",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2026",
+   "year": "2026"
+  },
+  {
+   "code": "61-3809",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2026",
+   "year": "2026"
+  },
+  {
+   "code": "65-1,263",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2026",
+   "year": "2026"
+  },
+  {
+   "code": "65-492",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2026",
+   "year": "2026"
+  },
+  {
+   "code": "65-695",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2026",
+   "year": "2026"
+  },
+  {
+   "code": "65-1167",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "4/16/2026",
+   "year": "2026"
+  },
+  {
+   "code": "65-1626e",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "4/30/2026",
+   "year": "2026"
+  },
+  {
+   "code": "65-1960",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "5/7/2026",
+   "year": "2026"
+  },
+  {
+   "code": "65-2441",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "2/26/2026",
+   "year": "2026"
+  },
+  {
+   "code": "65-2926",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2026",
+   "year": "2026"
+  },
+  {
+   "code": "65-5424",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "5/7/2026",
+   "year": "2026"
+  },
+  {
+   "code": "65-5518",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "5/7/2026",
+   "year": "2026"
+  },
+  {
+   "code": "65-6514",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2026",
+   "year": "2026"
+  },
+  {
+   "code": "65-6515",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2026",
+   "year": "2026"
+  },
+  {
+   "code": "65-6516",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2026",
+   "year": "2026"
+  },
+  {
+   "code": "65-6517",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2026",
+   "year": "2026"
+  },
+  {
+   "code": "65-6518",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2026",
+   "year": "2026"
+  },
+  {
+   "code": "65-6519",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2026",
+   "year": "2026"
+  },
+  {
+   "code": "65-6520",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2026",
+   "year": "2026"
+  },
+  {
+   "code": "65-6521",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2026",
+   "year": "2026"
+  },
+  {
+   "code": "65-6522",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2026",
+   "year": "2026"
+  },
+  {
+   "code": "65-6717",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2026",
+   "year": "2026"
+  },
+  {
+   "code": "65-6760",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2026",
+   "year": "2026"
+  },
+  {
+   "code": "65-6761",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2026",
+   "year": "2026"
+  },
+  {
+   "code": "65-6762",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2026",
+   "year": "2026"
+  },
+  {
+   "code": "65-6763",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2026",
+   "year": "2026"
+  },
+  {
+   "code": "65-6764",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2026",
+   "year": "2026"
+  },
+  {
+   "code": "65-6765",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2026",
+   "year": "2026"
+  },
+  {
+   "code": "65-6766",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2026",
+   "year": "2026"
+  },
+  {
+   "code": "65-6915",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "5/7/2026",
+   "year": "2026"
+  },
+  {
+   "code": "66-104h",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "3/19/2026",
+   "year": "2026"
+  },
+  {
+   "code": "66-1296",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2026",
+   "year": "2026"
+  },
+  {
+   "code": "67-1101",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "2/26/2026",
+   "year": "2026"
+  },
+  {
+   "code": "67-1102",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "2/26/2026",
+   "year": "2026"
+  },
+  {
+   "code": "68-10,161",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2026",
+   "year": "2026"
+  },
+  {
+   "code": "68-10,162",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2026",
+   "year": "2026"
+  },
+  {
+   "code": "68-10,163",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2026",
+   "year": "2026"
+  },
+  {
+   "code": "68-10,164",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2026",
+   "year": "2026"
+  },
+  {
+   "code": "68-10,165",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2026",
+   "year": "2026"
+  },
+  {
+   "code": "68-10,166",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2026",
+   "year": "2026"
+  },
+  {
+   "code": "68-10,167",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2026",
+   "year": "2026"
+  },
+  {
+   "code": "72-137",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2026",
+   "year": "2026"
+  },
+  {
+   "code": "72-17,149",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "4/16/2026",
+   "year": "2026"
+  },
+  {
+   "code": "72-3226",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "4/30/2026",
+   "year": "2026"
+  },
+  {
+   "code": "72-3360",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2026",
+   "year": "2026"
+  },
+  {
+   "code": "72-3361",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2026",
+   "year": "2026"
+  },
+  {
+   "code": "72-3362",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2026",
+   "year": "2026"
+  },
+  {
+   "code": "72-3363",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2026",
+   "year": "2026"
+  },
+  {
+   "code": "72-3364",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2026",
+   "year": "2026"
+  },
+  {
+   "code": "72-6159",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2026",
+   "year": "2026"
+  },
+  {
+   "code": "72-6160",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2026",
+   "year": "2026"
+  },
+  {
+   "code": "72-6161",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2026",
+   "year": "2026"
+  },
+  {
+   "code": "72-6273",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2026",
+   "year": "2026"
+  },
+  {
+   "code": "72-6274",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2026",
+   "year": "2026"
+  },
+  {
+   "code": "72-7121a",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2026",
+   "year": "2026"
+  },
+  {
+   "code": "73-4501",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2026",
+   "year": "2026"
+  },
+  {
+   "code": "73-4502",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2026",
+   "year": "2026"
+  },
+  {
+   "code": "73-4503",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2026",
+   "year": "2026"
+  },
+  {
+   "code": "73-4504",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2026",
+   "year": "2026"
+  },
+  {
+   "code": "74-32,436",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "4/30/2026",
+   "year": "2026"
+  },
+  {
+   "code": "74-50,335",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2026",
+   "year": "2026"
+  },
+  {
+   "code": "74-50,336",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2026",
+   "year": "2026"
+  },
+  {
+   "code": "74-50,337",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2026",
+   "year": "2026"
+  },
+  {
+   "code": "74-50,338",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2026",
+   "year": "2026"
+  },
+  {
+   "code": "74-50,339",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2026",
+   "year": "2026"
+  },
+  {
+   "code": "75-658",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2026",
+   "year": "2026"
+  },
+  {
+   "code": "75-659",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2026",
+   "year": "2026"
+  },
+  {
+   "code": "75-795",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2026",
+   "year": "2026"
+  },
+  {
+   "code": "75-796",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2026",
+   "year": "2026"
+  },
+  {
+   "code": "75-797",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2026",
+   "year": "2026"
+  },
+  {
+   "code": "75-3711e",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "4/2/2026",
+   "year": "2026"
+  },
+  {
+   "code": "75-4384",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2026",
+   "year": "2026"
+  },
+  {
+   "code": "75-5097",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2026",
+   "year": "2026"
+  },
+  {
+   "code": "75-5098",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2026",
+   "year": "2026"
+  },
+  {
+   "code": "75-5099",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2026",
+   "year": "2026"
+  },
+  {
+   "code": "75-50,100",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2026",
+   "year": "2026"
+  },
+  {
+   "code": "75-52,173",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "4/23/2026",
+   "year": "2026"
+  },
+  {
+   "code": "75-52,174",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2026",
+   "year": "2026"
+  },
+  {
+   "code": "75-53,106",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2026",
+   "year": "2026"
+  },
+  {
+   "code": "75-7247",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2026",
+   "year": "2026"
+  },
+  {
+   "code": "76-386b",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2026",
+   "year": "2026"
+  },
+  {
+   "code": "76-4,120",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2026",
+   "year": "2026"
+  },
+  {
+   "code": "76-792",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2026",
+   "year": "2026"
+  },
+  {
+   "code": "76-793",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2026",
+   "year": "2026"
+  },
+  {
+   "code": "76-2058",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2026",
+   "year": "2026"
+  },
+  {
+   "code": "77-208",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2026",
+   "year": "2026"
+  },
+  {
+   "code": "77-421c",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2026",
+   "year": "2026"
+  },
+  {
+   "code": "77-421d",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2026",
+   "year": "2026"
+  },
+  {
+   "code": "77-442",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "4/23/2026",
+   "year": "2026"
+  },
+  {
+   "code": "77-443",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "4/16/2026",
+   "year": "2026"
+  },
+  {
+   "code": "77-444",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "4/16/2026",
+   "year": "2026"
+  },
+  {
+   "code": "77-445",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "5/7/2026",
+   "year": "2026"
+  },
+  {
+   "code": "77-446",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "5/7/2026",
+   "year": "2026"
+  },
+  {
+   "code": "77-447",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "5/7/2026",
+   "year": "2026"
+  },
+  {
+   "code": "79-32,317",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2026",
+   "year": "2026"
+  },
+  {
+   "code": "79-32,318",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2026",
+   "year": "2026"
+  },
+  {
+   "code": "79-32,319",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2026",
+   "year": "2026"
+  },
+  {
+   "code": "79-32,320",
+   "reason": "outside criminal/traffic chapters — review",
+   "effective": "7/1/2026",
    "year": "2026"
   }
  ]

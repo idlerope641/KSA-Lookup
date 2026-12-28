@@ -10,9 +10,12 @@ export type Statute = {
   history: string
   repealed: boolean
   effective: string | null
-  upcoming: boolean
+  effectiveDate?: string | null
+  effectiveCertain?: boolean
+  warningUntil?: string | null
+  upcoming?: boolean
+  notes?: string[]
   sourceUrl: string
-  fetchedAt: string
 }
 
 export const statutesByCode = statutes as Record<string, Statute>

@@ -2,7 +2,7 @@
 // diff. Amended/repealed/restored statutes become news items; brand-new
 // watchlist entries appear as "new" only when they are not a full baseline
 // (first-ever full fetch would otherwise flood the feed with every section).
-import { readFileSync, writeFileSync, mkdirSync } from 'node:fs'
+import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs'
 
 const load = (p) => JSON.parse(readFileSync(new URL(p, import.meta.url)))
 const status = load('../../data/sync-status.json')
@@ -64,8 +64,7 @@ for (const d of discoveredExists) {
 items.sort((a, b) => (a.date < b.date ? 1 : -1))
 
 mkdirSync(new URL('../../data', import.meta.url), { recursive: true })
-writeFileSync(
-  new URL('../../data/legislative.json', import.meta.url),
-  JSON.stringify({ updated: status.lastSyncedAt, items }, null, 1) + '\n',
-)
+const outPath = new URL('../../data/legislative.json', import.meta.url)
+const outText = JSON.stringify({ updated: status.lastSyncedAt, items }, null, 1) + '\n'
+if (!existsSync(outPath) || readFileSync(outPath, 'utf8') !== outText) writeFileSync(outPath, outText)
 console.log(`legislative items: ${items.length}`)
