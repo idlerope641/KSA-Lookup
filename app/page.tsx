@@ -925,8 +925,8 @@ function CheatSheet() {
       </div>
       <details className="rounded-2xl border border-slate-800 bg-slate-900/70 p-4">
         <summary className="cursor-pointer list-none">
-          <span className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">Common 10-codes</span>
-          <span className="float-right text-[11px] text-slate-500">{tenCodes.length} codes ▾</span>
+          <span className="text-[14px] font-semibold uppercase tracking-wide text-slate-500">Common 10-codes</span>
+          <span className="float-right text-[12px] text-slate-500">{tenCodes.length} codes ▾</span>
         </summary>
         <ul className="mt-3 grid grid-cols-1 gap-x-4 gap-y-1.5 sm:grid-cols-2">
           {tenCodes.map((c) => (
