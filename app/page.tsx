@@ -12,6 +12,7 @@ const TYPE_LABEL: Record<string, { text: string; cls: string }> = {
   M: { text: 'Misdemeanor', cls: 'border-red-500/40 bg-red-500/10 text-red-300' },
   'M/F': { text: 'Misdemeanor / Felony', cls: 'border-red-500/50 bg-red-500/15 text-red-200' },
   F: { text: 'Felony', cls: 'border-red-500/60 bg-red-500/20 text-red-200' },
+  '?': { text: 'New law', cls: 'border-blue-500/50 bg-blue-500/15 text-blue-200' },
 }
 
 export default function Page() {

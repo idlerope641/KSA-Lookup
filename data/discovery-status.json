@@ -1,0 +1,242 @@
+{
+ "lastDiscoveryAt": "2026-12-27T23:58:37.742Z",
+ "years": [
+  "2023",
+  "2024",
+  "2025",
+  "2026"
+ ],
+ "newStatutesFound": 1009,
+ "allRecords": 3950,
+ "leRelevant": 45,
+ "alreadyTracked": 15,
+ "imported": [
+  "8-15,115",
+  "21-5432",
+  "21-5407a",
+  "21-5433",
+  "21-5705a",
+  "21-5841",
+  "22-2312",
+  "8-15,116",
+  "8-15,117",
+  "21-6205a",
+  "21-6208",
+  "21-6333",
+  "21-6334",
+  "22-2819",
+  "22-4915"
+ ],
+ "skippedRepealed": [],
+ "quarantine": [
+  {
+   "code": "8-1,210",
+   "reason": "administrative, not an offense — review",
+   "caption": "Buffalo soldier license plate; requirements.",
+   "effective": "5/4/2023",
+   "year": "2023"
+  },
+  {
+   "code": "8-1,211",
+   "reason": "administrative, not an offense — review",
+   "caption": "Back the blue license plate; requirements.",
+   "effective": "7/1/2023",
+   "year": "2023"
+  },
+  {
+   "code": "8-1,212",
+   "reason": "administrative, not an offense — review",
+   "caption": "City of Topeka license plate; requirements.",
+   "effective": "7/1/2023",
+   "year": "2023"
+  },
+  {
+   "code": "8-1109",
+   "reason": "administrative, not an offense — review",
+   "caption": "Same; sale, repossession, foreclosure or transfer of title of fleet vehicles; notice to division; surrender of identification devices; replacement of vehicles; fees; conditions and limitations.",
+   "effective": "7/1/2023",
+   "year": "2023"
+  },
+  {
+   "code": "8-2722",
+   "reason": "administrative, not an offense — review",
+   "caption": "Conditions for drivers to be independent contractors; limitation of provisions.",
+   "effective": "7/1/2023",
+   "year": "2023"
+  },
+  {
+   "code": "8-1,141a",
+   "reason": "administrative, not an offense — review",
+   "caption": "Distinctive and personalized license plates; procedure for issuance; requirements; fees; exceptions; discontinuance of certain plates; collection by county treasurer or benefitting entity; remittance to state treasurer; royalty fund, payments.",
+   "effective": "7/1/2024",
+   "year": "2024"
+  },
+  {
+   "code": "8-1,213",
+   "reason": "administrative, not an offense — review",
+   "caption": "Kansas City Chiefs license plate; requirements.",
+   "effective": "7/1/2024",
+   "year": "2024"
+  },
+  {
+   "code": "8-1,214",
+   "reason": "administrative, not an offense — review",
+   "caption": "Sporting Kansas City license plate; requirements.",
+   "effective": "7/1/2024",
+   "year": "2024"
+  },
+  {
+   "code": "8-1,215",
+   "reason": "administrative, not an offense — review",
+   "caption": "Sedgwick county zoo license plate; requirements.",
+   "effective": "7/1/2024",
+   "year": "2024"
+  },
+  {
+   "code": "8-1,216",
+   "reason": "administrative, not an offense — review",
+   "caption": "Kansas City royals license plate; requirements.",
+   "effective": "7/1/2024",
+   "year": "2024"
+  },
+  {
+   "code": "8-1,217",
+   "reason": "administrative, not an offense — review",
+   "caption": "Kansas City current license plate; requirements.",
+   "effective": "7/1/2024",
+   "year": "2024"
+  },
+  {
+   "code": "8-1,218",
+   "reason": "administrative, not an offense — review",
+   "caption": "Topeka zoo license plate; requirements.",
+   "effective": "7/1/2024",
+   "year": "2024"
+  },
+  {
+   "code": "8-1,219",
+   "reason": "administrative, not an offense — review",
+   "caption": "Support the troops license plate; requirements.",
+   "effective": "7/1/2024",
+   "year": "2024"
+  },
+  {
+   "code": "8-1,220",
+   "reason": "administrative, not an offense — review",
+   "caption": "First city of Kansas license plate; requirements.",
+   "effective": "7/1/2024",
+   "year": "2024"
+  },
+  {
+   "code": "8-1,221",
+   "reason": "garbled caption — review",
+   "caption": "1 st",
+   "effective": "7/1/2024",
+   "year": "2024"
+  },
+  {
+   "code": "8-1,222",
+   "reason": "administrative, not an offense — review",
+   "caption": "Occupational service medal license plate; requirements.",
+   "effective": "7/1/2024",
+   "year": "2024"
+  },
+  {
+   "code": "8-1,223",
+   "reason": "administrative, not an offense — review",
+   "caption": "License plates, county of registration designation.",
+   "effective": "7/1/2024",
+   "year": "2024"
+  },
+  {
+   "code": "8-2,142a",
+   "reason": "administrative, not an offense — review",
+   "caption": "Disqualification from driving commercial vehicle; suspension, revocation or cancellation of license; notification; restoration of commercial driving privileges; fingerprints; criminal history record check.",
+   "effective": "7/1/2024",
+   "year": "2024"
+  },
+  {
+   "code": "22-4713",
+   "reason": "administrative, not an offense — review",
+   "caption": "Criminal justice employment, fingerprinting; use and disclosure of criminal history record information for employment; confidentiality; penalties for improper use or disclosure.",
+   "effective": "7/1/2024",
+   "year": "2024"
+  },
+  {
+   "code": "22-4714",
+   "reason": "administrative, not an offense — review",
+   "caption": "Employment with governmental agency other than criminal justice agency; use of fingerprints and disclosure of criminal history record information by the agency for employment, licensure, certification or permit; confidentiality of such records; reasonable fees for conducting criminal history record checks; penalties for improper use or disclosure. [See Revisor's Note]",
+   "effective": "7/1/2024",
+   "year": "2024"
+  },
+  {
+   "code": "22-4715",
+   "reason": "administrative, not an offense — review",
+   "caption": "Name-based criminal history record check by governmental agency other than criminal justice agency; use and disclosure of criminal history record information by the agency for employment, licensure, registration or permit; fees; confidentiality.",
+   "effective": "7/1/2024",
+   "year": "2024"
+  },
+  {
+   "code": "41-214",
+   "reason": "no caption",
+   "effective": "7/1/2024",
+   "year": "2024"
+  },
+  {
+   "code": "8-1,224",
+   "reason": "administrative, not an offense — review",
+   "caption": "FFA license plate; requirements.",
+   "effective": "7/1/2025",
+   "year": "2025"
+  },
+  {
+   "code": "8-1,225",
+   "reason": "administrative, not an offense — review",
+   "caption": "Route 66 association of Kansas license plate; requirements.",
+   "effective": "7/1/2025",
+   "year": "2025"
+  },
+  {
+   "code": "8-1,226",
+   "reason": "administrative, not an offense — review",
+   "caption": "Blackout license plate; requirements.",
+   "effective": "7/1/2025",
+   "year": "2025"
+  },
+  {
+   "code": "8-1,227",
+   "reason": "administrative, not an offense — review",
+   "caption": "Hunter nation license plate; requirements.",
+   "effective": "7/1/2025",
+   "year": "2025"
+  },
+  {
+   "code": "8-2447",
+   "reason": "administrative, not an offense — review",
+   "caption": "Exemption from certain provisions of act for dealers and manufacturers of certain trailers.",
+   "effective": "7/1/2025",
+   "year": "2025"
+  },
+  {
+   "code": "8-1,228",
+   "reason": "administrative, not an offense — review",
+   "caption": "Pheasants forever license plate; requirements.",
+   "effective": "7/1/2026",
+   "year": "2026"
+  },
+  {
+   "code": "8-1,229",
+   "reason": "administrative, not an offense — review",
+   "caption": "Delta waterfowl license plate; requirements.",
+   "effective": "7/1/2026",
+   "year": "2026"
+  },
+  {
+   "code": "22-4914",
+   "reason": "administrative, not an offense — review",
+   "caption": "Statewide offender registration system; submission of registration data by law enforcement agencies; payment of technology fee by offenders; offender registration technology fund. [See Revisor's Note]",
+   "effective": "7/1/2028",
+   "year": "2026"
+  }
+ ]
+}

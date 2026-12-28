@@ -67,7 +67,13 @@ for (const code of codes) {
 }
 
 mkdirSync(new URL('../../data', import.meta.url), { recursive: true })
-writeFileSync(new URL('../../data/sections.json', import.meta.url), JSON.stringify(out, null, 1))
+// Preserve codes added by discovery (which are not in offenses.json) while
+// refreshing the sheet's own entries.
+let existing = {}
+try {
+  existing = JSON.parse(readFileSync(new URL('../../data/sections.json', import.meta.url)))
+} catch {}
+writeFileSync(new URL('../../data/sections.json', import.meta.url), JSON.stringify({ ...existing, ...out }, null, 1))
 writeFileSync(new URL('../../data/sections-unresolved.json', import.meta.url), JSON.stringify(unresolved, null, 1))
 console.log(`resolved ${Object.keys(out).length}/${codes.length}`)
 if (unresolved.length) {

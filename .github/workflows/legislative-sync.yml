@@ -31,6 +31,9 @@ jobs:
       - name: Resolve statute URLs
         run: npm run sync:resolve
 
+      - name: Discover new statutes (composite lists)
+        run: npm run sync:discover
+
       - name: Fetch authoritative statutes and diff
         run: npm run sync:fetch
 

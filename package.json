@@ -8,6 +8,7 @@
     "start": "next start",
     "lint": "eslint",
     "sync:resolve": "node scripts/sync/resolve.mjs",
+    "sync:discover": "node scripts/sync/discover.mjs",
     "sync:fetch": "node scripts/sync/fetch.mjs",
     "sync:emit": "node scripts/sync/emit.mjs",
     "sync:verify": "node scripts/sync/verify.mjs"
@@ -26,6 +27,7 @@
     "@types/react-dom": "^19",
     "eslint": "^10",
     "eslint-config-next": "16.5.3",
+    "pdfjs-dist": "^4.10.38",
     "tailwindcss": "4.3.3",
     "typescript": "^5"
   }
