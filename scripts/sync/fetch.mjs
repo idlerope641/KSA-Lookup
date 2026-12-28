@@ -10,6 +10,7 @@
 // .github/workflows/sync.yml). Set LIMIT=n to test a prefix of the watchlist.
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs'
 import path from 'node:path'
+import { fetchWithTimeout } from './lib.mjs'
 
 const ROOT = new URL('../../', import.meta.url).pathname
 const sections = JSON.parse(readFileSync(new URL('../../data/sections.json', import.meta.url)))
@@ -113,13 +114,7 @@ let done = 0
 for (const code of codes.slice(0, total)) {
   const url = sections[code].url
   try {
-    const res = await fetch(url, { headers: { 'user-agent': 'KSA-Lookup/1.0 (legislative sync)' } })
-    if (!res.ok) {
-      changed.errors.push({ code, reason: `HTTP ${res.status}` })
-      await sleep(150)
-      continue
-    }
-    const html = await res.text()
+    const html = await fetchWithTimeout(url)
     const parsed = parseStatute(html, code)
     if (!parsed.ok) {
       quarantine.parse.push({ code, reason: parsed.reason, url })

@@ -6,7 +6,7 @@
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs'
 import { parseComposite } from './composite.mjs'
 import { extractPdfText } from './pdftotext.mjs'
-import { resolveCode, parseStatute, isFuture, isLERelevant, looksAdministrative, isGarbledCaption } from './lib.mjs'
+import { resolveCode, parseStatute, isFuture, isLERelevant, looksAdministrative, isGarbledCaption, fetchWithTimeout } from './lib.mjs'
 
 const RPT = 'https://www.ksrevisor.gov/rpts'
 // Years to audit. Defaults to the current calendar year; pass YEARS="2023,2024,2025,2026" for a full audit.
@@ -27,18 +27,14 @@ const allRecords = []
 
 for (const year of years) {
   const url = `${RPT}/${year}NewAmendsAndRepealsKSAOrder.pdf`
-  let res
+  let bytes
   try {
-    res = await fetch(url, { headers: { 'user-agent': 'KSA-Lookup/1.0 (legislative sync)' } })
+    bytes = await fetchWithTimeout(url, { type: 'bytes' })
   } catch {
     console.log(`  ${year}: download failed`)
     continue
   }
-  if (!res.ok) {
-    console.log(`  ${year}: HTTP ${res.status} (no composite list that year?)`)
-    continue
-  }
-  const text = await extractPdfText(new Uint8Array(await res.arrayBuffer()))
+  const text = await extractPdfText(bytes)
   const records = parseComposite(text)
   allRecords.push(...records)
   for (const r of records) if (r.type === 'new') newCodes.set(r.code, { effective: r.effective, year, delayed: r.delayed })
@@ -58,13 +54,14 @@ for (const code of relevant) {
     await sleep(120)
     continue
   }
-  const res = await fetch(resolved.url, { headers: { 'user-agent': 'KSA-Lookup/1.0 (legislative sync)' } })
-  if (!res.ok) {
-    quarantine.push({ code, reason: `HTTP ${res.status}`, url: resolved.url, effective: meta.effective, year: meta.year })
+  let html
+  try {
+    html = await fetchWithTimeout(resolved.url)
+  } catch (e) {
+    quarantine.push({ code, reason: `fetch failed: ${e?.message ?? e}`, url: resolved.url, effective: meta.effective, year: meta.year })
     await sleep(120)
     continue
   }
-  const html = await res.text()
   const parsed = parseStatute(html)
   if (!parsed.ok || !parsed.caption || parsed.repealed) {
     const reason = !parsed.ok ? parsed.reason : parsed.repealed ? 'repealed on fetch' : 'no caption'

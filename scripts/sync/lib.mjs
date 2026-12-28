@@ -4,6 +4,34 @@ const BASE = 'https://www.ksrevisor.gov/statutes/chapters/'
 const norm = (s) => (s ?? '').replace(/[^0-9a-z]/gi, '').toLowerCase()
 const leading = (s) => (s.match(/^[0-9]+/) ?? [''])[0]
 
+// Government servers can stall from datacenter IPs; every fetch in the
+// pipeline uses a hard timeout plus a couple of retries so a single hung
+// connection can never wedge a scheduled run.
+export async function fetchWithTimeout(url, { timeoutMs = 25000, retries = 2, type = 'text' } = {}) {
+  let lastErr
+  for (let attempt = 0; attempt <= retries; attempt++) {
+    const ctrl = new AbortController()
+    const timer = setTimeout(() => ctrl.abort(), timeoutMs)
+    try {
+      const res = await fetch(url, {
+        headers: { 'user-agent': 'KSA-Lookup/1.0 (legislative sync)' },
+        signal: ctrl.signal,
+      })
+      if (!res.ok) {
+        lastErr = new Error(`HTTP ${res.status}`)
+      } else {
+        return type === 'bytes' ? new Uint8Array(await res.arrayBuffer()) : await res.text()
+      }
+    } catch (e) {
+      lastErr = e
+    } finally {
+      clearTimeout(timer)
+    }
+    if (attempt < retries) await new Promise((r) => setTimeout(r, 600 * (attempt + 1)))
+  }
+  throw lastErr ?? new Error(`failed to fetch ${url}`)
+}
+
 function candidates(rest) {
   const comma = rest.indexOf(',')
   if (comma >= 0) {
@@ -27,9 +55,7 @@ export async function resolveCode(code) {
     const lookFor = norm(`${ch}${article}${section}`)
     const url = `${BASE}ch${chD2}/${chD3}_${article.padStart(3, '0')}_${section.padStart(4, '0')}.html`
     try {
-      const res = await fetch(url, { headers: { 'user-agent': 'KSA-Lookup/1.0 (legislative sync)' } })
-      if (!res.ok) continue
-      const text = await res.text()
+      const text = await fetchWithTimeout(url)
       const m = text.match(new RegExp(`${ch}-[0-9][0-9,\\-]*[a-z]?\\s*\\.`))
       if (!m) continue
       if (norm(m[0]) === lookFor) return { ok: true, url, article, section }

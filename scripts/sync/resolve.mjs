@@ -7,13 +7,22 @@
 //
 // The result is committed as data/sections.json so CI refetches stable,
 // already-verified URLs rather than re-guessing each run.
-import { readFileSync, writeFileSync, mkdirSync } from 'node:fs'
+import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs'
+import { fetchWithTimeout } from './lib.mjs'
 
 const BASE = 'https://www.ksrevisor.gov/statutes/chapters/'
 const data = JSON.parse(readFileSync(new URL('../../data/offenses.json', import.meta.url)))
 
 const norm = (s) => (s ?? '').replace(/[^0-9a-z]/gi, '').toLowerCase()
 const leading = (s) => (s.match(/^[0-9]+/) ?? [''])[0]
+
+// Read the committed mapping first: a code with a known-good URL needs no
+// network round-trip. Only genuinely new codes are resolved each run.
+const sectionsFile = new URL('../../data/sections.json', import.meta.url)
+let existing = {}
+try {
+  existing = existsSync(sectionsFile) ? JSON.parse(readFileSync(sectionsFile)) : {}
+} catch {}
 
 function candidates(rest) {
   const comma = rest.indexOf(',')
@@ -43,9 +52,7 @@ async function resolveOne(code) {
     const lookFor = norm(`${ch}${article}${section}`)
     const url = `${BASE}ch${chD2}/${chD3}_${article.padStart(3, '0')}_${section.padStart(4, '0')}.html`
     try {
-      const res = await fetch(url)
-      if (!res.ok) continue
-      const text = await res.text()
+      const text = await fetchWithTimeout(url)
       const m = text.match(new RegExp(`${ch}-[0-9][0-9,\\-]*[a-z]?\\s*\\.`))
       if (!m) continue
       if (norm(m[0]) === lookFor) return { code, ok: true, url, article, section }
@@ -60,6 +67,10 @@ const codes = [...new Set(data.map((o) => o.ksa_code).filter(Boolean))]
 const out = {}
 const unresolved = []
 for (const code of codes) {
+  if (existing[code]?.url) {
+    out[code] = existing[code]
+    continue
+  }
   const r = await resolveOne(code)
   if (r.ok) out[code] = { url: r.url, article: r.article, section: r.section }
   else unresolved.push(r)
@@ -67,13 +78,8 @@ for (const code of codes) {
 }
 
 mkdirSync(new URL('../../data', import.meta.url), { recursive: true })
-// Preserve codes added by discovery (which are not in offenses.json) while
-// refreshing the sheet's own entries.
-let existing = {}
-try {
-  existing = JSON.parse(readFileSync(new URL('../../data/sections.json', import.meta.url)))
-} catch {}
-writeFileSync(new URL('../../data/sections.json', import.meta.url), JSON.stringify({ ...existing, ...out }, null, 1))
+// Preserve codes added by discovery (which are not in offenses.json).
+writeFileSync(sectionsFile, JSON.stringify({ ...existing, ...out }, null, 1))
 writeFileSync(new URL('../../data/sections-unresolved.json', import.meta.url), JSON.stringify(unresolved, null, 1))
 console.log(`resolved ${Object.keys(out).length}/${codes.length}`)
 if (unresolved.length) {
