@@ -7,6 +7,7 @@ import { ago, codesFor, hide, hiddenIds, load as loadNews, markSeen, seenIds, ty
 import { legislativeItems, lastSyncedLabel, statuteFor, sync } from '../lib/statutes'
 import { isFuture, isReached } from '../lib/dates'
 import tenCodes from '../data/tencodes.json'
+import phonetic from '../data/phonetic.json'
 
 const FAV_KEY = 'kslaw.favorites'
 const TYPE_LABEL: Record<string, { text: string; cls: string }> = {
@@ -944,6 +945,20 @@ function CheatSheet() {
             <li key={c.code} className="flex items-baseline gap-2 border-b border-slate-800/60 pb-1">
               <span className="ten-code shrink-0 font-mono text-[16px] font-semibold">{c.code}</span>
               <span className="text-[16px] leading-snug text-slate-300">{c.meaning}</span>
+            </li>
+          ))}
+        </ul>
+      </details>
+      <details className="rounded-2xl border border-slate-800 bg-slate-900/70 p-4">
+        <summary className="cursor-pointer list-none">
+          <span className="text-[16px] font-semibold uppercase tracking-wide text-slate-500">Phonetic Alphabet</span>
+          <span className="float-right text-[13px] text-slate-500">{phonetic.length} letters ▾</span>
+        </summary>
+        <ul className="mt-3 grid grid-cols-2 gap-x-6 gap-y-2 sm:grid-cols-3">
+          {phonetic.map((p) => (
+            <li key={p.letter} className="flex items-baseline gap-3 border-b border-slate-800/60 pb-1">
+              <span className="ten-code shrink-0 font-mono text-[16px] font-semibold">{p.letter}</span>
+              <span className="text-[16px] leading-snug text-slate-300">{p.word}</span>
             </li>
           ))}
         </ul>
