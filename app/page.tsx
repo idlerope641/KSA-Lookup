@@ -6,6 +6,7 @@ import { COURT_COST, FILTERS, SCHOOL_ZONE_ADD, SPEEDING, type Filter, type Offen
 import { ago, codesFor, hide, hiddenIds, load as loadNews, markSeen, seenIds, type NewsItem } from '../lib/news'
 import { legislativeItems, lastSyncedLabel, statuteFor, sync } from '../lib/statutes'
 import { isFuture, isReached } from '../lib/dates'
+import tenCodes from '../data/tencodes.json'
 
 const FAV_KEY = 'kslaw.favorites'
 const TYPE_LABEL: Record<string, { text: string; cls: string }> = {
@@ -930,6 +931,20 @@ function CheatSheet() {
           calculator under the Speeding pill cover the bands.
         </p>
       </div>
+      <details className="rounded-2xl border border-slate-800 bg-slate-900/70 p-4">
+        <summary className="cursor-pointer list-none">
+          <span className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">Common 10-codes</span>
+          <span className="float-right text-[11px] text-slate-500">{tenCodes.length} codes ▾</span>
+        </summary>
+        <ul className="mt-3 grid grid-cols-1 gap-x-4 gap-y-1.5 sm:grid-cols-2">
+          {tenCodes.map((c) => (
+            <li key={c.code} className="flex items-baseline gap-2 border-b border-slate-800/60 pb-1">
+              <span className="shrink-0 font-mono text-[12px] font-semibold text-amber-300/90">{c.code}</span>
+              <span className="text-xs leading-snug text-slate-300">{c.meaning}</span>
+            </li>
+          ))}
+        </ul>
+      </details>
     </div>
   )
 }
