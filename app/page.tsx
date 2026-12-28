@@ -24,6 +24,7 @@ export default function Page() {
   const [citations, setCitations] = useState<Offense[][]>([[]])
   const [installDismissed, setInstallDismissed] = useState(true)
   const [standalone, setStandalone] = useState(true)
+  const [bootChecked, setBootChecked] = useState(false)
   const [notes, setNotes] = useState<{ id: string; title: string; items: string[] } | null>(null)
   const dialog = useRef<HTMLDialogElement>(null)
   const [news, setNews] = useState<NewsItem[]>([])
@@ -52,27 +53,32 @@ export default function Page() {
     if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {})
 
     // A new build must arrive by itself: compare the stamp on every resume and
-    // reload once when it moved.
+    // reload once when it moved. Returns true when no reload is coming, so the
+    // what's-new dialog only runs once the page is settled.
     const checkFresh = async () => {
       try {
         const res = await fetch(`./version.json?t=${Date.now()}`, { cache: 'no-store' })
-        if (!res.ok) return
+        if (!res.ok) return true
         const { v } = await res.json()
         const seen = localStorage.getItem('ksa.seen')
         localStorage.setItem('ksa.seen', v)
-        if (!seen || seen === v) return
-        const reg = await navigator.serviceWorker.getRegistration()
+        if (!seen || seen === v) return true
+        const reg = await navigator.serviceWorker?.getRegistration().catch(() => undefined)
         if (reg?.waiting) {
           reg.waiting.postMessage({ type: 'SKIP_WAITING' })
           navigator.serviceWorker.addEventListener('controllerchange', () => location.reload(), { once: true })
-          return
+          return false
         }
         location.reload()
+        return false
       } catch {
         /* offline */
+        return true
       }
     }
-    void checkFresh()
+    void checkFresh().then((settled) => {
+      if (settled) setBootChecked(true)
+    })
     const onVisible = () => {
       if (!document.hidden) void checkFresh()
     }
@@ -109,7 +115,7 @@ export default function Page() {
   }, [])
 
   useEffect(() => {
-    if (!standalone) return
+    if (!standalone || !bootChecked) return
     void (async () => {
       try {
         const res = await fetch(`./whatsnew.json?t=${Date.now()}`, { cache: 'no-store' })
@@ -117,12 +123,11 @@ export default function Page() {
         const doc = await res.json()
         if (!doc?.id || localStorage.getItem('ksa.seenRelease') === doc.id) return
         setNotes(doc)
-        localStorage.setItem('ksa.seenRelease', doc.id)
       } catch {
         /* nothing to show offline */
       }
     })()
-  }, [standalone])
+  }, [standalone, bootChecked])
 
   useEffect(() => {
     if (installDismissed || standalone) return
@@ -476,13 +481,19 @@ export default function Page() {
             dialog.current = el
             if (!el.open) el.showModal()
           }}
-          onCancel={() => setNotes(null)}
+          onCancel={(e) => {
+            e.preventDefault()
+            dialog.current?.close()
+          }}
           onClick={(e) => {
             // Tapping the backdrop (not the card) dismisses it too.
             if (e.target === e.currentTarget) dialog.current?.close()
           }}
 
           onClose={() => {
+            // Mark seen only when the user actually dismisses it, so a reload
+            // mid-show can never swallow the notes.
+            if (notes) localStorage.setItem('ksa.seenRelease', notes.id)
             dialog.current = null
             setNotes(null)
           }}
