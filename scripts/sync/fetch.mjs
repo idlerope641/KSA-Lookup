@@ -111,15 +111,14 @@ const quarantine = { unresolved: [], parse: [] }
 }
 
 let done = 0
-for (const code of codes.slice(0, total)) {
+async function processCode(code) {
   const url = sections[code].url
   try {
     const html = await fetchWithTimeout(url)
     const parsed = parseStatute(html, code)
     if (!parsed.ok) {
       quarantine.parse.push({ code, reason: parsed.reason, url })
-      await sleep(150)
-      continue
+      return
     }
     const now = Date.now()
     const sched = extractSchedule(parsed.text, parsed.history)
@@ -159,11 +158,30 @@ for (const code of codes.slice(0, total)) {
     else if (prev.text !== entry.text || prev.history !== entry.history) changed.amended.push(code)
   } catch (e) {
     changed.errors.push({ code, reason: String(e?.message ?? e) })
+  } finally {
+    done++
+    // Flush merged state periodically so an interrupted run keeps its progress.
+    if (done % 25 === 0) {
+      console.log(`  ${done}/${total}`)
+      writeIfChanged(new URL('../../data/statutes.json', import.meta.url), JSON.stringify({ ...previous, ...updates }, null, 1))
+    }
   }
-  done++
-  if (done % 20 === 0) console.log(`  ${done}/${total}`)
-  await sleep(150)
 }
+
+// Bounded concurrency: a handful of parallel requests finish the crawl quickly
+// against a slow government host without hammering it.
+const CONC = Math.max(1, Math.min(8, Number(process.env.CONC || 5)))
+const queue = codes.slice(0, total)
+let cursor = 0
+await Promise.all(
+  Array.from({ length: Math.min(CONC, queue.length) }, async () => {
+    while (true) {
+      const i = cursor++
+      if (i >= queue.length) return
+      await processCode(queue[i])
+    }
+  }),
+)
 
 mkdirSync(new URL('../../data/statutes', import.meta.url), { recursive: true })
 // Merge fetched entries over the previous map so a partial run never drops

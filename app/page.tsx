@@ -5,6 +5,7 @@ import { search, keyOf, offenses, suggestions } from '../lib/search'
 import { COURT_COST, FILTERS, SCHOOL_ZONE_ADD, SPEEDING, type Filter, type Offense, type Tab } from '../lib/types'
 import { ago, codesFor, hide, hiddenIds, load as loadNews, markSeen, seenIds, type NewsItem } from '../lib/news'
 import { legislativeItems, lastSyncedLabel, statuteFor, sync } from '../lib/statutes'
+import { isFuture, isReached } from '../lib/dates'
 
 const FAV_KEY = 'kslaw.favorites'
 const TYPE_LABEL: Record<string, { text: string; cls: string }> = {
@@ -744,16 +745,16 @@ const Card = memo(function Card({ o, fav, onFav, showAliases, compact, inBasket,
             Repealed — verify code
           </span>
         )}
-        {!st?.repealed && st?.upcoming && st?.effective && (
+        {!st?.repealed && st?.effectiveDate && isFuture(st.effectiveDate) && (
           <span className="rounded-full border border-amber-500/40 bg-amber-500/10 px-2 py-0.5 font-semibold text-amber-300">
-            Effective {st.effective}
+            Effective {st.effectiveDate}
           </span>
         )}
         {!st?.repealed && st?.warningUntil && (
           <span className="rounded-full border border-amber-500/40 bg-amber-500/10 px-2 py-0.5 font-semibold text-amber-300">
-            {new Date(st.warningUntil + 'T00:00:00Z').getTime() > Date.now()
-              ? `Warning till ${st.warningUntil}`
-              : `Enforcement began ${st.warningUntil}`}
+            {isReached(st.warningUntil)
+              ? `Enforcement began ${st.warningUntil}`
+              : `Warning till ${st.warningUntil}`}
           </span>
         )}
         {!o.state_law && !st?.repealed && sync.amended.includes(o.ksa_code ?? '') && (

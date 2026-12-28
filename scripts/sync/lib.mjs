@@ -7,7 +7,7 @@ const leading = (s) => (s.match(/^[0-9]+/) ?? [''])[0]
 // Government servers can stall from datacenter IPs; every fetch in the
 // pipeline uses a hard timeout plus a couple of retries so a single hung
 // connection can never wedge a scheduled run.
-export async function fetchWithTimeout(url, { timeoutMs = 25000, retries = 2, type = 'text' } = {}) {
+export async function fetchWithTimeout(url, { timeoutMs = 15000, retries = 1, type = 'text' } = {}) {
   let lastErr
   for (let attempt = 0; attempt <= retries; attempt++) {
     const ctrl = new AbortController()
@@ -253,8 +253,16 @@ export function extractSchedule(text, history) {
   return { effectiveDate, effectiveCertain, warningUntil, delayed, notes }
 }
 
-export function isFutureISO(iso, nowTs = Date.now()) {
+// Statutory dates are Kansas (Central) calendar dates. Compare on that
+// calendar, not a UTC instant, so a boundary flips at local midnight and is
+// unaffected by DST or where the machine runs.
+const CHI_FMT = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Chicago', year: 'numeric', month: '2-digit', day: '2-digit' })
+export function chicagoToday(now) {
+  const d = now == null ? new Date() : now instanceof Date ? now : new Date(now)
+  return CHI_FMT.format(d)
+}
+
+export function isFutureISO(iso, now) {
   if (!iso) return false
-  const t = new Date(`${iso}T00:00:00Z`).getTime()
-  return Number.isFinite(t) && t > nowTs
+  return chicagoToday(now) < iso
 }

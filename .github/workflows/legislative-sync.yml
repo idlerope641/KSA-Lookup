@@ -28,14 +28,25 @@ jobs:
       - name: Install
         run: npm ci
 
+      - name: Restore discovery caption cache
+        uses: actions/cache@v4
+        with:
+          path: data/discovery-cache.json
+          key: discovery-cache-${{ github.run_id }}
+          restore-keys: |
+            discovery-cache-
+
       - name: Resolve statute URLs
         run: npm run sync:resolve
+        timeout-minutes: 8
 
       - name: Discover new statutes (composite lists)
         run: npm run sync:discover
+        timeout-minutes: 8
 
       - name: Fetch authoritative statutes and diff
         run: npm run sync:fetch
+        timeout-minutes: 15
 
       - name: Emit legislative news feed
         run: npm run sync:emit
