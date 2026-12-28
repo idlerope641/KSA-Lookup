@@ -931,8 +931,8 @@ function CheatSheet() {
         <ul className="mt-3 grid grid-cols-1 gap-x-4 gap-y-1.5 sm:grid-cols-2">
           {tenCodes.map((c) => (
             <li key={c.code} className="flex items-baseline gap-2 border-b border-slate-800/60 pb-1">
-              <span className="ten-code shrink-0 font-mono text-[12px] font-semibold">{c.code}</span>
-              <span className="text-xs leading-snug text-slate-300">{c.meaning}</span>
+              <span className="ten-code shrink-0 font-mono text-[14px] font-semibold">{c.code}</span>
+              <span className="text-[14px] leading-snug text-slate-300">{c.meaning}</span>
             </li>
           ))}
         </ul>
