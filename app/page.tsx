@@ -22,15 +22,6 @@ import tenCodes from '../data/tencodes.json'
 import phonetic from '../data/phonetic.json'
 import searchMeta from '../data/search-meta.json'
 
-const NAV_ITEMS: Array<{ tab: Tab; label: string }> = [
-  { tab: 'lookup', label: 'Lookup' },
-  { tab: 'sheet', label: 'Cheat Sheet' },
-  { tab: 'citation', label: 'Citation' },
-  { tab: 'news', label: 'News' },
-  { tab: 'favorites', label: 'Favorites' },
-  { tab: 'basket', label: 'Basket' },
-]
-
 const FAV_KEY = 'kslaw.favorites'
 const TYPE_LABEL: Record<string, { text: string; cls: string }> = {
   I: { text: 'Infraction', cls: 'border-amber-500/40 bg-amber-500/10 text-amber-300' },
@@ -357,7 +348,6 @@ export default function Page() {
   )
 
   const charged = citations.some((c) => c.length)
-  const basketCount = citations.reduce((n, g) => n + g.length, 0)
   const inBasketEverywhere = (o: Offense) => citations.some((g) => g.some((b) => keyOf(b) === keyOf(o)))
   const favoriteOffenses = useMemo(() => offenses.filter((o) => favs.includes(keyOf(o))), [favs])
   const activeTemplateGroup =
@@ -576,7 +566,7 @@ export default function Page() {
   }
 
   return (
-    <div className="mx-auto flex min-h-dvh max-w-2xl flex-col px-4 pt-[calc(env(safe-area-inset-top)+14px)] pb-[calc(env(safe-area-inset-bottom)+86px)]">
+    <div className={`mx-auto flex min-h-dvh max-w-2xl flex-col px-4 pt-[calc(env(safe-area-inset-top)+14px)] ${charged ? "pb-[calc(env(safe-area-inset-bottom)+330px)]" : "pb-[calc(env(safe-area-inset-bottom)+16px)]"}`}>
       <header className="mb-3 flex items-center justify-between gap-2 pr-1">
         <p className="min-w-0 truncate text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-400">
           KSA Lookup
@@ -590,6 +580,23 @@ export default function Page() {
           </button>
         </div>
       </header>
+
+      <div className="mb-3 flex rounded-xl bg-slate-800/60 p-1">
+        {(['lookup', 'sheet', 'citation', 'news'] as Tab[]).map((t) => (
+          <button
+            key={t}
+            onClick={() => setTab(t)}
+            className={`flex-1 rounded-lg py-2 text-[13px] font-semibold sm:text-sm ${tab === t ? 'bg-slate-700 text-white' : 'text-slate-400'}`}
+          >
+            {t === 'lookup' ? 'Lookup' : t === 'sheet' ? 'Cheat sheet' : t === 'citation' ? 'Citations' : (
+              <span className="inline-flex items-center gap-1">
+                News
+                {unread > 0 && <span className="grid h-4 min-w-4 place-items-center rounded-full bg-blue-600 px-1 text-[10px] text-white">{unread}</span>}
+              </span>
+            )}
+          </button>
+        ))}
+      </div>
 
       <div hidden={tab !== 'lookup'}>
         <>
@@ -732,7 +739,7 @@ export default function Page() {
           charges={templateCharges}
           hasLinkedGroup={activeTemplateGroup >= 0}
           onSave={saveTemplateCitation}
-          onBasket={() => setTab('basket')}
+          onBasket={() => setTab('lookup')}
           onSelect={setSelectedCitationId}
           onBack={() => setSelectedCitationId(null)}
           onUpdate={updateSavedCitation}
@@ -787,6 +794,7 @@ export default function Page() {
         <div
           className="install-banner"
           role="status"
+          style={{ bottom: charged ? 'calc(env(safe-area-inset-bottom) + 300px)' : undefined }}
         >
           <div className="grow">
             <p className="text-[13.5px] font-bold tracking-[-0.01em]">Add KSA Lookup to your Home Screen</p>
@@ -877,82 +885,23 @@ export default function Page() {
         </p>
       </div>
 
-      <div hidden={tab !== 'favorites'}>
-        <div className="mb-2 flex items-baseline justify-between gap-2">
-          <h2 className="text-[15px] font-bold">Favorites</h2>
-          <span className="text-[11px] text-slate-500">{favoriteOffenses.length} saved</span>
-        </div>
-        {!favoriteOffenses.length ? (
-          <div className="rounded-2xl border border-slate-800 bg-slate-900/60 p-4">
-            <p className="text-sm font-semibold text-slate-300">No favorites yet.</p>
-            <p className="mt-1 text-sm text-slate-400">
-              Tap the star on any offense card in Lookup to save it here.
-            </p>
-            <button
-              type="button"
-              onClick={() => setTab('lookup')}
-              className="mt-3 rounded-xl border border-blue-500 bg-blue-600 px-3 py-2 text-sm font-semibold text-white"
-            >
-              Go to Lookup
-            </button>
-          </div>
-        ) : (
-          <ul className="space-y-3">
-            {favoriteOffenses.map((o) => (
-              <Card
-                key={keyOf(o)}
-                o={o}
-                fav
-                onFav={() => toggleFav(keyOf(o))}
-                showAliases={settings.aliases}
-                compact={settings.compact}
-                inBasket={inBasketEverywhere(o)}
-                onTier={(fine) => setFine(o, fine)}
-                atLimit={false}
-                onAdd={(fine) => addCharge(o, fine)}
-              />
-            ))}
-          </ul>
-        )}
-      </div>
-
-      <div hidden={tab !== 'basket'}>
-        <div className="mb-2 flex items-baseline justify-between gap-2">
-          <h2 className="text-[15px] font-bold">Basket</h2>
-          <span className="text-[11px] text-slate-500">
-            {charged ? `${citations.filter((g) => g.length).length} citation${citations.filter((g) => g.length).length === 1 ? '' : 's'} · ${basketCount} charge${basketCount === 1 ? '' : 's'}` : 'Empty'}
-          </span>
-        </div>
-        {!charged ? (
-          <div className="rounded-2xl border border-slate-800 bg-slate-900/60 p-4">
-            <p className="text-sm font-semibold text-slate-300">Basket is empty.</p>
-            <p className="mt-1 text-sm text-slate-400">
-              Add offenses in Lookup, then use them in the Citation template.
-            </p>
-            <button
-              type="button"
-              onClick={() => setTab('lookup')}
-              className="mt-3 rounded-xl border border-blue-500 bg-blue-600 px-3 py-2 text-sm font-semibold text-white"
-            >
-              Go to Lookup
-            </button>
-          </div>
-        ) : (
-          (() => {
-            const totals = citations.map((g) => totalsForCharges(g))
-            const grand = totals.reduce((n, t) => n + t.total, 0)
-            const hardCount = totals.filter((t) => t.hard).length
-            return (
-              <div className="space-y-3">
+      {charged &&
+        (() => {
+          const totals = citations.map((g) => totalsForCharges(g))
+          const grand = totals.reduce((n, t) => n + t.total, 0)
+          const hardCount = totals.filter((t) => t.hard).length
+          return (
+            <div className="fixed inset-x-0 bottom-0 z-30 mx-auto max-w-2xl px-3 pb-[calc(env(safe-area-inset-bottom)+10px)]">
+              <div className="rounded-2xl border border-blue-500/40 bg-slate-900/95 p-2.5 shadow-[0_10px_30px_rgba(0,0,0,0.6)] backdrop-blur">
                 {citations.map((group, gi) => {
                   if (!group.length) return null
                   const t = totals[gi]
                   return (
                     <div
                       key={gi}
-                      className={`rounded-2xl border p-3 ${t.hard ? 'border-red-500/50 bg-red-500/[0.07]' : 'border-slate-800 bg-slate-900/70'}`}
+                      className={`mb-2 rounded-xl border p-2 ${t.hard ? 'border-red-500/50 bg-red-500/[0.07]' : 'border-slate-700 bg-slate-900/60'}`}
                     >
-                      <div className="mb-2 flex items-center justify-between gap-2">
+                      <div className="mb-1.5 flex items-center justify-between">
                         <span className="flex items-baseline gap-1.5">
                           <span className="text-[10.5px] font-extrabold uppercase tracking-[0.1em] text-blue-300">
                             Citation {gi + 1}
@@ -999,7 +948,7 @@ export default function Page() {
                           </button>
                         ))}
                       </div>
-                      <div className="mt-2 flex items-baseline justify-between text-[11.5px] text-slate-400">
+                      <div className="mt-1.5 flex items-baseline justify-between text-[11.5px] text-slate-400">
                         <span>
                           Fines ${t.sum.toFixed(2)} · {t.court ? `court $${t.court.toFixed(2)}` : 'no court cost'}
                           {t.appear ? ` · ${t.appear} M/A` : ''}
@@ -1015,45 +964,17 @@ export default function Page() {
                   )
                 })}
                 {citations.filter((g) => g.length).length > 1 && (
-                  <div className="flex items-baseline justify-between rounded-2xl border border-slate-800 bg-slate-900/70 p-3">
+                  <div className="flex items-baseline justify-between border-t border-blue-500/30 pt-2">
                     <span className="text-[11px] font-bold uppercase tracking-[0.1em] text-blue-300">
-                      All citations{hardCount ? ' · reference' : ''}
+                      Both citations{hardCount ? ' · reference' : ''}
                     </span>
                     <span className="font-mono text-xl font-extrabold text-slate-100">${grand.toFixed(2)}</span>
                   </div>
                 )}
               </div>
-            )
-          })()
-        )}
-      </div>
-
-      <nav
-        className="fixed inset-x-0 bottom-0 z-40 mx-auto max-w-2xl border-t border-slate-800 bg-slate-900/95 pb-[env(safe-area-inset-bottom)] backdrop-blur"
-        aria-label="Main navigation"
-      >
-        <div className="grid grid-cols-6">
-          {NAV_ITEMS.map(({ tab: item, label }) => (
-            <button
-              key={item}
-              type="button"
-              onClick={() => setTab(item)}
-              aria-current={tab === item ? 'page' : undefined}
-              className={`relative flex min-h-[58px] items-center justify-center px-0.5 py-2 text-center text-[10px] font-semibold leading-tight sm:text-xs ${tab === item ? 'text-blue-300' : 'text-slate-400'}`}
-            >
-              <span className="inline-flex items-center gap-0.5 whitespace-nowrap">
-                {label}
-                {item === 'news' && unread > 0 && (
-                  <span className="grid h-4 min-w-4 place-items-center rounded-full bg-blue-600 px-1 text-[9px] text-white">{unread}</span>
-                )}
-                {item === 'basket' && basketCount > 0 && (
-                  <span className="grid h-4 min-w-4 place-items-center rounded-full bg-blue-600 px-1 text-[9px] text-white">{basketCount}</span>
-                )}
-              </span>
-            </button>
-          ))}
-        </div>
-      </nav>
+            </div>
+          )
+        })()}
 
     </div>
   )

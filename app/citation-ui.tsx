@@ -282,7 +282,7 @@ function CitationTemplateForm({
             {charges.length ? `Linked charges · ${charges.length}` : 'Linked charges · none'}
           </p>
           <button type="button" onClick={onBasket} className="text-[11px] font-semibold text-blue-300 underline">
-            {charges.length ? 'Edit in Basket' : 'Add charges in Basket'}
+            {charges.length ? 'Edit in Lookup' : 'Add charges in Lookup'}
           </button>
         </div>
         {charges.length > 0 ? (
@@ -308,12 +308,12 @@ function CitationTemplateForm({
               </p>
             )}
             {hasLinkedGroup && (
-              <p className="mt-1.5 text-[10.5px] text-slate-500">Saving clears these charges from the Basket.</p>
+              <p className="mt-1.5 text-[10.5px] text-slate-500">Saving clears these charges from the citation bar.</p>
             )}
           </>
         ) : (
           <p className="mt-1.5 text-[12px] text-slate-400">
-            You can save the five-field citation without charges, or add charges in Basket first.
+            You can save the five-field citation without charges, or add charges in Lookup first.
           </p>
         )}
       </div>
