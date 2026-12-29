@@ -8,6 +8,7 @@ import { legislativeItems, lastSyncedLabel, statuteFor, sync } from '../lib/stat
 import { isFuture, isReached } from '../lib/dates'
 import tenCodes from '../data/tencodes.json'
 import phonetic from '../data/phonetic.json'
+import searchMeta from '../data/search-meta.json'
 
 const FAV_KEY = 'kslaw.favorites'
 const TYPE_LABEL: Record<string, { text: string; cls: string }> = {
@@ -37,6 +38,111 @@ export default function Page() {
   const [filter, setFilter] = useState<Filter>('All')
   const [favs, setFavs] = useState<string[]>([])
   const inputRef = useRef<HTMLInputElement>(null)
+
+  // Smart Lookup: the conventional search above renders instantly; a local
+  // Web Worker loads the versioned statute index and replaces the list when
+  // its deterministic ranking (keywords, citations, fuzzy matching, synonyms
+  // and concepts) is ready. Any failure simply keeps the conventional results;
+  // no AI model or external service is involved.
+  const [smartReady, setSmartReady] = useState(false)
+  const [smartContext, setSmartContext] = useState<{
+    key: string
+    results: Offense[]
+    natural: boolean
+    noRelevant: boolean
+    unknownCitation: boolean
+    exactCitation: boolean
+    negated: boolean
+  } | null>(null)
+  const workerRef = useRef<Worker | null>(null)
+  const reqIdRef = useRef(0)
+  const reqContextRef = useRef<{ id: number; key: string } | null>(null)
+  const smartContextKey = `${q}\u0000${filter}\u0000${favs.join('\u0001')}`
+
+  useEffect(() => {
+    if (typeof Worker === 'undefined') return
+    let worker: Worker
+    try {
+      const smartBase = new URL('./smart/', document.baseURI).href
+      worker = new Worker(`${smartBase}worker.mjs`, { type: 'module' })
+    } catch {
+      return
+    }
+    workerRef.current = worker
+    let dead = false
+    const byKey = new Map(offenses.map((o) => [keyOf(o), o]))
+    worker.onmessage = (event) => {
+      if (dead) return
+      const msg = event.data
+      if (!msg || typeof msg !== 'object') return
+      if (msg.type === 'ready') {
+        setSmartReady(true)
+        return
+      }
+      if (msg.type === 'unavailable') {
+        setSmartReady(false)
+        workerRef.current = null
+        worker.terminate()
+        return
+      }
+      if (msg.type === 'result') {
+        const pending = reqContextRef.current
+        if (!pending || msg.id !== reqIdRef.current || msg.id !== pending.id) return
+        const mapped = (msg.results ?? [])
+          .map((r: { id: string }) => byKey.get(r.id))
+          .filter((o: Offense | undefined): o is Offense => !!o)
+        setSmartContext({
+          key: pending.key,
+          results: mapped,
+          natural: !!msg.natural,
+          noRelevant: !!msg.noRelevant,
+          unknownCitation: !!msg.unknownCitation,
+          exactCitation: !!msg.exactCitation,
+          negated: !!msg.negated,
+        })
+      }
+    }
+    worker.onerror = () => {
+      if (dead) return
+      setSmartReady(false)
+      workerRef.current = null
+      try {
+        worker.terminate()
+      } catch {}
+    }
+    const smartBase = new URL('./smart/', document.baseURI).href
+    worker.postMessage({
+      type: 'init',
+      expectedVersion: searchMeta.dataVersion,
+      indexUrl: new URL('./smart-index.json', document.baseURI).href,
+      baseUrl: smartBase,
+    })
+    return () => {
+      dead = true
+      workerRef.current = null
+      worker.terminate()
+    }
+  }, [])
+
+  useEffect(() => {
+    const w = workerRef.current
+    const term = q.trim()
+    if (!w || !smartReady || !term || filter === 'Speeding') {
+      reqIdRef.current++
+      if (smartContext !== null) setSmartContext(null)
+      return
+    }
+    const id = ++reqIdRef.current
+    reqContextRef.current = { id, key: smartContextKey }
+    // Small debounce keeps typing smooth; conventional results are already on
+    // screen in the meantime.
+    const timer = window.setTimeout(() => {
+      if (reqIdRef.current !== id || workerRef.current !== w) return
+      w.postMessage({ type: 'search', id, q: term, filter, favorites: favs })
+    }, 70)
+    return () => window.clearTimeout(timer)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [smartContextKey, smartReady])
 
   useEffect(() => {
     const alone =
@@ -209,7 +315,11 @@ export default function Page() {
     )
   }
 
-  const nearest = useMemo(() => (results.length ? [] : suggestions(q)), [q, results.length])
+  const activeSmart = smartContext && smartContext.key === smartContextKey ? smartContext : null
+  const shown = activeSmart ? activeSmart.results : results
+  const looksLikeCitation = /^\s*(?:k\.?s\.?a\.?\s*)?\d+\s*[-–—]\s*\d[\d,]*(?:\s*\([a-z0-9]+\))*\s*$/i.test(q)
+  const showRelevanceLabel = !!q.trim() && shown.length > 0 && (activeSmart ? activeSmart.natural : !looksLikeCitation)
+  const nearest = useMemo(() => (shown.length ? [] : suggestions(q)), [q, shown.length])
 
   if (screen === 'settings') {
     return (
@@ -266,7 +376,7 @@ export default function Page() {
 
             <button
               onClick={async () => {
-                const url = `${location.origin}/KSA-Lookup/`
+                const url = location.href.replace(/[?#].*$/, '').replace(/[^/]*$/, '')
                 const data = { title: 'KSA Lookup', text: 'Kansas law and Atchison PD sheet, offline', url }
                 if (navigator.share) {
                   try {
@@ -370,7 +480,7 @@ export default function Page() {
               ref={inputRef}
               value={q}
               onChange={(e) => setQ(e.target.value)}
-              placeholder="Statute, ordinance, street term…"
+              placeholder="Search statutes, keywords or describe a situation."
               className="h-12 grow bg-transparent text-[16px] outline-none placeholder:text-slate-500"
               enterKeyHint="search"
               onFocus={() => {
@@ -424,8 +534,20 @@ export default function Page() {
             <Speeding />
           ) : (
             <>
+            {q.trim() && (
+              <div className="mb-2">
+                {showRelevanceLabel && (
+                  <p className="mb-1 text-[11px] font-semibold uppercase tracking-wide text-slate-400">
+                    Potentially relevant statutes.
+                  </p>
+                )}
+                <p className="text-[11px] leading-snug text-slate-500">
+                  Search results are provided for reference and do not establish grounds for enforcement.
+                </p>
+              </div>
+            )}
             <ul className="space-y-3">
-              {results.map((o) => (
+              {shown.map((o) => (
                 <Card
                   key={keyOf(o)}
                   o={o}
@@ -439,10 +561,17 @@ export default function Page() {
                   onAdd={(fine) => addCharge(o, fine)}
                 />
               ))}
-              {!results.length && (
+              {!shown.length && (
                 <li className="rounded-xl border border-slate-800 bg-slate-900/60 p-4 text-sm text-slate-400">
-                  Nothing matched “{q}”.
-                  {nearest.length > 0 && (
+                  {activeSmart ? (
+                    <>
+                      No relevant statute was found for “{q}”.
+                      {activeSmart.unknownCitation && ' That statute number is not in the database.'}
+                    </>
+                  ) : (
+                    <>Nothing matched “{q}”.</>
+                  )}
+                  {nearest.length > 0 && !activeSmart && (
                     <>
                       <p className="mt-2 text-[11px] font-semibold uppercase tracking-wide text-slate-500">Did you mean</p>
                       <div className="mt-1.5 flex flex-wrap gap-1.5">

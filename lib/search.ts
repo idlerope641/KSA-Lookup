@@ -99,6 +99,19 @@ export function search(q: string, filter: string, favorites: string[]): Offense[
   const term = q.trim()
   if (!term) return pool.slice(0, 20)
 
+  // Exact statute citation fast path (also the offline/no-worker fallback):
+  // "8-1567", "KSA 8-1528", "K.S.A. 8-15,110", "8-1567(a)(1)".
+  const cite = term.match(/^(?:k\.?\s*s\.?\s*a\.?\s*)?(\d+\s*[-–—]\s*\d[\d,]*(?:\([a-z0-9]+\))*)\s*\.?$/i)
+  if (cite) {
+    const want = cite[1]
+      .toLowerCase()
+      .replace(/\s*[-–—]\s*/, '-')
+      .replace(/\([a-z0-9]+\)/gi, '')
+      .replace(/,/g, '')
+    const exact = pool.filter((o) => (o.ksa_code ?? '').toLowerCase().replace(/,/g, '') === want)
+    if (exact.length) return exact
+  }
+
   const rel = (o: Offense) => `${o.ksa_code ?? ''} ${o.city_ordinance ?? ''} ${o.city_section ?? ''} ${o.title} ${o.aliases.join(' ')}`.toLowerCase()
   const tokens = term
     .toLowerCase()
