@@ -6,6 +6,17 @@ import { COURT_COST, FILTERS, SCHOOL_ZONE_ADD, SPEEDING, type Filter, type Offen
 import { ago, codesFor, hide, hiddenIds, load as loadNews, markSeen, seenIds, type NewsItem } from '../lib/news'
 import { legislativeItems, lastSyncedLabel, statuteFor, sync } from '../lib/statutes'
 import { isFuture, isReached } from '../lib/dates'
+import {
+  chargeFromOffense,
+  deleteCitationRecord,
+  listCitationRecords,
+  newCitationId,
+  saveCitationRecord,
+  totalsForCharges,
+  type CitationDetails,
+  type CitationRecord,
+} from '../lib/citations'
+import { SaveCitationDialog, SavedCitationsPanel } from './citation-ui'
 import tenCodes from '../data/tencodes.json'
 import phonetic from '../data/phonetic.json'
 import searchMeta from '../data/search-meta.json'
@@ -24,6 +35,11 @@ export default function Page() {
   const [settings, setSettings] = useState({ theme: 'dark', size: 'normal', aliases: true, compact: false })
   const [screen, setScreen] = useState<'main' | 'settings'>('main')
   const [citations, setCitations] = useState<Offense[][]>([[]])
+  const [savedCitations, setSavedCitations] = useState<CitationRecord[]>([])
+  const [citationsLoaded, setCitationsLoaded] = useState(false)
+  const [citationsStorageError, setCitationsStorageError] = useState(false)
+  const [selectedCitationId, setSelectedCitationId] = useState<string | null>(null)
+  const [saveGroup, setSaveGroup] = useState<number | null>(null)
   const [installDismissed, setInstallDismissed] = useState(true)
   const [standalone, setStandalone] = useState(true)
   const [bootChecked, setBootChecked] = useState(false)
@@ -145,6 +161,28 @@ export default function Page() {
   }, [smartContextKey, smartReady])
 
   useEffect(() => {
+    if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {})
+  }, [])
+
+  useEffect(() => {
+    let alive = true
+    listCitationRecords()
+      .then((rows) => {
+        if (!alive) return
+        setSavedCitations(rows)
+        setCitationsLoaded(true)
+      })
+      .catch(() => {
+        if (!alive) return
+        setCitationsStorageError(true)
+        setCitationsLoaded(true)
+      })
+    return () => {
+      alive = false
+    }
+  }, [])
+
+  useEffect(() => {
     const alone =
       (window.navigator as { standalone?: boolean }).standalone === true ||
       matchMedia('(display-mode: standalone)').matches
@@ -157,7 +195,6 @@ export default function Page() {
     try {
       setFavs(JSON.parse(localStorage.getItem(FAV_KEY) ?? '[]'))
     } catch {}
-    if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {})
 
     // A new build must arrive by itself: compare the stamp on every resume and
     // reload once when it moved. Returns true when no reload is coming, so the
@@ -315,6 +352,30 @@ export default function Page() {
     )
   }
 
+  async function saveGroupAsCitation(details: CitationDetails) {
+    if (saveGroup === null) throw new Error('No citation selected')
+    const group = citations[saveGroup] ?? []
+    if (!group.length) throw new Error('Citation has no charges')
+    const record: CitationRecord = {
+      id: newCitationId(),
+      ...details,
+      charges: group.map((o) => chargeFromOffense(o)),
+      createdAt: new Date().toISOString(),
+    }
+    await saveCitationRecord(record)
+    setSavedCitations((list) => [record, ...list].sort((a, b) => b.createdAt.localeCompare(a.createdAt)))
+    setCitations((groups) => groups.map((g, i) => (i === saveGroup ? [] : g)))
+    setSaveGroup(null)
+    setSelectedCitationId(record.id)
+    setTab('citations')
+  }
+
+  async function removeSavedCitation(id: string) {
+    await deleteCitationRecord(id)
+    setSavedCitations((list) => list.filter((r) => r.id !== id))
+    setSelectedCitationId(null)
+  }
+
   const activeSmart = smartContext && smartContext.key === smartContextKey ? smartContext : null
   const shown = activeSmart ? activeSmart.results : results
   const looksLikeCitation = /^\s*(?:k\.?s\.?a\.?\s*)?\d+\s*[-–—]\s*\d[\d,]*(?:\s*\([a-z0-9]+\))*\s*$/i.test(q)
@@ -453,13 +514,13 @@ export default function Page() {
       </header>
 
       <div className="mb-3 flex rounded-xl bg-slate-800/60 p-1">
-        {(['lookup', 'sheet', 'news'] as Tab[]).map((t) => (
+        {(['lookup', 'citations', 'sheet', 'news'] as Tab[]).map((t) => (
           <button
             key={t}
             onClick={() => setTab(t)}
-            className={`flex-1 rounded-lg py-2 text-sm font-semibold ${tab === t ? 'bg-slate-700 text-white' : 'text-slate-400'}`}
+            className={`flex-1 rounded-lg py-2 text-[13px] font-semibold sm:text-sm ${tab === t ? 'bg-slate-700 text-white' : 'text-slate-400'}`}
           >
-            {t === 'lookup' ? 'Lookup' : t === 'sheet' ? 'Cheat sheet' : (
+            {t === 'lookup' ? 'Lookup' : t === 'citations' ? 'Citations' : t === 'sheet' ? 'Cheat sheet' : (
               <span className="inline-flex items-center gap-1">
                 News
                 {unread > 0 && <span className="grid h-4 min-w-4 place-items-center rounded-full bg-blue-600 px-1 text-[10px] text-white">{unread}</span>}
@@ -597,6 +658,19 @@ export default function Page() {
 
 
 
+      <div hidden={tab !== 'citations'}>
+        <SavedCitationsPanel
+          records={savedCitations}
+          loaded={citationsLoaded}
+          storageError={citationsStorageError}
+          selectedId={selectedCitationId}
+          onSelect={setSelectedCitationId}
+          onBack={() => setSelectedCitationId(null)}
+          onDelete={removeSavedCitation}
+          onLookup={() => setTab('lookup')}
+        />
+      </div>
+
       <div hidden={tab !== 'sheet'}>
         <CheatSheet />
       </div>
@@ -646,13 +720,8 @@ export default function Page() {
 
       {charged &&
         (() => {
-          const totals = citations.map((g) => {
-            const fined = g.filter((b) => b.fine.startsWith('$'))
-            const sum = fined.reduce((n, b) => n + Number(b.fine.replace(/[$,]/g, '')), 0)
-            const court = fined.some((b) => !b.no_court_cost) ? COURT_COST : 0
-            return { sum, court, appear: g.length - fined.length, hard: g.some((b) => b.must_appear) }
-          })
-          const grand = totals.reduce((n, t) => n + t.sum + t.court, 0)
+          const totals = citations.map((g) => totalsForCharges(g))
+          const grand = totals.reduce((n, t) => n + t.total, 0)
           const hardCount = totals.filter((t) => t.hard).length
           return (
             <div className="fixed inset-x-0 bottom-0 z-30 mx-auto max-w-2xl px-3 pb-[calc(env(safe-area-inset-bottom)+10px)]">
@@ -676,8 +745,15 @@ export default function Page() {
                             </span>
                           )}
                         </span>
-                        <span className="flex items-center gap-2 text-[10.5px] text-slate-500">
+                        <span className="flex items-center gap-1.5 text-[10.5px] text-slate-500">
                           {group.length} / 4
+                          <button
+                            onClick={() => setSaveGroup(gi)}
+                            aria-label={`Save citation ${gi + 1}`}
+                            className="rounded-full border border-blue-500/60 bg-blue-600/20 px-2 py-0.5 text-[10.5px] font-semibold text-blue-200"
+                          >
+                            Save
+                          </button>
                           <button onClick={() => setCitations((g) => g.map((x, i) => (i === gi ? [] : x)))} className="underline">
                             Clear
                           </button>
@@ -817,6 +893,14 @@ export default function Page() {
           Statute text synced from ksrevisor.gov · last {lastSyncAt ? lastSyncAt.slice(0, 16).replace('T', ' ') : lastSyncedLabel()}.
         </p>
       </div>
+
+      {saveGroup !== null && (
+        <SaveCitationDialog
+          charges={(citations[saveGroup] ?? []).map((o) => chargeFromOffense(o))}
+          onCancel={() => setSaveGroup(null)}
+          onSave={saveGroupAsCitation}
+        />
+      )}
 
     </div>
   )
