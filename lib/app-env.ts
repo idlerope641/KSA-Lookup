@@ -32,7 +32,7 @@ const CITATIONS_DB_NAMES: Record<AppEnvironment, string> = {
  */
 export const CITATIONS_DB_NAME = CITATIONS_DB_NAMES[APP_ENV]
 
-export const CITATIONS_DB_VERSION = 1
+export const CITATIONS_DB_VERSION = 2
 
 export function citationsDbName(appEnv: AppEnvironment = APP_ENV): string {
   return CITATIONS_DB_NAMES[appEnv]

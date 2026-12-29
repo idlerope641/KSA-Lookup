@@ -125,7 +125,7 @@ html[data-theme='light'] .bg-slate-700 { background: #ffffff !important; color: 
   position: fixed;
   left: 12px;
   right: 12px;
-  bottom: calc(env(safe-area-inset-bottom) + 14px);
+  bottom: calc(env(safe-area-inset-bottom) + 74px);
   max-width: 496px;
   margin: 0 auto;
   z-index: 50;
