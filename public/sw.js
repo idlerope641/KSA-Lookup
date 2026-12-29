@@ -1,6 +1,19 @@
 // Offline shell: the data is a bundle, so a cached build means a working app
 // with no signal. Network first on navigations, cache as the fallback.
-const CACHE = 'kslaw-v5'
+//
+// Production (/KSA-Lookup/) and beta (/KSA-Lookup-Beta/) share one origin and
+// therefore one Cache Storage area. Namespace every cache by environment and
+// only delete this environment's caches on activate so the two sites never
+// clear each other's offline data.
+const SCOPE_PATH = new URL(self.registration.scope).pathname
+const ENV = SCOPE_PATH.startsWith('/KSA-Lookup-Beta/') ? 'beta' : 'prod'
+const CACHE_PREFIX = `kslaw-${ENV}-`
+const CACHE = `${CACHE_PREFIX}v6`
+// Pre-isolation workers used unscoped cache names. Each environment owns only
+// the legacy caches it actually created; the other environment's are untouched.
+// (Beta only ever shipped v3/v4; production shipped v2/v5.)
+const LEGACY_CACHES = ENV === 'beta' ? ['kslaw-v3', 'kslaw-v4'] : ['kslaw-v2', 'kslaw-v5']
+
 const KEEP = [
   './',
   './index.html',
@@ -75,7 +88,13 @@ self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches
       .keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
+      .then((keys) =>
+        Promise.all(
+          keys
+            .filter((k) => k !== CACHE && (k.startsWith(CACHE_PREFIX) || LEGACY_CACHES.includes(k)))
+            .map((k) => caches.delete(k)),
+        ),
+      )
       .then(() => self.clients.claim()),
   )
 })
@@ -97,13 +116,19 @@ self.addEventListener('fetch', (event) => {
         return res
       })
       .catch(async () => {
-        const hit = await caches.match(req)
+        // Only read this environment's cache. Never fall through to another
+        // environment's cached responses.
+        const cache = await caches.open(CACHE)
+        const hit = await cache.match(req)
         if (hit) return hit
         // Only navigations fall back to the app shell. Data and worker
         // requests get a network error so callers can fall back cleanly
         // instead of trying to parse HTML as JSON or JavaScript.
         if (req.mode === 'navigate' || req.destination === 'document') {
-          const shell = (await caches.match('./index.html')) ?? (await caches.match('./'))
+          const scope = self.registration.scope
+          const shell =
+            (await cache.match(new URL('./index.html', scope).href)) ??
+            (await cache.match(new URL('./', scope).href))
           if (shell) return shell
         }
         return Response.error()

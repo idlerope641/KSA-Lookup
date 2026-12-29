@@ -5,6 +5,12 @@ import type { NextConfig } from 'next'
 // keeps the default /KSA-Lookup.
 const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? '/KSA-Lookup'
 
+// Browser storage (IndexedDB) is shared across the whole GitHub Pages origin,
+// so beta and production need a build-time environment marker to pick separate
+// database names. Production keeps /KSA-Lookup; the isolated beta build uses
+// /KSA-Lookup-Beta.
+const appEnv = basePath.replace(/\/+$/, '') === '/KSA-Lookup-Beta' ? 'beta' : 'production'
+
 // Static export: the whole app ships as files, so it runs offline and can be
 // hosted on Pages.
 const nextConfig: NextConfig = {
@@ -15,6 +21,9 @@ const nextConfig: NextConfig = {
   typescript: { ignoreBuildErrors: true },
   basePath,
   assetPrefix: basePath || undefined,
+  env: {
+    NEXT_PUBLIC_APP_ENV: appEnv,
+  },
 }
 
 export default nextConfig
