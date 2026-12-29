@@ -4,9 +4,13 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
+    "prebuild": "node scripts/smart/build-index.mjs",
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
+    "smart:index": "node scripts/smart/build-index.mjs",
+    "smart:test": "node scripts/smart/test.mjs",
+    "smart:bench": "node scripts/smart/benchmark.mjs",
     "sync:resolve": "node scripts/sync/resolve.mjs",
     "sync:discover": "node scripts/sync/discover.mjs",
     "sync:fetch": "node scripts/sync/fetch.mjs",
