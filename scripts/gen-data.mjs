@@ -111,6 +111,7 @@ const C = [
   ['6.15', null, 'Damaging a sewer system', '$350.00', 'M', 'Criminal Offenses', ['broke sewer', 'sewer damage'], 'City-only.'],
   ['6.16', '21-5821', 'Giving a worthless check', 'M/A', 'M', 'Criminal Offenses', ['bad check', 'bounced check'], ''],
   ['6.17', '21-5828', 'Criminal use of a bank card', 'M/A', 'M', 'Criminal Offenses', ['used stolen card', 'bank card fraud'], ''],
+  ['6.18', '21-5839', 'Unlawful acts concerning computers', 'No sheet fine', 'M/F', 'Criminal Offenses', ['computer crime', 'computer hacking', 'hacked computer', 'unauthorized computer access', 'computer fraud', 'cyber crime', 'password disclosure'], 'K.S.A. 21-5839. (a)(1)-(3): severity level 8 nonperson felony (level 5 if loss exceeds $100,000); (a)(4)-(5): class A nonperson misdemeanor. No Atchison amount on the sheet; verify current text at ksrevisor.gov.', 'S'],
   ['7.2', '21-5904', 'Interference with a law enforcement officer', 'M/A', 'M', 'Criminal Offenses', ['interference', 'obstructing', 'resisting'], 'Note the act and words.'],
   ['7.3', '21-5911', 'Escape from custody', 'M/A', 'M', 'Criminal Offenses', ['escaped', 'ran from custody'], ''],
   ['7.5', '21-5904', 'Falsely reporting an offense', '$500.00', 'M', 'Criminal Offenses', ['false report', 'lied about a crime'], ''],
@@ -167,6 +168,12 @@ const C = [
   ['none', '38-1502', 'Child in need of care (CINC)', 'M/A', 'M', 'Common Used Offenses', ['cinc', 'child in need'], ''],
   ['none', '59-2908', 'Protective custody (PC)', 'M/A', 'M', 'Common Used Offenses', ['pc hold', 'protective custody'], ''],
   ['none', '75-5217', 'Parole violation', 'M/A', 'M', 'Common Used Offenses', ['parole violation', 'pv'], ''],
+]
+
+// Statewide statutes carried at the end of the offense list without an
+// Atchison ordinance section.
+const EXTRA = [
+  ['none', '8-1561', 'Minimum speed regulation', '', 'I', 'Speeding and Fleeing', ['driving too slow', 'too slow', 'slow driving', 'slow speed', 'impeding traffic', 'impeding', 'below minimum speed', 'blocking traffic', 'driving too slowly', 'slower than minimum'], 'K.S.A. 8-1561(b): local authorities may declare a minimum speed limit. No Atchison Ord. 6667 section is listed on the sheet, so this is carried as state law.', 'S'],
 ]
 
 const pick = (r, category) => {
@@ -229,13 +236,24 @@ const ELEMENTS = {
     'Plate covered in whole or part by clear/opaque material, or a frame/object, so it is not clearly visible or legible',
     'Alphanumeric registration, state, month and decal color not readable from a reasonably safe distance',
   ],
+  '21-5839': [
+    'Knowingly and without authorization accessed, damaged, modified, altered, destroyed, copied, disclosed or took possession of a computer, computer system, network or data',
+    'Or used a computer to devise or execute a scheme to defraud or obtain money, property, services or other value by false pretenses',
+    'Or knowingly exceeded authorization, disclosed an access code/password, or accessed or attempted to access a computer, system, website, software or data',
+    'Identify the subsection (a)(1)-(5) and any monetary loss (more than $100,000 raises (a)(1)-(3) to severity level 5)',
+  ],
+  '8-1561': [
+    'Operating a vehicle on a highway at a speed below any lawfully declared minimum speed',
+    'Speed so slow as to impede the normal and reasonable movement of traffic',
+    'Note conditions, and the declared minimum speed if one applies',
+  ],
 }
 
 // Parking rows are marked with an 8th column = 1: the sheet charges them no court cost.
 // A fine of M/A on the sheet means mandatory appearance, not a dollar figure.
 // An 8th column = 'S' marks a statewide law with no Atchison fine (no Ord. 6667 section).
 
-const rows = [...T.map((r) => pick(r, 'Traffic')), ...C.map((r) => pick(r, 'Criminal'))].map((o) => ({
+const rows = [...T.map((r) => pick(r, 'Traffic')), ...C.map((r) => pick(r, 'Criminal')), ...EXTRA.map((r) => pick(r, 'Traffic'))].map((o) => ({
   ...o,
   elements: ELEMENTS[o.ksa_code ?? ''] ?? o.elements,
   must_appear: o.fine === 'M/A' || undefined,
