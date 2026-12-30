@@ -1,7 +1,8 @@
 {
-  "id": "9bff920b9bb0",
+  "id": "3cd95fcc73da",
   "title": "KSA Lookup",
   "items": [
-    "Renamed the citation Infractions box to Charges and removed the separate Linked charges panel."
+    "Charges now automatically add the matching statute or ordinance, such as K.S.A. 8-1528 for Fail to Yield.",
+    "Existing saved citations get matched statutes added automatically on load; unmatched text is left unchanged."
   ]
 }
