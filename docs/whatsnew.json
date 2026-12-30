@@ -1,9 +1,7 @@
 {
-  "id": "194903591e94",
+  "id": "657d904d5e64",
   "title": "KSA Lookup",
   "items": [
-    "Citation tab redesigned with New Citation and History segmented views.",
-    "History now groups by month, searches and filters by date or infraction, opens a dedicated detail screen, and supports swipe-to-delete with confirmation.",
-    "Citation form is cleaner and fixes the iPhone date field overflow."
+    "Removed the duplicate Citations heading from the Citation tab."
   ]
 }
