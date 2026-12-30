@@ -12,8 +12,6 @@ import {
   infractionsFromCharges,
   loadCitationDraft,
   saveCitationDraft,
-  totalDisplay,
-  totalsForCharges,
   type CitationCharge,
   type CitationFields,
   type CitationRecord,
@@ -26,21 +24,13 @@ import {
 } from '../lib/citations-backup'
 import { importCitationRecords, listCitationRecords } from '../lib/citations'
 
-const TYPE_SHORT: Record<string, string> = {
-  I: 'Infraction',
-  M: 'Misdemeanor',
-  'M/F': 'Misdemeanor / Felony',
-  F: 'Felony',
-  '?': 'New law',
-}
-
 const fieldClass = 'cit-field'
 
 const FIELD_LABELS: Record<keyof CitationFields, string> = {
   caseNumber: 'Case number',
   personName: "Person's name",
   date: 'Date',
-  infractions: 'Infraction(s)',
+  infractions: 'Charges',
   officerNotes: 'Officer notes',
 }
 
@@ -228,10 +218,12 @@ function CitationFieldsInputs({
   values,
   onChange,
   idPrefix,
+  chargesLink,
 }: {
   values: CitationFields
   onChange: (next: CitationFields) => void
   idPrefix: string
+  chargesLink?: { label: string; onClick: () => void }
 }) {
   const set = (key: keyof CitationFields, value: string) => onChange({ ...values, [key]: value })
   return (
@@ -270,17 +262,26 @@ function CitationFieldsInputs({
           className={`${fieldClass} cit-date-field`}
         />
       </label>
-      <label className="block min-w-0">
-        <span className="cit-field-label">Infraction(s)</span>
-        <textarea
-          id={`${idPrefix}-infractions`}
-          value={values.infractions}
-          onChange={(e) => set('infractions', e.target.value)}
-          rows={2}
-          placeholder="Infraction(s) / charges"
-          className={`${fieldClass} cit-textarea`}
-        />
-      </label>
+      <div>
+        <label className="block min-w-0">
+          <span className="cit-field-label">Charges</span>
+          <textarea
+            id={`${idPrefix}-infractions`}
+            value={values.infractions}
+            onChange={(e) => set('infractions', e.target.value)}
+            rows={2}
+            placeholder="Charges"
+            className={`${fieldClass} cit-textarea`}
+          />
+        </label>
+        {chargesLink && (
+          <div className="mt-1.5 flex justify-end">
+            <button type="button" onClick={chargesLink.onClick} className="cit-link-btn">
+              {chargesLink.label}
+            </button>
+          </div>
+        )}
+      </div>
       <label className="block min-w-0">
         <span className="cit-field-label">Officer notes</span>
         <textarea
@@ -298,13 +299,11 @@ function CitationFieldsInputs({
 
 function CitationTemplateForm({
   charges,
-  hasLinkedGroup,
   onSave,
   onBasket,
   onViewHistory,
 }: {
   charges: CitationCharge[]
-  hasLinkedGroup: boolean
   onSave: (fields: CitationFields) => Promise<void>
   onBasket: () => void
   onViewHistory?: () => void
@@ -321,7 +320,6 @@ function CitationTemplateForm({
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
   const [savedNote, setSavedNote] = useState('')
-  const totals = totalsForCharges(charges)
   const autoInfractions = charges.length ? infractionsFromCharges(charges) : ''
   const displayValues: CitationFields = {
     ...values,
@@ -450,51 +448,15 @@ function CitationTemplateForm({
         )}
       </div>
 
-      <CitationFieldsInputs values={displayValues} onChange={update} idPrefix="citation" />
-
-      <div className="cit-linked-card">
-        <div className="flex items-center justify-between gap-2">
-          <p className="cit-linked-title">
-            {charges.length ? `Linked charges · ${charges.length}` : 'Linked charges · none'}
-          </p>
-          <button type="button" onClick={onBasket} className="cit-link-btn">
-            {charges.length ? 'Edit in Lookup' : 'Add charges in Lookup'}
-          </button>
-        </div>
-        {charges.length > 0 ? (
-          <>
-            <ul className="mt-2 space-y-1.5">
-              {charges.map((c) => (
-                <li key={c.key} className="flex items-baseline justify-between gap-2 text-[.875rem]">
-                  <span className="min-w-0 text-[color:var(--cit-text)]">{c.title}</span>
-                  <span className="shrink-0 font-mono text-[.75rem] text-[color:var(--cit-secondary)]">{c.fine}</span>
-                </li>
-              ))}
-            </ul>
-            <div className="cit-total-row">
-              <span className="text-[color:var(--cit-secondary)]">
-                Fines ${totals.sum.toFixed(2)} · court ${totals.court.toFixed(2)}
-                {totals.appear ? ` · ${totals.appear} M/A` : ''}
-              </span>
-              <span className="font-mono font-bold text-[color:var(--cit-text)]">{totalDisplay(totals.total)}</span>
-            </div>
-            {totals.hard && (
-              <p className="cit-must-appear">
-                Must appear — reference only; leave fine total off the citation.
-              </p>
-            )}
-            {hasLinkedGroup && (
-              <p className="mt-1.5 text-[.7rem] text-[color:var(--cit-tertiary)]">
-                Saving clears these charges from the citation bar.
-              </p>
-            )}
-          </>
-        ) : (
-          <p className="mt-1.5 text-[.78rem] text-[color:var(--cit-secondary)]">
-            No charges linked. You can save the five-field citation without charges, or add charges in Lookup first.
-          </p>
-        )}
-      </div>
+      <CitationFieldsInputs
+        values={displayValues}
+        onChange={update}
+        idPrefix="citation"
+        chargesLink={{
+          label: charges.length ? 'Edit charges in Lookup' : 'Add charges in Lookup',
+          onClick: onBasket,
+        }}
+      />
 
       {error && (
         <p role="alert" className="cit-alert cit-alert-error">
@@ -601,7 +563,6 @@ function CitationDetail({
   const [deleting, setDeleting] = useState(false)
   const [error, setError] = useState('')
   const [shareNote, setShareNote] = useState('')
-  const totals = totalsForCharges(record.charges)
 
   async function remove() {
     if (deleting) return
@@ -653,6 +614,7 @@ function CitationDetail({
     ["Person's name", record.personName],
     ['Date', record.date],
   ]
+  const chargesText = record.infractions.trim() || (record.charges.length ? infractionsFromCharges(record.charges) : '')
 
   return (
     <div className="cit-detail">
@@ -703,10 +665,10 @@ function CitationDetail({
             ))}
         </dl>
 
-        {!!record.infractions.trim() && (
+        {!!chargesText && (
           <div className="cit-detail-block">
-            <p className="cit-detail-block-label">Infraction(s)</p>
-            <p className="cit-detail-body whitespace-pre-wrap">{record.infractions}</p>
+            <p className="cit-detail-block-label">Charges</p>
+            <p className="cit-detail-body whitespace-pre-wrap">{chargesText}</p>
           </div>
         )}
 
@@ -714,46 +676,6 @@ function CitationDetail({
           <div className="cit-detail-block">
             <p className="cit-detail-block-label">Officer notes</p>
             <p className="cit-detail-body whitespace-pre-wrap">{record.officerNotes}</p>
-          </div>
-        )}
-
-        <p className="cit-section-title">Linked charges · {record.charges.length}</p>
-        {record.charges.length ? (
-          <ul className="space-y-2">
-            {record.charges.map((c) => (
-              <li key={c.key} className="cit-charge-card">
-                <div className="flex items-start justify-between gap-2">
-                  <div className="min-w-0">
-                    <p className="text-[.9375rem] font-bold leading-snug text-[color:var(--cit-text)]">{c.title}</p>
-                    <p className="mt-0.5 text-[.72rem] text-[color:var(--cit-tertiary)]">{chargeCodeLabel(c)}</p>
-                  </div>
-                  <span className="cit-fine-badge">{c.fine}</span>
-                </div>
-                <div className="mt-1.5 flex flex-wrap gap-1.5 text-[.7rem]">
-                  <span className="cit-chip">{TYPE_SHORT[c.offense_type] ?? c.offense_type}</span>
-                  {c.must_appear && <span className="cit-chip cit-chip-danger">Must appear — no fine</span>}
-                </div>
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <p className="cit-empty-inline">No charges linked to this citation.</p>
-        )}
-
-        {record.charges.length > 0 && (
-          <div className="cit-total-card">
-            <div className="flex items-baseline justify-between gap-2 text-[.875rem]">
-              <span className="text-[color:var(--cit-secondary)]">
-                Fines ${totals.sum.toFixed(2)} · court ${totals.court.toFixed(2)}
-                {totals.appear ? ` · ${totals.appear} M/A` : ''}
-              </span>
-              <span className="font-mono text-[1.0625rem] font-extrabold text-[color:var(--cit-text)]">
-                {totalDisplay(totals.total)}
-              </span>
-            </div>
-            {totals.hard && (
-              <p className="cit-must-appear">Must appear — reference only; leave fine total off the citation.</p>
-            )}
           </div>
         )}
 
@@ -823,7 +745,6 @@ export function CitationsPanel({
   storageError,
   selectedId,
   charges,
-  hasLinkedGroup,
   onSave,
   onBasket,
   onSelect,
@@ -837,7 +758,6 @@ export function CitationsPanel({
   storageError: boolean
   selectedId: string | null
   charges: CitationCharge[]
-  hasLinkedGroup: boolean
   onSave: (fields: CitationFields) => Promise<void>
   onBasket: () => void
   onSelect: (id: string | null) => void
@@ -1088,7 +1008,6 @@ export function CitationsPanel({
       <div id="cit-panel-new" role="tabpanel" aria-labelledby="cit-tab-new" hidden={view !== 'new'}>
         <CitationTemplateForm
           charges={charges}
-          hasLinkedGroup={hasLinkedGroup}
           onSave={onSave}
           onBasket={onBasket}
           onViewHistory={() => setView('history')}
@@ -1222,7 +1141,7 @@ export function CitationsPanel({
                             <span className="cit-history-main">
                               <span className="cit-history-case">{heading}</span>
                               <span className="cit-history-name">{r.personName.trim() || 'Unnamed'}</span>
-                              <span className="cit-history-infraction">{infraction || 'No infractions listed'}</span>
+                              <span className="cit-history-infraction">{infraction || 'No charges listed'}</span>
                             </span>
                             <span className="cit-history-side">
                               <span className="cit-history-date">{abbreviatedDate(r)}</span>
@@ -1290,7 +1209,7 @@ export function CitationsPanel({
 
             <div className="cit-filter-section">
               <label className="cit-filter-label" htmlFor="cit-infraction-filter">
-                Infraction
+                Charge
               </label>
               <select
                 id="cit-infraction-filter"
@@ -1298,7 +1217,7 @@ export function CitationsPanel({
                 value={pendingInfraction}
                 onChange={(e) => setPendingInfraction(e.target.value)}
               >
-                <option value="all">All infractions</option>
+                <option value="all">All charges</option>
                 {infractionOptions.map((option) => (
                   <option key={option} value={option}>
                     {option}

@@ -738,7 +738,6 @@ export default function Page() {
           storageError={citationsStorageError}
           selectedId={selectedCitationId}
           charges={templateCharges}
-          hasLinkedGroup={activeTemplateGroup >= 0}
           onSave={saveTemplateCitation}
           onBasket={() => setTab('lookup')}
           onSelect={setSelectedCitationId}

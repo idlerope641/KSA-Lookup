@@ -29,7 +29,7 @@ export const CITATION_FIELDS: Array<{ key: keyof CitationFields; label: string }
   { key: 'caseNumber', label: 'Case number' },
   { key: 'personName', label: "Person's name" },
   { key: 'date', label: 'Date' },
-  { key: 'infractions', label: 'Infraction(s)' },
+  { key: 'infractions', label: 'Charges' },
   { key: 'officerNotes', label: 'Officer notes' },
 ]
 
@@ -205,7 +205,7 @@ export function citationSummary(record: CitationRecord): string {
   if (record.caseNumber?.trim()) lines.push(`Case number: ${record.caseNumber.trim()}`)
   if (record.personName?.trim()) lines.push(`Person: ${record.personName.trim()}`)
   if (record.date?.trim()) lines.push(`Date: ${record.date.trim()}`)
-  if (record.infractions?.trim()) lines.push('', 'Infraction(s):', record.infractions.trim())
+  if (record.infractions?.trim()) lines.push('', 'Charges:', record.infractions.trim())
   if (record.officerNotes?.trim()) lines.push('', 'Officer notes:', record.officerNotes.trim())
   lines.push('', 'Linked charges:')
   if (!record.charges?.length) lines.push('- No charges linked')
