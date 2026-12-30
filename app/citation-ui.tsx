@@ -1057,7 +1057,6 @@ export function CitationsPanel({
 
   return (
     <div className="cit-panel">
-      <h1 className="cit-page-title">Citations</h1>
       <div className="cit-segmented" role="tablist" aria-label="Citations sections">
         <button
           type="button"
