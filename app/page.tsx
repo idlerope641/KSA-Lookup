@@ -40,6 +40,7 @@ export default function Page() {
   const [citationsLoaded, setCitationsLoaded] = useState(false)
   const [citationsStorageError, setCitationsStorageError] = useState(false)
   const [selectedCitationId, setSelectedCitationId] = useState<string | null>(null)
+  const [newCitationRequest, setNewCitationRequest] = useState(0)
   const [saveGroup, setSaveGroup] = useState<number | null>(null)
   const [lastExportAt, setLastExportAt] = useState('')
   const [persistState, setPersistState] = useState('requesting')
@@ -744,6 +745,7 @@ export default function Page() {
           onBack={() => setSelectedCitationId(null)}
           onUpdate={updateSavedCitation}
           onDelete={removeSavedCitation}
+          newCitationRequest={newCitationRequest}
         />
       </div>
 
@@ -919,6 +921,7 @@ export default function Page() {
                             onClick={() => {
                               setSaveGroup(gi)
                               setSelectedCitationId(null)
+                              setNewCitationRequest((n) => n + 1)
                               setTab('citation')
                             }}
                             aria-label={`Use citation ${gi + 1} in Citation template`}

@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
 import { APP_ENV } from '../lib/app-env'
 import {
   centralDateInput,
@@ -34,8 +34,7 @@ const TYPE_SHORT: Record<string, string> = {
   '?': 'New law',
 }
 
-const fieldClass =
-  'mt-1 w-full rounded-xl border border-slate-700 bg-slate-800 px-3 py-2 text-[16px] text-slate-100 outline-none placeholder:text-slate-500'
+const fieldClass = 'cit-field'
 
 const FIELD_LABELS: Record<keyof CitationFields, string> = {
   caseNumber: 'Case number',
@@ -46,6 +45,184 @@ const FIELD_LABELS: Record<keyof CitationFields, string> = {
 }
 
 type DraftState = 'idle' | 'saving' | 'saved' | 'error'
+type CitationView = 'new' | 'history'
+type DateFilter = 'all' | '7d' | '30d' | 'year'
+
+const DATE_FILTERS: Array<{ id: DateFilter; label: string }> = [
+  { id: 'all', label: 'All dates' },
+  { id: '7d', label: 'Last 7 days' },
+  { id: '30d', label: 'Last 30 days' },
+  { id: 'year', label: 'This year' },
+]
+
+const SWIPE_DELETE_WIDTH = 88
+
+function SearchIcon() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true" className="cit-icon">
+      <circle cx="10.5" cy="10.5" r="6.5" />
+      <path d="M15.5 15.5 20 20" strokeLinecap="round" />
+    </svg>
+  )
+}
+
+function FilterIcon() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true" className="cit-icon">
+      <path d="M4 7h16M7 12h10M10 17h4" strokeLinecap="round" />
+    </svg>
+  )
+}
+
+function ChevronRightIcon() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true" className="cit-chevron">
+      <path d="m9 5 7 7-7 7" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  )
+}
+
+function ChevronLeftIcon() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true" className="cit-chevron">
+      <path d="m15 5-7 7 7 7" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  )
+}
+
+function CloseIcon() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true" className="cit-icon">
+      <path d="m6 6 12 12M18 6 6 18" strokeLinecap="round" />
+    </svg>
+  )
+}
+
+function DocumentIcon() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true" className="cit-doc-svg">
+      <path d="M7 3.75h6.4L17.75 8v11.25a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4.75a1 1 0 0 1 1-1Z" strokeLinejoin="round" />
+      <path d="M13.25 4v4.25h4.25M9 12h6M9 15.5h4.5" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  )
+}
+
+function ShieldIcon() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true" className="cit-shield-svg">
+      <path d="M12 3.2 19 6v5.25c0 4.35-2.85 7.6-7 9.55-4.15-1.95-7-5.2-7-9.55V6l7-2.8Z" strokeLinejoin="round" />
+      <path d="m8.7 12.1 2.15 2.15 4.45-4.45" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  )
+}
+
+function parseYmd(value: string): Date | null {
+  const m = (value ?? '').match(/^(\d{4})-(\d{2})-(\d{2})/)
+  if (!m) return null
+  const d = new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3])))
+  return Number.isNaN(d.getTime()) ? null : d
+}
+
+type RecordDate = { date: Date | null; ymd: string; monthKey: string }
+
+function recordDate(record: Pick<CitationRecord, 'date' | 'createdAt'>): RecordDate {
+  const fromField = (record.date ?? '').trim().match(/^(\d{4})-(\d{2})-(\d{2})/)
+  if (fromField) {
+    const d = parseYmd(fromField[0])
+    if (d) return { date: d, ymd: `${fromField[1]}-${fromField[2]}-${fromField[3]}`, monthKey: `${fromField[1]}-${fromField[2]}` }
+  }
+  const fromCreated = (record.createdAt ?? '').match(/^(\d{4})-(\d{2})-(\d{2})/)
+  if (fromCreated) {
+    const d = parseYmd(fromCreated[0])
+    if (d) return { date: d, ymd: `${fromCreated[1]}-${fromCreated[2]}-${fromCreated[3]}`, monthKey: `${fromCreated[1]}-${fromCreated[2]}` }
+  }
+  return { date: null, ymd: '', monthKey: 'unknown' }
+}
+
+function compareCitationsNewestFirst(a: CitationRecord, b: CitationRecord): number {
+  const da = recordDate(a)
+  const db = recordDate(b)
+  if (da.ymd !== db.ymd) {
+    if (!da.ymd) return 1
+    if (!db.ymd) return -1
+    return da.ymd < db.ymd ? 1 : -1
+  }
+  return (b.createdAt ?? '').localeCompare(a.createdAt ?? '')
+}
+
+function monthLabel(monthKey: string): string {
+  if (monthKey === 'unknown') return 'Unknown date'
+  const [year, month] = monthKey.split('-').map(Number)
+  if (!year || !month) return 'Unknown date'
+  return new Intl.DateTimeFormat('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(Date.UTC(year, month - 1, 1)))
+}
+
+function abbreviatedDate(record: Pick<CitationRecord, 'date' | 'createdAt'>): string {
+  const info = recordDate(record)
+  if (!info.date) return ''
+  return new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' }).format(info.date)
+}
+
+function stripInfractionCode(value: string): string {
+  return value.replace(/\s*\((?:K\.S\.A\.|Ord\.)[^)]*\)\s*$/i, '').trim()
+}
+
+function cardInfractionText(record: CitationRecord): string {
+  const lines = record.infractions
+    .split(/\r?\n/)
+    .map((line) => stripInfractionCode(line))
+    .filter(Boolean)
+  if (lines.length) return [...new Set(lines)].join(' · ')
+  const titles = record.charges.map((c) => c.title.trim()).filter(Boolean)
+  return [...new Set(titles)].join(' · ')
+}
+
+function recordSearchHaystack(record: CitationRecord): string {
+  return [
+    record.caseNumber,
+    record.personName,
+    record.date,
+    abbreviatedDate(record),
+    record.infractions,
+    record.officerNotes,
+    ...record.charges.map((c) => `${c.title} ${chargeCodeLabel(c)} ${c.fine}`),
+  ]
+    .join(' ')
+    .toLowerCase()
+}
+
+function matchesDateFilter(record: CitationRecord, filter: DateFilter, todayYmd: string): boolean {
+  if (filter === 'all') return true
+  const info = recordDate(record)
+  if (!info.date || !info.ymd) return false
+  if (filter === 'year') return info.ymd.slice(0, 4) === todayYmd.slice(0, 4)
+  const today = parseYmd(todayYmd)
+  if (!today) return false
+  const diff = Math.round((today.getTime() - info.date.getTime()) / 86400000)
+  if (diff < 0) return false
+  return filter === '7d' ? diff <= 7 : diff <= 30
+}
+
+function matchesInfractionFilter(record: CitationRecord, filter: string): boolean {
+  if (!filter || filter === 'all') return true
+  const haystack = [record.infractions, ...record.charges.map((c) => c.title)].join('\n').toLowerCase()
+  return haystack.includes(filter.toLowerCase())
+}
+
+function infractionFilterOptions(records: CitationRecord[]): string[] {
+  const out = new Set<string>()
+  for (const record of records) {
+    for (const line of record.infractions.split(/\r?\n/)) {
+      const cleaned = stripInfractionCode(line)
+      if (cleaned) out.add(cleaned)
+    }
+    for (const charge of record.charges) {
+      const title = charge.title.trim()
+      if (title) out.add(title)
+    }
+  }
+  return [...out].sort((a, b) => a.localeCompare(b))
+}
 
 function CitationFieldsInputs({
   values,
@@ -60,8 +237,8 @@ function CitationFieldsInputs({
   return (
     <div className="space-y-3">
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-        <label className="block">
-          <span className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">Case number</span>
+        <label className="block min-w-0">
+          <span className="cit-field-label">Case number</span>
           <input
             id={`${idPrefix}-case-number`}
             value={values.caseNumber}
@@ -71,8 +248,8 @@ function CitationFieldsInputs({
             className={fieldClass}
           />
         </label>
-        <label className="block">
-          <span className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">Person&apos;s name</span>
+        <label className="block min-w-0">
+          <span className="cit-field-label">Person&apos;s name</span>
           <input
             id={`${idPrefix}-person-name`}
             value={values.personName}
@@ -83,36 +260,36 @@ function CitationFieldsInputs({
           />
         </label>
       </div>
-      <label className="block">
-        <span className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">Date (Central)</span>
+      <label className="block min-w-0 overflow-hidden">
+        <span className="cit-field-label">Date (Central)</span>
         <input
           id={`${idPrefix}-date`}
           type="date"
           value={values.date}
           onChange={(e) => set('date', e.target.value)}
-          className={fieldClass}
+          className={`${fieldClass} cit-date-field`}
         />
       </label>
-      <label className="block">
-        <span className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">Infraction(s)</span>
+      <label className="block min-w-0">
+        <span className="cit-field-label">Infraction(s)</span>
         <textarea
           id={`${idPrefix}-infractions`}
           value={values.infractions}
           onChange={(e) => set('infractions', e.target.value)}
           rows={2}
           placeholder="Infraction(s) / charges"
-          className={fieldClass}
+          className={`${fieldClass} cit-textarea`}
         />
       </label>
-      <label className="block">
-        <span className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">Officer notes</span>
+      <label className="block min-w-0">
+        <span className="cit-field-label">Officer notes</span>
         <textarea
           id={`${idPrefix}-officer-notes`}
           value={values.officerNotes}
           onChange={(e) => set('officerNotes', e.target.value)}
           rows={6}
           placeholder="Officer notes"
-          className={`${fieldClass} min-h-[140px] resize-y`}
+          className={`${fieldClass} cit-textarea min-h-[140px] resize-y`}
         />
       </label>
     </div>
@@ -124,11 +301,13 @@ function CitationTemplateForm({
   hasLinkedGroup,
   onSave,
   onBasket,
+  onViewHistory,
 }: {
   charges: CitationCharge[]
   hasLinkedGroup: boolean
   onSave: (fields: CitationFields) => Promise<void>
   onBasket: () => void
+  onViewHistory?: () => void
 }) {
   const [values, setValues] = useState<CitationFields>(() => ({
     caseNumber: '',
@@ -261,14 +440,11 @@ function CitationTemplateForm({
             : ''
 
   return (
-    <form onSubmit={submit} className="rounded-2xl border border-slate-800 bg-slate-900/70 p-3">
-      <div className="mb-2 flex items-start justify-between gap-2">
-        <div>
-          <h2 className="text-[15px] font-bold">New citation</h2>
-          <p className="text-[11px] text-slate-500">Five-field template · saved offline in IndexedDB</p>
-        </div>
+    <form onSubmit={submit} className="cit-panel-card">
+      <div className="mb-3 flex items-start justify-between gap-3">
+        <h2 className="cit-form-title">New Citation</h2>
         {draftLabel && (
-          <span role="status" className={`text-right text-[10.5px] ${draftState === 'error' ? 'text-red-300' : 'text-slate-500'}`}>
+          <span role="status" className={`cit-draft-status${draftState === 'error' ? ' cit-draft-error' : ''}`}>
             {draftLabel}
           </span>
         )}
@@ -276,64 +452,67 @@ function CitationTemplateForm({
 
       <CitationFieldsInputs values={displayValues} onChange={update} idPrefix="citation" />
 
-      <div className="mt-3 rounded-xl border border-slate-800 bg-slate-900/60 p-2.5">
+      <div className="cit-linked-card">
         <div className="flex items-center justify-between gap-2">
-          <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">
+          <p className="cit-linked-title">
             {charges.length ? `Linked charges · ${charges.length}` : 'Linked charges · none'}
           </p>
-          <button type="button" onClick={onBasket} className="text-[11px] font-semibold text-blue-300 underline">
+          <button type="button" onClick={onBasket} className="cit-link-btn">
             {charges.length ? 'Edit in Lookup' : 'Add charges in Lookup'}
           </button>
         </div>
         {charges.length > 0 ? (
           <>
-            <ul className="mt-1.5 space-y-1">
+            <ul className="mt-2 space-y-1.5">
               {charges.map((c) => (
-                <li key={c.key} className="flex items-baseline justify-between gap-2 text-sm">
-                  <span className="min-w-0 text-slate-300">{c.title}</span>
-                  <span className="shrink-0 font-mono text-[12px] text-slate-400">{c.fine}</span>
+                <li key={c.key} className="flex items-baseline justify-between gap-2 text-[.875rem]">
+                  <span className="min-w-0 text-[color:var(--cit-text)]">{c.title}</span>
+                  <span className="shrink-0 font-mono text-[.75rem] text-[color:var(--cit-secondary)]">{c.fine}</span>
                 </li>
               ))}
             </ul>
-            <div className="mt-2 flex items-baseline justify-between border-t border-slate-800 pt-2 text-sm">
-              <span className="text-slate-400">
+            <div className="cit-total-row">
+              <span className="text-[color:var(--cit-secondary)]">
                 Fines ${totals.sum.toFixed(2)} · court ${totals.court.toFixed(2)}
                 {totals.appear ? ` · ${totals.appear} M/A` : ''}
               </span>
-              <span className="font-mono font-bold text-slate-100">{totalDisplay(totals.total)}</span>
+              <span className="font-mono font-bold text-[color:var(--cit-text)]">{totalDisplay(totals.total)}</span>
             </div>
             {totals.hard && (
-              <p className="mt-2 rounded-lg border border-red-500/40 bg-red-500/10 px-2 py-1 text-[11px] font-semibold text-red-300">
+              <p className="cit-must-appear">
                 Must appear — reference only; leave fine total off the citation.
               </p>
             )}
             {hasLinkedGroup && (
-              <p className="mt-1.5 text-[10.5px] text-slate-500">Saving clears these charges from the citation bar.</p>
+              <p className="mt-1.5 text-[.7rem] text-[color:var(--cit-tertiary)]">
+                Saving clears these charges from the citation bar.
+              </p>
             )}
           </>
         ) : (
-          <p className="mt-1.5 text-[12px] text-slate-400">
-            You can save the five-field citation without charges, or add charges in Lookup first.
+          <p className="mt-1.5 text-[.78rem] text-[color:var(--cit-secondary)]">
+            No charges linked. You can save the five-field citation without charges, or add charges in Lookup first.
           </p>
         )}
       </div>
 
       {error && (
-        <p role="alert" className="mt-3 rounded-xl border border-red-500/40 bg-red-500/10 p-2 text-sm text-red-200">
+        <p role="alert" className="cit-alert cit-alert-error">
           {error}
         </p>
       )}
       {savedNote && (
-        <p role="status" className="mt-3 rounded-xl border border-blue-500/40 bg-blue-600/10 p-2 text-sm text-blue-200">
-          {savedNote}
-        </p>
+        <div role="status" className="cit-alert cit-alert-info">
+          <span>{savedNote}</span>
+          {onViewHistory && (
+            <button type="button" onClick={onViewHistory} className="cit-link-btn">
+              View History
+            </button>
+          )}
+        </div>
       )}
 
-      <button
-        type="submit"
-        disabled={saving || !hasContent}
-        className="mt-3 w-full rounded-xl border border-blue-500 bg-blue-600 py-3 text-sm font-semibold text-white disabled:opacity-50"
-      >
+      <button type="submit" disabled={saving || !hasContent} className="cit-primary-btn mt-3 w-full">
         {saving ? 'Saving...' : 'Save Citation'}
       </button>
     </form>
@@ -379,36 +558,27 @@ function CitationEditForm({
   }
 
   return (
-    <form onSubmit={submit} className="rounded-2xl border border-slate-800 bg-slate-900/70 p-3">
-      <div className="mb-2">
-        <h2 className="text-[15px] font-bold">Edit citation</h2>
-        <p className="text-[11px] text-slate-500">Changes are added to the edit history.</p>
+    <form onSubmit={submit} className="cit-panel-card">
+      <div className="mb-3">
+        <h2 className="cit-form-title">Edit Citation</h2>
+        <p className="mt-0.5 text-[.75rem] text-[color:var(--cit-tertiary)]">Changes are added to the edit history.</p>
       </div>
       <CitationFieldsInputs values={values} onChange={setValues} idPrefix="edit-citation" />
       {record.charges.length > 0 && (
-        <p className="mt-3 text-[11px] text-slate-500">
+        <p className="mt-3 text-[.75rem] text-[color:var(--cit-tertiary)]">
           Linked charges and totals are preserved from the original citation.
         </p>
       )}
       {error && (
-        <p role="alert" className="mt-3 rounded-xl border border-red-500/40 bg-red-500/10 p-2 text-sm text-red-200">
+        <p role="alert" className="cit-alert cit-alert-error">
           {error}
         </p>
       )}
       <div className="mt-3 flex gap-2">
-        <button
-          type="button"
-          onClick={onCancel}
-          disabled={saving}
-          className="flex-1 rounded-xl border border-slate-700 bg-slate-800 py-3 text-sm font-semibold text-slate-100 disabled:opacity-50"
-        >
+        <button type="button" onClick={onCancel} disabled={saving} className="cit-secondary-btn flex-1">
           Cancel edit
         </button>
-        <button
-          type="submit"
-          disabled={saving}
-          className="flex-1 rounded-xl border border-blue-500 bg-blue-600 py-3 text-sm font-semibold text-white disabled:opacity-50"
-        >
+        <button type="submit" disabled={saving} className="cit-primary-btn flex-1">
           {saving ? 'Saving...' : 'Save changes'}
         </button>
       </div>
@@ -485,129 +655,120 @@ function CitationDetail({
   ]
 
   return (
-    <div className="space-y-3">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <button
-          type="button"
-          onClick={onBack}
-          className="rounded-full border border-slate-700 bg-slate-900/70 px-3 py-1.5 text-xs font-semibold text-slate-200"
-        >
-          Back to citations
+    <div className="cit-detail">
+      <div className="cit-detail-nav">
+        <button type="button" onClick={onBack} className="cit-back-btn" aria-label="Back to Citation History">
+          <ChevronLeftIcon />
+          <span>History</span>
         </button>
-        <div className="flex items-center gap-2">
-          <button
-            type="button"
-            onClick={onEdit}
-            className="rounded-full border border-slate-700 bg-slate-900/70 px-3 py-1.5 text-xs font-semibold text-slate-200"
-          >
+        <div className="cit-detail-actions">
+          <button type="button" onClick={onEdit} className="cit-pill-btn">
             Edit citation
           </button>
           <button
             type="button"
             onClick={() => void shareOrCopy()}
-            className="rounded-full border border-blue-500/50 bg-blue-600/20 px-3 py-1.5 text-xs font-semibold text-blue-200"
+            className="cit-pill-btn cit-pill-primary"
+            aria-label="Share / copy summary"
           >
-            Share / copy summary
+            Share
           </button>
         </div>
       </div>
-      {shareNote && <p className="text-[11px] text-slate-500">{shareNote}</p>}
+      {shareNote && <p className="cit-share-note">{shareNote}</p>}
 
-      <article className="rounded-2xl border border-slate-800 bg-slate-900/70 p-4">
-        <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">Saved citation</p>
-        <h2 className="mt-0.5 text-lg font-bold leading-snug">{citationLabel(record)}</h2>
-        <p className="mt-0.5 text-[11px] text-slate-500">
-          Created {formatTimestamp(record.createdAt)}
-          {record.updatedAt ? ` · Last edited ${formatTimestamp(record.updatedAt)}` : ''}
-        </p>
+      <article className="cit-detail-card">
+        <div className="cit-detail-head">
+          <span className="cit-doc-icon cit-doc-icon-lg">
+            <DocumentIcon />
+          </span>
+          <div className="min-w-0">
+            <p className="cit-eyebrow">Saved citation</p>
+            <h2 className="cit-detail-title">{citationLabel(record)}</h2>
+            <p className="cit-detail-meta">
+              Created {formatTimestamp(record.createdAt)}
+              {record.updatedAt ? ` · Last edited ${formatTimestamp(record.updatedAt)}` : ''}
+            </p>
+          </div>
+        </div>
 
-        <dl className="mt-3 space-y-1.5 text-sm">
-          {meta.filter(([, v]) => v && v.trim()).map(([label, value]) => (
-            <div key={label} className="flex gap-2">
-              <dt className="w-28 shrink-0 text-[11px] font-semibold uppercase tracking-wide text-slate-500">{label}</dt>
-              <dd className="min-w-0 break-words text-slate-300">{value}</dd>
-            </div>
-          ))}
+        <dl className="cit-detail-grid">
+          {meta
+            .filter(([, v]) => v && v.trim())
+            .map(([label, value]) => (
+              <div key={label} className="cit-detail-row">
+                <dt>{label}</dt>
+                <dd>{value}</dd>
+              </div>
+            ))}
         </dl>
 
         {!!record.infractions.trim() && (
-          <div className="mt-3 rounded-xl bg-slate-800/70 p-2.5">
-            <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">Infraction(s)</p>
-            <p className="mt-1 whitespace-pre-wrap text-sm text-slate-300">{record.infractions}</p>
+          <div className="cit-detail-block">
+            <p className="cit-detail-block-label">Infraction(s)</p>
+            <p className="cit-detail-body whitespace-pre-wrap">{record.infractions}</p>
           </div>
         )}
 
         {!!record.officerNotes.trim() && (
-          <div className="mt-3 rounded-xl bg-slate-800/70 p-2.5">
-            <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">Officer notes</p>
-            <p className="mt-1 whitespace-pre-wrap text-sm leading-relaxed text-slate-300">{record.officerNotes}</p>
+          <div className="cit-detail-block">
+            <p className="cit-detail-block-label">Officer notes</p>
+            <p className="cit-detail-body whitespace-pre-wrap">{record.officerNotes}</p>
           </div>
         )}
 
-        <p className="mt-4 text-[11px] font-semibold uppercase tracking-wide text-slate-500">
-          Linked charges · {record.charges.length}
-        </p>
+        <p className="cit-section-title">Linked charges · {record.charges.length}</p>
         {record.charges.length ? (
-          <ul className="mt-1.5 space-y-2">
+          <ul className="space-y-2">
             {record.charges.map((c) => (
-              <li key={c.key} className="rounded-xl border border-slate-800 bg-slate-900/60 p-2.5">
+              <li key={c.key} className="cit-charge-card">
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0">
-                    <p className="text-[15px] font-bold leading-snug">{c.title}</p>
-                    <p className="mt-0.5 text-[11px] text-slate-500">{chargeCodeLabel(c)}</p>
+                    <p className="text-[.9375rem] font-bold leading-snug text-[color:var(--cit-text)]">{c.title}</p>
+                    <p className="mt-0.5 text-[.72rem] text-[color:var(--cit-tertiary)]">{chargeCodeLabel(c)}</p>
                   </div>
-                  <span className="shrink-0 rounded-full border border-slate-600 bg-slate-800 px-2 py-0.5 font-mono text-[11px] text-white">
-                    {c.fine}
-                  </span>
+                  <span className="cit-fine-badge">{c.fine}</span>
                 </div>
-                <div className="mt-1.5 flex flex-wrap gap-1.5 text-[11px]">
-                  <span className="rounded-full border border-slate-700 px-2 py-0.5 text-slate-300">{TYPE_SHORT[c.offense_type] ?? c.offense_type}</span>
-                  {c.must_appear && (
-                    <span className="rounded-full border border-red-500/50 bg-red-500/10 px-2 py-0.5 font-semibold text-red-300">
-                      Must appear — no fine
-                    </span>
-                  )}
+                <div className="mt-1.5 flex flex-wrap gap-1.5 text-[.7rem]">
+                  <span className="cit-chip">{TYPE_SHORT[c.offense_type] ?? c.offense_type}</span>
+                  {c.must_appear && <span className="cit-chip cit-chip-danger">Must appear — no fine</span>}
                 </div>
               </li>
             ))}
           </ul>
         ) : (
-          <p className="mt-1.5 rounded-xl border border-slate-800 bg-slate-900/60 p-2.5 text-sm text-slate-400">
-            No charges linked to this citation.
-          </p>
+          <p className="cit-empty-inline">No charges linked to this citation.</p>
         )}
 
         {record.charges.length > 0 && (
-          <div className="mt-3 rounded-xl border border-slate-800 bg-slate-900/60 p-3">
-            <div className="flex items-baseline justify-between gap-2 text-sm">
-              <span className="text-slate-400">
+          <div className="cit-total-card">
+            <div className="flex items-baseline justify-between gap-2 text-[.875rem]">
+              <span className="text-[color:var(--cit-secondary)]">
                 Fines ${totals.sum.toFixed(2)} · court ${totals.court.toFixed(2)}
                 {totals.appear ? ` · ${totals.appear} M/A` : ''}
               </span>
-              <span className="font-mono text-lg font-extrabold text-slate-100">{totalDisplay(totals.total)}</span>
+              <span className="font-mono text-[1.0625rem] font-extrabold text-[color:var(--cit-text)]">
+                {totalDisplay(totals.total)}
+              </span>
             </div>
             {totals.hard && (
-              <p className="mt-2 rounded-lg border border-red-500/40 bg-red-500/10 px-2 py-1 text-[11px] font-semibold text-red-300">
-                Must appear — reference only; leave fine total off the citation.
-              </p>
+              <p className="cit-must-appear">Must appear — reference only; leave fine total off the citation.</p>
             )}
           </div>
         )}
 
-        <div className="mt-4 border-t border-slate-800 pt-3">
-          <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">
-            Edit history · {record.history.length}
-          </p>
+        <div className="cit-detail-history">
+          <p className="cit-section-title">Edit history · {record.history.length}</p>
           {record.history.length ? (
-            <ul className="mt-1.5 space-y-2">
+            <ul className="mt-2 space-y-2">
               {record.history.map((h, i) => (
-                <li key={`${h.editedAt}-${i}`} className="rounded-xl border border-slate-800 bg-slate-900/60 p-2.5 text-[12px]">
-                  <p className="text-slate-400">{formatTimestamp(h.editedAt)}</p>
-                  <ul className="mt-1 space-y-1 text-slate-300">
+                <li key={`${h.editedAt}-${i}`} className="cit-history-entry">
+                  <p className="text-[color:var(--cit-tertiary)]">{formatTimestamp(h.editedAt)}</p>
+                  <ul className="mt-1 space-y-1 text-[color:var(--cit-text)]">
                     {h.changes.map((c, j) => (
                       <li key={`${c.field}-${j}`}>
                         <span className="font-semibold">{FIELD_LABELS[c.field] ?? c.field}:</span>{' '}
-                        <span className="text-slate-500">{c.from || '(blank)'}</span> → {c.to || '(blank)'}
+                        <span className="text-[color:var(--cit-tertiary)]">{c.from || '(blank)'}</span> → {c.to || '(blank)'}
                       </li>
                     ))}
                   </ul>
@@ -615,43 +776,36 @@ function CitationDetail({
               ))}
             </ul>
           ) : (
-            <p className="mt-1 text-[12px] text-slate-500">No edits yet.</p>
+            <p className="mt-1.5 text-[.78rem] text-[color:var(--cit-tertiary)]">No edits yet.</p>
           )}
         </div>
 
         {error && (
-          <p role="alert" className="mt-3 rounded-xl border border-red-500/40 bg-red-500/10 p-2 text-sm text-red-200">
+          <p role="alert" className="cit-alert cit-alert-error">
             {error}
           </p>
         )}
 
-        <div className="mt-4 border-t border-slate-800 pt-3">
+        <div className="cit-detail-delete">
           {!confirming ? (
-            <button
-              type="button"
-              onClick={() => setConfirming(true)}
-              className="w-full rounded-xl border border-red-500/40 bg-red-500/10 py-2.5 text-sm font-semibold text-red-300"
-            >
+            <button type="button" onClick={() => setConfirming(true)} className="cit-danger-ghost-btn w-full">
               Delete citation
             </button>
           ) : (
-            <div className="rounded-xl border border-red-500/40 bg-red-500/10 p-3">
-              <p className="text-sm font-semibold text-red-200">Delete this citation? This cannot be undone.</p>
+            <div className="cit-danger-confirm">
+              <p className="text-[.82rem] font-semibold text-[color:var(--cit-danger-text)]">
+                Delete this citation? This cannot be undone.
+              </p>
               <div className="mt-2 flex gap-2">
                 <button
                   type="button"
                   onClick={() => setConfirming(false)}
                   disabled={deleting}
-                  className="flex-1 rounded-xl border border-slate-700 bg-slate-800 py-2 text-sm font-semibold text-slate-100 disabled:opacity-50"
+                  className="cit-secondary-btn flex-1"
                 >
                   Keep citation
                 </button>
-                <button
-                  type="button"
-                  onClick={() => void remove()}
-                  disabled={deleting}
-                  className="flex-1 rounded-xl border border-red-500 bg-red-600 py-2 text-sm font-semibold text-white disabled:opacity-50"
-                >
+                <button type="button" onClick={() => void remove()} disabled={deleting} className="cit-danger-btn flex-1">
                   {deleting ? 'Deleting...' : 'Delete permanently'}
                 </button>
               </div>
@@ -676,6 +830,7 @@ export function CitationsPanel({
   onBack,
   onUpdate,
   onDelete,
+  newCitationRequest = 0,
 }: {
   records: CitationRecord[]
   loaded: boolean
@@ -689,167 +844,528 @@ export function CitationsPanel({
   onBack: () => void
   onUpdate: (id: string, fields: CitationFields) => Promise<void>
   onDelete: (id: string) => Promise<void>
+  newCitationRequest?: number
 }) {
+  const [view, setView] = useState<CitationView>('new')
   const [query, setQuery] = useState('')
+  const [dateFilter, setDateFilter] = useState<DateFilter>('all')
+  const [infractionFilter, setInfractionFilter] = useState('all')
+  const [filterOpen, setFilterOpen] = useState(false)
+  const [pendingDate, setPendingDate] = useState<DateFilter>('all')
+  const [pendingInfraction, setPendingInfraction] = useState('all')
   const [editingId, setEditingId] = useState<string | null>(null)
+  const [openSwipeId, setOpenSwipeId] = useState<string | null>(null)
+  const [swipeDrag, setSwipeDrag] = useState<{ id: string; dx: number } | null>(null)
+  const [confirmDelete, setConfirmDelete] = useState<CitationRecord | null>(null)
+  const [deleting, setDeleting] = useState(false)
+  const [deleteError, setDeleteError] = useState('')
+
+  const dragRef = useRef<{ id: string; x: number; base: number; dx: number; moved: boolean } | null>(null)
+  const movedRef = useRef(false)
+  const historyScrollRef = useRef(0)
+  const restoreScrollRef = useRef<number | null>(null)
+  const selectedRef = useRef(selectedId)
+  const requestRef = useRef(newCitationRequest)
+
   const selected = selectedId ? records.find((r) => r.id === selectedId) ?? null : null
+
+  const infractionOptions = useMemo(() => infractionFilterOptions(records), [records])
+
+  useEffect(() => {
+    if (newCitationRequest !== requestRef.current) {
+      requestRef.current = newCitationRequest
+      setView('new')
+      setOpenSwipeId(null)
+      setConfirmDelete(null)
+    }
+  }, [newCitationRequest])
+
+  useEffect(() => {
+    const previous = selectedRef.current
+    selectedRef.current = selectedId
+    if (selectedId) {
+      setEditingId(null)
+      setOpenSwipeId(null)
+      const id = window.requestAnimationFrame(() => window.scrollTo(0, 0))
+      return () => window.cancelAnimationFrame(id)
+    }
+    if (previous && view === 'history' && restoreScrollRef.current !== null) {
+      const target = restoreScrollRef.current
+      restoreScrollRef.current = null
+      let second = 0
+      const first = window.requestAnimationFrame(() => {
+        second = window.requestAnimationFrame(() => window.scrollTo(0, target))
+      })
+      return () => {
+        window.cancelAnimationFrame(first)
+        window.cancelAnimationFrame(second)
+      }
+    }
+  }, [selectedId, view])
+
+  useEffect(() => {
+    if (!filterOpen && !confirmDelete) return
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return
+      if (deleting) return
+      setFilterOpen(false)
+      setConfirmDelete(null)
+      setDeleteError('')
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [filterOpen, confirmDelete, deleting])
 
   if (selected && editingId === selected.id) {
     return (
-      <CitationEditForm
-        record={selected}
-        onCancel={() => setEditingId(null)}
-        onSave={async (fields) => {
-          await onUpdate(selected.id, fields)
-          setEditingId(null)
-        }}
-      />
+      <div className="cit-panel">
+        <CitationEditForm
+          record={selected}
+          onCancel={() => setEditingId(null)}
+          onSave={async (fields) => {
+            await onUpdate(selected.id, fields)
+            setEditingId(null)
+          }}
+        />
+      </div>
     )
   }
 
   if (selected) {
     return (
-      <CitationDetail
-        record={selected}
-        onBack={onBack}
-        onEdit={() => setEditingId(selected.id)}
-        onDelete={onDelete}
-      />
+      <div className="cit-panel">
+        <CitationDetail
+          record={selected}
+          onBack={() => {
+            if (view === 'history') restoreScrollRef.current = historyScrollRef.current
+            onBack()
+          }}
+          onEdit={() => setEditingId(selected.id)}
+          onDelete={async (id) => {
+            restoreScrollRef.current = null
+            await onDelete(id)
+          }}
+        />
+      </div>
     )
   }
 
   const terms = query.trim().toLowerCase().split(/\s+/).filter(Boolean)
-  const filtered = terms.length
-    ? records.filter((r) => {
-        const hay = [
-          r.caseNumber,
-          r.personName,
-          r.date,
-          r.infractions,
-          r.officerNotes,
-          ...r.charges.map((c) => `${c.title} ${chargeCodeLabel(c)} ${c.fine}`),
-        ]
-          .join(' ')
-          .toLowerCase()
-        return terms.every((t) => hay.includes(t))
-      })
-    : records
-  const countLabel = terms.length ? `${filtered.length} of ${records.length}` : `${records.length} saved`
+  const todayYmd = centralDateInput()
+  const filtered = records.filter((record) => {
+    if (!matchesDateFilter(record, dateFilter, todayYmd)) return false
+    if (!matchesInfractionFilter(record, infractionFilter)) return false
+    if (!terms.length) return true
+    const haystack = recordSearchHaystack(record)
+    return terms.every((term) => haystack.includes(term))
+  })
+  const sorted = [...filtered].sort(compareCitationsNewestFirst)
+  const groups: Array<{ key: string; label: string; items: CitationRecord[] }> = []
+  for (const record of sorted) {
+    const key = recordDate(record).monthKey
+    const last = groups[groups.length - 1]
+    if (last && last.key === key) last.items.push(record)
+    else groups.push({ key, label: monthLabel(key), items: [record] })
+  }
+  groups.sort((a, b) => {
+    if (a.key === b.key) return 0
+    if (a.key === 'unknown') return 1
+    if (b.key === 'unknown') return -1
+    return a.key < b.key ? 1 : -1
+  })
+
+  const activeFilterCount = (dateFilter !== 'all' ? 1 : 0) + (infractionFilter !== 'all' ? 1 : 0)
+  const dateFilterLabel = DATE_FILTERS.find((f) => f.id === dateFilter)?.label ?? 'All dates'
+  const clearSearchAndFilters = () => {
+    setQuery('')
+    setDateFilter('all')
+    setInfractionFilter('all')
+  }
+  const openFilters = () => {
+    setPendingDate(dateFilter)
+    setPendingInfraction(infractionFilter)
+    setFilterOpen(true)
+  }
+  const cardOffset = (id: string) => {
+    if (swipeDrag?.id === id) return swipeDrag.dx
+    if (openSwipeId === id) return -SWIPE_DELETE_WIDTH
+    return 0
+  }
+  const startSwipe = (record: CitationRecord, clientX: number) => {
+    if (confirmDelete || filterOpen) return
+    movedRef.current = false
+    dragRef.current = {
+      id: record.id,
+      x: clientX,
+      base: openSwipeId === record.id ? -SWIPE_DELETE_WIDTH : 0,
+      dx: openSwipeId === record.id ? -SWIPE_DELETE_WIDTH : 0,
+      moved: false,
+    }
+  }
+  const moveSwipe = (record: CitationRecord, clientX: number) => {
+    const d = dragRef.current
+    if (!d || d.id !== record.id) return
+    const delta = clientX - d.x
+    if (Math.abs(delta) > 5) d.moved = true
+    const dx = Math.max(-SWIPE_DELETE_WIDTH, Math.min(0, d.base + delta))
+    d.dx = dx
+    if (d.moved) {
+      movedRef.current = true
+      setSwipeDrag({ id: record.id, dx })
+    }
+  }
+  const endSwipe = (record: CitationRecord) => {
+    const d = dragRef.current
+    if (!d || d.id !== record.id) return
+    dragRef.current = null
+    setSwipeDrag(null)
+    if (!d.moved) return
+    setOpenSwipeId(d.dx <= -SWIPE_DELETE_WIDTH / 2 ? record.id : null)
+  }
+  const openDetail = (record: CitationRecord) => {
+    if (movedRef.current) {
+      movedRef.current = false
+      return
+    }
+    if (openSwipeId === record.id) {
+      setOpenSwipeId(null)
+      return
+    }
+    setOpenSwipeId(null)
+    historyScrollRef.current = window.scrollY
+    onSelect(record.id)
+  }
+  const cancelSwipeDelete = () => {
+    if (deleting) return
+    setConfirmDelete(null)
+    setDeleteError('')
+  }
+  const confirmSwipeDelete = async () => {
+    if (!confirmDelete || deleting) return
+    setDeleting(true)
+    setDeleteError('')
+    try {
+      await onDelete(confirmDelete.id)
+      if (openSwipeId === confirmDelete.id) setOpenSwipeId(null)
+      setConfirmDelete(null)
+    } catch {
+      setDeleteError('Could not delete this citation. Try again.')
+    } finally {
+      setDeleting(false)
+    }
+  }
 
   return (
-    <div className="space-y-4">
-      <CitationTemplateForm
-        charges={charges}
-        hasLinkedGroup={hasLinkedGroup}
-        onSave={onSave}
-        onBasket={onBasket}
-      />
+    <div className="cit-panel">
+      <h1 className="cit-page-title">Citations</h1>
+      <div className="cit-segmented" role="tablist" aria-label="Citations sections">
+        <button
+          type="button"
+          id="cit-tab-new"
+          role="tab"
+          aria-selected={view === 'new'}
+          aria-controls="cit-panel-new"
+          className="cit-segment-btn"
+          onClick={() => setView('new')}
+        >
+          New Citation
+        </button>
+        <button
+          type="button"
+          id="cit-tab-history"
+          role="tab"
+          aria-selected={view === 'history'}
+          aria-controls="cit-panel-history"
+          className="cit-segment-btn"
+          onClick={() => {
+            setOpenSwipeId(null)
+            setView('history')
+          }}
+        >
+          History
+        </button>
+      </div>
 
-      <div className="border-t border-slate-800 pt-3">
-        <div className="flex items-baseline justify-between gap-2">
-          <h2 className="text-[15px] font-bold">Citation history</h2>
-          <span className="text-[11px] text-slate-500">{countLabel}</span>
+      <div id="cit-panel-new" role="tabpanel" aria-labelledby="cit-tab-new" hidden={view !== 'new'}>
+        <CitationTemplateForm
+          charges={charges}
+          hasLinkedGroup={hasLinkedGroup}
+          onSave={onSave}
+          onBasket={onBasket}
+          onViewHistory={() => setView('history')}
+        />
+      </div>
+
+      <div id="cit-panel-history" role="tabpanel" aria-labelledby="cit-tab-history" hidden={view !== 'history'}>
+        <div className="cit-history-head">
+          <h2 className="cit-history-title">Citation History</h2>
+          <span className="cit-history-count">{records.length} saved</span>
         </div>
-        <p className="mt-0.5 text-[11px] leading-snug text-slate-500">
-          Search saved citations by name, case number, date or infraction. Stored on this device only.
-        </p>
 
-        {records.length > 0 && (
-          <div className="mt-2 flex items-center gap-2 rounded-xl border border-slate-700 bg-slate-900/80 px-3">
-            <svg viewBox="0 0 24 24" className="h-4 w-4 shrink-0 fill-none stroke-slate-400 stroke-2">
-              <circle cx="10.5" cy="10.5" r="7" />
-              <path d="M16 16l5 5" strokeLinecap="round" />
-            </svg>
+        <div className="cit-search-shell">
+          <SearchIcon />
+          <div className="cit-search-input-wrap">
             <input
               type="search"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search by name, case number, date or infraction"
+              placeholder="Search citations."
               aria-label="Search citation history"
-              className="h-10 min-w-0 grow bg-transparent text-[16px] outline-none placeholder:text-slate-500"
+              className="cit-search-input"
+              autoComplete="off"
+              enterKeyHint="search"
             />
             {query && (
               <button
                 type="button"
                 onClick={() => setQuery('')}
                 aria-label="Clear citation search"
-                className="text-slate-400"
+                className="cit-search-clear"
               >
-                ✕
+                <CloseIcon />
               </button>
             )}
           </div>
-        )}
+          <button
+            type="button"
+            onClick={openFilters}
+            className="cit-filter-btn"
+            aria-label="Filter citations"
+            aria-expanded={filterOpen}
+            aria-haspopup="dialog"
+          >
+            <FilterIcon />
+            {activeFilterCount > 0 && <span className="cit-filter-badge">{activeFilterCount}</span>}
+          </button>
+        </div>
 
-        {storageError && (
-          <p role="alert" className="mt-3 rounded-xl border border-red-500/40 bg-red-500/10 p-3 text-sm text-red-200">
-            Saved citations are unavailable on this device.
-          </p>
-        )}
-
-        {!loaded && !storageError && (
-          <p className="mt-3 rounded-xl border border-slate-800 bg-slate-900/60 p-4 text-sm text-slate-400">
-            Loading saved citations...
-          </p>
-        )}
-
-        {loaded && !records.length && !storageError && (
-          <div className="mt-3 rounded-2xl border border-slate-800 bg-slate-900/60 p-4">
-            <p className="text-sm font-semibold text-slate-300">No saved citations yet.</p>
-            <p className="mt-1 text-sm text-slate-400">
-              Fill in the five-field template above and tap Save Citation.
-            </p>
-          </div>
-        )}
-
-        {loaded && !!records.length && !filtered.length && (
-          <div className="mt-3 rounded-2xl border border-slate-800 bg-slate-900/60 p-4">
-            <p className="text-sm font-semibold text-slate-300">No citations match your search.</p>
-            <button
-              type="button"
-              onClick={() => setQuery('')}
-              className="mt-2 rounded-xl border border-slate-700 bg-slate-800 px-3 py-1.5 text-xs font-semibold text-slate-200"
-            >
-              Clear search
+        {activeFilterCount > 0 && (
+          <div className="cit-active-filters">
+            <span>
+              {dateFilter !== 'all' ? dateFilterLabel : ''}
+              {dateFilter !== 'all' && infractionFilter !== 'all' ? ' · ' : ''}
+              {infractionFilter !== 'all' ? infractionFilter : ''}
+            </span>
+            <button type="button" onClick={clearSearchAndFilters} className="cit-link-btn">
+              Clear filters
             </button>
           </div>
         )}
 
-        {!!filtered.length && (
-          <ul className="mt-3 space-y-3">
-            {filtered.map((r) => {
-              const t = totalsForCharges(r.charges)
-              return (
-                <li key={r.id}>
-                  <button
-                    type="button"
-                    onClick={() => onSelect(r.id)}
-                    className="w-full rounded-2xl border border-slate-800 bg-slate-900/70 p-3 text-left"
-                  >
-                    <div className="flex items-start justify-between gap-2">
-                      <div className="min-w-0">
-                        <p className="text-[15px] font-bold leading-snug">{citationLabel(r)}</p>
-                        <p className="text-[11px] text-slate-500">{r.date || 'No date'}</p>
-                      </div>
-                      <span className="shrink-0 font-mono text-sm font-bold text-slate-100">{totalDisplay(t.total)}</span>
-                    </div>
-                    {r.personName && <p className="mt-1.5 truncate text-sm text-slate-300">{r.personName}</p>}
-                    {r.infractions && (
-                      <p className="mt-0.5 line-clamp-2 whitespace-pre-line text-[12px] text-slate-400">{r.infractions}</p>
-                    )}
-                    <div className="mt-1.5 flex flex-wrap items-center gap-1.5 text-[11px] text-slate-500">
-                      {r.charges.length > 0 && <span>{r.charges.length} {r.charges.length === 1 ? 'charge' : 'charges'}</span>}
-                      {t.appear > 0 && <span>· {t.appear} M/A</span>}
-                      {t.hard && <span className="font-semibold text-red-300">· Must appear</span>}
-                      {r.history.length > 0 && <span>· Edited {r.history.length}×</span>}
-                    </div>
-                  </button>
-                </li>
-              )
-            })}
-          </ul>
+        {storageError && (
+          <p role="alert" className="cit-alert cit-alert-error">
+            Saved citations are unavailable on this device.
+          </p>
+        )}
+
+        {!loaded && !storageError && <p className="cit-empty-card">Loading saved citations...</p>}
+
+        {loaded && !records.length && !storageError && (
+          <div className="cit-empty-card cit-empty-state">
+            <span className="cit-doc-icon">
+              <DocumentIcon />
+            </span>
+            <p className="cit-empty-title">No saved citations yet.</p>
+            <p className="cit-empty-text">Saved citations will appear here.</p>
+            <button type="button" onClick={() => setView('new')} className="cit-primary-btn mt-1">
+              New Citation
+            </button>
+          </div>
+        )}
+
+        {loaded && !!records.length && !filtered.length && (
+          <div className="cit-empty-card cit-empty-state">
+            <p className="cit-empty-title">No citations match your search.</p>
+            <p className="cit-empty-text">Try a different search or clear the filters.</p>
+            <button type="button" onClick={clearSearchAndFilters} className="cit-secondary-btn mt-1">
+              {query.trim() ? 'Clear search' : 'Clear filters'}
+            </button>
+          </div>
+        )}
+
+        {loaded && !!filtered.length && (
+          <div className="cit-history-groups">
+            {groups.map((group) => (
+              <section key={group.key} className="cit-month-group" aria-label={group.label}>
+                <h3 className="cit-month-label">{group.label}</h3>
+                <ul className="cit-citation-list">
+                  {group.items.map((r) => {
+                    const heading = r.caseNumber.trim() || citationLabel(r)
+                    const infraction = cardInfractionText(r)
+                    const offset = cardOffset(r.id)
+                    const isOpen = openSwipeId === r.id || swipeDrag?.id === r.id
+                    return (
+                      <li key={r.id} className={`cit-swipe-row${isOpen ? ' open' : ''}`}>
+                        <button
+                          type="button"
+                          className="cit-swipe-delete"
+                          aria-label={`Delete citation ${heading}`}
+                          onClick={() => {
+                            setOpenSwipeId(null)
+                            setDeleteError('')
+                            setConfirmDelete(r)
+                          }}
+                        >
+                          Delete
+                        </button>
+                        <div
+                          className={`cit-swipe-face${swipeDrag?.id === r.id ? ' dragging' : ''}`}
+                          style={{ transform: `translateX(${offset}px)` }}
+                          onPointerDown={(e) => startSwipe(r, e.clientX)}
+                          onPointerMove={(e) => moveSwipe(r, e.clientX)}
+                          onPointerUp={() => endSwipe(r)}
+                          onPointerCancel={() => endSwipe(r)}
+                        >
+                          <button type="button" className="cit-history-card" onClick={() => openDetail(r)}>
+                            <span className="cit-doc-icon">
+                              <DocumentIcon />
+                            </span>
+                            <span className="cit-history-main">
+                              <span className="cit-history-case">{heading}</span>
+                              <span className="cit-history-name">{r.personName.trim() || 'Unnamed'}</span>
+                              <span className="cit-history-infraction">{infraction || 'No infractions listed'}</span>
+                            </span>
+                            <span className="cit-history-side">
+                              <span className="cit-history-date">{abbreviatedDate(r)}</span>
+                              <span className="cit-history-chevron">
+                                <ChevronRightIcon />
+                              </span>
+                            </span>
+                          </button>
+                        </div>
+                      </li>
+                    )
+                  })}
+                </ul>
+              </section>
+            ))}
+          </div>
+        )}
+
+        {loaded && !storageError && (
+          <p className="cit-stored-note">
+            <ShieldIcon />
+            <span>Stored on this device</span>
+          </p>
         )}
       </div>
+
+      {filterOpen && (
+        <div
+          className="cit-overlay"
+          role="presentation"
+          onClick={() => setFilterOpen(false)}
+        >
+          <div
+            className="cit-sheet"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="cit-filter-title"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="cit-sheet-head">
+              <h2 id="cit-filter-title" className="cit-sheet-title">
+                Filter Citations
+              </h2>
+              <button type="button" onClick={() => setFilterOpen(false)} className="cit-sheet-close" aria-label="Close filters">
+                <CloseIcon />
+              </button>
+            </div>
+
+            <div className="cit-filter-section">
+              <p className="cit-filter-label">Date</p>
+              <div className="cit-filter-options" role="group" aria-label="Date filter">
+                {DATE_FILTERS.map((option) => (
+                  <button
+                    key={option.id}
+                    type="button"
+                    aria-pressed={pendingDate === option.id}
+                    className="cit-filter-chip"
+                    onClick={() => setPendingDate(option.id)}
+                  >
+                    {option.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="cit-filter-section">
+              <label className="cit-filter-label" htmlFor="cit-infraction-filter">
+                Infraction
+              </label>
+              <select
+                id="cit-infraction-filter"
+                className="cit-select"
+                value={pendingInfraction}
+                onChange={(e) => setPendingInfraction(e.target.value)}
+              >
+                <option value="all">All infractions</option>
+                {infractionOptions.map((option) => (
+                  <option key={option} value={option}>
+                    {option}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div className="cit-sheet-actions">
+              <button
+                type="button"
+                className="cit-secondary-btn flex-1"
+                onClick={() => {
+                  setPendingDate('all')
+                  setPendingInfraction('all')
+                }}
+              >
+                Reset
+              </button>
+              <button
+                type="button"
+                className="cit-primary-btn flex-1"
+                onClick={() => {
+                  setDateFilter(pendingDate)
+                  setInfractionFilter(pendingInfraction)
+                  setFilterOpen(false)
+                }}
+              >
+                Apply
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {confirmDelete && (
+        <div className="cit-overlay" role="presentation" onClick={cancelSwipeDelete}>
+          <div
+            className="cit-sheet cit-confirm-sheet"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="cit-delete-title"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <h2 id="cit-delete-title" className="cit-sheet-title">
+              Delete citation?
+            </h2>
+            <p className="cit-sheet-desc">
+              {citationLabel(confirmDelete)} will be permanently removed from this device. This cannot be undone.
+            </p>
+            {deleteError && (
+              <p role="alert" className="cit-alert cit-alert-error">
+                {deleteError}
+              </p>
+            )}
+            <div className="cit-sheet-actions">
+              <button type="button" className="cit-secondary-btn flex-1" onClick={cancelSwipeDelete} disabled={deleting}>
+                Cancel
+              </button>
+              <button type="button" className="cit-danger-btn flex-1" onClick={() => void confirmSwipeDelete()} disabled={deleting}>
+                {deleting ? 'Deleting...' : 'Delete permanently'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   )
 }
