@@ -2,8 +2,9 @@ import Fuse from 'fuse.js'
 import type { Offense } from './types'
 import data from '../data/offenses.json'
 import discovered from '../data/discovered.json'
+import stateLaws from '../data/state-laws.json'
 
-export const offenses = [...(data as Offense[]), ...(discovered as Offense[])]
+export const offenses = [...(data as Offense[]), ...(discovered as Offense[]), ...(stateLaws as Offense[])]
 
 export const fuse = new Fuse(offenses, {
   includeScore: true,

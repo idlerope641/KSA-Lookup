@@ -1,7 +1,9 @@
-﻿// Smart Lookup evaluation set. Expectations are grounded in the verified
+// Smart Lookup evaluation set. Expectations are grounded in the verified
 // offense sheet (data/offenses.json + data/discovered.json) and the official
-// statute text (data/statutes.json). They describe which verified record
-// should answer each realistic query; nothing here is keyed into the engine.
+// statute text (data/statutes.json). Statewide reference cards live in
+// data/state-laws.json alongside the sheet/discovered records. They describe
+// which verified record should answer each realistic query; nothing here is
+// keyed into the engine.
 //
 // Identifier prefixes used by the test runner:
 //   c:<ksa code>       any offense record with that Kansas statute code
@@ -174,7 +176,7 @@ const cases = [
   { q: 'weed possession', cat: 'distinct', top1: ['t:Possession of marijuana'] },
   { q: 'concealed fireworks', cat: 'distinct', top1: ['t:Carrying a concealed explosive'] },
   { q: 'bb gun', cat: 'distinct', top1: ['t:Air guns, bow, slingshot, BB gun'] },
-  { q: 'felon with a gun', cat: 'distinct', top1: ['t:Criminal possession of a firearm'] },
+  { q: 'felon with a gun', cat: 'distinct', top1: ['c:21-6304'] },
   { q: 'discharged firearm', cat: 'distinct', top1: ['t:Unlawful discharge of a weapon'] },
   { q: 'brandished a gun', cat: 'distinct', top1: ['t:Criminal use of a weapon'] },
   { q: 'parked in fire lane', cat: 'distinct', top1: ['t:Parking, standing or stopping in a prohibited area'] },
@@ -183,6 +185,48 @@ const cases = [
   { q: 'dog pound', cat: 'distinct', top1: ['t:Breaking into the city dog pound'] },
   { q: 'animal control', cat: 'distinct', top1: ['t:Unlawful interference with animal control'] },
   { q: 'child in need of care', cat: 'distinct', top1: ['t:Child in need of care (CINC)'] },
+
+  // ------------------------------------------------ statewide reference laws
+  { q: '21-5402', cat: 'statewide', top1: ['c:21-5402'] },
+  { q: '21-5807', cat: 'statewide', top1: ['c:21-5807'] },
+  { q: '21-5706', cat: 'statewide', top1: ['c:21-5706'] },
+  { q: '8-1567a', cat: 'statewide', top1: ['c:8-1567a'] },
+  { q: '8-1520a', cat: 'statewide', top1: ['c:8-1520a'] },
+  { q: '8-15,111', cat: 'statewide', top1: ['c:8-15,111'] },
+  { q: '41-715', cat: 'statewide', top1: ['c:41-715'] },
+  { q: '22-4405', cat: 'statewide', top1: ['c:22-4405'] },
+  { q: '21-6501', cat: 'statewide', top1: ['c:21-6501'] },
+  { q: '21-5301', cat: 'statewide', top1: ['c:21-5301'] },
+  { q: 'first degree murder', cat: 'statewide', top1: ['c:21-5402'] },
+  { q: 'second degree murder', cat: 'statewide', top1: ['c:21-5403'] },
+  { q: 'rape', cat: 'statewide', top1: ['c:21-5503'] },
+  { q: 'robbery', cat: 'statewide', top1: ['c:21-5420'] },
+  { q: 'burglary', cat: 'statewide', top1: ['c:21-5807'] },
+  { q: 'arson', cat: 'statewide', top1: ['c:21-5812'] },
+  { q: 'identity theft', cat: 'statewide', top1: ['c:21-6107'] },
+  { q: 'domestic battery', cat: 'statewide', top1: ['c:21-5414'] },
+  { q: 'human trafficking', cat: 'statewide', top1: ['c:21-5426'] },
+  { q: 'criminal threat', cat: 'statewide', top1: ['c:21-5415'] },
+  { q: 'prostitution', cat: 'statewide', top1: ['c:21-6419'] },
+  { q: 'soliciting prostitution', cat: 'statewide', top1: ['c:21-6419'] },
+  { q: 'pimping', cat: 'statewide', top1: ['c:21-6420'] },
+  { q: 'patronizing prostitution', cat: 'statewide', top1: ['c:21-6421'] },
+  { q: 'vehicular homicide', cat: 'statewide', top1: ['c:21-5406'] },
+  { q: 'extortion', cat: 'statewide', top1: ['c:21-6501'] },
+  { q: 'commercial bribery', cat: 'statewide', top1: ['c:21-6506'] },
+  { q: 'criminal solicitation', cat: 'statewide', top1: ['c:21-5303'] },
+  { q: 'conspiracy', cat: 'statewide', top1: ['c:21-5302'] },
+  { q: 'drug trafficking', cat: 'statewide', top1: ['c:21-5705'] },
+  { q: 'under 21 dui', cat: 'statewide', top1: ['c:8-1567a'] },
+  { q: 'sale of liquor to intoxicated person', cat: 'statewide', top1: ['c:41-715'] },
+  { q: 'passing a stopped emergency vehicle', cat: 'statewide', top1: ['c:8-1520a'] },
+  { q: 'cereal malt beverage at state capitol', cat: 'statewide', top1: ['c:41-2725'] },
+  { q: 'text messaging', cat: 'statewide', top1: ['c:8-15,111'] },
+  { q: 'dog fighting', cat: 'statewide', top1: ['c:21-6414'] },
+  { q: 'commercial sexual exploitation', cat: 'statewide', top1: ['c:21-6422'] },
+  { q: 'unlawful discharge of a firearm in a city', cat: 'statewide', top1: ['c:21-6308a'] },
+  { q: 'criminal possession of a firearm by a convicted felon', cat: 'statewide', top1: ['c:21-6304'] },
+  { q: 'animal cruelty', cat: 'statewide', top1: ['c:21-6412'] },
 
   // ---------------------------------------------------------------- no match
   { q: 'weather forecast', cat: 'no-match', none: true },

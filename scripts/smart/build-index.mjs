@@ -30,6 +30,7 @@ function writeAtomic(file, text) {
 function main() {
   const offenses = readJSON('data/offenses.json')
   const discovered = readJSON('data/discovered.json')
+  const stateLaws = existsSync(p('data/state-laws.json')) ? readJSON('data/state-laws.json') : []
   const statutes = readJSON('data/statutes.json')
   const sections = existsSync(p('data/sections.json')) ? readJSON('data/sections.json') : {}
 
@@ -41,6 +42,7 @@ function main() {
       statutes,
       offenses,
       discovered,
+      stateLaws,
     }),
   ).slice(0, 16)
 
@@ -57,7 +59,7 @@ function main() {
   const prevDocs = new Map((prev?.docs ?? []).map((d) => [d.id, d]))
 
   const keyOf = (o) => `${o.ksa_code ?? ''}|${o.city_section ?? ''}|${o.title}`
-  const allOffenses = [...offenses, ...discovered]
+  const allOffenses = [...offenses, ...discovered, ...stateLaws]
   let reused = 0
   let updated = 0
   const docs = allOffenses.map((o) => {

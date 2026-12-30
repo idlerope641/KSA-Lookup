@@ -17,6 +17,13 @@ const discovered = (() => {
     return []
   }
 })()
+const stateLaws = (() => {
+  try {
+    return load('../../data/state-laws.json')
+  } catch {
+    return []
+  }
+})()
 
 let fail = false
 const warn = (m) => {
@@ -38,6 +45,14 @@ const sheetCodes = new Set(offenses.filter((o) => o.ksa_code).map((o) => o.ksa_c
 const discCodes = discovered.map((d) => d.ksa_code)
 if (new Set(discCodes).size !== discCodes.length) warn('duplicate codes within discovered.json')
 for (const c of discCodes) if (sheetCodes.has(c)) warn(`discovered code also in offenses.json: ${c}`)
+const stateLawCodes = stateLaws.map((d) => d.ksa_code)
+if (new Set(stateLawCodes).size !== stateLawCodes.length) warn('duplicate codes within state-laws.json')
+for (const c of stateLawCodes) {
+  if (sheetCodes.has(c)) warn(`state-law code also in offenses.json: ${c}`)
+  if (discCodes.includes(c)) warn(`state-law code also in discovered.json: ${c}`)
+  if (!sections[c]) warn(`state-law code missing from sections.json: ${c}`)
+  if (!statutes[c]?.text || !statutes[c]?.title) warn(`state-law code missing verified text: ${c}`)
+}
 
 // Accidental-removal guard: the tracked set must never shrink.
 const unresolvedCount = (quarantine.unresolved ?? []).length
@@ -49,4 +64,4 @@ if (fail) {
   console.log('VERIFY FAILED — skipping build/deploy')
   process.exit(1)
 }
-console.log(`VERIFY OK — ${Object.keys(statutes).length} statutes, ${codes.length} tracked, ${unresolvedCount} unresolved, ${discCodes.length} discovered`)
+console.log(`VERIFY OK - ${Object.keys(statutes).length} statutes, ${codes.length} tracked, ${unresolvedCount} unresolved, ${discCodes.length} discovered, ${stateLawCodes.length} statewide reference statutes`)
