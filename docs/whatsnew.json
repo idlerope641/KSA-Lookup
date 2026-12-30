@@ -1,8 +1,7 @@
 {
-  "id": "3cd95fcc73da",
+  "id": "0722b393b1cd",
   "title": "KSA Lookup",
   "items": [
-    "Charges now automatically add the matching statute or ordinance, such as K.S.A. 8-1528 for Fail to Yield.",
-    "Existing saved citations get matched statutes added automatically on load; unmatched text is left unchanged."
+    "Legislative and statute database updates were synced."
   ]
 }
