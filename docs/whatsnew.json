@@ -1,7 +1,7 @@
 {
-  "id": "657d904d5e64",
+  "id": "9bff920b9bb0",
   "title": "KSA Lookup",
   "items": [
-    "Removed the duplicate Citations heading from the Citation tab."
+    "Renamed the citation Infractions box to Charges and removed the separate Linked charges panel."
   ]
 }
