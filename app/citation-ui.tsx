@@ -23,6 +23,7 @@ import {
   saveBackupFile,
 } from '../lib/citations-backup'
 import { importCitationRecords, listCitationRecords } from '../lib/citations'
+import { enrichChargesText } from '../lib/citation-statutes'
 
 const fieldClass = 'cit-field'
 
@@ -158,13 +159,18 @@ function stripInfractionCode(value: string): string {
 }
 
 function cardInfractionText(record: CitationRecord): string {
-  const lines = record.infractions
+  const lines = enrichChargesText(record.infractions)
     .split(/\r?\n/)
-    .map((line) => stripInfractionCode(line))
+    .map((line) => line.trim())
     .filter(Boolean)
   if (lines.length) return [...new Set(lines)].join(' · ')
-  const titles = record.charges.map((c) => c.title.trim()).filter(Boolean)
-  return [...new Set(titles)].join(' · ')
+  const fallback = enrichChargesText(
+    record.charges
+      .map((c) => c.title.trim())
+      .filter(Boolean)
+      .join('\n'),
+  )
+  return [...new Set(fallback.split(/\r?\n/).map((line) => line.trim()).filter(Boolean))].join(' · ')
 }
 
 function recordSearchHaystack(record: CitationRecord): string {
@@ -174,6 +180,7 @@ function recordSearchHaystack(record: CitationRecord): string {
     record.date,
     abbreviatedDate(record),
     record.infractions,
+    enrichChargesText(record.infractions),
     record.officerNotes,
     ...record.charges.map((c) => `${c.title} ${chargeCodeLabel(c)} ${c.fine}`),
   ]
@@ -272,6 +279,10 @@ function CitationFieldsInputs({
             rows={2}
             placeholder="Charges"
             className={`${fieldClass} cit-textarea`}
+            onBlur={() => {
+              const enriched = enrichChargesText(values.infractions)
+              if (enriched !== values.infractions) onChange({ ...values, infractions: enriched })
+            }}
           />
         </label>
         {chargesLink && (
@@ -614,7 +625,7 @@ function CitationDetail({
     ["Person's name", record.personName],
     ['Date', record.date],
   ]
-  const chargesText = record.infractions.trim() || (record.charges.length ? infractionsFromCharges(record.charges) : '')
+  const chargesText = enrichChargesText(record.infractions) || (record.charges.length ? infractionsFromCharges(record.charges) : '')
 
   return (
     <div className="cit-detail">

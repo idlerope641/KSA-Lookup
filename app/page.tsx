@@ -17,6 +17,7 @@ import {
   type CitationFields,
   type CitationRecord,
 } from '../lib/citations'
+import { enrichChargesText, enrichCitationRecordCharges } from '../lib/citation-statutes'
 import { CitationsPanel, CitationStorageSettings } from './citation-ui'
 import tenCodes from '../data/tencodes.json'
 import phonetic from '../data/phonetic.json'
@@ -173,7 +174,11 @@ export default function Page() {
     listCitationRecords()
       .then((rows) => {
         if (!alive) return
-        setSavedCitations(rows)
+        const next = rows.map((r) => enrichCitationRecordCharges(r))
+        for (let i = 0; i < next.length; i++) {
+          if (next[i] !== rows[i]) void saveCitationRecord(next[i]).catch(() => {})
+        }
+        setSavedCitations(next)
         setCitationsLoaded(true)
       })
       .catch(() => {
@@ -396,6 +401,7 @@ export default function Page() {
     const record: CitationRecord = {
       id: newCitationId(),
       ...fields,
+      infractions: enrichChargesText(fields.infractions),
       charges: group.map((o) => chargeFromOffense(o)),
       createdAt: new Date().toISOString(),
       history: [],
@@ -409,7 +415,8 @@ export default function Page() {
   async function updateSavedCitation(id: string, fields: CitationFields) {
     const existing = savedCitations.find((r) => r.id === id)
     if (!existing) throw new Error('Citation not found')
-    const updated = applyCitationEdit(existing, fields)
+    const nextFields: CitationFields = { ...fields, infractions: enrichChargesText(fields.infractions) }
+    const updated = applyCitationEdit(existing, nextFields)
     if (updated === existing) return
     await saveCitationRecord(updated)
     setSavedCitations((list) => list.map((r) => (r.id === id ? updated : r)))
@@ -429,7 +436,11 @@ export default function Page() {
   }
 
   function handleImported(rows: CitationRecord[]) {
-    setSavedCitations(rows)
+    const next = rows.map((r) => enrichCitationRecordCharges(r))
+    for (let i = 0; i < next.length; i++) {
+      if (next[i] !== rows[i]) void saveCitationRecord(next[i]).catch(() => {})
+    }
+    setSavedCitations(next)
     setCitationsLoaded(true)
     setCitationsStorageError(false)
     setSelectedCitationId(null)
