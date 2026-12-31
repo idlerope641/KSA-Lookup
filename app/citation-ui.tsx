@@ -23,6 +23,7 @@ import {
   saveBackupFile,
 } from '../lib/citations-backup'
 import { importCitationRecords, listCitationRecords } from '../lib/citations'
+import { collectPersonalExtras, restorePersonalExtras } from '../lib/personal-backup'
 import { COURT_COST } from '../lib/types'
 import { enrichChargesText } from '../lib/citation-statutes'
 
@@ -565,12 +566,14 @@ function CitationDetail({
   onBack,
   onEdit,
   onDelete,
+  onAddToCalendar,
   courtCost = COURT_COST,
 }: {
   record: CitationRecord
   onBack: () => void
   onEdit: () => void
   onDelete: (id: string) => Promise<void>
+  onAddToCalendar?: () => void
   courtCost?: number
 }) {
   const [confirming, setConfirming] = useState(false)
@@ -638,6 +641,11 @@ function CitationDetail({
           <span>History</span>
         </button>
         <div className="cit-detail-actions">
+          {onAddToCalendar && (
+            <button type="button" onClick={onAddToCalendar} className="cit-pill-btn" aria-label="Add court appearance for this citation">
+              Court date
+            </button>
+          )}
           <button type="button" onClick={onEdit} className="cit-pill-btn">
             Edit citation
           </button>
@@ -767,6 +775,7 @@ export function CitationsPanel({
   onDelete,
   courtCost = COURT_COST,
   newCitationRequest = 0,
+  onAddToCalendar,
 }: {
   records: CitationRecord[]
   loaded: boolean
@@ -781,6 +790,7 @@ export function CitationsPanel({
   onDelete: (id: string) => Promise<void>
   courtCost?: number
   newCitationRequest?: number
+  onAddToCalendar?: (citationId: string) => void
 }) {
   const [view, setView] = useState<CitationView>('new')
   const [query, setQuery] = useState('')
@@ -877,6 +887,7 @@ export function CitationsPanel({
             onBack()
           }}
           onEdit={() => setEditingId(selected.id)}
+          onAddToCalendar={onAddToCalendar ? () => onAddToCalendar(selected.id) : undefined}
           courtCost={courtCost}
           onDelete={async (id) => {
             restoreScrollRef.current = null
@@ -1353,8 +1364,9 @@ export function CitationStorageSettings({
     setExporting(true)
     try {
       const rows = await listCitationRecords()
+      const extras = await collectPersonalExtras()
       const exportedAt = new Date().toISOString()
-      const { fileName, content } = await encryptCitationsBackup(rows, APP_ENV, exportPassword, exportedAt)
+      const { fileName, content } = await encryptCitationsBackup(rows, APP_ENV, exportPassword, exportedAt, extras)
       const result = await saveBackupFile(content, fileName)
       if (result === 'cancelled') {
         setStatus('Export cancelled.')
@@ -1363,10 +1375,11 @@ export function CitationStorageSettings({
       onExported(exportedAt)
       setExportOpen(false)
       setExportPassword('')
+      const appointmentCount = extras.appointments?.length ?? 0
       setStatus(
         result === 'shared'
-          ? `Shared ${rows.length} citation${rows.length === 1 ? '' : 's'} as ${fileName}.`
-          : `Exported ${rows.length} citation${rows.length === 1 ? '' : 's'} to ${fileName}.`,
+          ? `Shared ${rows.length} citation${rows.length === 1 ? '' : 's'} and ${appointmentCount} court appointment${appointmentCount === 1 ? '' : 's'} as ${fileName}.`
+          : `Exported ${rows.length} citation${rows.length === 1 ? '' : 's'} and ${appointmentCount} court appointment${appointmentCount === 1 ? '' : 's'} to ${fileName}.`,
       )
     } catch (err) {
       setError((err as Error)?.message || 'Could not export citations.')
@@ -1389,15 +1402,24 @@ export function CitationStorageSettings({
       const text = await importFile.text()
       const backup = await decryptCitationsBackup(text, importPassword)
       const result = await importCitationRecords(backup.records)
+      const restored = await restorePersonalExtras(backup.extras)
       const rows = await listCitationRecords()
       onRecordsImported(rows)
       setImportFile(null)
       setImportPassword('')
       if (inputRef.current) inputRef.current.value = ''
+      const extraBits: string[] = []
+      if (restored.appointmentsAdded || restored.appointmentsUpdated || restored.appointmentsSkipped) {
+        extraBits.push(`${restored.appointmentsAdded} new and ${restored.appointmentsUpdated} updated court appointment${restored.appointmentsAdded + restored.appointmentsUpdated === 1 ? '' : 's'} (${restored.appointmentsSkipped} existing kept)`)
+      }
+      if (restored.draftRestored) extraBits.push('citation draft')
+      if (restored.preferencesRestored) extraBits.push(`${restored.preferencesRestored} preference${restored.preferencesRestored === 1 ? '' : 's'}`)
+      const extraText = extraBits.length ? ` Also restored ${extraBits.join(', ')}.` : ''
+      const invalidText = restored.appointmentsInvalid ? ` ${restored.appointmentsInvalid} invalid court appointment${restored.appointmentsInvalid === 1 ? '' : 's'} skipped.` : ''
       setStatus(
-        result.added || result.updated
+        (result.added || result.updated
           ? `Imported ${result.added} new and updated ${result.updated} citation${result.added + result.updated === 1 ? '' : 's'}.`
-          : 'Backup contained no citations. Existing records were unchanged.',
+          : 'Backup contained no citations. Existing records were unchanged.') + extraText + invalidText,
       )
     } catch (err) {
       setError((err as Error)?.message || 'Could not import backup. Existing citations were not changed.')
@@ -1552,9 +1574,11 @@ export function CitationStorageSettings({
         )}
 
         <p className="mt-3 text-[11px] leading-snug text-slate-500">
-          Export creates one dated, password-encrypted backup of all saved citations. On iPhone, Export Citations opens the
-          share sheet: choose <b>Save to Files</b> → <b>On My iPhone</b> → <b>Citations</b>. To restore on this or a future
-          iPhone, tap Import Citations and choose the backup from that folder.
+          Export creates one dated, password-encrypted backup of all saved citations plus court appointments, the citation
+          draft, department/fine-schedule data and preferences. It is also the migration file for moving from GitHub Pages
+          to Cloudflare Pages (importing merges records and keeps existing preferences). On iPhone, Export Citations opens
+          the share sheet: choose <b>Save to Files</b> → <b>On My iPhone</b> → <b>Citations</b>. To restore on this or a
+          future iPhone or on the new Cloudflare origin, tap Import Citations and choose the backup from that folder.
         </p>
 
         {error && (

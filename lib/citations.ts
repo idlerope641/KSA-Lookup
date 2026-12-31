@@ -418,12 +418,15 @@ export type CitationsBackup = {
   exportedAt: string
   recordCount: number
   records: CitationRecord[]
+  /** Optional personal-data extras (court appointments, draft, preferences) for migration. */
+  extras?: unknown
 }
 
 export function makeCitationsBackup(
   records: CitationRecord[],
   environment: AppEnvironment,
   exportedAt = new Date().toISOString(),
+  extras?: unknown,
 ): string {
   const backup: CitationsBackup = {
     app: 'KSA Lookup',
@@ -433,12 +436,13 @@ export function makeCitationsBackup(
     exportedAt,
     recordCount: records.length,
     records,
+    ...(extras !== undefined ? { extras } : {}),
   }
   return JSON.stringify(backup)
 }
 
 /** Strict: any malformed record, duplicate id, or structure error throws. */
-export function parseCitationsBackup(text: string): { records: CitationRecord[]; exportedAt: string; environment: string } {
+export function parseCitationsBackup(text: string): { records: CitationRecord[]; exportedAt: string; environment: string; extras?: unknown } {
   let data: unknown
   try {
     data = JSON.parse(text)
@@ -466,6 +470,7 @@ export function parseCitationsBackup(text: string): { records: CitationRecord[];
     records,
     exportedAt: str(obj.exportedAt, 40),
     environment: str(obj.environment, 30),
+    ...(obj.extras !== undefined ? { extras: obj.extras } : {}),
   }
 }
 

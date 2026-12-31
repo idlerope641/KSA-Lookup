@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "generatedAt": "2026-12-31T16:01:03.447Z",
+ "generatedAt": "2026-12-31T16:50:11.631Z",
  "ok": true,
  "note": "Inventory-level integrity audit that scans every compressed KSA chapter and KAR agency file for duplicates, missing fields, count reconciliation, classification/enforceability invariants, and official-source metadata.",
  "issues": [],

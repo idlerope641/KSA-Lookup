@@ -5,6 +5,7 @@ import { CitationStorageSettings } from './citation-ui'
 import { DepartmentProfileSettings } from './department-settings'
 import { ShareAppSheet } from './share-app-sheet'
 import { ToggleSwitch } from './toggle-switch'
+import { AccountAccessSection, readInviteTokenFromLocation } from './account-settings'
 import { FullKsaOfflineSettings } from './full-ksa'
 import { FullKarOfflineSettings } from './full-kar'
 import { legalPrefsSummary, presetDefinition, type LegalPreferences } from '../lib/legal-database'
@@ -109,11 +110,15 @@ export function SettingsPanel({
   syncErrors: number
   syncWarnings?: string[]
 }) {
-  const [open, setOpen] = useState({ appearance: false, offline: false, citation: false, about: false })
+  const [open, setOpen] = useState({ appearance: false, account: false, offline: false, citation: false, about: false })
   const [cached, setCached] = useState<{ ksa: number; kar: number } | null>(null)
   const [shareOpen, setShareOpen] = useState(false)
   const [buildInfo, setBuildInfo] = useState<RuntimeBuildInfo | null>(null)
   const [sourceStatus, setSourceStatus] = useState<SourceStatusFile>(BUNDLED_SOURCE_STATUS)
+
+  useEffect(() => {
+    if (readInviteTokenFromLocation()) setOpen((v) => (v.account ? v : { ...v, account: true }))
+  }, [])
 
   useEffect(() => {
     let alive = true
@@ -234,6 +239,20 @@ export function SettingsPanel({
                   <span>Reset Appearance Settings</span>
                 </button>
               </div>
+            </div>
+          </div>
+
+          <div data-account-settings>
+            <button type="button" aria-label="Account and Access" aria-expanded={open.account} onClick={() => setOpen((v) => ({ ...v, account: !v.account }))} className="flex min-h-[60px] w-full items-center gap-3 px-4 py-3 text-left">
+              <Icon kind="shield" />
+              <span className="min-w-0 grow">
+                <span className="block text-[16px] font-semibold text-slate-100">Account &amp; Access</span>
+                <span className="mt-0.5 block truncate text-[13px] text-slate-400">Optional account, beta invitation and membership</span>
+              </span>
+              <Chevron open={open.account} />
+            </button>
+            <div hidden={!open.account} className="settings-expanded-white settings-pad-sm">
+              <AccountAccessSection />
             </div>
           </div>
 

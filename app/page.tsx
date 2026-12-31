@@ -23,6 +23,10 @@ import {
 } from '../lib/citations'
 import { enrichChargesText, enrichCitationRecordCharges } from '../lib/citation-statutes'
 import { CitationsPanel } from './citation-ui'
+import { CourtCalendarPanel } from './court-calendar'
+import { AdminPanel } from './admin-panel'
+import { readInviteTokenFromLocation } from './account-settings'
+import { checkIsAdmin, getValidSession, isCloudConfigured, type CloudSession } from '../lib/cloud'
 import { LegalDatabaseSettings } from './legal-database'
 import { NewsPreferencesSettings } from './news-preferences'
 import { SettingsPanel } from './settings-panel'
@@ -67,6 +71,10 @@ export default function Page() {
   const [citationsLoaded, setCitationsLoaded] = useState(false)
   const [citationsStorageError, setCitationsStorageError] = useState(false)
   const [selectedCitationId, setSelectedCitationId] = useState<string | null>(null)
+  const [citationView, setCitationView] = useState<'citations' | 'calendar'>('citations')
+  const [calendarCitationId, setCalendarCitationId] = useState<string | null>(null)
+  const [cloudSession, setCloudSession] = useState<CloudSession | null>(null)
+  const [adminVerified, setAdminVerified] = useState(false)
   const [newCitationRequest, setNewCitationRequest] = useState(0)
   const [saveGroup, setSaveGroup] = useState<number | null>(null)
   const [lastExportAt, setLastExportAt] = useState('')
@@ -235,6 +243,64 @@ export default function Page() {
     try {
       setLastExportAt(localStorage.getItem('ksa.citations.lastExport') || '')
     } catch {}
+  }, [])
+
+  // Server-verified administrator tab: only shown when an authenticated user is
+  // confirmed as an administrator by Supabase (is_admin RPC). Anonymous/free
+  // users never see the tab, and backend RLS/RPCs reject unauthorized calls.
+  useEffect(() => {
+    let alive = true
+    const check = async () => {
+      if (!isCloudConfigured()) {
+        if (alive) { setCloudSession(null); setAdminVerified(false) }
+        return
+      }
+      const s = await getValidSession().catch(() => null)
+      const admin = s ? await checkIsAdmin(s).catch(() => false) : false
+      if (!alive) return
+      setCloudSession(s)
+      setAdminVerified(admin)
+    }
+    void check()
+    const onChange = () => void check()
+    const onVisible = () => { if (!document.hidden) void check() }
+    window.addEventListener('ksa-auth-changed', onChange)
+    document.addEventListener('visibilitychange', onVisible)
+    return () => {
+      alive = false
+      window.removeEventListener('ksa-auth-changed', onChange)
+      document.removeEventListener('visibilitychange', onVisible)
+    }
+  }, [])
+
+  useEffect(() => {
+    if (tab === 'admin' && !adminVerified) setTab('lookup')
+  }, [tab, adminVerified])
+
+  // Invitation links open the optional Account & Access section in Settings.
+  useEffect(() => {
+    if (!readInviteTokenFromLocation()) return
+    setWelcomeOpen(false)
+    setScreen('settings')
+  }, [])
+
+  // A restored migration backup may include department, fine-schedule, legal,
+  // news and appearance preferences. Re-read them without reloading the page.
+  useEffect(() => {
+    const onRestored = () => {
+      try {
+        setDepartment(loadDepartmentProfile())
+        setLegalPrefs(loadLegalPreferences())
+        setActiveFines(loadActiveFines())
+        setNewsPrefs(loadNewsPreferences())
+        const saved = JSON.parse(localStorage.getItem('ksa.settings') ?? 'null')
+        if (saved) setSettings((s) => ({ ...s, ...saved }))
+        setFavs(JSON.parse(localStorage.getItem('kslaw.favorites') ?? '[]'))
+        setLastExportAt(localStorage.getItem('ksa.citations.lastExport') || '')
+      } catch {}
+    }
+    window.addEventListener('ksa-personal-restored', onRestored)
+    return () => window.removeEventListener('ksa-personal-restored', onRestored)
   }, [])
 
   useEffect(() => {
@@ -896,6 +962,17 @@ export default function Page() {
             )}
           </button>
         ))}
+        {adminVerified && (
+          <button
+            type="button"
+            aria-pressed={tab === 'admin'}
+            onClick={() => setTab('admin')}
+            className="nav-tab"
+            data-admin-tab
+          >
+            Admin
+          </button>
+        )}
       </nav>
 
       <div hidden={tab !== 'lookup'} data-lookup-panel>
@@ -1102,23 +1179,71 @@ export default function Page() {
       </div>
 
       <div hidden={tab !== 'citation'}>
-        <CitationsPanel
-          records={savedCitations}
-          loaded={citationsLoaded}
-          storageError={citationsStorageError}
-          selectedId={selectedCitationId}
-          charges={templateCharges}
-          onSave={saveTemplateCitation}
-          onBasket={() => setTab('lookup')}
-          onSelect={setSelectedCitationId}
-          onBack={() => setSelectedCitationId(null)}
-          onUpdate={updateSavedCitation}
-          onDelete={removeSavedCitation}
-          courtCost={department?.courtCost ?? 0}
-          newCitationRequest={newCitationRequest}
-        />
+        <div className="citation-mode-switch segmented-control" role="tablist" aria-label="Citations and Court Calendar">
+          <button
+            type="button"
+            role="tab"
+            aria-selected={citationView === 'citations'}
+            className="segment-button"
+            onClick={() => setCitationView('citations')}
+          >
+            Citations
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={citationView === 'calendar'}
+            className="segment-button"
+            onClick={() => {
+              setCitationView('calendar')
+              window.scrollTo(0, 0)
+            }}
+          >
+            Court Calendar
+          </button>
+        </div>
+        <div hidden={citationView !== 'citations'}>
+          <CitationsPanel
+            records={savedCitations}
+            loaded={citationsLoaded}
+            storageError={citationsStorageError}
+            selectedId={selectedCitationId}
+            charges={templateCharges}
+            onSave={saveTemplateCitation}
+            onBasket={() => setTab('lookup')}
+            onSelect={setSelectedCitationId}
+            onBack={() => setSelectedCitationId(null)}
+            onUpdate={updateSavedCitation}
+            onDelete={removeSavedCitation}
+            courtCost={department?.courtCost ?? 0}
+            newCitationRequest={newCitationRequest}
+            onAddToCalendar={(citationId) => {
+              setCalendarCitationId(citationId)
+              setCitationView('calendar')
+              setTab('citation')
+              window.scrollTo(0, 0)
+            }}
+          />
+        </div>
+        <div hidden={citationView !== 'calendar'}>
+          <CourtCalendarPanel
+            citations={savedCitations}
+            initialCitationId={calendarCitationId}
+            onConsumedInitialCitation={() => setCalendarCitationId(null)}
+            onOpenCitation={(id) => {
+              setSelectedCitationId(id)
+              setCitationView('citations')
+              setTab('citation')
+              window.scrollTo(0, 0)
+            }}
+          />
+        </div>
       </div>
 
+
+      <div hidden={tab !== 'admin'} data-admin-panel-wrap>
+        {adminVerified && <AdminPanel session={cloudSession} />}
+      </div>
 
       {welcomeOpen && (
         <WelcomeDialog

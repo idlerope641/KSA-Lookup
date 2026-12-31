@@ -1,0 +1,145 @@
+name: Cloudflare Beta (Pages + R2)
+
+# Isolated Cloudflare beta only. Never deploys production, never touches the
+# existing GitHub Pages beta/production deployments. Requires the repository
+# secrets CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID; until those are added
+# the workflow exits successfully with setup instructions instead of failing.
+on:
+  workflow_dispatch:
+    inputs:
+      deploy_pages:
+        description: Deploy the built beta to Cloudflare Pages
+        type: boolean
+        default: true
+      publish_r2:
+        description: Publish verified legal packages to Cloudflare R2
+        type: boolean
+        default: true
+  push:
+    branches: [statewide-expansion]
+    paths:
+      - 'app/**'
+      - 'lib/**'
+      - 'public/**'
+      - 'scripts/**'
+      - 'next.config.ts'
+      - 'package.json'
+      - 'package-lock.json'
+      - 'wrangler.jsonc'
+      - '.github/workflows/cloudflare-beta.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cloudflare-beta
+  cancel-in-progress: false
+
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    outputs:
+      configured: ${{ steps.check.outputs.configured }}
+    steps:
+      - id: check
+        env:
+          CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CF_ACCOUNT: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          if [ -n "$CF_TOKEN" ] && [ -n "$CF_ACCOUNT" ]; then
+            echo "configured=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "configured=false" >> "$GITHUB_OUTPUT"
+            echo "::notice title=Cloudflare credentials required::Add CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID as GitHub Actions secrets (environment: cloudflare-beta) to enable the isolated Cloudflare beta deployment. GitHub Pages production and beta are unchanged."
+          fi
+
+  build:
+    needs: prepare
+    if: needs.prepare.outputs.configured == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Build Cloudflare beta static export
+        env:
+          NEXT_PUBLIC_BASE_PATH: ''
+          NEXT_PUBLIC_APP_ENV: beta
+          NEXT_PUBLIC_DEPLOY_TARGET: cloudflare-beta
+          NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.NEXT_PUBLIC_SUPABASE_ANON_KEY }}
+          NEXT_PUBLIC_ENTITLEMENT_PUBLIC_JWK: ${{ secrets.NEXT_PUBLIC_ENTITLEMENT_PUBLIC_JWK }}
+        run: npm run build
+      - name: Verify static export metadata and safety
+        run: |
+          node -e "const v=require('./out/version.json'); if(!v.beta||v.appVersion!=='2.0.0') throw new Error('Cloudflare beta metadata mismatch'); console.log(v)"
+          npm run security:audit
+          npm run sync:verify
+      - name: Package verified Kansas legal data for R2
+        run: node scripts/infra/package-r2.mjs --env beta
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cloudflare-beta-out
+          path: out
+          retention-days: 7
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cloudflare-beta-r2
+          path: dist-r2
+          retention-days: 7
+
+  deploy-pages:
+    needs: build
+    if: needs.prepare.outputs.configured == 'true' && (github.event_name == 'push' || inputs.deploy_pages)
+    runs-on: ubuntu-latest
+    environment: cloudflare-beta
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: cloudflare-beta-out
+          path: out
+      - name: Publish to Cloudflare Pages (ksa-lookup-beta)
+        id: pages
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy out --project-name=ksa-lookup-beta --branch=beta
+      - name: Verify deployed version
+        env:
+          DEPLOY_URL: ${{ steps.pages.outputs.deployment-url }}
+        run: |
+          echo "Cloudflare beta deployment: $DEPLOY_URL"
+          for i in 1 2 3 4 5; do
+            if curl -fsS "$DEPLOY_URL/version.json" -o version.json; then break; fi
+            sleep 6
+          done
+          node -e "const v=require('./version.json'); if(!v.beta) throw new Error('deployed build is not marked beta'); console.log('Verified', v.v, v.appVersion, v.builtAt)"
+
+  publish-r2:
+    needs: build
+    if: needs.prepare.outputs.configured == 'true' && github.event_name == 'workflow_dispatch' && inputs.publish_r2
+    runs-on: ubuntu-latest
+    environment: cloudflare-beta
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --global wrangler
+      - name: Publish content-addressed legal packages atomically
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          R2_BUCKET: ${{ vars.R2_BUCKET || 'ksa-lookup-legal-beta' }}
+          WRANGLER_BIN: wrangler
+        run: node scripts/infra/package-r2.mjs --env beta --upload --bucket "$R2_BUCKET"
+      - name: Upload package report
+        uses: actions/upload-artifact@v4
+        with:
+          name: cloudflare-beta-r2-report
+          path: data/r2-package-report.json
+          retention-days: 30

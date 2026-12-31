@@ -73,12 +73,13 @@ export async function encryptCitationsBackup(
   environment: AppEnvironment,
   password: string,
   exportedAt = new Date().toISOString(),
+  extras?: unknown,
 ): Promise<EncryptedBackupResult> {
   if (typeof password !== 'string' || password.length < CITATIONS_BACKUP_MIN_PASSWORD) {
     throw new Error(`Password must be at least ${CITATIONS_BACKUP_MIN_PASSWORD} characters`)
   }
   const s = subtle()
-  const plaintext = makeCitationsBackup(records, environment, exportedAt)
+  const plaintext = makeCitationsBackup(records, environment, exportedAt, extras)
   const salt: Bytes = crypto.getRandomValues(new Uint8Array(16))
   const iv: Bytes = crypto.getRandomValues(new Uint8Array(12))
   const key = await deriveKey(password, salt, PBKDF2_ITERATIONS)
@@ -107,7 +108,7 @@ export async function encryptCitationsBackup(
 export async function decryptCitationsBackup(
   text: string,
   password: string,
-): Promise<{ records: CitationRecord[]; exportedAt: string; environment: string; recordCount: number }> {
+): Promise<{ records: CitationRecord[]; exportedAt: string; environment: string; recordCount: number; extras?: unknown }> {
   let data: unknown
   try {
     data = JSON.parse(text)
@@ -162,6 +163,7 @@ export async function decryptCitationsBackup(
     exportedAt: parsed.exportedAt,
     environment: parsed.environment,
     recordCount: parsed.records.length,
+    ...(parsed.extras !== undefined ? { extras: parsed.extras } : {}),
   }
 }
 

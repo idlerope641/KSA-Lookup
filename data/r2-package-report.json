@@ -1,0 +1,98 @@
+{
+  "generatedAt": "2026-12-31T16:48:25.158Z",
+  "environment": "beta",
+  "bucket": "ksa-lookup-legal-beta",
+  "releaseId": "2.0.0-20261231T164825Z",
+  "appVersion": "2.0.0",
+  "counts": {
+    "packages": 219,
+    "statuteChapters": 89,
+    "karAgencies": 117,
+    "bytes": 27608299,
+    "sourceBytes": 41122691,
+    "groups": 11
+  },
+  "groups": [
+    {
+      "group": "shared/federal",
+      "packages": 1,
+      "bytes": 378697,
+      "sourceBytes": 1592879
+    },
+    {
+      "group": "states/ks/case-law",
+      "packages": 1,
+      "bytes": 9631,
+      "sourceBytes": 71320
+    },
+    {
+      "group": "states/ks/manifests",
+      "packages": 3,
+      "bytes": 10088,
+      "sourceBytes": 47908
+    },
+    {
+      "group": "states/ks/news",
+      "packages": 2,
+      "bytes": 20155,
+      "sourceBytes": 172328
+    },
+    {
+      "group": "states/ks/references",
+      "packages": 1,
+      "bytes": 862962,
+      "sourceBytes": 5215993
+    },
+    {
+      "group": "states/ks/regulations",
+      "packages": 2,
+      "bytes": 191795,
+      "sourceBytes": 1350220
+    },
+    {
+      "group": "states/ks/regulations/agencies",
+      "packages": 117,
+      "bytes": 8838197,
+      "sourceBytes": 8838197
+    },
+    {
+      "group": "states/ks/search-indexes",
+      "packages": 1,
+      "bytes": 1200192,
+      "sourceBytes": 7030869
+    },
+    {
+      "group": "states/ks/statutes",
+      "packages": 1,
+      "bytes": 2067,
+      "sourceBytes": 12332
+    },
+    {
+      "group": "states/ks/statutes/chapters",
+      "packages": 89,
+      "bytes": 15834029,
+      "sourceBytes": 15834029
+    },
+    {
+      "group": "states/ks/wildlife",
+      "packages": 1,
+      "bytes": 260486,
+      "sourceBytes": 956616
+    }
+  ],
+  "manifestSha256": "9c137396b64b8ddb9dd4a42f9e1114f6523a32a2d1cb04534bca75fd8597c3dc",
+  "releaseDir": "dist-r2\\releases\\2.0.0-20261231T164825Z",
+  "manifestPath": "dist-r2\\manifests\\2.0.0-20261231T164825Z.json",
+  "uploadPlan": "dist-r2\\upload-plan.json",
+  "upload": {
+    "requested": false,
+    "dryRun": false,
+    "performed": false,
+    "reason": "upload not requested; package set built locally (run with --upload after Cloudflare credentials are configured)"
+  },
+  "notes": [
+    "Sizes measured locally from verified Kansas public legal data; objects are gzip-compressed.",
+    "Package paths are content-addressed so unchanged legal packages never need redownloading.",
+    "No private officer, citizen, department or appointment data is included."
+  ]
+}

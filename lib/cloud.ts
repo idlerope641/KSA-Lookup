@@ -1,0 +1,352 @@
+// Optional Supabase backend client (auth, invitations, memberships, admin).
+// Ordinary legal reference functionality never calls this module: anonymous
+// access works fully offline and while Supabase is unavailable. No service-role
+// or signing secrets are present here; only the public anon key and public JWK.
+import { verifyEntitlementToken, type EntitlementClaims, type EntitlementTier } from './entitlement'
+
+export const CLOUD_CONFIG = {
+  supabaseUrl: (process.env.NEXT_PUBLIC_SUPABASE_URL || '').replace(/\/+$/, ''),
+  supabaseAnonKey: process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || '',
+  entitlementPublicJwkText: process.env.NEXT_PUBLIC_ENTITLEMENT_PUBLIC_JWK || '',
+  r2BaseUrl: (process.env.NEXT_PUBLIC_R2_PUBLIC_BASE_URL || '').replace(/\/+$/, ''),
+}
+
+export function isCloudConfigured(): boolean {
+  return !!CLOUD_CONFIG.supabaseUrl && !!CLOUD_CONFIG.supabaseAnonKey
+}
+export function isR2Configured(): boolean {
+  return !!CLOUD_CONFIG.r2BaseUrl
+}
+
+export type CloudUser = { id: string; email: string | null }
+export type CloudSession = {
+  access_token: string
+  refresh_token: string
+  expires_at: number
+  user: CloudUser
+}
+
+const SESSION_KEY = 'ksa.auth.session'
+const ENTITLEMENT_TOKEN_KEY = 'ksa.entitlement.token'
+const ENTITLEMENT_CACHE_KEY = 'ksa.entitlement.cache'
+
+function storeGet(key: string): string | null {
+  try { return localStorage.getItem(key) } catch { return null }
+}
+function storeSet(key: string, value: string) {
+  try { localStorage.setItem(key, value) } catch { /* storage unavailable */ }
+}
+function storeRemove(key: string) {
+  try { localStorage.removeItem(key) } catch { /* ignore */ }
+}
+
+function normalizeSession(raw: unknown): CloudSession | null {
+  if (!raw || typeof raw !== 'object') return null
+  const o = raw as Record<string, unknown>
+  const user = o.user && typeof o.user === 'object' ? (o.user as Record<string, unknown>) : null
+  if (typeof o.access_token !== 'string' || typeof o.refresh_token !== 'string' || !user || typeof user.id !== 'string') return null
+  const expiresAt = typeof o.expires_at === 'number' ? o.expires_at : Math.floor(Date.now() / 1000) + 3600
+  return {
+    access_token: o.access_token,
+    refresh_token: o.refresh_token,
+    expires_at: expiresAt,
+    user: { id: user.id, email: typeof user.email === 'string' ? user.email : null },
+  }
+}
+
+export function loadStoredSession(): CloudSession | null {
+  const raw = storeGet(SESSION_KEY)
+  if (!raw) return null
+  try { return normalizeSession(JSON.parse(raw)) } catch { return null }
+}
+function saveSession(session: CloudSession) {
+  storeSet(SESSION_KEY, JSON.stringify(session))
+}
+export function clearStoredSession() {
+  storeRemove(SESSION_KEY)
+  storeRemove(ENTITLEMENT_TOKEN_KEY)
+  storeRemove(ENTITLEMENT_CACHE_KEY)
+}
+
+async function readError(res: Response): Promise<string> {
+  try {
+    const body = await res.json() as Record<string, unknown>
+    const msg = body.msg ?? body.message ?? body.error_description ?? body.error ?? body.hint
+    return typeof msg === 'string' && msg ? msg : `Request failed (${res.status})`
+  } catch {
+    return `Request failed (${res.status})`
+  }
+}
+
+async function supabaseFetch(path: string, init: RequestInit & { token?: string | null; prefer?: string } = {}): Promise<Response> {
+  if (!isCloudConfigured()) throw new Error('Optional accounts are not configured on this build.')
+  const headers: Record<string, string> = {
+    apikey: CLOUD_CONFIG.supabaseAnonKey,
+    Authorization: `Bearer ${init.token || CLOUD_CONFIG.supabaseAnonKey}`,
+    ...(init.body ? { 'Content-Type': 'application/json' } : {}),
+    ...(init.prefer ? { Prefer: init.prefer } : {}),
+  }
+  return fetch(`${CLOUD_CONFIG.supabaseUrl}${path}`, { ...init, headers: { ...headers, ...(init.headers as Record<string, string> | undefined) } })
+}
+
+async function refreshSessionWith(session: CloudSession): Promise<CloudSession | null> {
+  const res = await supabaseFetch('/auth/v1/token?grant_type=refresh_token', {
+    method: 'POST',
+    body: JSON.stringify({ refresh_token: session.refresh_token }),
+  }).catch(() => null)
+  if (!res || !res.ok) return null
+  const data = await res.json().catch(() => null)
+  const next = normalizeSession(data)
+  if (next) saveSession(next)
+  return next
+}
+
+/** Return a session with a valid access token, refreshing it when needed. */
+export async function getValidSession(): Promise<CloudSession | null> {
+  const session = loadStoredSession()
+  if (!session || !isCloudConfigured()) return session
+  const now = Math.floor(Date.now() / 1000)
+  if (session.expires_at > now + 45) return session
+  return refreshSessionWith(session).catch(() => null)
+}
+
+export async function sendEmailSignInCode(email: string): Promise<{ ok: boolean; error?: string }> {
+  const clean = email.trim().toLowerCase()
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(clean)) return { ok: false, error: 'Enter a valid email address.' }
+  try {
+    const res = await supabaseFetch('/auth/v1/otp', { method: 'POST', body: JSON.stringify({ email: clean, create_user: true }) })
+    if (!res.ok) return { ok: false, error: await readError(res) }
+    return { ok: true }
+  } catch (err) {
+    return { ok: false, error: (err as Error)?.message || 'Could not send sign-in code.' }
+  }
+}
+
+export async function verifyEmailSignInCode(email: string, code: string): Promise<{ session?: CloudSession; error?: string }> {
+  const clean = email.trim().toLowerCase()
+  if (!/^\d{6,10}$/.test(code.trim())) return { error: 'Enter the code from your email.' }
+  try {
+    const res = await supabaseFetch('/auth/v1/verify', { method: 'POST', body: JSON.stringify({ type: 'email', email: clean, token: code.trim() }) })
+    if (!res.ok) return { error: await readError(res) }
+    const session = normalizeSession(await res.json())
+    if (!session) return { error: 'Sign-in response was invalid.' }
+    saveSession(session)
+    await refreshEntitlementToken(session).catch(() => null)
+    return { session }
+  } catch (err) {
+    return { error: (err as Error)?.message || 'Could not verify sign-in code.' }
+  }
+}
+
+export async function signOutCloud(): Promise<void> {
+  const session = loadStoredSession()
+  if (session && isCloudConfigured()) {
+    await supabaseFetch('/auth/v1/logout', { method: 'POST', token: session.access_token }).catch(() => null)
+  }
+  clearStoredSession()
+}
+
+/** Call a Supabase RPC as the current authenticated user. */
+export async function callRpc<T = unknown>(name: string, args: Record<string, unknown> = {}, sessionOverride?: CloudSession | null): Promise<T> {
+  const session = sessionOverride === undefined ? await getValidSession() : sessionOverride
+  if (!session) throw new Error('Sign in is required.')
+  const res = await supabaseFetch(`/rest/v1/rpc/${encodeURIComponent(name)}`, {
+    method: 'POST',
+    token: session.access_token,
+    body: JSON.stringify(args),
+  })
+  if (!res.ok) throw new Error(await readError(res))
+  if (res.status === 204) return undefined as T
+  const text = await res.text()
+  return (text ? JSON.parse(text) : undefined) as T
+}
+
+export async function selectRows<T = Record<string, unknown>>(table: string, query: string, sessionOverride?: CloudSession | null): Promise<T[]> {
+  const session = sessionOverride === undefined ? await getValidSession() : sessionOverride
+  if (!session) throw new Error('Sign in is required.')
+  const res = await supabaseFetch(`/rest/v1/${encodeURIComponent(table)}?${query}`, { token: session.access_token })
+  if (!res.ok) throw new Error(await readError(res))
+  return (await res.json()) as T[]
+}
+
+// ---------------------------------------------------------------------------
+// Memberships / entitlements
+// ---------------------------------------------------------------------------
+export type MembershipRow = {
+  user_id: string
+  tier: EntitlementTier
+  source: string
+  starts_at: string
+  expires_at: string | null
+  revoked_at: string | null
+  updated_at: string
+}
+export type ProfileRow = { id: string; email: string | null; display_name: string | null; primary_state: string; created_at?: string }
+
+export function effectiveMembershipTier(membership: MembershipRow | null | undefined, nowMs = Date.now()): EntitlementTier {
+  if (!membership || membership.revoked_at) return 'free'
+  if (membership.tier === 'free') return 'free'
+  if (membership.expires_at && Date.parse(membership.expires_at) <= nowMs) return 'free'
+  return membership.tier
+}
+
+export async function getMyMembership(session: CloudSession): Promise<MembershipRow | null> {
+  const rows = await selectRows<MembershipRow>('memberships', `user_id=eq.${encodeURIComponent(session.user.id)}&select=*&limit=1`, session)
+  return rows[0] ?? null
+}
+
+/** Fetch and cache a signed entitlement token from the Edge Function. */
+export async function refreshEntitlementToken(session: CloudSession): Promise<EntitlementClaims | null> {
+  const res = await supabaseFetch('/functions/v1/entitlement-token', { method: 'POST', token: session.access_token, body: '{}' })
+  if (!res.ok) throw new Error(await readError(res))
+  const data = await res.json() as { token?: string; entitlement?: EntitlementClaims }
+  if (!data.token) return null
+  storeSet(ENTITLEMENT_TOKEN_KEY, data.token)
+  storeRemove(ENTITLEMENT_CACHE_KEY)
+  return data.entitlement ?? null
+}
+
+/**
+ * Verify the cached signed token offline. Only a token whose ES256 signature
+ * matches the embedded public JWK and whose times are valid can authorize
+ * premium features; unsigned local flags are never trusted.
+ */
+export async function verifyCachedEntitlement(nowSeconds = Math.floor(Date.now() / 1000)): Promise<{ claims: EntitlementClaims | null; verified: boolean; expired: boolean; error?: string }> {
+  const token = storeGet(ENTITLEMENT_TOKEN_KEY)
+  if (!token) return { claims: null, verified: false, expired: false, error: 'no cached entitlement token' }
+  const res = await verifyEntitlementToken(token, parsePublicJwk(), nowSeconds)
+  return { claims: res.claims ?? null, verified: res.valid, expired: !!res.expired, error: res.error }
+}
+
+export function parsePublicJwk(): JsonWebKey | null {
+  if (!CLOUD_CONFIG.entitlementPublicJwkText) return null
+  try {
+    const parsed = JSON.parse(CLOUD_CONFIG.entitlementPublicJwkText)
+    return parsed && typeof parsed === 'object' ? (parsed as JsonWebKey) : null
+  } catch {
+    return null
+  }
+}
+
+function getStoredTokenForTest(): string | null {
+  return storeGet(ENTITLEMENT_TOKEN_KEY)
+}
+
+/** Server-verified admin check. Returns false on any error or when cloud is unconfigured. */
+export async function checkIsAdmin(sessionOverride?: CloudSession | null): Promise<boolean> {
+  if (!isCloudConfigured()) return false
+  const session = sessionOverride === undefined ? await getValidSession().catch(() => null) : sessionOverride
+  if (!session) return false
+  try {
+    const result = await callRpc<boolean>('is_admin', {}, session)
+    return result === true
+  } catch {
+    return false
+  }
+}
+
+export async function redeemInvitation(token: string): Promise<{ tier: EntitlementTier; stateId: string; expiresAt: string | null; indefinite: boolean }> {
+  const result = await callRpc<{ tier: EntitlementTier; stateId: string; expiresAt: string | null; indefinite: boolean }>('redeem_invitation', { p_token: token.trim() })
+  const session = await getValidSession()
+  if (session) await refreshEntitlementToken(session).catch(() => null)
+  return result
+}
+
+// ---------------------------------------------------------------------------
+// Admin RPCs (authorization is enforced server-side in every function/RLS)
+// ---------------------------------------------------------------------------
+export type InvitationRow = {
+  id: string
+  recipient_name: string | null
+  recipient_email: string | null
+  agency_name: string | null
+  state_id: string
+  access_kind: 'beta' | 'complimentary'
+  access_days: number | null
+  redemption_expires_at: string
+  status: 'pending' | 'redeemed' | 'revoked' | 'expired'
+  created_at: string
+  redeemed_at: string | null
+  redeemed_by: string | null
+  membership_expires_at: string | null
+  revoked_at: string | null
+  notes: string | null
+}
+
+export type AdminStats = {
+  registeredUsers: number
+  activeBetaTesters: number
+  pendingInvitations: number
+  expiredBeta: number
+  temporaryComplimentary: number
+  indefiniteComplimentary: number
+  freeRegisteredUsers: number
+  activePro: number
+  usersByState: Record<string, number>
+  operationalStates: string[]
+  totalInvitations: number
+  redeemedInvitations: number
+  serverTime: string
+}
+
+export async function adminStats(session: CloudSession | null): Promise<AdminStats> {
+  return callRpc<AdminStats>('admin_stats', {}, session)
+}
+export async function adminListInvitations(session: CloudSession | null): Promise<InvitationRow[]> {
+  return selectRows<InvitationRow>('invitations', 'select=*&order=created_at.desc&limit=300', session)
+}
+export async function adminListMemberships(session: CloudSession | null): Promise<MembershipRow[]> {
+  return selectRows<MembershipRow>('memberships', 'select=*&order=updated_at.desc&limit=500', session)
+}
+export async function adminListProfiles(session: CloudSession | null): Promise<ProfileRow[]> {
+  return selectRows<ProfileRow>('profiles', 'select=*&order=created_at.desc&limit=500', session)
+}
+export async function adminAuditLog(session: CloudSession | null): Promise<Array<{ id: number; actor_id: string | null; action: string; target_type: string | null; target_id: string | null; metadata: Record<string, unknown>; created_at: string }>> {
+  return selectRows('audit_log', 'select=*&order=created_at.desc&limit=100', session)
+}
+export async function adminListStates(session: CloudSession | null): Promise<Array<{ state_id: string; availability: string; enabled: boolean; legal_database_version: string | null; notes: string | null }>> {
+  return selectRows('state_settings', 'select=*&order=state_id.asc', session)
+}
+export type CreateInvitationInput = {
+  recipientName?: string
+  recipientEmail?: string
+  agencyName?: string
+  stateId?: string
+  accessKind: 'beta' | 'complimentary'
+  accessDays?: number | null
+  redemptionDays?: number
+  notes?: string
+}
+export async function adminCreateInvitation(session: CloudSession | null, input: CreateInvitationInput): Promise<{ id: string; token: string; accessKind: string; accessDays: number | null; redemptionExpiresAt: string }> {
+  return callRpc('admin_create_invitation', {
+    p_recipient_name: input.recipientName ?? null,
+    p_recipient_email: input.recipientEmail ?? null,
+    p_agency_name: input.agencyName ?? null,
+    p_state_id: input.stateId ?? 'ks',
+    p_access_kind: input.accessKind,
+    p_access_days: input.accessKind === 'beta' ? (input.accessDays ?? 60) : null,
+    p_redemption_days: input.redemptionDays ?? 14,
+    p_notes: input.notes ?? null,
+  }, session)
+}
+export async function adminRegenerateInvitation(session: CloudSession | null, id: string): Promise<{ id: string; token: string; redemptionExpiresAt: string }> {
+  return callRpc('admin_regenerate_invitation', { p_id: id }, session)
+}
+export async function adminRevokeInvitation(session: CloudSession | null, id: string): Promise<void> {
+  await callRpc('admin_revoke_invitation', { p_id: id }, session)
+}
+export async function adminSetMembership(session: CloudSession | null, userId: string, tier: EntitlementTier, days: number | null): Promise<MembershipRow> {
+  return callRpc('admin_set_membership', { p_user: userId, p_tier: tier, p_days: days }, session)
+}
+export async function adminExtendMembership(session: CloudSession | null, userId: string, days: number): Promise<MembershipRow> {
+  return callRpc('admin_extend_membership', { p_user: userId, p_days: days }, session)
+}
+export async function adminRevokeMembership(session: CloudSession | null, userId: string): Promise<MembershipRow> {
+  return callRpc('admin_revoke_membership', { p_user: userId }, session)
+}
+export async function adminSetState(session: CloudSession | null, stateId: string, enabled: boolean, availability?: string, version?: string, notes?: string): Promise<unknown> {
+  return callRpc('admin_set_state', { p_state_id: stateId, p_enabled: enabled, p_availability: availability ?? null, p_legal_database_version: version ?? null, p_notes: notes ?? null }, session)
+}
+
+// Test-only accessor for cached token presence.
+export const __cloudTest = { getStoredTokenForTest, normalizeSession }

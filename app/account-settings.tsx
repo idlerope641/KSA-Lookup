@@ -1,0 +1,219 @@
+'use client'
+
+import { useEffect, useState, type FormEvent } from 'react'
+import {
+  effectiveMembershipTier,
+  getMyMembership,
+  getValidSession,
+  isCloudConfigured,
+  loadStoredSession,
+  redeemInvitation,
+  refreshEntitlementToken,
+  sendEmailSignInCode,
+  signOutCloud,
+  verifyCachedEntitlement,
+  verifyEmailSignInCode,
+  type CloudSession,
+  type MembershipRow,
+} from '../lib/cloud'
+import { effectiveTierFromClaims, entitlementLabel, isPremiumTier, type EntitlementClaims, type EntitlementTier } from '../lib/entitlement'
+
+export function readInviteTokenFromLocation(): string {
+  try {
+    const url = new URL(window.location.href)
+    const q = url.searchParams.get('invite')
+    if (q && q.trim().length >= 20) return q.trim()
+    const m = url.pathname.match(/\/invite\/([A-Za-z0-9_-]{20,})/)
+    if (m) return m[1]
+  } catch {}
+  return ''
+}
+
+function clearInviteTokenFromLocation() {
+  try {
+    const url = new URL(window.location.href)
+    url.searchParams.delete('invite')
+    const path = url.pathname.replace(/\/invite\/[A-Za-z0-9_-]{20,}\/?$/, '/')
+    window.history.replaceState({}, '', path + url.search + url.hash)
+  } catch {}
+}
+
+function fmt(iso: string | null | undefined): string {
+  if (!iso) return 'No expiration'
+  const t = Date.parse(iso)
+  if (Number.isNaN(t)) return iso
+  return new Date(t).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' })
+}
+
+export function AccountAccessSection() {
+  const configured = isCloudConfigured()
+  const [session, setSession] = useState<CloudSession | null>(() => loadStoredSession())
+  const [membership, setMembership] = useState<MembershipRow | null>(null)
+  const [claims, setClaims] = useState<EntitlementClaims | null>(null)
+  const [offlineState, setOfflineState] = useState<'none' | 'verified' | 'expired' | 'invalid'>('none')
+  const [email, setEmail] = useState('')
+  const [code, setCode] = useState('')
+  const [codeSent, setCodeSent] = useState(false)
+  const [inviteToken, setInviteToken] = useState('')
+  const [busy, setBusy] = useState('')
+  const [error, setError] = useState('')
+  const [status, setStatus] = useState('')
+
+  useEffect(() => {
+    setInviteToken(readInviteTokenFromLocation())
+  }, [])
+
+  useEffect(() => {
+    let alive = true
+    void (async () => {
+      const cached = await verifyCachedEntitlement().catch(() => null)
+      if (!alive || !cached) return
+      if (cached.verified && cached.claims) {
+        setClaims(cached.claims)
+        setOfflineState('verified')
+      } else if (cached.expired) {
+        setOfflineState('expired')
+      } else if (cached.claims) {
+        setOfflineState('invalid')
+      } else {
+        setOfflineState('none')
+      }
+    })()
+    void (async () => {
+      if (!configured) return
+      const s = await getValidSession().catch(() => null)
+      if (!alive) return
+      setSession(s)
+      if (!s) return
+      try {
+        const [m] = await Promise.all([getMyMembership(s), refreshEntitlementToken(s).catch(() => null)])
+        if (!alive) return
+        setMembership(m)
+        const verified = await verifyCachedEntitlement().catch(() => null)
+        if (alive && verified?.verified && verified.claims) {
+          setClaims(verified.claims)
+          setOfflineState('verified')
+        }
+      } catch {
+        if (alive) setStatus('Signed in. The account service is temporarily unreachable; cached free access and all local features remain available.')
+      }
+    })()
+    return () => { alive = false }
+  }, [configured, session?.user.id])
+
+  useEffect(() => {
+    if (!session) { setMembership(null); setClaims(null) }
+  }, [session])
+
+  async function sendCode(e: FormEvent) {
+    e.preventDefault()
+    setError(''); setStatus(''); setBusy('send')
+    const res = await sendEmailSignInCode(email)
+    setBusy('')
+    if (!res.ok) { setError(res.error || 'Could not send sign-in code.'); return }
+    setCodeSent(true)
+    setStatus('Sign-in code sent. Check your email. Account sign-in is optional and never required for legal lookup.')
+  }
+
+  async function verifyCode(e: FormEvent) {
+    e.preventDefault()
+    setError(''); setStatus(''); setBusy('verify')
+    const res = await verifyEmailSignInCode(email, code)
+    setBusy('')
+    if (!res.session) { setError(res.error || 'Could not verify code.'); return }
+    setSession(res.session); setCode(''); setStatus('Signed in.')
+    try { window.dispatchEvent(new CustomEvent('ksa-auth-changed')) } catch {}
+  }
+
+  async function redeem() {
+    setError(''); setStatus(''); setBusy('redeem')
+    try {
+      const result = await redeemInvitation(inviteToken)
+      setInviteToken(''); clearInviteTokenFromLocation(); setStatus(`Invitation redeemed: ${entitlementLabel(result.tier)}${result.indefinite ? ' (no expiration)' : ` until ${fmt(result.expiresAt)}`}.`)
+      if (session) {
+        const m = await getMyMembership(session).catch(() => null)
+        setMembership(m)
+        await refreshEntitlementToken(session).catch(() => null)
+        const v = await verifyCachedEntitlement().catch(() => null)
+        if (v?.verified && v.claims) { setClaims(v.claims); setOfflineState('verified') }
+      }
+      try { window.dispatchEvent(new CustomEvent('ksa-auth-changed')) } catch {}
+    } catch (err) {
+      setError((err as Error)?.message || 'Invitation could not be redeemed.')
+    } finally { setBusy('') }
+  }
+
+  async function signOut() {
+    setBusy('signout'); setError(''); setStatus('')
+    await signOutCloud()
+    setSession(null); setMembership(null); setClaims(null); setOfflineState('none'); setBusy('')
+    setCodeSent(false); setCode(''); setError('')
+    setStatus('Signed out on this device. Local citations, appointments and preferences were kept.')
+    try { window.dispatchEvent(new CustomEvent('ksa-auth-changed')) } catch {}
+  }
+
+  const onlineTier: EntitlementTier = effectiveMembershipTier(membership)
+  const displayedTier: EntitlementTier = offlineState === 'verified' && claims ? effectiveTierFromClaims(claims) : onlineTier
+  const showCloud = configured
+
+  return (
+    <div className="account-section" data-account-section>
+      <p className="account-note">
+        Account is optional. Legal lookup, cheat sheet, citations, Court Calendar and offline data work without signing in.
+      </p>
+      {!showCloud && (
+        <p className="account-note account-muted" data-account-unconfigured>
+          Optional accounts and memberships are not configured on this build. Anonymous Free access remains fully available; no email, password or registration is requested.
+        </p>
+      )}
+      {inviteToken && (
+        <div className="account-card" data-invite-pending>
+          <p className="account-card-title">Beta invitation link detected</p>
+          <p className="account-note">Redeeming is optional. Sign in with your email first, then redeem. Invitation links are single-use and the membership period starts at redemption.</p>
+          {session ? (
+            <button type="button" disabled={!!busy} onClick={() => void redeem()} className="account-primary-btn">
+              {busy === 'redeem' ? 'Redeeming…' : 'Redeem invitation'}
+            </button>
+          ) : (
+            <p className="account-note">Use the sign-in form above, then return here to redeem. If accounts are not configured on this build, ask the administrator for a new deployment or complimentary access.</p>
+          )}
+        </div>
+      )}
+      {showCloud && !session && (
+        <div className="account-card">
+          {!codeSent ? (
+            <form onSubmit={(e) => void sendCode(e)} className="account-form">
+              <label className="account-label" htmlFor="account-email">Email for optional sign-in code</label>
+              <input id="account-email" type="email" autoComplete="email" inputMode="email" value={email} onChange={(e) => setEmail(e.target.value)} className="account-input" placeholder="officer@example.com" required />
+              <button type="submit" disabled={!!busy} className="account-primary-btn">{busy === 'send' ? 'Sending…' : 'Send sign-in code'}</button>
+            </form>
+          ) : (
+            <form onSubmit={(e) => void verifyCode(e)} className="account-form">
+              <p className="account-note">Enter the code sent to <b>{email}</b>.</p>
+              <label className="account-label" htmlFor="account-code">Sign-in code</label>
+              <input id="account-code" inputMode="numeric" autoComplete="one-time-code" value={code} onChange={(e) => setCode(e.target.value)} className="account-input" placeholder="6-digit code" required />
+              <div className="flex gap-2">
+                <button type="submit" disabled={!!busy} className="account-primary-btn">{busy === 'verify' ? 'Verifying…' : 'Verify & sign in'}</button>
+                <button type="button" onClick={() => { setCodeSent(false); setCode('') }} className="account-secondary-btn">Change email</button>
+              </div>
+            </form>
+          )}
+        </div>
+      )}
+      {session && (
+        <div className="account-card" data-account-signed-in>
+          <p className="account-card-title">{session.user.email || 'Signed in'}</p>
+          <div className="account-rows">
+            <div><span>Access</span><b data-account-tier={displayedTier}>{entitlementLabel(displayedTier)}{isPremiumTier(displayedTier) ? ' · Pro features' : ''}</b></div>
+            <div><span>Membership expires</span><b>{membership?.expires_at ? fmt(membership.expires_at) : 'No expiration'}</b></div>
+            <div><span>Offline entitlement</span><b>{offlineState === 'verified' ? `Signed token valid until ${claims ? fmt(new Date(claims.exp * 1000).toISOString()) : 'expiry'}` : offlineState === 'expired' ? 'Signed token expired — reconnect to refresh' : offlineState === 'invalid' ? 'Signed token could not be verified' : 'No cached signed token'}</b></div>
+          </div>
+          <p className="account-note">Offline premium access requires a valid signed entitlement token. Remote revocation and extensions take effect when this device reconnects and refreshes; fully offline client features cannot be made completely tamper-proof. Existing citations and court appointments always remain accessible.</p>
+          <button type="button" disabled={!!busy} onClick={() => void signOut()} className="account-secondary-btn">{busy === 'signout' ? 'Signing out…' : 'Sign out on this device'}</button>
+        </div>
+      )}
+      {error && <p role="alert" className="account-error">{error}</p>}
+      {status && <p role="status" className="account-status">{status}</p>}
+    </div>
+  )
+}
