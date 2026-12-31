@@ -89,15 +89,22 @@ function effectiveFrom(history) {
 
 export function parseStatute(html) {
   const start = html.search(/<p class="ksa_stat">/)
+  const histBlocks = [...html.matchAll(/<p class="ksa_stat_hist">([\s\S]*?)<\/p>/g)].map((m) => htmlToText(m[1]).trim())
+  const histRaw = histBlocks.find((t) => /History:/i.test(t)) ?? histBlocks[histBlocks.length - 1] ?? ''
+  const history = histRaw.replace(/^\s*History:\s*/i, '').trim()
+  const historyRepealed = /(?:^|;)\s*Repealed\b/i.test(history)
+  if (start < 0) {
+    if (historyRepealed) {
+      return { ok: true, caption: 'Repealed', text: 'Repealed', history, repealed: true, effective: effectiveFrom(history) }
+    }
+    return { ok: false, reason: 'no ksa_stat block' }
+  }
   const histStart = html.search(/<p class="ksa_stat_hist">/)
-  if (start < 0) return { ok: false, reason: 'no ksa_stat block' }
   const region = html.slice(start, histStart >= 0 ? histStart : html.length)
   const cap = (region.match(/<span class="stat_caption">([\s\S]*?)<\/span>/) ?? [, ''])[1]
   let caption = htmlToText(cap).replace(/\s+/g, ' ').trim()
   const body = htmlToText(region.replace(/<span class="stat_number">[\s\S]*?<\/span>/, '').replace(/<span class="stat_caption">[\s\S]*?<\/span>/, ''))
-  const hist = html.match(/<p class="ksa_stat_hist">([\s\S]*?)<\/p>/)
-  const history = hist ? htmlToText(hist[1]).replace(/^\s*History:\s*/, '').trim() : ''
-  const repealed = /^[;,]\s*repealed\b/i.test(history) || /repealed\s*,\s*L\.\s/i.test(history) || /(?:^|\(|\s)repealed?(?:\.|\)|\s|$)/i.test(caption + ' ' + body)
+  const repealed = historyRepealed || /^(?:Repealed|Reserved)\.?$/i.test(caption)
   if (!caption && repealed) caption = 'Repealed'
   return {
     ok: true,

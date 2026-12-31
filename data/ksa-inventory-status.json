@@ -1,0 +1,21 @@
+{
+ "generatedAt": "2026-12-31T02:23:29.072Z",
+ "counts": {
+  "xmlSections": 47734,
+  "activeIndexed": 45009,
+  "inactiveXmlOnly": 2725,
+  "tracked": 512,
+  "trackedActive": 512,
+  "trackedInactive": 0,
+  "trackedNotInXml": 0,
+  "indexOnly": 0,
+  "trackedUrlMismatch": 0,
+  "trackedCaptionMismatch": 0
+ },
+ "reconciled": true,
+ "chapterFailures": 0,
+ "indexOnly": 0,
+ "trackedNotInXml": 0,
+ "trackedUrlMismatch": 0,
+ "trackedCaptionMismatch": 0
+}

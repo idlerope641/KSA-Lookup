@@ -31,7 +31,7 @@ const cases = [
   { q: '8-2503', cat: 'exact', top1: ['c:8-2503'] },
   { q: '8-142', cat: 'exact', top1: ['c:8-142'] },
   { q: '8-1524', cat: 'exact', top1: ['c:8-1524'] },
-  { q: '21-5705a', cat: 'exact', top1: ['c:21-5705a'] },
+  { q: '21-5705', cat: 'exact', top1: ['c:21-5705'] },
   { q: '8-15,115', cat: 'exact', top1: ['c:8-15,115'] },
   { q: '21-6208', cat: 'exact', top1: ['c:21-6208'] },
   { q: 'what is 8-1567', cat: 'exact', top1: ['c:8-1567'] },

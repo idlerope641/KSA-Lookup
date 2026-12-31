@@ -1,9 +1,9 @@
 {
- "updated": "2026-12-30T15:06:58.237Z",
+ "updated": "2026-12-31T02:23:48.700Z",
  "items": [
   {
    "id": "disc-8-15,117",
-   "date": "2026-12-30",
+   "date": "2026-12-31",
    "title": "New statute: 8-15,117 — Unlawful use of mobile telephone while operating a motor vehicle in school zone or road construction zone; definitions; exceptions.",
    "summary": "New Kansas law (State law · 2026 session). Effective July 1. No Atchison fine on the sheet — verify current text.",
    "ksa": [
@@ -16,7 +16,7 @@
   },
   {
    "id": "disc-8-15,116",
-   "date": "2026-12-30",
+   "date": "2026-12-31",
    "title": "New statute: 8-15,116 — Unlawful passing of a stationary vehicle.",
    "summary": "New Kansas law (State law · 2025 session). Effective July 1. No Atchison fine on the sheet — verify current text.",
    "ksa": [
@@ -29,7 +29,7 @@
   },
   {
    "id": "disc-8-15,115",
-   "date": "2026-12-30",
+   "date": "2026-12-31",
    "title": "New statute: 8-15,115 — Unlawful manufacture, importation, distribution, sale, offering for sale, installation or reinstallation of a counterfeit supplemental restraint system component or nonfunctional airbag.",
    "summary": "New Kansas law (State law · 2023 session). Effective July 1. No Atchison fine on the sheet — verify current text.",
    "ksa": [
@@ -42,7 +42,7 @@
   },
   {
    "id": "disc-22-4915",
-   "date": "2026-12-30",
+   "date": "2026-12-31",
    "title": "New statute: 22-4915 — Petition to establish indigency.",
    "summary": "New Kansas law (State law · 2026 session). Effective July 1. No Atchison fine on the sheet — verify current text.",
    "ksa": [
@@ -55,7 +55,7 @@
   },
   {
    "id": "disc-22-2819",
-   "date": "2026-12-30",
+   "date": "2026-12-31",
    "title": "New statute: 22-2819 — Electronic monitoring with victim notification; considerations; costs; protected premises; violation of protective order.",
    "summary": "New Kansas law (State law · 2026 session). Effective July 1. No Atchison fine on the sheet — verify current text.",
    "ksa": [
@@ -68,7 +68,7 @@
   },
   {
    "id": "disc-22-2312",
-   "date": "2026-12-30",
+   "date": "2026-12-31",
    "title": "New statute: 22-2312 — Law enforcement officers to not place persons in custody in certain circumstances; immunity from criminal prosecution for certain drug offenses when person was seeking medical assistance for self or others; exceptions; definitions.",
    "summary": "New Kansas law (State law · 2024 session). Effective July 1. No Atchison fine on the sheet — verify current text.",
    "ksa": [
@@ -81,7 +81,7 @@
   },
   {
    "id": "disc-21-6334",
-   "date": "2026-12-30",
+   "date": "2026-12-31",
    "title": "New statute: 21-6334 — Unlawful use of a laser pointer.",
    "summary": "New Kansas law (State law · 2026 session). Effective July 1. No Atchison fine on the sheet — verify current text.",
    "ksa": [
@@ -94,7 +94,7 @@
   },
   {
    "id": "disc-21-6333",
-   "date": "2026-12-30",
+   "date": "2026-12-31",
    "title": "New statute: 21-6333 — Unlawful approach of a first responder.",
    "summary": "New Kansas law (State law · 2026 session). Effective July 1. No Atchison fine on the sheet — verify current text.",
    "ksa": [
@@ -107,7 +107,7 @@
   },
   {
    "id": "disc-21-6208",
-   "date": "2026-12-30",
+   "date": "2026-12-31",
    "title": "New statute: 21-6208 — Interference with the conduct of a religious assembly.",
    "summary": "New Kansas law (State law · 2026 session). Effective July 1. No Atchison fine on the sheet — verify current text.",
    "ksa": [
@@ -120,20 +120,20 @@
   },
   {
    "id": "disc-21-6205a",
-   "date": "2026-12-30",
+   "date": "2026-12-31",
    "title": "New statute: 21-6205a — Criminal desecration.",
    "summary": "New Kansas law (State law · 2026 session). Effective July 1. No Atchison fine on the sheet — verify current text.",
    "ksa": [
     "21-6205a"
    ],
-   "sourceUrl": "https://www.ksrevisor.gov/statutes/chapters/ch21/021_062_0005.html",
+   "sourceUrl": "https://www.ksrevisor.gov/statutes/chapters/ch21/021_062_0005a.html",
    "effective": "July 1",
    "status": "new",
    "severity": "watch"
   },
   {
    "id": "disc-21-5841",
-   "date": "2026-12-30",
+   "date": "2026-12-31",
    "title": "New statute: 21-5841 — Organized retail crime.",
    "summary": "New Kansas law (State law · 2024 session). Effective July 1. No Atchison fine on the sheet — verify current text.",
    "ksa": [
@@ -145,21 +145,8 @@
    "severity": "watch"
   },
   {
-   "id": "disc-21-5705a",
-   "date": "2026-12-30",
-   "title": "New statute: 21-5705a — Unlawful cultivation or distribution of controlled substances.",
-   "summary": "New Kansas law (State law · 2024 session). Effective July 1. No Atchison fine on the sheet — verify current text.",
-   "ksa": [
-    "21-5705a"
-   ],
-   "sourceUrl": "https://www.ksrevisor.gov/statutes/chapters/ch21/021_057_0005.html",
-   "effective": "July 1",
-   "status": "new",
-   "severity": "watch"
-  },
-  {
    "id": "disc-21-5433",
-   "date": "2026-12-30",
+   "date": "2026-12-31",
    "title": "New statute: 21-5433 — Coercion to obtain an abortion.",
    "summary": "New Kansas law (State law · 2024 session). Effective July 1. No Atchison fine on the sheet — verify current text.",
    "ksa": [
@@ -172,7 +159,7 @@
   },
   {
    "id": "disc-21-5432",
-   "date": "2026-12-30",
+   "date": "2026-12-31",
    "title": "New statute: 21-5432 — Human smuggling; aggravated human smuggling.",
    "summary": "New Kansas law (State law · 2023 session). Effective July 1. No Atchison fine on the sheet — verify current text.",
    "ksa": [
@@ -185,14 +172,14 @@
   },
   {
    "id": "disc-21-5407a",
-   "date": "2026-12-30",
-   "title": "New statute: 21-5407a — Assisting suicide.",
-   "summary": "New Kansas law (State law · 2024 session). Effective July 1, 2011. No Atchison fine on the sheet — verify current text.",
+   "date": "2026-12-31",
+   "title": "New statute: 21-5407a — Encouraging suicide.",
+   "summary": "New Kansas law (State law · 2024 session). Effective July 1. No Atchison fine on the sheet — verify current text.",
    "ksa": [
     "21-5407a"
    ],
-   "sourceUrl": "https://www.ksrevisor.gov/statutes/chapters/ch21/021_054_0007.html",
-   "effective": "July 1, 2011",
+   "sourceUrl": "https://www.ksrevisor.gov/statutes/chapters/ch21/021_054_0007a.html",
+   "effective": "July 1",
    "status": "new",
    "severity": "watch"
   }
