@@ -67,8 +67,32 @@ Development: statewide-expansion
 - Migration compatibility preserved: citation IndexedDB schema/names untouched; new localStorage keys are additive and environment-scoped; existing profile/citation data remain intact; welcome/What’s New gating is non-destructive. Workflow includes the security audit step.
 - Reference datasets are bundled into the Smart index/News/Cheat sheet so legal references, case-law metadata and update notices work offline.
 
-## Remaining phases
-11. Regression and beta deployment — pending.
+## Phase 11 — completed
+- Final verification in checkout against the isolated Beta build:
+  - Smart Lookup 226/226; synthetic/date checks 12/12.
+  - `sync:verify` OK: 512 statutes, 512 tracked, 5 unresolved, 14 discovered, 385 statewide reference statutes, 220 KAR policies, 3 KDWP documents, 660 legal references, KSA inventory reconciled.
+  - `security:audit` OK: 1,215 Smart index docs (512 statutes, 660 references), 45 built files scanned; no camera/mic/AI/analytics/model assets; environment isolation intact.
+  - Chromium local regression 51/51; WebKit iPhone regression 54/54.
+  - Citation redesign regression: 74/74 Chromium and 74/74 WebKit iPhone (creation, drafts, search, filters, detail navigation/scroll, swipe/detail delete, export/import, fresh device, offline, light/dark/large text).
+  - Auto-statute regression: 10/10 Chromium + 10/10 WebKit iPhone (including legacy citation migration).
+  - Expansion regression: 22/22 Chromium + 22/22 WebKit iPhone (welcome, KAR/KDWP/case-law references, Legal References filter, News, Cheat sheet, department import/export, offline, isolation).
+  - Production-build upgrade test: 15/15 Chromium + 15/15 WebKit iPhone (old prod citation/draft/settings/cache survived; legacy `Fail to Yield` auto-statute migration verified separately).
+- Deployed **Beta only**: https://idlerope641.github.io/KSA-Lookup-Beta/
+  - Beta live version: `1fc390dee9cd`
+  - Beta repo commit: `3f5b0e1` (`KSA-Lookup-Beta`)
+  - Live Beta smoke checks passed in Chromium and WebKit iPhone: version, first-run welcome, What’s New once, KAR/case-law/KDWP reference cards, offense search, Legal References filter, News, Cheat sheet, Settings/profile controls, offline reference search, no external requests/page errors.
+- Production `KSA-Lookup` repo/main and `docs/` were not modified or deployed by this work.
+
+## Known limitations
+- KAR integration covers Agency 115 (Kansas Department of Wildlife and Parks) policies; other KAR agencies are not imported.
+- Case law is a verified metadata index of published Kansas appellate decisions, not full opinions or holding summaries. `kscourts.gov` blocks automated Node sync via Cloudflare, so metadata refresh is manual/browser-assisted.
+- Push notifications are not implemented (see `STATEWIDE-PUSH-FEASIBILITY.md`); in-app News/What’s New remain the update mechanism.
+- KDWP content uses official regulation summary PDFs; season dates/notices should be checked on ksoutdoors.gov before enforcement.
+- Physical iPhone hardware was not tested; iPhone checks used WebKit iPhone emulation.
+
+## Rollback
+Production rollback branch: `rollback/statewide-baseline-2026-12-30` (production baseline `44acbe66451068c43d10552b37dd0119ecb37f27`).
+Beta rollback: `KSA-Lookup-Beta` commit `11087ee` before `3f5b0e1`.
 
 ## Release gates
 No production merge or deployment without explicit approval. No claim of complete coverage until official chapter and XML inventories reconcile. Never replace verified data with failed or partial fetches. Do not label general legal references as offenses. Preserve citation snapshots and environment-specific IndexedDB/cache isolation. No paid services or automatic camera access. Execute baseline and expanded tests in a real checkout before deployment. Record actual results and unresolved gaps here.
