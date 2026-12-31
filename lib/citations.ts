@@ -95,10 +95,10 @@ export function chargeFromOffense(o: Offense, fine?: string): CitationCharge {
 }
 
 /** Same totals math as the live basket, shared by saved records. */
-export function totalsForCharges(charges: Array<Pick<CitationCharge, 'fine' | 'no_court_cost' | 'must_appear'>>): CitationTotals {
+export function totalsForCharges(charges: Array<Pick<CitationCharge, 'fine' | 'no_court_cost' | 'must_appear'>>, courtCost = COURT_COST): CitationTotals {
   const fined = charges.filter((b) => b.fine.startsWith('$'))
   const sum = fined.reduce((n, b) => n + Number(b.fine.replace(/[$,]/g, '')), 0)
-  const court = fined.some((b) => !b.no_court_cost) ? COURT_COST : 0
+  const court = fined.some((b) => !b.no_court_cost) ? courtCost : 0
   return {
     sum,
     court,
@@ -199,8 +199,8 @@ export function applyCitationEdit(
   }
 }
 
-export function citationSummary(record: CitationRecord): string {
-  const t = totalsForCharges(record.charges ?? [])
+export function citationSummary(record: CitationRecord, courtCost = COURT_COST): string {
+  const t = totalsForCharges(record.charges ?? [], courtCost)
   const lines: string[] = [citationLabel(record)]
   if (record.caseNumber?.trim()) lines.push(`Case number: ${record.caseNumber.trim()}`)
   if (record.personName?.trim()) lines.push(`Person: ${record.personName.trim()}`)

@@ -23,6 +23,7 @@ import {
   saveBackupFile,
 } from '../lib/citations-backup'
 import { importCitationRecords, listCitationRecords } from '../lib/citations'
+import { COURT_COST } from '../lib/types'
 import { enrichChargesText } from '../lib/citation-statutes'
 
 const fieldClass = 'cit-field'
@@ -564,11 +565,13 @@ function CitationDetail({
   onBack,
   onEdit,
   onDelete,
+  courtCost = COURT_COST,
 }: {
   record: CitationRecord
   onBack: () => void
   onEdit: () => void
   onDelete: (id: string) => Promise<void>
+  courtCost?: number
 }) {
   const [confirming, setConfirming] = useState(false)
   const [deleting, setDeleting] = useState(false)
@@ -589,7 +592,7 @@ function CitationDetail({
 
   async function shareOrCopy() {
     setShareNote('')
-    const text = citationSummary(record)
+    const text = citationSummary(record, courtCost)
     try {
       if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
         await navigator.share({ title: citationLabel(record), text })
@@ -762,6 +765,7 @@ export function CitationsPanel({
   onBack,
   onUpdate,
   onDelete,
+  courtCost = COURT_COST,
   newCitationRequest = 0,
 }: {
   records: CitationRecord[]
@@ -775,6 +779,7 @@ export function CitationsPanel({
   onBack: () => void
   onUpdate: (id: string, fields: CitationFields) => Promise<void>
   onDelete: (id: string) => Promise<void>
+  courtCost?: number
   newCitationRequest?: number
 }) {
   const [view, setView] = useState<CitationView>('new')
@@ -872,6 +877,7 @@ export function CitationsPanel({
             onBack()
           }}
           onEdit={() => setEditingId(selected.id)}
+          courtCost={courtCost}
           onDelete={async (id) => {
             restoreScrollRef.current = null
             await onDelete(id)

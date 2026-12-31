@@ -3,7 +3,8 @@
 import { memo, useEffect, useMemo, useRef, useState } from 'react'
 import { search, keyOf, offenses, offenseCards, legalReferences, suggestions } from '../lib/search'
 import { isLegalReference } from '../lib/references'
-import { COURT_COST, FILTERS, SCHOOL_ZONE_ADD, SPEEDING, type Filter, type Offense, type Tab } from '../lib/types'
+import { FILTERS, type Filter, type Offense, type Tab } from '../lib/types'
+import { DEFAULT_DEPARTMENT, loadDepartmentProfile, type DepartmentProfile } from '../lib/departments'
 import { ago, codesFor, hide, hiddenIds, load as loadNews, markSeen, seenIds, type NewsItem } from '../lib/news'
 import { legislativeItems, lastSyncedLabel, statuteFor, sync } from '../lib/statutes'
 import { isFuture, isReached } from '../lib/dates'
@@ -20,6 +21,7 @@ import {
 } from '../lib/citations'
 import { enrichChargesText, enrichCitationRecordCharges } from '../lib/citation-statutes'
 import { CitationsPanel, CitationStorageSettings } from './citation-ui'
+import { DepartmentProfileSettings } from './department-settings'
 import tenCodes from '../data/tencodes.json'
 import phonetic from '../data/phonetic.json'
 import searchMeta from '../data/search-meta.json'
@@ -36,6 +38,7 @@ const TYPE_LABEL: Record<string, { text: string; cls: string }> = {
 export default function Page() {
   const [tab, setTab] = useState<Tab>('lookup')
   const [settings, setSettings] = useState({ theme: 'dark', size: 'normal', aliases: true, compact: false })
+  const [department, setDepartment] = useState<DepartmentProfile>(DEFAULT_DEPARTMENT)
   const [screen, setScreen] = useState<'main' | 'settings'>('main')
   const [citations, setCitations] = useState<Offense[][]>([[]])
   const [savedCitations, setSavedCitations] = useState<CitationRecord[]>([])
@@ -196,6 +199,10 @@ export default function Page() {
     try {
       setLastExportAt(localStorage.getItem('ksa.citations.lastExport') || '')
     } catch {}
+  }, [])
+
+  useEffect(() => {
+    setDepartment(loadDepartmentProfile())
   }, [])
 
   // Ask the browser to keep citation storage persistent where supported.
@@ -509,7 +516,7 @@ export default function Page() {
             <button
               onClick={async () => {
                 const url = location.href.replace(/[?#].*$/, '').replace(/[^/]*$/, '')
-                const data = { title: 'KSA Lookup', text: 'Kansas law and Atchison PD sheet, offline', url }
+                const data = { title: 'KSA Lookup', text: `Kansas law and ${department.shortName} sheet, offline`, url }
                 if (navigator.share) {
                   try {
                     await navigator.share(data)
@@ -558,6 +565,8 @@ export default function Page() {
             <p className="mt-3 text-[11px] text-slate-500">
               {offenseCards.length} offenses · {legalReferences.length} legal references · works offline · favorites: {favs.length}
             </p>
+
+            <DepartmentProfileSettings department={department} onChange={setDepartment} />
 
             <CitationStorageSettings
               recordCount={savedCitations.length}
@@ -673,7 +682,7 @@ export default function Page() {
           </div>
 
           {filter === 'Speeding' ? (
-            <Speeding />
+            <Speeding department={department} />
           ) : (
             <>
             {q.trim() && (
@@ -711,6 +720,8 @@ export default function Page() {
                     onTier={(fine) => setFine(o, fine)}
                     atLimit={false}
                     onAdd={(fine) => addCharge(o, fine)}
+                    courtCost={department.courtCost}
+                    departmentName={department.shortName}
                   />
                 ),
               )}
@@ -751,7 +762,7 @@ export default function Page() {
 
 
       <div hidden={tab !== 'sheet'}>
-        <CheatSheet />
+        <CheatSheet department={department} />
       </div>
 
       <div hidden={tab !== 'citation'}>
@@ -767,6 +778,7 @@ export default function Page() {
           onBack={() => setSelectedCitationId(null)}
           onUpdate={updateSavedCitation}
           onDelete={removeSavedCitation}
+          courtCost={department.courtCost}
           newCitationRequest={newCitationRequest}
         />
       </div>
@@ -911,7 +923,7 @@ export default function Page() {
 
       {charged &&
         (() => {
-          const totals = citations.map((g) => totalsForCharges(g))
+          const totals = citations.map((g) => totalsForCharges(g, department.courtCost))
           const grand = totals.reduce((n, t) => n + t.total, 0)
           const hardCount = totals.filter((t) => t.hard).length
           return (
@@ -1070,7 +1082,7 @@ const ReferenceCard = memo(function ReferenceCard({ o, fav, onFav, showAliases, 
   )
 })
 
-const Card = memo(function Card({ o, fav, onFav, showAliases, compact, inBasket, onAdd, onTier, atLimit }: { o: Offense; fav: boolean; onFav: () => void; showAliases: boolean; compact: boolean; inBasket: boolean; onAdd: (fine?: string) => void; onTier: (fine: string) => void; atLimit: boolean }) {
+const Card = memo(function Card({ o, fav, onFav, showAliases, compact, inBasket, onAdd, onTier, atLimit, courtCost, departmentName }: { o: Offense; fav: boolean; onFav: () => void; showAliases: boolean; compact: boolean; inBasket: boolean; onAdd: (fine?: string) => void; onTier: (fine: string) => void; atLimit: boolean; courtCost: number; departmentName: string }) {
   // Some offences carry two fines on the sheet; the card has to say which.
   const isTiered = /^\$?1st:/.test(o.fine)
   const [tier, setTier] = useState<1 | 2>(1)
@@ -1100,7 +1112,7 @@ const Card = memo(function Card({ o, fav, onFav, showAliases, compact, inBasket,
           onClick={() => onAdd(tierFine)}
           disabled={o.state_law || (atLimit && !inBasket)}
           aria-label="Add to total"
-          title={o.state_law ? 'State law — no Atchison fine' : undefined}
+          title={o.state_law ? `State law - no ${departmentName} fine` : undefined}
           className={`grid h-7 w-7 place-items-center rounded-full border text-sm leading-none ${inBasket ? 'border-blue-500 bg-blue-600 text-white' : o.state_law || atLimit ? 'border-slate-700 text-slate-600' : 'border-slate-600 text-slate-300'}`}
         >
           {inBasket ? '✓' : '+'}
@@ -1116,7 +1128,7 @@ const Card = memo(function Card({ o, fav, onFav, showAliases, compact, inBasket,
         <span className={`rounded-full border px-2 py-0.5 font-semibold ${type.cls}`}>{type.text}</span>
         {o.state_law ? (
           <span className="rounded-full border border-blue-400/50 bg-blue-500/15 px-2 py-0.5 font-mono text-blue-200">
-            State law · no Atchison amount
+            State law · no {departmentName} amount
           </span>
         ) : (
           <>
@@ -1126,7 +1138,7 @@ const Card = memo(function Card({ o, fav, onFav, showAliases, compact, inBasket,
             {o.no_court_cost ? (
               <span className="text-slate-500">no court cost</span>
             ) : (
-              <span className="text-slate-500">+ court {o.court_cost}</span>
+              <span className="text-slate-500">+ court ${courtCost.toFixed(2)}</span>
             )}
           </>
         )}
@@ -1227,30 +1239,40 @@ const Card = memo(function Card({ o, fav, onFav, showAliases, compact, inBasket,
   )
 })
 
-function Speeding() {
+function bandRange(label: string): [number, number] | null {
+  const m = label.match(/(\d+)\s*[–\-]\s*(\d+)/)
+  if (m) return [Number(m[1]), Number(m[2])]
+  const n = label.match(/\d+/)
+  if (n && /over/i.test(label)) return [Number(n[0]), 999]
+  return null
+}
+
+function Speeding({ department }: { department: DepartmentProfile }) {
   const [zone, setZone] = useState(false)
   const [over, setOver] = useState('')
+  const bands = department.speedBands.length ? department.speedBands : [{ band: 'No bands configured', fine: 'M/A' }]
+  const courtCost = department.courtCost
+  const zoneAdd = department.schoolZoneAdd
 
   const mph = Number(over)
   const band =
-    !mph || mph < 6
+    !mph || mph < 1
       ? null
-      : SPEEDING.find((s, i) => {
-          const lo = [6, 11, 16, 21, 26, 31, 36, 41][i]
-          const hi = [10, 15, 20, 25, 30, 35, 40, 999][i]
-          return mph >= lo && mph <= hi
+      : bands.find((s) => {
+          const range = bandRange(s.band)
+          return range ? mph >= range[0] && mph <= range[1] : false
         }) ?? null
   const base = band && band.fine !== 'M/A' ? Number(band.fine.replace(/[$,]/g, '')) : null
-  const total = base === null ? null : base + (zone ? SCHOOL_ZONE_ADD : 0) + COURT_COST
+  const total = base === null ? null : base + (zone ? zoneAdd : 0) + courtCost
 
   return (
     <div className="space-y-3">
       <div className="rounded-2xl border border-slate-800 bg-slate-900/70 p-3">
         <p className="text-sm text-slate-300">
-          Speeding fines by band. Court cost is a flat ${COURT_COST.toFixed(2)} and is added to the total.
+          {department.shortName || department.name} speeding fines by band. Court cost is a flat ${courtCost.toFixed(2)} and is added to the total.
         </p>
         <label className="mt-3 flex items-center justify-between rounded-xl bg-slate-800 px-3 py-2 text-sm font-semibold">
-          School zone (+${SCHOOL_ZONE_ADD}.00)
+          School zone (+${zoneAdd.toFixed(2)})
           <input type="checkbox" checked={zone} onChange={(e) => setZone(e.target.checked)} className="h-5 w-5" />
         </label>
       </div>
@@ -1282,15 +1304,15 @@ function Speeding() {
 
       <table className="w-full overflow-hidden rounded-2xl border border-slate-800 text-sm">
         <tbody>
-          {SPEEDING.map((s) => {
+          {bands.map((s) => {
             const numeric = s.fine === 'M/A' ? null : Number(s.fine.replace(/[$,]/g, ''))
-            const total = numeric === null ? null : numeric + (zone ? SCHOOL_ZONE_ADD : 0) + COURT_COST
+            const rowTotal = numeric === null ? null : numeric + (zone ? zoneAdd : 0) + courtCost
             return (
               <tr key={s.band} className="border-b border-slate-800 last:border-0">
                 <td className="p-3 text-slate-300">{s.band}</td>
                 <td className="p-3 text-right font-mono text-slate-200">{s.fine}</td>
                 <td className="p-3 text-right font-mono text-slate-400">
-                  {total === null ? 'M/A' : `$${total.toFixed(2)}`}
+                  {rowTotal === null ? 'M/A' : `$${rowTotal.toFixed(2)}`}
                 </td>
               </tr>
             )
@@ -1304,13 +1326,17 @@ function Speeding() {
   )
 }
 
-function CheatSheet() {
+function CheatSheet({ department }: { department: DepartmentProfile }) {
+  const ordinanceBits = [
+    department.ordinances.traffic ? `${department.ordinances.traffic} — traffic` : '',
+    department.ordinances.criminal ? `${department.ordinances.criminal} — criminal` : '',
+  ].filter(Boolean)
   return (
     <div className="space-y-3">
       <div className="rounded-2xl border border-slate-800 bg-slate-900/70 p-4">
-        <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">Atchison PD</p>
-        <p className="mt-1 text-2xl font-bold">${COURT_COST.toFixed(2)}</p>
-        <p className="text-sm text-slate-400">Court cost applied to every fine on this sheet.</p>
+        <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">{department.shortName || department.name}</p>
+        <p className="mt-1 text-2xl font-bold">${department.courtCost.toFixed(2)}</p>
+        <p className="text-sm text-slate-400">Court cost applied to every fine for this profile.</p>
       </div>
       <details className="rounded-2xl border border-slate-800 bg-slate-900/70 p-4">
         <summary className="cursor-pointer list-none">
@@ -1342,7 +1368,7 @@ function CheatSheet() {
       </details>
       <div className="rounded-2xl border border-slate-800 bg-slate-900/70 p-4 text-sm text-slate-300">
         <p className="font-semibold">Ordinances in force</p>
-        <p className="mt-1 text-slate-400">Ord. 6667 — traffic. Ord. 6666 — criminal.</p>
+        <p className="mt-1 text-slate-400">{ordinanceBits.length ? ordinanceBits.join('. ') + '.' : 'No ordinances configured for this profile.'}</p>
         <p className="mt-2 text-slate-400">
           Mandatory appearance offenses (M/A) cannot be fined on the spot; the speeding table and the
           calculator under the Speeding pill cover the bands.

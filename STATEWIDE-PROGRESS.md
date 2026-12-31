@@ -40,8 +40,13 @@ Development: statewide-expansion
 - Updated Settings counts to distinguish offense cards from legal references.
 - Smart Lookup eval: 226/226 (including 3 reference cases); synthetic 12/12; sync verify OK; local Chromium regression 51/51; Smart index build 562 ms from cache.
 
+## Phase 6 — completed
+- Added bundled default profile `data/departments/atchison.json` and `lib/departments.ts` with strict profile validation, environment-scoped `localStorage` persistence (`ksa.department.<env>`), default fallback and export/import helpers.
+- Added the Settings **Department profile** section (`app/department-settings.tsx`): shows active profile, court cost, school-zone add, speeding bands and ordinances; supports Export Profile, Import Profile validation and restoring Atchison PD defaults without resetting citations/settings.
+- Removed hardcoded Atchison court cost/speeding/ordinance values from active UI: Speeding calculator, Cheat sheet, lookup cards and citation-basket totals now use the active department profile.
+- Browser probe passed export/import/persistence/invalid-rejection/reset checks and profile-driven Speeding/Cheat sheet behavior.
+
 ## Remaining phases
-6. Department profiles and import — pending.
 7. Welcome — pending.
 8. News, cheat sheets, case law — pending.
 9. Push feasibility — pending.
