@@ -567,3 +567,9 @@ No production merge or deployment without explicit approval. No claim of complet
 - **Deployed build:** `1e1d216dd85c` (built 2026-12-31T19:32:31.655Z) at beta.cophub.app / cophub-beta.pages.dev.
 - **Live verification (13/13 PASS):** real magic-link verification URL → beta.cophub.app stores AAL1 session for admin@cophub.app → Admin tab visible without MFA → CopHub Admin dashboard loads (Registered users 1, server-verified access) → is_admin true / admin_stats 200 → Account shows Complimentary Pro / No expiration → MFA section closed/optional → test session signed out. Anonymous is_admin false / admin_stats 401. Zero real emails sent by tests (mail.send count in 2h remained 2: 19:07:29 and 19:12:41).
 - **Regressions:** OTP UX 8/8 local; live search-perf 18 checks 0 FAIL (Chromium + WebKit); calendar-cloud 64/64; department-import-fix 26/26; security:audit OK (277 files); tsc clean. Docs updated: `COPHUB-ADMIN-SETUP.md`, `COPHUB-AUTH-EMAIL-INVESTIGATION.md`.
+
+
+## Local-only sign-out fix (2026-12-31 UTC)
+
+- **Root cause of empty Account card at 1:48 PM:** `signOutCloud()` called GoTrue `POST /auth/v1/logout` without scope; GoTrue defaults to global scope, revoking all sessions for the account. The automated live test's "Sign out on this device" at 19:33:04 UTC revoked the owner's 19:13 iPhone session (auth.sessions/refresh tokens became 0).
+- **Fix:** `signOutCloud()` now calls `/auth/v1/logout?scope=local` (revokes current session only). Deployed build **`987ecaefcc1b`** (built 2026-12-31T19:49:53.417Z) at beta.cophub.app. Verified: direct logout-scope test 7/7 (A revoked 403, B survives 200 and can refresh); live simple-admin flow 13/13 (magic link → AAL1 admin tab/dashboard → optional collapsed MFA → local sign-out). After cleanup: 0 active sessions/refresh tokens for admin; owner must request one new sign-in link. Docs updated: `COPHUB-ADMIN-SETUP.md`, `COPHUB-AUTH-EMAIL-INVESTIGATION.md`.

@@ -238,7 +238,10 @@ export async function verifyEmailSignInCode(email: string, code: string): Promis
 export async function signOutCloud(): Promise<void> {
   const session = loadStoredSession()
   if (session && isCloudConfigured()) {
-    await supabaseFetch('/auth/v1/logout', { method: 'POST', token: session.access_token }).catch(() => null)
+    // GoTrue defaults /logout to scope=global, which revokes every session for
+    // the account (including the owner's other device). "Sign out on this
+    // device" must revoke only the current session.
+    await supabaseFetch('/auth/v1/logout?scope=local', { method: 'POST', token: session.access_token }).catch(() => null)
   }
   clearStoredSession()
 }

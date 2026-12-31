@@ -3,7 +3,7 @@
 **Investigated:** 2026-12-31 19:15–19:34 UTC  
 **Supabase project:** CopHub (`mdbwcekjixwappvlyxau`, Free plan, us-east-2)  
 **Administrator:** `admin@cophub.app` (Auth user `899e667a-4c06-413c-84ef-cb877bacde15`)  
-**Current live build:** `1e1d216dd85c` (built `2026-12-31T19:32:31.655Z`) at https://beta.cophub.app and https://cophub-beta.pages.dev  
+**Current live build:** `987ecaefcc1b` (built `2026-12-31T19:49:53.417Z`) at https://beta.cophub.app and https://cophub-beta.pages.dev (simple admin flow in `1e1d216dd85c`; local sign-out fix in `987ecaefcc1b`)  
 **Source:** current `statewide-expansion` HEAD (prior commits `4738b2e`, `63a33ce`)
 
 ## 1. What the sign-in logs showed
@@ -28,15 +28,22 @@ No delivery errors were logged. Earlier confusion came from:
 - **Single-use links:** each link works once and expires after `mailer_otp_exp=3600` s; requesting a newer link invalidates older emails; opening twice returns 403.
 - **Overly heavy MFA setup:** the previous build required TOTP MFA before showing the Admin tab and presented lengthy setup instructions. That requirement is now removed; MFA is optional.
 
-## 2. Current behavior (deployed build `1e1d216dd85c`)
+## 1b. Why the Account card was empty at 1:48 PM UTC
+
+The screenshot shows the signed-out Account form because the owner's session had been revoked. Auth logs show `POST /auth/v1/logout` → 204 at **19:33:04 UTC** from the automated live test, which clicked **"Sign out on this device"**. Our `signOutCloud()` called GoTrue `POST /auth/v1/logout` with **no scope**; GoTrue defaults to **global** scope and revokes **all** sessions for the user, including the owner's 19:13 iPhone session. `auth.sessions` and active `auth.refresh_tokens` for the admin were 0 afterwards.
+
+**Fix (build `987ecaefcc1b`, live):** `signOutCloud()` now calls `/auth/v1/logout?scope=local`, so "Sign out on this device" revokes only the current session. Verified 7/7: session A logged out → 403; session B still 200 and refreshable. Live UI flow re-verified 13/13 with local sign-out; after cleanup there are 0 sessions/refresh tokens for the admin until the owner signs in again.
+
+## 2. Current behavior (deployed build `987ecaefcc1b`)
 
 - **Admin tab appears immediately after email-link sign-in (no authenticator/MFA required).** Server migration `supabase/migrations/202612310003_admin_mfa_optional.sql` makes `public.is_admin()` true for an authenticated `auth.uid()` present in `public.app_admins` (supersedes `202612310002_admin_mfa_required.sql`). Anonymous requests remain blocked.
 - **MFA is optional and collapsed:** Settings → Account and Access contains a closed `<details>` section labeled **"Optional: two-factor authentication (MFA)"**; it does not block or clutter the simple flow. TOTP setup remains available inside if ever wanted.
 - **Sign-in email guidance and cooldown** (added in `1ac9780f129c`, still live): form notes sender `noreply@mail.app.supabase.io`, subject **"Your sign-in link"**, Inbox/Spam, 2 emails/hour app-wide and 1 request/minute per address; 429 errors show an actionable wait; persistent cooldown disables send/resend with a countdown; success message explains single-use/link expiry; reused/expired links show a friendly message.
 - **No additional costs or services:** no paid email service, no paid Supabase plan, no extra permissions/tracking. No new third-party accounts created.
 
-## 3. Verification on current build `1e1d216dd85c`
+## 3. Verification on current build `987ecaefcc1b`
 
+- **Local sign-out isolation (7/7 PASS):** `POST /auth/v1/logout?scope=local` → 204; session A revoked (403); independent session B stays 200 and can refresh. Live build `987ecaefcc1b` deploys this fix.
 - **Live simple admin flow (13/13 PASS):** real Supabase magic-link verification URL opened in Playwright → redirects to `beta.cophub.app` → stores session for `admin@cophub.app` at **AAL1** → **Admin tab visible** → **CopHub Admin** dashboard loads (`admin@cophub.app · server-verified access`, Registered users 1) → server RPCs `is_admin=true` and `admin_stats=200` → Account shows **Complimentary Pro**, **No expiration** → MFA section collapsed and optional → test session signed out.
 - **Anonymous security preserved:** `is_admin` false, `admin_stats` 401 `administrator access required`; `app_admins`/`profiles`/`memberships` return `[]`; `entitlement-token` without session 401.
 - **No email quota used by these tests:** magic links generated via Admin API (`generate_link`); `mail.send` count in the 2-hour window ending 19:33 UTC remained **2** (19:07:29 and 19:12:41).

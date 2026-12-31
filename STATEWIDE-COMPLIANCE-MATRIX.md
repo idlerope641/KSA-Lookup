@@ -243,3 +243,10 @@ Production: not modified by this cycle. Remote `main` is currently `f85e506246f0
 |---|---|---|---|
 | S1 | Email + link + verify only; no MFA/authenticator setup for admin | **Completed and live-verified** | Migration `202612310003_admin_mfa_optional.sql` (AAL1 admin authorized; anonymous blocked); collapsed optional MFA UI in build `1e1d216dd85c`; live magic-link redirect → AAL1 session → Admin tab + dashboard load (13/13 PASS); is_admin true/admin_stats 200; test session signed out; zero real emails consumed. |
 | S2 | Preserve security and performance | **Verified** | Anonymous is_admin false / admin_stats 401; tests: live search-perf 18/0 FAIL (Chromium + WebKit), OTP UX 8/8, calendar-cloud 64/64, department-import 26/26, security:audit OK (277 files), tsc clean. |
+
+
+## T. Local-only sign-out fix — 2026-12-31 UTC
+
+| # | Issue | Status | Evidence |
+|---|---|---|---|
+| T1 | Empty Account card after automated sign-out test | **Fixed and live-verified** | GoTrue `/logout` defaults to global scope; test sign-out at 19:33:04 UTC revoked owner's 19:13 session. `signOutCloud()` now uses `?scope=local`; build `987ecaefcc1b` live. Direct test 7/7 (A revoked, B survives/refreshes); live simple flow 13/13 with local sign-out; 0 active sessions remain after cleanup. Owner needs one new email link (quota clears ~20:07–20:13 UTC; app shows countdown). |

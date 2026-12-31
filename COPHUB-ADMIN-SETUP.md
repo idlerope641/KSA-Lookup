@@ -3,7 +3,7 @@
 **Administrator email:** admin@cophub.app  
 **Supabase project:** CopHub (`mdbwcekjixwappvlyxau`) — Free plan, us-east-2  
 **Auth user id:** `899e667a-4c06-413c-84ef-cb877bacde15` (email confirmed)  
-**Live beta build:** `1e1d216dd85c` (built `2026-12-31T19:32:31.655Z`) at https://beta.cophub.app and https://cophub-beta.pages.dev  
+**Live beta build:** `987ecaefcc1b` (built `2026-12-31T19:49:53.417Z`) at https://beta.cophub.app and https://cophub-beta.pages.dev (simple admin flow introduced in `1e1d216dd85c`; local-only sign-out fix in `987ecaefcc1b`)  
 **Source:** current `statewide-expansion` HEAD after this cycle (see git log; prior commits `4738b2e`, `63a33ce`)  
 **Email investigation log evidence:** `COPHUB-AUTH-EMAIL-INVESTIGATION.md`
 
@@ -37,8 +37,9 @@ No authenticator setup is required. If you ever want extra security, expand **Op
 - **Audit:** `admin.bootstrap` entry in `public.audit_log`.
 - **Frontend:** Account & Access shows sender/subject/limit guidance, persistent resend cooldown, friendly expired/reused-link message, and a collapsed optional MFA section. Admin tab mounts only after the server `is_admin()` RPC returns true.
 
-## Live verification (build `1e1d216dd85c`)
+## Live verification (build `987ecaefcc1b`, simple flow from `1e1d216dd85c`)
 
+- **Sign-out bug fixed (build `987ecaefcc1b`):** "Sign out on this device" called GoTrue `POST /auth/v1/logout` without a scope; GoTrue defaults to **global** scope, revoking every session for the account (an automated test sign-out at 19:33:04 UTC wiped the owner's 19:13 session, so the Account card appeared empty/signed-out at 1:48 PM). `signOutCloud()` now calls `/auth/v1/logout?scope=local`, revoking only the current device. Verified 7/7: signed-out session returns 403, other session stays 200 and can refresh; live UI simple flow 13/13 with local sign-out.
 - **Simple admin flow end-to-end (live, 13/13 PASS):** real Supabase magic-link verification redirect → `beta.cophub.app` stored session for `admin@cophub.app` at **AAL1** → **Admin tab appears without MFA setup** → **CopHub Admin** dashboard loads (`admin@cophub.app · server-verified access`, Registered users 1) → server RPCs `is_admin=true`, `admin_stats=200` → Account shows Complimentary Pro / No expiration → MFA collapsed optional, not required → test session signed out.
 - **Anonymous:** `is_admin` false, `admin_stats` 401 `administrator access required`; `app_admins`/`profiles`/`memberships` return `[]`; `entitlement-token` without a session 401.
 - **AAL1 admin direct API check:** `is_admin` 200 `true`; `admin_stats` 200 (`registeredUsers: 1`, operationalStates `["ks"]`).
