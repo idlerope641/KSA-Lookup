@@ -20,11 +20,12 @@
     "sync:inventory": "node scripts/sync/inventory.mjs",
     "sync:reconcile": "node scripts/sync/reconcile-tracked.mjs",
     "sync:kar": "node scripts/sync/fetch-kar.mjs",
-    "sync:kdwp": "node scripts/sync/fetch-kdwp.mjs",
-    "sync:references": "node scripts/sync/fetch-kar.mjs && node scripts/sync/fetch-kdwp.mjs",
+    "sync:kdwp": "node scripts/sync/fetch-kdwp.mjs && node scripts/sync/fetch-kdwp-web.mjs",
+    "sync:references": "node scripts/sync/fetch-kar.mjs && npm run sync:kdwp && node scripts/sync/fetch-federal.mjs && node scripts/sync/build-references.mjs && node scripts/sync/build-news.mjs",
     "sync:refindex": "node scripts/sync/build-references.mjs",
     "sync:news": "node scripts/sync/build-news.mjs",
-    "security:audit": "node scripts/audit-security.mjs"
+    "security:audit": "node scripts/audit-security.mjs",
+    "sync:federal": "node scripts/sync/fetch-federal.mjs"
   },
   "dependencies": {
     "fuse.js": "^7.5.0",

@@ -97,8 +97,8 @@ const loose = new Fuse(offenses, {
 
 export function search(q: string, filter: string, favorites: string[]): Offense[] {
   const pool =
-    filter === 'Legal References'
-      ? offenses.filter((o) => !!o.reference_type)
+    filter === 'K.A.R.' || filter === 'KDWP' || filter === 'Case Law' || filter === 'Federal'
+      ? offenses.filter((o) => o.reference_type === ({ 'K.A.R.': 'kar', KDWP: 'kdwp', 'Case Law': 'case_law', Federal: 'federal' } as Record<string, string>)[filter])
       : filter === 'Favorites'
       ? offenses.filter((o) => favorites.includes(keyOf(o)))
       : filter === 'Traffic' || filter === 'Criminal'
@@ -108,7 +108,7 @@ export function search(q: string, filter: string, favorites: string[]): Offense[
           : offenses
 
   const term = q.trim()
-  const searchPool = filter === 'Legal References' || filter === 'Favorites' || isReferenceQuery(term) ? pool : pool.filter((o) => !o.reference_type)
+  const searchPool = ['K.A.R.', 'KDWP', 'Case Law', 'Federal', 'Favorites'].includes(filter) || isReferenceQuery(term) ? pool : pool.filter((o) => !o.reference_type)
   if (!term) return searchPool.slice(0, 20)
 
   // Exact statute citation fast path (also the offline/no-worker fallback):

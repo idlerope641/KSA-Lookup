@@ -1,11 +1,13 @@
 {
- "generatedAt": "2026-12-31T02:41:54.368Z",
+ "generatedAt": "2026-12-31T02:56:45.795Z",
  "counts": {
-  "total": 660,
+  "total": 1403,
   "karEffective": 198,
-  "kdwpChunks": 428,
-  "kdwpDocuments": 3,
-  "caseLaw": 34
+  "kdwpChunks": 484,
+  "kdwpDocuments": 10,
+  "caseLaw": 34,
+  "federal": 687,
+  "federalSections": 18
  },
  "sources": {
   "kar": {
@@ -26,16 +28,18 @@
    }
   },
   "kdwp": {
-   "generatedAt": "2026-12-31T02:28:16.482Z",
+   "generatedAt": "2026-12-31T02:55:56.179Z",
    "counts": {
-    "documents": 3,
-    "characters": 680807
+    "documents": 10,
+    "characters": 778712,
+    "webPages": 7,
+    "pdfDocuments": 3
    },
    "source": {
     "name": "Kansas Department of Wildlife and Parks Regulations Summaries",
     "publisher": "Kansas Department of Wildlife and Parks",
     "url": "https://ksoutdoors.gov/programs-services/law-enforcement/regulations-statutes",
-    "note": "Official KDWP regulation summaries are legal references, not offenses. Check season dates and current notices before enforcement."
+    "note": "Official KDWP regulation summaries and current web pages (seasons, licenses, restrictions); legal references, not offenses. Check ksoutdoors.gov for emergency notices before enforcement."
    }
   },
   "caseLaw": {
@@ -50,6 +54,19 @@
     "publisher": "Kansas Judicial Branch",
     "url": "https://kscourts.gov/Cases-Decisions/Decisions",
     "note": "Metadata snapshot of published Kansas Supreme Court and Court of Appeals decisions from the official Decisions page. This index does not summarize holdings; open the official opinion before relying on it. The official site blocks automated Node sync (Cloudflare), so metadata refresh is manual/browser-assisted."
+   }
+  },
+  "federal": {
+   "generatedAt": "2026-12-31T02:56:24.843Z",
+   "counts": {
+    "sections": 18,
+    "usc": 12,
+    "cfr": 6
+   },
+   "source": {
+    "name": "Federal legal references — U.S. Code and C.F.R.",
+    "url": "https://www.govinfo.gov/ and https://www.ecfr.gov/",
+    "note": "Selected federal legal references. Reference only — not offenses. Verify current official text before use."
    }
   }
  }

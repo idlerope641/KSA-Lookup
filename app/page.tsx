@@ -5,7 +5,7 @@ import { search, keyOf, offenses, offenseCards, legalReferences, suggestions } f
 import { isLegalReference, caseLawReferences, legalReferenceCounts } from '../lib/references'
 import { referenceNews } from '../lib/reference-news'
 import { FILTERS, type Filter, type Offense, type Tab } from '../lib/types'
-import { DEFAULT_DEPARTMENT, loadDepartmentProfile, type DepartmentProfile } from '../lib/departments'
+import { loadDepartmentProfile, type DepartmentProfile } from '../lib/departments'
 import { ago, codesFor, hide, hiddenIds, load as loadNews, markSeen, seenIds, type NewsItem } from '../lib/news'
 import { legislativeItems, lastSyncedLabel, statuteFor, sync } from '../lib/statutes'
 import { isFuture, isReached } from '../lib/dates'
@@ -40,7 +40,7 @@ const TYPE_LABEL: Record<string, { text: string; cls: string }> = {
 export default function Page() {
   const [tab, setTab] = useState<Tab>('lookup')
   const [settings, setSettings] = useState({ theme: 'dark', size: 'normal', aliases: true, compact: false })
-  const [department, setDepartment] = useState<DepartmentProfile>(DEFAULT_DEPARTMENT)
+  const [department, setDepartment] = useState<DepartmentProfile | null>(null)
   const [welcomeOpen, setWelcomeOpen] = useState(false)
   const [screen, setScreen] = useState<'main' | 'settings'>('main')
   const [citations, setCitations] = useState<Offense[][]>([[]])
@@ -533,7 +533,7 @@ export default function Page() {
             <button
               onClick={async () => {
                 const url = location.href.replace(/[?#].*$/, '').replace(/[^/]*$/, '')
-                const data = { title: 'KSA Lookup', text: `Kansas law and ${department.shortName} sheet, offline`, url }
+                const data = { title: 'KSA Lookup', text: `Kansas law and ${department?.shortName ?? 'local'} sheet, offline`, url }
                 if (navigator.share) {
                   try {
                     await navigator.share(data)
@@ -750,8 +750,8 @@ export default function Page() {
                     onTier={(fine) => setFine(o, fine)}
                     atLimit={false}
                     onAdd={(fine) => addCharge(o, fine)}
-                    courtCost={department.courtCost}
-                    departmentName={department.shortName}
+                    courtCost={department?.courtCost ?? 0}
+                    departmentName={department ? department.shortName || department.name : ''}
                   />
                 ),
               )}
@@ -808,7 +808,7 @@ export default function Page() {
           onBack={() => setSelectedCitationId(null)}
           onUpdate={updateSavedCitation}
           onDelete={removeSavedCitation}
-          courtCost={department.courtCost}
+          courtCost={department?.courtCost ?? 0}
           newCitationRequest={newCitationRequest}
         />
       </div>
@@ -965,7 +965,7 @@ export default function Page() {
 
       {charged &&
         (() => {
-          const totals = citations.map((g) => totalsForCharges(g, department.courtCost))
+          const totals = citations.map((g) => totalsForCharges(g, department?.courtCost ?? 0))
           const grand = totals.reduce((n, t) => n + t.total, 0)
           const hardCount = totals.filter((t) => t.hard).length
           return (
@@ -1076,17 +1076,18 @@ function referencePreview(o: Offense): string {
 const ReferenceCard = memo(function ReferenceCard({ o, fav, onFav, showAliases, compact }: { o: Offense; fav: boolean; onFav: () => void; showAliases: boolean; compact: boolean }) {
   const isKar = o.reference_type === 'kar'
   const isCase = o.reference_type === 'case_law'
-  const sourceLabel = isKar ? 'rules.ks.gov' : isCase ? 'kscourts.gov' : 'ksoutdoors.gov'
+  const isFederal = o.reference_type === 'federal'
+  const sourceLabel = isKar ? 'rules.ks.gov' : isCase ? 'kscourts.gov' : isFederal ? (o.sub_category?.includes('C.F.R.') ? 'ecfr.gov' : 'govinfo.gov') : 'ksoutdoors.gov'
   return (
     <li className="rounded-2xl border border-blue-500/40 bg-slate-900/70 p-3" data-reference-type={o.reference_type ?? 'reference'}>
       <div className="mb-2 flex items-start gap-2">
         <div className="flex grow flex-wrap gap-1.5">
           <span className="inline-flex items-center gap-1 rounded-full border border-blue-500/50 bg-blue-600/20 px-2 py-0.5 text-[11px] text-blue-200">
-            <span className="text-[9px] font-semibold uppercase tracking-wide opacity-70">{isKar ? 'K.A.R.' : isCase ? 'CASE LAW' : 'KDWP'}</span>
-            <span className="font-mono font-semibold">{isKar ? (o.reference_id ?? '').replace(/^kar:/, '') : isCase ? (o.reference_id ?? '').replace(/^case:/, '') : 'Regulations'}</span>
+            <span className="text-[9px] font-semibold uppercase tracking-wide opacity-70">{isKar ? 'K.A.R.' : isCase ? 'CASE LAW' : isFederal ? 'FEDERAL' : 'KDWP'}</span>
+            <span className="font-mono font-semibold">{isKar ? (o.reference_id ?? '').replace(/^kar:/, '') : isCase ? (o.reference_id ?? '').replace(/^case:/, '') : isFederal ? 'U.S. Code / C.F.R.' : 'Regulations'}</span>
           </span>
           <span className="rounded-full border border-slate-600 bg-slate-800 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-slate-300">
-            {isKar ? 'Administrative regulation' : isCase ? 'Case law index' : 'Regulation summary'}
+            {isKar ? 'Administrative regulation' : isCase ? 'Case law index' : isFederal ? 'Federal legal reference' : 'Regulation summary'}
           </span>
           <span className="rounded-full border border-amber-500/40 bg-amber-500/10 px-2 py-0.5 text-[10px] font-semibold text-amber-300">
             Reference only · not an offense
@@ -1106,7 +1107,7 @@ const ReferenceCard = memo(function ReferenceCard({ o, fav, onFav, showAliases, 
       )}
       <details className="mt-2 rounded-xl border border-slate-800 bg-slate-900/60 p-2">
         <summary className="cursor-pointer text-[11px] font-semibold uppercase tracking-wide text-slate-500">
-          {isKar ? 'View regulation text · open official source' : isCase ? 'View case reference · open official decision' : 'View regulation excerpt · open official source'}
+          {isKar ? 'View regulation text · open official source' : isCase ? 'View case reference · open official decision' : isFederal ? 'View federal reference text · open official source' : 'View regulation excerpt · open official source'}
         </summary>
         <p className="mt-1.5 max-h-64 overflow-y-auto whitespace-pre-wrap text-xs leading-relaxed text-slate-400">{o.reference_text}</p>
         <a
@@ -1155,7 +1156,7 @@ const Card = memo(function Card({ o, fav, onFav, showAliases, compact, inBasket,
           onClick={() => onAdd(tierFine)}
           disabled={o.state_law || (atLimit && !inBasket)}
           aria-label="Add to total"
-          title={o.state_law ? `State law - no ${departmentName} fine` : undefined}
+          title={o.state_law ? (departmentName ? `State law - no ${departmentName} fine` : 'State law - no local fine') : undefined}
           className={`grid h-7 w-7 place-items-center rounded-full border text-sm leading-none ${inBasket ? 'border-blue-500 bg-blue-600 text-white' : o.state_law || atLimit ? 'border-slate-700 text-slate-600' : 'border-slate-600 text-slate-300'}`}
         >
           {inBasket ? '✓' : '+'}
@@ -1171,7 +1172,7 @@ const Card = memo(function Card({ o, fav, onFav, showAliases, compact, inBasket,
         <span className={`rounded-full border px-2 py-0.5 font-semibold ${type.cls}`}>{type.text}</span>
         {o.state_law ? (
           <span className="rounded-full border border-blue-400/50 bg-blue-500/15 px-2 py-0.5 font-mono text-blue-200">
-            State law · no {departmentName} amount
+            {departmentName ? `State law · no ${departmentName} amount` : 'State law · no local amount'}
           </span>
         ) : (
           <>
@@ -1180,8 +1181,10 @@ const Card = memo(function Card({ o, fav, onFav, showAliases, compact, inBasket,
             </span>
             {o.no_court_cost ? (
               <span className="text-slate-500">no court cost</span>
-            ) : (
+            ) : departmentName ? (
               <span className="text-slate-500">+ court ${courtCost.toFixed(2)}</span>
+            ) : (
+              <span className="text-slate-500">court cost requires department profile</span>
             )}
           </>
         )}
@@ -1290,9 +1293,15 @@ function bandRange(label: string): [number, number] | null {
   return null
 }
 
-function Speeding({ department }: { department: DepartmentProfile }) {
+function Speeding({ department }: { department: DepartmentProfile | null }) {
   const [zone, setZone] = useState(false)
   const [over, setOver] = useState('')
+  if (!department) return (
+    <div className="rounded-2xl border border-amber-500/40 bg-amber-500/10 p-4 text-sm text-amber-200">
+      <p className="font-semibold">No department profile configured.</p>
+      <p className="mt-1">Open Settings → Department profile to choose Atchison PD or import an encrypted department backup. No speeding defaults are active for new users.</p>
+    </div>
+  )
   const bands = department.speedBands.length ? department.speedBands : [{ band: 'No bands configured', fine: 'M/A' }]
   const courtCost = department.courtCost
   const zoneAdd = department.schoolZoneAdd
@@ -1369,7 +1378,13 @@ function Speeding({ department }: { department: DepartmentProfile }) {
   )
 }
 
-function CheatSheet({ department }: { department: DepartmentProfile }) {
+function CheatSheet({ department }: { department: DepartmentProfile | null }) {
+  if (!department) return (
+    <div className="rounded-2xl border border-amber-500/40 bg-amber-500/10 p-4 text-sm text-amber-200">
+      <p className="font-semibold">No department profile configured.</p>
+      <p className="mt-1">Open Settings → Department profile to choose Atchison PD or import an encrypted department backup.</p>
+    </div>
+  )
   const ordinanceBits = [
     department.ordinances.traffic ? `${department.ordinances.traffic} — traffic` : '',
     department.ordinances.criminal ? `${department.ordinances.criminal} — criminal` : '',
@@ -1426,9 +1441,10 @@ function CheatSheet({ department }: { department: DepartmentProfile }) {
           <li>{legalReferenceCounts.karEffective} effective K.A.R. Agency 115 regulations</li>
           <li>{legalReferenceCounts.kdwpDocuments} official KDWP regulation summaries ({legalReferenceCounts.kdwpChunks} searchable excerpts)</li>
           <li>{legalReferenceCounts.caseLaw} published Kansas appellate decisions in the case-law index</li>
+          <li>{legalReferenceCounts.federalSections ?? 0} federal U.S. Code/C.F.R. references ({legalReferenceCounts.federal ?? 0} searchable excerpts)</li>
         </ul>
         <p className="mt-2 text-[12px] text-slate-400">
-          Search them under the Legal References filter. They are legal references, not offenses; verify the official text before enforcement.
+          Search them under the K.A.R., KDWP, Case Law and Federal filters. They are legal references, not offenses; verify the official text before enforcement.
         </p>
       </details>
       <details className="rounded-2xl border border-slate-800 bg-slate-900/70 p-4">

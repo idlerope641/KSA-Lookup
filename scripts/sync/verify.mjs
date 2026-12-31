@@ -89,7 +89,7 @@ if (!kdwp) warn('missing data/kdwp.json')
 else {
   const docs = kdwp.documents ?? []
   if (docs.length < 3) warn(`kdwp.json has only ${docs.length} regulation documents`)
-  const badDocs = docs.filter((d) => !d.id || !d.title || !d.text || d.text.length < 5000 || !d.documentUrl || !/^[0-9a-f]{64}$/i.test(d.contentHashSha256 ?? ''))
+  const badDocs = docs.filter((d) => !d.id || !d.title || !d.text || d.text.length < (String(d.kind).endsWith('-web') ? 800 : 5000) || !d.documentUrl || !/^[0-9a-f]{64}$/i.test(d.contentHashSha256 ?? ''))
   if (badDocs.length) warn(`KDWP documents missing verified content/fields: ${badDocs.length}`)
   if (kdwp.counts?.documents !== docs.length) warn('kdwp.json document count mismatch')
 }
@@ -119,10 +119,22 @@ else {
   const refKar = refs.filter((r) => r.reference_type === 'kar').length
   const refKdwp = refs.filter((r) => r.reference_type === 'kdwp').length
   const refCases = refs.filter((r) => r.reference_type === 'case_law').length
+  const refFederal = refs.filter((r) => r.reference_type === 'federal').length
+  if (refFederal < 1) warn('references.json has no federal references')
   const expectedCases = (caseLaw?.cases ?? []).length
   if (refCases !== expectedCases) warn(`references case-law count ${refCases} != case-law cases ${expectedCases}`)
   if (refKar !== expectedKar) warn(`references KAR count ${refKar} != effective KAR policies ${expectedKar}`)
-  if (references.counts?.total !== refs.length || references.counts?.karEffective !== refKar || references.counts?.kdwpChunks !== refKdwp || references.counts?.caseLaw !== refCases) warn('references.json counts do not match records')
+  if (references.counts?.total !== refs.length || references.counts?.karEffective !== refKar || references.counts?.kdwpChunks !== refKdwp || references.counts?.caseLaw !== refCases || references.counts?.federal !== refFederal) warn('references.json counts do not match records')
+}
+
+const federal = (() => { try { return load('../../data/federal.json') } catch { return null } })()
+if (!federal) warn('missing data/federal.json')
+else {
+  const items = federal.items ?? []
+  if (items.length < 10) warn(`federal.json has only ${items.length} references`)
+  const bad = items.filter((x) => !x.id || !x.citation || !x.text || x.text.length < 150 || !x.sourceUrl)
+  if (bad.length) warn(`federal references missing content/fields: ${bad.length}`)
+  if (federal.counts?.sections !== items.length) warn('federal.json counts do not match records')
 }
 
 // Accidental-removal guard: the tracked set must never shrink.

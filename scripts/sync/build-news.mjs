@@ -56,7 +56,7 @@ function main() {
       id: `ref-index-${dateOf(refs.generatedAt, now)}`,
       date: dateOf(refs.generatedAt, now),
       title: `Legal reference index updated: ${refs.counts.total} references`,
-      summary: `${refs.counts.karEffective} effective KAR policies, ${refs.counts.kdwpChunks} KDWP regulation excerpts and ${refs.counts.caseLaw ?? 0} published case metadata entries are searchable under the Legal References filter. These are references, not offense cards.`,
+      summary: `${refs.counts.karEffective} effective KAR policies, ${refs.counts.kdwpChunks} KDWP regulation excerpts and ${refs.counts.caseLaw ?? 0} published case metadata entries are searchable under the K.A.R., KDWP, Case Law and Federal filters. These are references, not offense cards.`,
       sourceUrl: 'https://rules.ks.gov/',
       status: 'reference',
       severity: 'info',

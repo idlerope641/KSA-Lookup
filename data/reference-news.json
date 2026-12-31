@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-31T02:42:20.523Z",
+ "generatedAt": "2026-12-31T02:56:56.195Z",
  "items": [
   {
    "id": "ref-kar-2026-12-31",
@@ -14,7 +14,7 @@
    "id": "ref-kdwp-2026-12-31",
    "date": "2026-12-31",
    "title": "KDWP hunting, fishing and boating regulation summaries available",
-   "summary": "Official Kansas Department of Wildlife and Parks regulation summaries (boating, fishing, hunting) are searchable as legal references. Check season dates and current notices before enforcement.",
+   "summary": "Official Kansas Department of Wildlife and Parks regulation summaries (boating, fishing, hunting, hunting-web, fishing-web, fishing-web, hunting-web, hunting-web, fishing-web, boating-web) are searchable as legal references. Check season dates and current notices before enforcement.",
    "sourceUrl": "https://ksoutdoors.gov/programs-services/law-enforcement/regulations-statutes",
    "status": "reference",
    "severity": "info"
@@ -31,8 +31,8 @@
   {
    "id": "ref-index-2026-12-31",
    "date": "2026-12-31",
-   "title": "Legal reference index updated: 660 references",
-   "summary": "198 effective KAR policies, 428 KDWP regulation excerpts and 34 published case metadata entries are searchable under the Legal References filter. These are references, not offense cards.",
+   "title": "Legal reference index updated: 1403 references",
+   "summary": "198 effective KAR policies, 484 KDWP regulation excerpts and 34 published case metadata entries are searchable under the K.A.R., KDWP, Case Law and Federal filters. These are references, not offense cards.",
    "sourceUrl": "https://rules.ks.gov/",
    "status": "reference",
    "severity": "info"

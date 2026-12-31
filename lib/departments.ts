@@ -102,14 +102,23 @@ export function parseDepartmentProfile(raw: unknown): ProfileParseResult {
   return { ok: true, profile }
 }
 
-export function loadDepartmentProfile(): DepartmentProfile {
+export function loadDepartmentProfile(): DepartmentProfile | null {
   try {
     const raw = localStorage.getItem(DEPARTMENT_STORAGE_KEY)
-    if (!raw) return DEFAULT_DEPARTMENT
-    const parsed = parseDepartmentProfile(JSON.parse(raw))
-    return parsed.ok ? parsed.profile : DEFAULT_DEPARTMENT
+    if (raw) {
+      const parsed = parseDepartmentProfile(JSON.parse(raw))
+      return parsed.ok ? parsed.profile : null
+    }
+    // Preserve existing Atchison users on upgrade: they already have saved app
+    // settings/favorites/export metadata, while a brand-new user does not.
+    const legacy = !!(localStorage.getItem('ksa.settings') || localStorage.getItem('kslaw.favorites') || localStorage.getItem('ksa.citations.lastExport'))
+    if (legacy) {
+      saveDepartmentProfile(DEFAULT_DEPARTMENT)
+      return DEFAULT_DEPARTMENT
+    }
+    return null
   } catch {
-    return DEFAULT_DEPARTMENT
+    return null
   }
 }
 

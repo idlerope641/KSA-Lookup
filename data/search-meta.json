@@ -2,9 +2,9 @@
  "schema": 1,
  "engineVersion": "smart-1",
  "lexiconVersion": 9,
- "dataVersion": "e598e6db0f148f03",
- "docCount": 1215,
+ "dataVersion": "7e33d797f9d19bab",
+ "docCount": 1958,
  "statuteCount": 512,
- "referenceCount": 660,
+ "referenceCount": 1403,
  "indexFile": "smart-index.json"
 }

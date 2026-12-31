@@ -1,8 +1,10 @@
 {
- "generatedAt": "2026-12-31T02:28:16.482Z",
+ "generatedAt": "2026-12-31T02:55:56.179Z",
  "counts": {
-  "documents": 3,
-  "characters": 680807
+  "documents": 10,
+  "characters": 778712,
+  "webPages": 7,
+  "pdfDocuments": 3
  },
  "documents": [
   {
@@ -28,6 +30,62 @@
    "bytes": 0,
    "textLength": 238300,
    "hash": "3d3657ecb4eafa9bf9a1010fe7cc1e3e54f5c01b2dcf50cf330244ed8cd38dfe"
+  },
+  {
+   "id": "kdwp-web-regulations",
+   "kind": "hunting-web",
+   "title": "KDWP Regulations & Statutes",
+   "bytes": 112133,
+   "textLength": 10320,
+   "hash": "9396afc0882611ec66aabe3248237e7805be0074b7329b799cc76877be11a9f9"
+  },
+  {
+   "id": "kdwp-web-fishing-regs",
+   "kind": "fishing-web",
+   "title": "KDWP Fishing Regulations",
+   "bytes": 155217,
+   "textLength": 36776,
+   "hash": "305458d2773399b47ea9c509f007577b711f0d01038b63750d9fbfb5977c0cee"
+  },
+  {
+   "id": "kdwp-web-when-fish",
+   "kind": "fishing-web",
+   "title": "KDWP Fishing Seasons — When to Fish",
+   "bytes": 90624,
+   "textLength": 1142,
+   "hash": "9422c7528c2f0dfeea9e7744a4195c604cf2afcabada2c5de24d15e250718152"
+  },
+  {
+   "id": "kdwp-web-when-hunt",
+   "kind": "hunting-web",
+   "title": "KDWP Hunting & Furharvesting Seasons — When to Hunt",
+   "bytes": 211644,
+   "textLength": 18448,
+   "hash": "b325ff54834110c62e193a229451dbbdc6f3dbaa451dbee073a8f4916e38a681"
+  },
+  {
+   "id": "kdwp-web-hunting-licenses",
+   "kind": "hunting-web",
+   "title": "KDWP Hunting & Furharvester Licenses, Permits & Fees",
+   "bytes": 135039,
+   "textLength": 20218,
+   "hash": "593cda1c6182a01b140b40ddbffb0412cc80eb861f501b1008dd5133a94a32e1"
+  },
+  {
+   "id": "kdwp-web-fishing-licenses",
+   "kind": "fishing-web",
+   "title": "KDWP Fishing Licenses & Permit Fees",
+   "bytes": 107356,
+   "textLength": 7645,
+   "hash": "9908e66d85cd65df98aa7017b38eed596ca6107650cc126e7504e3a50d67f50d"
+  },
+  {
+   "id": "kdwp-web-boating-equipment",
+   "kind": "boating-web",
+   "title": "KDWP Required Boating Equipment",
+   "bytes": 99400,
+   "textLength": 3356,
+   "hash": "1b0321d348f6cd8a6016019e376aa521d00b5517427a02cd4e8fbc8de0cac38f"
   }
  ],
  "failures": 0,
@@ -35,6 +93,6 @@
   "name": "Kansas Department of Wildlife and Parks Regulations Summaries",
   "publisher": "Kansas Department of Wildlife and Parks",
   "url": "https://ksoutdoors.gov/programs-services/law-enforcement/regulations-statutes",
-  "note": "Official KDWP regulation summaries are legal references, not offenses. Check season dates and current notices before enforcement."
+  "note": "Official KDWP regulation summaries and current web pages (seasons, licenses, restrictions); legal references, not offenses. Check ksoutdoors.gov for emergency notices before enforcement."
  }
 }

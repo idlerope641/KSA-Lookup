@@ -59,6 +59,7 @@ function main() {
   const kar = read('data/kar.json', null)
   const kdwp = read('data/kdwp.json', null)
   const caseLaw = read('data/case-law.json', null)
+  const federal = read('data/federal.json', null)
   if (!kar?.policies?.length) throw new Error('data/kar.json is missing or empty; run sync:kar first')
   if (!kdwp?.documents?.length) throw new Error('data/kdwp.json is missing or empty; run sync:kdwp first')
 
@@ -109,6 +110,9 @@ function main() {
     hunting: 'KDWP Hunting & Furharvesting Regulations',
     fishing: 'KDWP Fishing Regulations',
     boating: 'KDWP Boating Regulations',
+    'hunting-web': 'KDWP Hunting & Furharvesting Regulations (web)',
+    'fishing-web': 'KDWP Fishing Regulations (web)',
+    'boating-web': 'KDWP Boating Regulations (web)',
   }
   let kdwpChunks = 0
   for (const doc of kdwp.documents) {
@@ -119,7 +123,7 @@ function main() {
       const heading = headingFor(chunk, `Part ${index + 1}`)
       references.push({
         reference_type: 'kdwp',
-        reference_id: `kdwp:${doc.kind}:${index + 1}`,
+        reference_id: `kdwp:${doc.id}:${index + 1}`,
         reference_citation: `${label} · Part ${index + 1}`,
         reference_authority: 'Kansas Department of Wildlife and Parks',
         reference_heading: heading,
@@ -185,6 +189,35 @@ function main() {
     caseCount++
   }
 
+  // Federal legal references (U.S. Code / C.F.R.) from govinfo and eCFR.
+  let federalChunks = 0
+  for (const item of federal?.items ?? []) {
+    const chunks = chunkText(item.text, 2200)
+    chunks.forEach((chunk, index) => {
+      if (chunk.length < 60) return
+      const label = item.citation
+      references.push({
+        reference_type: 'federal',
+        reference_id: `federal:${item.id}:${index + 1}`,
+        reference_citation: `${label}${chunks.length > 1 ? ` · Part ${index + 1}` : ''}`,
+        reference_authority: item.publisher,
+        reference_heading: item.title,
+        reference_status: 'Federal legal reference',
+        reference_url: item.sourceUrl,
+        reference_text: `${item.title}\n${item.citation}\n\n${chunk}`,
+        reference_hash: item.contentHashSha256 || '',
+        reference_fetched_at: item.fetchedAt || '',
+        title: `${item.title} — ${label}`,
+        aliases: [item.citation, label, item.title, 'federal law', 'United States Code', 'Code of Federal Regulations'],
+        category: 'Legal Reference',
+        sub_category: `Federal · ${item.id.startsWith('cfr-') ? 'C.F.R.' : 'U.S. Code'}`,
+        fine: 'Reference only', court_cost: '', no_court_cost: true, state_law: false, offense_type: '?', elements: [],
+        quick_notes: `${label} · ${item.title} · Federal legal reference (not an offense).`,
+      })
+      federalChunks++
+    })
+  }
+
   const dataset = {
     schema: 1,
     generatedAt: new Date().toISOString(),
@@ -192,6 +225,7 @@ function main() {
       kar: { generatedAt: kar.generatedAt, counts: kar.counts, source: kar.source },
       kdwp: { generatedAt: kdwp.generatedAt, counts: kdwp.counts, source: kdwp.source },
       caseLaw: caseLaw ? { generatedAt: caseLaw.generatedAt, counts: caseLaw.counts, source: caseLaw.source } : null,
+      federal: federal ? { generatedAt: federal.generatedAt, counts: federal.counts, source: federal.source } : null,
     },
     counts: {
       total: references.length,
@@ -199,6 +233,8 @@ function main() {
       kdwpChunks,
       kdwpDocuments: kdwp.documents.length,
       caseLaw: caseCount,
+      federal: federalChunks,
+      federalSections: federal?.items?.length ?? 0,
     },
     references,
   }
@@ -209,7 +245,7 @@ function main() {
     counts: dataset.counts,
     sources: dataset.sources,
   }, null, 1) + '\n')
-  console.log(`legal references: ${dataset.counts.total} (${dataset.counts.karEffective} KAR effective, ${kdwpChunks} KDWP chunks from ${kdwp.documents.length} documents, ${caseCount} case law)`)
+  console.log(`legal references: ${dataset.counts.total} (${dataset.counts.karEffective} KAR effective, ${kdwpChunks} KDWP chunks from ${kdwp.documents.length} documents, ${caseCount} case law, ${federalChunks} federal chunks)`)
 }
 
 try { main() } catch (err) { console.error('reference index build failed:', err?.message ?? err); process.exit(1) }

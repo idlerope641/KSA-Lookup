@@ -68,6 +68,10 @@ jobs:
         run: npm run sync:kdwp
         timeout-minutes: 10
 
+      - name: Sync federal legal references
+        run: npm run sync:federal
+        timeout-minutes: 8
+
       - name: Build legal reference search dataset
         run: npm run sync:refindex
         timeout-minutes: 5
@@ -87,7 +91,7 @@ jobs:
 
       - name: Build and prepare Pages (only when content changed)
         run: |
-          if git diff --quiet HEAD -- data/statutes.json data/discovered.json data/sections.json data/offenses.json data/legislative.json data/quarantine.json data/sections-unresolved.json data/statutes data/kar.json data/kdwp.json data/case-law.json data/references.json data/references-status.json data/reference-news.json data/ksa-inventory.json data/ksa-inventory-status.json data/kar-status.json data/kdwp-status.json; then
+          if git diff --quiet HEAD -- data/statutes.json data/discovered.json data/sections.json data/offenses.json data/legislative.json data/quarantine.json data/sections-unresolved.json data/statutes data/kar.json data/kdwp.json data/federal.json data/case-law.json data/references.json data/references-status.json data/reference-news.json data/ksa-inventory.json data/ksa-inventory-status.json data/kar-status.json data/kdwp-status.json; then
             echo "No legislative content change — skipping rebuild."
           else
             npm run build
