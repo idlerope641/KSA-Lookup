@@ -333,3 +333,61 @@ dialog, [role='dialog'] { font-family: var(--font-sans); }
   .nav-tabs.app-tabbar { padding-top: 3px; padding-bottom: calc(3px + env(safe-area-inset-bottom)); }
   .nav-tab { min-height: 42px; }
 }
+
+/* ==========================================================================
+   Safe-area, navigation opacity and News surface fixes (2026-12-31)
+   ========================================================================== */
+/* Tailwind arbitrary safe-area top classes were not emitted for top-level
+   screens; apply explicit max() fallbacks so header/logo never sit under the
+   iOS status bar or Dynamic Island. */
+.app-main,
+[data-settings-redesign='open'],
+[data-legal-database='open'],
+[data-news-preferences='open'] {
+  padding-top: max(calc(env(safe-area-inset-top) + 12px), 20px) !important;
+}
+[class*="pt-[calc(env(safe-area-inset-top)"] {
+  padding-top: max(calc(env(safe-area-inset-top) + 16px), 24px) !important;
+}
+@media (display-mode: standalone) {
+  .app-main,
+  [data-settings-redesign='open'],
+  [data-legal-database='open'],
+  [data-news-preferences='open'] {
+    padding-top: max(calc(env(safe-area-inset-top) + 12px), 58px) !important;
+  }
+  [class*="pt-[calc(env(safe-area-inset-top)"] {
+    padding-top: max(calc(env(safe-area-inset-top) + 16px), 62px) !important;
+  }
+}
+.app-header { padding-top: 0; }
+.brand-header.app-header { min-height: 48px; }
+
+/* Solid, readable tab bars (no bleed-through or blur). */
+:root, html[data-theme='dark'] { --tabbar-bg: #1c1c1e; }
+html[data-theme='light'] { --tabbar-bg: #ffffff; }
+.nav-tabs.app-tabbar {
+  background: var(--tabbar-bg) !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  z-index: 60;
+  box-shadow: 0 -1px 0 var(--separator);
+  opacity: 1;
+}
+.nav-tabs.app-tabbar[data-hidden='true'] { opacity: 0; }
+html[data-theme='light'] .nav-tabs.app-tabbar { border-top-color: rgba(60,60,67,.18); }
+
+/* News cards: clean white in Light, charcoal in Dark; amber reserved for
+   upcoming borders/status pills instead of tinting the whole card. */
+article.swipe-face,
+html .bg-amber-500\/\[0\.06\] {
+  background-color: var(--surface) !important;
+}
+html[data-theme='light'] article.swipe-face { background-color: #ffffff !important; }
+html[data-theme='dark'] article.swipe-face { background-color: #1c1c1e !important; }
+[data-news-upcoming] article.swipe-face { border-color: var(--warning-border) !important; }
+html[data-theme='light'] [data-news-upcoming] article.swipe-face { border-color: #d9b36a !important; }
+.news-filter-row button[aria-pressed='false'],
+.news-toolbar button:not([disabled]) { background-color: var(--surface); }
+html[data-theme='light'] .news-filter-row button[aria-pressed='false'] { border-color: var(--border); color: var(--text-secondary); }
+html[data-theme='dark'] .swipe-face { color: var(--text-primary); }
