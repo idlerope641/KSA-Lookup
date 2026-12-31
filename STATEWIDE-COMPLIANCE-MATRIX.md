@@ -303,3 +303,12 @@ Production: not modified by this cycle. Remote `main` is currently `f85e506246f0
 |---|---|---|---|
 | AA1 | Approved shield logo/icon replacement, manifest/icons/OG, central design system, bottom tab bar, Account/Lookup/Settings restyle | **Completed and deployed** | Build `a63762db4bf8`; new cophub emblem/icon SVG+PNG set; manifest id/start/scope preserved; SW v10; 23 live screenshots; visual-audit 5/0 issues; version-auto, statewide-v2, lookup-modes, toggle, mobile-share pass. |
 | AA2 | Preserve performance, functionality, security, data | **Verified** | Live search-perf 18/0 FAIL; local calendar-cloud, department-import-fix, otp-ux 10/10, offline-lookup, search-perf 18/18, smart 226+12, news, security audit OK; no auth/DB/R2/data changes; admin untouched; QA cleaned; $0 added. Physical devices not tested this cycle. |
+
+
+## AB. Final security, infrastructure, beta and commercial readiness — 2026-12-31 UTC
+
+| # | Area | Status | Evidence |
+|---|---|---|---|
+| AB1 | Readiness audit, retention, admin confirmations/history, pricing config, docs | **Completed and deployed** | Build `569eaad095cd`; migration 007 pg_cron retention active; admin confirmations/history; lib/pricing.ts central config (billing disabled); onboarding/feedback, legal drafts, Stripe plan, business/support/cost docs; `COPHUB-FINAL-READINESS.md`. |
+| AB2 | Live verification & regressions | **Verified** | Backend 45/45; UI 29/29; auth-outage Free lookup PASS; live search-perf 18/0 FAIL; startup 294/319ms, DOM 135, 1473KB, 0 idle reqs; QA cleaned; admin preserved. |
+| AB3 | Blocked owner/external items | **Blocked, documented** | GitHub Cloudflare API token/account id secrets missing (workflow jobs skipped); strict MFA requires owner TOTP enrollment; tester emails absent; non-org inbox delivery unconfirmed; support@ route unverified; Stripe keys/approval absent; physical devices not tested. |

@@ -155,6 +155,7 @@ export function AdminPanel({ session }: { session: CloudSession | null }) {
   }
 
   async function regenerate(id: string) {
+    if (typeof window !== 'undefined' && !window.confirm('Replace this invitation link? The previous link will stop working immediately.')) return
     setError(''); setNotice(''); setCreated(null); setLoading(true)
     try {
       const res = await adminRegenerateInvitation(session, id)
@@ -164,11 +165,13 @@ export function AdminPanel({ session }: { session: CloudSession | null }) {
     } catch (err) { setError((err as Error)?.message || 'Could not regenerate invitation.') } finally { setLoading(false) }
   }
   async function revokeInvite(id: string) {
+    if (typeof window !== 'undefined' && !window.confirm('Revoke this invitation? The recipient will no longer be able to redeem it.')) return
     setError(''); setNotice(''); setLoading(true)
     try { await adminRevokeInvitation(session, id); setNotice('Invitation revoked.'); await load() }
     catch (err) { setError((err as Error)?.message || 'Could not revoke invitation.') } finally { setLoading(false) }
   }
   async function applyMembership(userId: string, tier: EntitlementTier, days: number | null) {
+    if (typeof window !== 'undefined' && !window.confirm(`Change this account's membership to ${tier === 'free' ? 'Free' : `${entitlementLabel(tier)}${days === null ? ' (indefinite)' : ` (${days} days)`}`}?`)) return
     setError(''); setNotice(''); setLoading(true)
     try {
       await adminSetMembership(session, userId, tier, days)
@@ -183,11 +186,13 @@ export function AdminPanel({ session }: { session: CloudSession | null }) {
     catch (err) { setError((err as Error)?.message || 'Could not extend membership.') } finally { setLoading(false) }
   }
   async function revokeMembership(userId: string) {
+    if (typeof window !== 'undefined' && !window.confirm('Revoke premium access for this account? The account returns to Free; local records are preserved.')) return
     setError(''); setNotice(''); setLoading(true)
     try { await adminRevokeMembership(session, userId); setNotice('Premium access revoked; the account remains Free and local data is untouched.'); await load() }
     catch (err) { setError((err as Error)?.message || 'Could not revoke membership.') } finally { setLoading(false) }
   }
   async function removeDevice(deviceId: string) {
+    if (typeof window !== 'undefined' && !window.confirm('Remove this device? Its next premium entitlement request will be denied.')) return
     setError(''); setNotice(''); setLoading(true)
     try { await adminRemoveDevice(session, deviceId); setNotice('Device removed. Future premium authorization on that device is denied when it next checks in.'); await load() }
     catch (err) { setError((err as Error)?.message || 'Could not remove device.') } finally { setLoading(false) }
@@ -414,7 +419,13 @@ export function AdminPanel({ session }: { session: CloudSession | null }) {
                 </div>
               </div>
             ))}
-            <p className="admin-note">Supabase Auth rate-limits excessive authentication attempts separately. No paid fraud-detection, analytics or monitoring service is used.</p>
+            <p className="admin-note">Supabase Auth rate-limits excessive authentication attempts separately. No paid fraud-detection, analytics or monitoring service is used. Security events are retained for 90 days and administrative audit entries for 365 days (pruned automatically when pg_cron is available).</p>
+          </div>
+          <div className="admin-card" data-admin-history>
+            <p className="admin-card-title">Membership, invitation and device history</p>
+            {audit.filter((a) => /^(membership|invitation|device)\./.test(a.action)).length === 0 ? <p className="admin-note">No membership, invitation or device history recorded yet.</p> : audit.filter((a) => /^(membership|invitation|device)\./.test(a.action)).slice(0, 40).map((a) => (
+              <p key={a.id} className="admin-row-meta"><b>{a.action}</b> · {fmt(a.created_at)} · {a.target_id || ''}{a.metadata && Object.keys(a.metadata).length ? ` · ${JSON.stringify(a.metadata).slice(0, 140)}` : ''}</p>
+            ))}
           </div>
         </div>
       )}
