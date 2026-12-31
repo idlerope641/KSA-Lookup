@@ -17,13 +17,25 @@ function b64urlText(text: string): string {
   return b64url(encoder.encode(text))
 }
 
-const corsHeaders = {
-  'Access-Control-Allow-Origin': Deno.env.get('ALLOWED_ORIGIN') ?? 'https://beta.cophub.app',
-  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
-  'Access-Control-Allow-Methods': 'POST, OPTIONS',
+// Allow both official beta origins and Cloudflare Pages preview deployments of
+// cophub-beta (Home Screen apps may have been installed from pages.dev).
+function allowedOrigin(req: Request): string {
+  const fallback = Deno.env.get('ALLOWED_ORIGIN') ?? 'https://beta.cophub.app'
+  const origin = req.headers.get('Origin') || ''
+  if (origin === 'https://beta.cophub.app' || origin === 'https://cophub-beta.pages.dev' || /^https:\/\/[a-z0-9-]+\.cophub-beta\.pages\.dev$/.test(origin)) return origin
+  return fallback
+}
+function corsHeadersFor(req: Request) {
+  return {
+    'Access-Control-Allow-Origin': allowedOrigin(req),
+    'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
+    'Access-Control-Allow-Methods': 'POST, OPTIONS',
+    'Vary': 'Origin',
+  }
 }
 
 Deno.serve(async (req) => {
+  const corsHeaders = corsHeadersFor(req)
   if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders })
   if (req.method !== 'POST') return new Response(JSON.stringify({ error: 'method not allowed' }), { status: 405, headers: { ...corsHeaders, 'Content-Type': 'application/json' } })
 

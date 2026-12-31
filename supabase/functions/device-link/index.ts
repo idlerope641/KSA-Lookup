@@ -6,13 +6,23 @@
 // Codes are random (8 chars from a 32-char alphabet), stored only as SHA-256
 // hashes, expire after 10 minutes, and are consumed atomically on first use.
 
-const corsHeaders = {
-  'Access-Control-Allow-Origin': Deno.env.get('ALLOWED_ORIGIN') ?? 'https://beta.cophub.app',
-  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
-  'Access-Control-Allow-Methods': 'POST, OPTIONS',
+// Allow both official beta origins and Cloudflare Pages preview deployments of
+// cophub-beta. The previous single-origin CORS header broke requests from a
+// Home Screen app installed from cophub-beta.pages.dev.
+function allowedOrigin(req: Request): string {
+  const fallback = Deno.env.get('ALLOWED_ORIGIN') ?? 'https://beta.cophub.app'
+  const origin = req.headers.get('Origin') || ''
+  if (origin === 'https://beta.cophub.app' || origin === 'https://cophub-beta.pages.dev' || /^https:\/\/[a-z0-9-]+\.cophub-beta\.pages\.dev$/.test(origin)) return origin
+  return fallback
 }
-const jsonHeaders = { ...corsHeaders, 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }
-const json = (status: number, body: unknown) => new Response(JSON.stringify(body), { status, headers: jsonHeaders })
+function corsHeadersFor(req: Request) {
+  return {
+    'Access-Control-Allow-Origin': allowedOrigin(req),
+    'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
+    'Access-Control-Allow-Methods': 'POST, OPTIONS',
+    'Vary': 'Origin',
+  }
+}
 
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL')!
 const ANON_KEY = Deno.env.get('SUPABASE_ANON_KEY')!
@@ -35,6 +45,8 @@ async function sha256Hex(text: string): Promise<string> {
 }
 
 Deno.serve(async (req) => {
+  const corsHeaders = corsHeadersFor(req)
+  const json = (status: number, body: unknown) => new Response(JSON.stringify(body), { status, headers: { ...corsHeaders, 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } })
   if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders })
   if (req.method !== 'POST') return json(405, { error: 'method not allowed' })
 

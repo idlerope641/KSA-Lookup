@@ -271,3 +271,10 @@ Production: not modified by this cycle. Remote `main` is currently `f85e506246f0
 | # | Request | Status | Evidence |
 |---|---|---|---|
 | W1 | Sign in Home Screen app without Safari session sharing or email/copy steps | **Completed and live-verified** | Table `device_link_codes` + Edge Function `device-link`; build `3958b9dff3db`. Safari-like context generates code; Home-Screen-like context redeems → AAL1 admin session → Admin tab + dashboard. API 7/7; live two-context 12/12; invalid/reused codes rejected; test sessions local-only signed out; owner's Safari session untouched; no email sent, no added cost. |
+
+
+## X. Home Screen app CORS fix — 2026-12-31 UTC
+
+| # | Issue | Status | Evidence |
+|---|---|---|---|
+| X1 | "Load failed" in Home Screen app when redeeming linking code | **Fixed and live-verified** | Function edge logs showed OPTIONS 200 without POST; Origin from Home Screen app installed at cophub-beta.pages.dev wasn't in single-origin CORS. Both Edge Functions v2 now allow beta.cophub.app, cophub-beta.pages.dev and preview subdomains. Live pages.dev context test passed (code → session → Complimentary Pro → Admin tab); CORS preflight checks 4/4; owner's Safari session untouched. |
