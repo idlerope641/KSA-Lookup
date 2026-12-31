@@ -1,0 +1,40 @@
+{
+ "generatedAt": "2026-12-31T02:28:16.482Z",
+ "counts": {
+  "documents": 3,
+  "characters": 680807
+ },
+ "documents": [
+  {
+   "id": "kdwp-boating",
+   "kind": "boating",
+   "title": "Kansas Boating Regulations Summary 2026 (English)",
+   "bytes": 0,
+   "textLength": 172066,
+   "hash": "34f6a6ff2581d301d9b6658d60c21e8b5358e790f9ec9dacda65f9c41fb72cbf"
+  },
+  {
+   "id": "kdwp-fishing",
+   "kind": "fishing",
+   "title": "Kansas Fishing Regulations Summary 2026 (English)",
+   "bytes": 0,
+   "textLength": 270441,
+   "hash": "6b2fa649628b99f7dfb8eb94af81b60e00f04445a36fa41e8bb6cf6e8c714c8b"
+  },
+  {
+   "id": "kdwp-hunting",
+   "kind": "hunting",
+   "title": "Kansas Hunting & Furharvesting Regulations Summary 2025-2026 (English)",
+   "bytes": 0,
+   "textLength": 238300,
+   "hash": "3d3657ecb4eafa9bf9a1010fe7cc1e3e54f5c01b2dcf50cf330244ed8cd38dfe"
+  }
+ ],
+ "failures": 0,
+ "source": {
+  "name": "Kansas Department of Wildlife and Parks Regulations Summaries",
+  "publisher": "Kansas Department of Wildlife and Parks",
+  "url": "https://ksoutdoors.gov/programs-services/law-enforcement/regulations-statutes",
+  "note": "Official KDWP regulation summaries are legal references, not offenses. Check season dates and current notices before enforcement."
+ }
+}

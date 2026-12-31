@@ -16,7 +16,12 @@
     "sync:fetch": "node scripts/sync/fetch.mjs",
     "sync:emit": "node scripts/sync/emit.mjs",
     "sync:verify": "node scripts/sync/verify.mjs",
-    "sync:audit": "node scripts/sync/audit-coverage.mjs"
+    "sync:audit": "node scripts/sync/audit-coverage.mjs",
+    "sync:inventory": "node scripts/sync/inventory.mjs",
+    "sync:reconcile": "node scripts/sync/reconcile-tracked.mjs",
+    "sync:kar": "node scripts/sync/fetch-kar.mjs",
+    "sync:kdwp": "node scripts/sync/fetch-kdwp.mjs",
+    "sync:references": "node scripts/sync/fetch-kar.mjs && node scripts/sync/fetch-kdwp.mjs"
   },
   "dependencies": {
     "fuse.js": "^7.5.0",

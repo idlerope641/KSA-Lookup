@@ -16,7 +16,7 @@ concurrency:
 jobs:
   sync:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
         with:
@@ -52,6 +52,22 @@ jobs:
         run: npm run sync:fetch
         timeout-minutes: 15
 
+      - name: Reconcile complete KSA inventory
+        run: npm run sync:inventory
+        timeout-minutes: 8
+
+      - name: Reconcile tracked KSA URL and caption mismatches
+        run: npm run sync:reconcile
+        timeout-minutes: 5
+
+      - name: Sync KAR Agency 115 regulations
+        run: npm run sync:kar
+        timeout-minutes: 12
+
+      - name: Sync KDWP regulations summaries
+        run: npm run sync:kdwp
+        timeout-minutes: 10
+
       - name: Emit legislative news feed
         run: npm run sync:emit
 
@@ -63,7 +79,7 @@ jobs:
 
       - name: Build and prepare Pages (only when content changed)
         run: |
-          if git diff --quiet HEAD -- data/statutes.json data/discovered.json data/sections.json data/offenses.json data/legislative.json data/quarantine.json data/sections-unresolved.json data/statutes; then
+          if git diff --quiet HEAD -- data/statutes.json data/discovered.json data/sections.json data/offenses.json data/legislative.json data/quarantine.json data/sections-unresolved.json data/statutes data/kar.json data/kdwp.json data/ksa-inventory.json data/ksa-inventory-status.json data/kar-status.json data/kdwp-status.json; then
             echo "No legislative content change — skipping rebuild."
           else
             npm run build

@@ -54,6 +54,46 @@ for (const c of stateLawCodes) {
   if (!statutes[c]?.text || !statutes[c]?.title) warn(`state-law code missing verified text: ${c}`)
 }
 
+// Full KSA inventory reconciliation (all 89 official chapters).
+const inventory = (() => { try { return load('../../data/ksa-inventory.json') } catch { return null } })()
+if (!inventory) warn('missing data/ksa-inventory.json')
+else {
+  const ic = inventory.counts ?? {}
+  const ir = inventory.reconciliation ?? {}
+  if (!ir.xmlEqualsActivePlusInactive) warn('KSA inventory XML does not reconcile to active + inactive')
+  if (ic.xmlSections !== (ic.activeIndexed ?? 0) + (ic.inactiveXmlOnly ?? 0)) warn('KSA inventory section counts do not add up')
+  if (ic.tracked !== codes.length) warn(`KSA inventory tracked count ${ic.tracked} != sections.json ${codes.length}`)
+  if ((ic.trackedNotInXml ?? 0) !== 0) warn(`KSA tracked codes missing from official XML: ${ic.trackedNotInXml}`)
+  if ((ic.trackedUrlMismatch ?? 0) !== 0) warn(`KSA tracked URL mismatches: ${ic.trackedUrlMismatch}`)
+  if ((ic.trackedCaptionMismatch ?? 0) !== 0) warn(`KSA tracked caption mismatches: ${ic.trackedCaptionMismatch}`)
+  if ((ir.chapterFailures ?? []).length) warn(`KSA inventory chapter failures: ${ir.chapterFailures.length}`)
+}
+
+// Administrative regulations: KAR Agency 115 (KDWP) reference dataset.
+const kar = (() => { try { return load('../../data/kar.json') } catch { return null } })()
+if (!kar) warn('missing data/kar.json')
+else {
+  const policies = kar.policies ?? []
+  if (!policies.length) warn('kar.json has no policies')
+  const karCodes = policies.map((p) => p.citation)
+  if (new Set(karCodes).size !== karCodes.length) warn('duplicate KAR citations in kar.json')
+  const badKar = policies.filter((p) => !p.citation || !p.title || !p.text || p.text.length < 30 || !p.sourceUrl || !p.id)
+  if (badKar.length) warn(`KAR policies missing verified content/fields: ${badKar.length} (${badKar.slice(0, 4).map((p) => p.citation || p.id).join(', ')})`)
+  const activeKar = policies.filter((p) => p.effectiveStatus === 'EFFECTIVE').length
+  if (kar.counts?.policies !== policies.length || kar.counts?.effective !== activeKar) warn('kar.json counts do not match policy records')
+}
+
+// KDWP official regulations summaries.
+const kdwp = (() => { try { return load('../../data/kdwp.json') } catch { return null } })()
+if (!kdwp) warn('missing data/kdwp.json')
+else {
+  const docs = kdwp.documents ?? []
+  if (docs.length < 3) warn(`kdwp.json has only ${docs.length} regulation documents`)
+  const badDocs = docs.filter((d) => !d.id || !d.title || !d.text || d.text.length < 5000 || !d.documentUrl || !/^[0-9a-f]{64}$/i.test(d.contentHashSha256 ?? ''))
+  if (badDocs.length) warn(`KDWP documents missing verified content/fields: ${badDocs.length}`)
+  if (kdwp.counts?.documents !== docs.length) warn('kdwp.json document count mismatch')
+}
+
 // Accidental-removal guard: the tracked set must never shrink.
 const unresolvedCount = (quarantine.unresolved ?? []).length
 if (Object.keys(statutes).length < Object.keys(sections).length - unresolvedCount) {
@@ -64,4 +104,4 @@ if (fail) {
   console.log('VERIFY FAILED — skipping build/deploy')
   process.exit(1)
 }
-console.log(`VERIFY OK - ${Object.keys(statutes).length} statutes, ${codes.length} tracked, ${unresolvedCount} unresolved, ${discCodes.length} discovered, ${stateLawCodes.length} statewide reference statutes`)
+console.log(`VERIFY OK - ${Object.keys(statutes).length} statutes, ${codes.length} tracked, ${unresolvedCount} unresolved, ${discCodes.length} discovered, ${stateLawCodes.length} statewide reference statutes, ${kar?.policies?.length ?? 0} KAR policies, ${kdwp?.documents?.length ?? 0} KDWP documents, KSA inventory reconciled`)

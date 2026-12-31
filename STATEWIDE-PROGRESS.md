@@ -21,9 +21,19 @@ Development: statewide-expansion
 - Hardened `parseStatute` in `scripts/sync/lib.mjs` and `scripts/sync/fetch.mjs` to parse history-only repealed pages and ignore repeal references in active body text.
 - Fresh `sync:fetch` verified 512/512 with 0 errors; `sync:verify` OK; Smart Lookup 223/223 and synthetic 12/12 after reconciliation.
 
-## Phase 3 — KAR and KDWP — in progress
+## Phase 3 — completed
+- Added `scripts/sync/fetch-kar.mjs`: fetches all Agency 115 (Kansas Department of Wildlife and Parks) policies from the official Kansas Secretary of State `rules.ks.gov` policy-library API, including citations, titles, effective status, article, source URLs and accessible HTML text.
+- `data/kar.json` / `data/kar-status.json`: 220 policies across 33 articles (198 effective, 22 ineffective); complete fetch, 0 failures; data left untouched on partial failure.
+- Added `scripts/sync/fetch-kdwp.mjs`: discovers the official Hunting & Furharvesting, Fishing, and Boating Regulations Summary PDFs linked from the KDWP Regulations & Statutes page, extracts full text, and records SHA-256 hashes and source URLs.
+- `data/kdwp.json` / `data/kdwp-status.json`: 3 official KDWP regulation summaries, 680,807 characters extracted, 0 failures.
+- Both datasets are labeled as legal references, not offenses; no fines or elements are invented.
+
+## Phase 4 — completed
+- Added npm scripts `sync:inventory`, `sync:reconcile`, `sync:kar`, `sync:kdwp`, and `sync:references`.
+- Extended `.github/workflows/legislative-sync.yml` to run inventory reconciliation, tracked URL/caption reconciliation, KAR sync and KDWP sync before validation, with build-change detection for the new datasets.
+- Extended `scripts/sync/verify.mjs` to gate on inventory reconciliation, tracked URL/caption mismatches, KAR policy integrity/counts, and KDWP document integrity/hashes; fresh verify passes.
+- All sync scripts only write after complete success, preventing partial or failed fetches from replacing committed legal data.
 ## Remaining phases
-4. Automated synchronization — pending.
 5. Search and legal cards — pending.
 6. Department profiles and import — pending.
 7. Welcome — pending.

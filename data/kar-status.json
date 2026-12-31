@@ -1,0 +1,18 @@
+{
+ "generatedAt": "2026-12-31T02:27:41.560Z",
+ "counts": {
+  "policies": 220,
+  "effective": 198,
+  "ineffective": 22,
+  "articles": 33
+ },
+ "failures": 0,
+ "source": {
+  "name": "Kansas Administrative Regulations — Agency 115 Kansas Department of Wildlife and Parks",
+  "publisher": "Kansas Secretary of State, Office of the Revisor of Statutes",
+  "url": "https://rules.ks.gov/",
+  "collection": "0ae1e448-f5a1-4e09-9d6d-a488ac7c284a",
+  "agency": "a3eb93a7-9744-4211-9eb1-e5c35a33e724",
+  "note": "Administrative regulations are legal references, not offenses. Verify current effective status before enforcement."
+ }
+}
