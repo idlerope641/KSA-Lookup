@@ -201,11 +201,16 @@ export async function sendEmailSignInCode(email: string): Promise<{ ok: boolean;
       const headerRetry = Number(res.headers.get('retry-after') || 0)
       const retryAfterSec = match ? Number(match[1]) : (Number.isFinite(headerRetry) && headerRetry > 0 ? headerRetry : undefined)
       if (res.status === 429 || code === 'over_email_send_rate_limit') {
-        const wait = retryAfterSec ? `${retryAfterSec} seconds` : 'about a minute'
+        if (retryAfterSec) {
+          return {
+            ok: false,
+            retryAfterSec,
+            error: `Too many sign-in email requests. Please wait ${retryAfterSec} seconds, then try again. The free built-in email service allows 1 request per minute per address and 2 sign-in emails per hour for the whole app. Check Inbox and Spam for "Your sign-in link" from noreply@mail.app.supabase.io.`,
+          }
+        }
         return {
           ok: false,
-          retryAfterSec,
-          error: `A sign-in email was requested recently. The free built-in email service allows one request per minute per address and 2 sign-in emails per hour for the whole app. Wait ${wait}, then try again. Check Inbox and Spam for "Your sign-in link" from noreply@mail.app.supabase.io.`,
+          error: 'The free built-in email service has reached its hourly limit (2 sign-in emails per hour for the whole app). No email was sent. Wait for the hourly window to clear (up to an hour), then tap "Send sign-in link" once. Check Inbox and Spam for any earlier "Your sign-in link" email from noreply@mail.app.supabase.io first.',
         }
       }
       if (/not authorized/i.test(`${raw} ${code}`)) {

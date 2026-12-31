@@ -573,3 +573,9 @@ No production merge or deployment without explicit approval. No claim of complet
 
 - **Root cause of empty Account card at 1:48 PM:** `signOutCloud()` called GoTrue `POST /auth/v1/logout` without scope; GoTrue defaults to global scope, revoking all sessions for the account. The automated live test's "Sign out on this device" at 19:33:04 UTC revoked the owner's 19:13 iPhone session (auth.sessions/refresh tokens became 0).
 - **Fix:** `signOutCloud()` now calls `/auth/v1/logout?scope=local` (revokes current session only). Deployed build **`987ecaefcc1b`** (built 2026-12-31T19:49:53.417Z) at beta.cophub.app. Verified: direct logout-scope test 7/7 (A revoked 403, B survives 200 and can refresh); live simple-admin flow 13/13 (magic link → AAL1 admin tab/dashboard → optional collapsed MFA → local sign-out). After cleanup: 0 active sessions/refresh tokens for admin; owner must request one new sign-in link. Docs updated: `COPHUB-ADMIN-SETUP.md`, `COPHUB-AUTH-EMAIL-INVESTIGATION.md`.
+
+
+## Hourly-cap message clarification (2026-12-31 UTC)
+
+- User tap at 19:53:16 UTC returned the hourly project cap `429 email rate limit exceeded` (no Retry-After header; no email sent). Root cause: built-in email cap of 2/hour consumed by 19:07:29 UTC automated send and 19:12:41 UTC user link; next slot frees ~20:07–20:12 UTC (2:07–2:12 PM CST).
+- **Fix deployed build `de479520156d`** (built 2026-12-31T19:54:33.856Z): distinguishes per-address cooldown 429 ("after N seconds" + countdown) from hourly cap 429 ("email rate limit exceeded" → hourly-limit explanation, no email sent). OTP UX suite 10/10 local. Docs updated.

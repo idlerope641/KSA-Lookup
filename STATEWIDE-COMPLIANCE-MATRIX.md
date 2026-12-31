@@ -250,3 +250,10 @@ Production: not modified by this cycle. Remote `main` is currently `f85e506246f0
 | # | Issue | Status | Evidence |
 |---|---|---|---|
 | T1 | Empty Account card after automated sign-out test | **Fixed and live-verified** | GoTrue `/logout` defaults to global scope; test sign-out at 19:33:04 UTC revoked owner's 19:13 session. `signOutCloud()` now uses `?scope=local`; build `987ecaefcc1b` live. Direct test 7/7 (A revoked, B survives/refreshes); live simple flow 13/13 with local sign-out; 0 active sessions remain after cleanup. Owner needs one new email link (quota clears ~20:07–20:13 UTC; app shows countdown). |
+
+
+## U. Hourly email cap message — 2026-12-31 UTC
+
+| # | Issue | Status | Evidence |
+|---|---|---|---|
+| U1 | 429 "email rate limit exceeded" displayed misleading "wait about a minute" | **Fixed and deployed** | Auth log + probe at 19:53 UTC: 429 `over_email_send_rate_limit` / "email rate limit exceeded", no Retry-After. Build `de479520156d` distinguishes cooldown vs hourly cap; OTP UX 10/10. Next email slot frees ~20:07–20:12 UTC (2:07–2:12 PM CST). |
