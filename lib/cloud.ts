@@ -240,6 +240,42 @@ export async function verifyEmailSignInCode(email: string, code: string): Promis
   }
 }
 
+export async function verifyPastedSignInLink(input: string): Promise<{ session?: CloudSession; error?: string }> {
+  const raw = input.trim()
+  if (!raw) return { error: 'Paste the sign-in link from your email.' }
+  let parsed: URL
+  try { parsed = new URL(raw) } catch {
+    return { error: 'That is not a full sign-in link. In the email, long-press the Sign in link, choose Copy Link, then paste it here.' }
+  }
+  const isVerify = /\/auth\/v1\/verify\/?$/.test(parsed.pathname)
+  const token = parsed.searchParams.get('token') || parsed.searchParams.get('token_hash') || ''
+  const typeParam = (parsed.searchParams.get('type') || 'magiclink').toLowerCase()
+  if (!isVerify || !token || !['magiclink', 'email'].includes(typeParam)) {
+    return { error: 'That is not a CopHub sign-in link. Copy the Sign in link from the newest sign-in email and paste it here.' }
+  }
+  if (token.length < 20 || !/^[A-Za-z0-9_-]+$/.test(token)) {
+    return { error: 'The pasted sign-in link looks incomplete. Copy the entire Sign in link from the email.' }
+  }
+  try {
+    const res = await supabaseFetch('/auth/v1/verify', { method: 'POST', body: JSON.stringify({ type: typeParam === 'email' ? 'email' : 'magiclink', token_hash: token }) })
+    if (!res.ok) {
+      const rawErr = await readError(res)
+      if (/expired|invalid|not found|used/i.test(rawErr)) {
+        return { error: 'This sign-in link was already used or has expired. Request one new link from CopHub, then copy the newest Sign in link from the email and paste it here before opening it.' }
+      }
+      return { error: rawErr }
+    }
+    const session = normalizeSession(await res.json())
+    if (!session) return { error: 'Sign-in response was invalid.' }
+    saveSession(session)
+    await refreshEntitlementToken(session).catch(() => null)
+    try { window.dispatchEvent(new CustomEvent('ksa-auth-changed')) } catch {}
+    return { session }
+  } catch (err) {
+    return { error: (err as Error)?.message || 'Could not verify the pasted sign-in link.' }
+  }
+}
+
 export async function signOutCloud(): Promise<void> {
   const session = loadStoredSession()
   if (session && isCloudConfigured()) {

@@ -3,7 +3,7 @@
 **Investigated:** 2026-12-31 19:15–19:34 UTC  
 **Supabase project:** CopHub (`mdbwcekjixwappvlyxau`, Free plan, us-east-2)  
 **Administrator:** `admin@cophub.app` (Auth user `899e667a-4c06-413c-84ef-cb877bacde15`)  
-**Current live build:** `de479520156d` (built `2026-12-31T19:54:33.856Z`; hourly-cap message clarification) at https://beta.cophub.app and https://cophub-beta.pages.dev (simple admin flow in `1e1d216dd85c`; local sign-out fix in `987ecaefcc1b`)  
+**Current live build:** `93b8672ba8d7` (built `2026-12-31T20:10:42.246Z`; Home Screen app paste-link sign-in) at https://beta.cophub.app and https://cophub-beta.pages.dev (simple admin flow in `1e1d216dd85c`; local sign-out fix in `987ecaefcc1b`)  
 **Source:** current `statewide-expansion` HEAD (prior commits `4738b2e`, `63a33ce`)
 
 ## 1. What the sign-in logs showed
@@ -40,7 +40,13 @@ The user's tap at **19:53:16 UTC** returned `429 {"error_code":"over_email_send_
 
 **Fix (build `de479520156d`, live):** when the 429 includes "after N seconds" the app shows the short wait with countdown; when it is the hourly cap ("email rate limit exceeded", no seconds) it now says: "The free built-in email service has reached its hourly limit (2 sign-in emails per hour for the whole app). No email was sent. Wait for the hourly window to clear (up to an hour), then tap 'Send sign-in link' once. Check Inbox and Spam for any earlier 'Your sign-in link' email ...". Tested local OTP UX **10/10** (new hourly-cap case included).
 
-## 2. Current behavior (deployed build `de479520156d`)
+## 1d. Safari vs Home Screen app sign-in (2:08 PM)
+
+The magic link worked in Safari at 2:08 PM (active session remains in Safari). It does not sign in the iPhone **Home Screen web app** because iOS gives home-screen web apps a separate storage/session container from Safari; the emailed link always opens in Safari. No authentication bug and no session was lost there.
+
+**Added in build `93b8672ba8d7`:** in the signed-out Account & Access card, a collapsed **"Using the Home Screen app? Paste the sign-in link"** section lets the Home Screen app complete sign-in from the email link itself: request a link in the Home Screen app, long-press **Sign in** in the email → **Copy Link** (do not open it), paste into the field, tap **Verify pasted link**. The app extracts the one-time token, calls Supabase `POST /auth/v1/verify` with `token_hash` from inside the app, stores the session locally, and the Admin tab appears. Reused/expired/invalid links show clear errors. Live test in a fresh PWA-like context **11/11 PASS** (invalid paste error, valid paste → session → CopHub Admin dashboard, local-only sign-out; the owner's Safari session from 20:08:41 UTC was untouched).
+
+## 2. Current behavior (deployed build `93b8672ba8d7`)
 
 - **Admin tab appears immediately after email-link sign-in (no authenticator/MFA required).** Server migration `supabase/migrations/202612310003_admin_mfa_optional.sql` makes `public.is_admin()` true for an authenticated `auth.uid()` present in `public.app_admins` (supersedes `202612310002_admin_mfa_required.sql`). Anonymous requests remain blocked.
 - **MFA is optional and collapsed:** Settings → Account and Access contains a closed `<details>` section labeled **"Optional: two-factor authentication (MFA)"**; it does not block or clutter the simple flow. TOTP setup remains available inside if ever wanted.

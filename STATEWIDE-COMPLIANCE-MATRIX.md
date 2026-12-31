@@ -257,3 +257,10 @@ Production: not modified by this cycle. Remote `main` is currently `f85e506246f0
 | # | Issue | Status | Evidence |
 |---|---|---|---|
 | U1 | 429 "email rate limit exceeded" displayed misleading "wait about a minute" | **Fixed and deployed** | Auth log + probe at 19:53 UTC: 429 `over_email_send_rate_limit` / "email rate limit exceeded", no Retry-After. Build `de479520156d` distinguishes cooldown vs hourly cap; OTP UX 10/10. Next email slot frees ~20:07–20:12 UTC (2:07–2:12 PM CST). |
+
+
+## V. Home Screen app sign-in — 2026-12-31 UTC
+
+| # | Issue | Status | Evidence |
+|---|---|---|---|
+| V1 | Magic link signed in Safari but not Home Screen web app | **Fixed and live-verified** | iOS separates Home Screen app storage from Safari. Build `93b8672ba8d7` adds collapsed "Paste the sign-in link" section; pasted email link verified in-app via `POST /auth/v1/verify` (`token_hash`), session stored, Admin tab + dashboard load. Live test 11/11 PASS; local OTP UX 10/10; owner Safari session untouched. |

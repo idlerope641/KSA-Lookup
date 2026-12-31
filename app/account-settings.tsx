@@ -19,6 +19,7 @@ import {
   verifyCachedEntitlement,
   verifyEmailSignInCode,
   verifyMfaCode,
+  verifyPastedSignInLink,
   type CloudSession,
   type MembershipRow,
   type MfaFactor,
@@ -63,6 +64,7 @@ export function AccountAccessSection() {
   const [email, setEmail] = useState('')
   const [code, setCode] = useState('')
   const [codeSent, setCodeSent] = useState(false)
+  const [pastedLink, setPastedLink] = useState('')
   const [cooldownUntil, setCooldownUntil] = useState(0)
   const [cooldownNow, setCooldownNow] = useState(() => Date.now())
   const [inviteToken, setInviteToken] = useState('')
@@ -256,6 +258,16 @@ export function AccountAccessSection() {
     try { window.dispatchEvent(new CustomEvent('ksa-auth-changed')) } catch {}
   }
 
+  async function verifyPastedLink(e: FormEvent) {
+    e.preventDefault()
+    setError(''); setStatus(''); setBusy('paste')
+    const res = await verifyPastedSignInLink(pastedLink)
+    setBusy('')
+    if (!res.session) { setError(res.error || 'Could not verify the pasted link.'); return }
+    setSession(res.session); setPastedLink(''); setCodeSent(false); setCode(''); setStatus('Signed in.')
+    try { window.dispatchEvent(new CustomEvent('ksa-auth-changed')) } catch {}
+  }
+
   async function redeem() {
     setError(''); setStatus(''); setBusy('redeem')
     try {
@@ -332,6 +344,15 @@ export function AccountAccessSection() {
               </div>
             </form>
           )}
+          <details className="mt-3" data-paste-link-section>
+            <summary className="account-note" style={{ cursor: 'pointer' }}>Using the Home Screen app? Paste the sign-in link</summary>
+            <form onSubmit={(e) => void verifyPastedLink(e)} className="account-form">
+              <p className="account-note">iPhone keeps the Home Screen app's sign-in separate from Safari. Request a link above, then in your email long-press the <b>Sign in</b> link, choose <b>Copy Link</b>, and paste it here without opening it. The link works once.</p>
+              <label className="account-label" htmlFor="account-paste-link">Sign-in link from the email</label>
+              <textarea id="account-paste-link" value={pastedLink} onChange={(e) => setPastedLink(e.target.value)} className="account-input" rows={2} placeholder="Paste the full https://... link from the email" required />
+              <button type="submit" disabled={!!busy} className="account-secondary-btn">{busy === 'paste' ? 'Verifying…' : 'Verify pasted link'}</button>
+            </form>
+          </details>
         </div>
       )}
       {session && (

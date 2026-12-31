@@ -579,3 +579,9 @@ No production merge or deployment without explicit approval. No claim of complet
 
 - User tap at 19:53:16 UTC returned the hourly project cap `429 email rate limit exceeded` (no Retry-After header; no email sent). Root cause: built-in email cap of 2/hour consumed by 19:07:29 UTC automated send and 19:12:41 UTC user link; next slot frees ~20:07–20:12 UTC (2:07–2:12 PM CST).
 - **Fix deployed build `de479520156d`** (built 2026-12-31T19:54:33.856Z): distinguishes per-address cooldown 429 ("after N seconds" + countdown) from hourly cap 429 ("email rate limit exceeded" → hourly-limit explanation, no email sent). OTP UX suite 10/10 local. Docs updated.
+
+
+## Home Screen app paste-link sign-in (2026-12-31 UTC)
+
+- **Issue:** magic link signed in Safari at 20:08 UTC but not the existing iPhone Home Screen web app. Cause: iOS separates Home Screen web-app storage/session from Safari; email links open in Safari.
+- **Fix deployed build `93b8672ba8d7`** (built 2026-12-31T20:10:42.246Z): collapsed "Using the Home Screen app? Paste the sign-in link" section in Account & Access; `verifyPastedSignInLink()` parses the email verify link's one-time token and completes `POST /auth/v1/verify` (`token_hash`) inside the app, storing the session there. Invalid/reused links show friendly errors. Live PWA-like test 11/11 PASS; local OTP UX 10/10. Owner's Safari session from 20:08:41 UTC remains active (not touched). No new costs.
