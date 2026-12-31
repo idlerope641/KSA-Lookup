@@ -62,7 +62,11 @@ export function loadStoredSession(): CloudSession | null {
 function saveSession(session: CloudSession) {
   storeSet(SESSION_KEY, JSON.stringify(session))
 }
+let adminCheckCache: { token: string; result: boolean; at: number } | null = null
+const ADMIN_CHECK_TTL_MS = 5 * 60 * 1000
+
 export function clearStoredSession() {
+  adminCheckCache = null
   storeRemove(SESSION_KEY)
   storeRemove(ENTITLEMENT_TOKEN_KEY)
   storeRemove(ENTITLEMENT_CACHE_KEY)
@@ -306,11 +310,18 @@ export async function checkIsAdmin(sessionOverride?: CloudSession | null): Promi
   if (!isCloudConfigured()) return false
   const session = sessionOverride === undefined ? await getValidSession().catch(() => null) : sessionOverride
   if (!session) return false
+  const now = Date.now()
+  // Server-verified admin status is reused for a short window for the same
+  // access token; ordinary navigation/visibility changes must not issue an
+  // is_admin RPC every time. A different token or expiry triggers a new check.
+  if (adminCheckCache && adminCheckCache.token === session.access_token && now - adminCheckCache.at < ADMIN_CHECK_TTL_MS) return adminCheckCache.result
   try {
     const result = await callRpc<boolean>('is_admin', {}, session)
-    return result === true
+    const ok = result === true
+    adminCheckCache = { token: session.access_token, result: ok, at: Date.now() }
+    return ok
   } catch {
-    return false
+    return adminCheckCache && adminCheckCache.token === session.access_token && now - adminCheckCache.at < ADMIN_CHECK_TTL_MS ? adminCheckCache.result : false
   }
 }
 

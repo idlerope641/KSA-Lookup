@@ -91,6 +91,15 @@ export function AccountAccessSection() {
       if (!alive) return
       setSession(s)
       if (!s) return
+      // Reuse a valid signed entitlement token within its authorized lifetime;
+      // reopening Settings must not repeatedly call Supabase while it is valid.
+      const reuse = await verifyCachedEntitlement().catch(() => null)
+      const nowSec = Math.floor(Date.now() / 1000)
+      if (alive && reuse?.verified && reuse.claims && reuse.claims.exp > nowSec + 300) {
+        setClaims(reuse.claims)
+        setOfflineState('verified')
+        return
+      }
       try {
         const [m] = await Promise.all([getMyMembership(s), refreshEntitlementToken(s).catch(() => null)])
         if (!alive) return
@@ -211,7 +220,7 @@ export function AccountAccessSection() {
           <p className="account-card-title">{session.user.email || 'Signed in'}</p>
           <div className="account-rows">
             <div><span>Access</span><b data-account-tier={displayedTier}>{entitlementLabel(displayedTier)}{isPremiumTier(displayedTier) ? ' · Pro features' : ''}</b></div>
-            <div><span>Membership expires</span><b>{membership?.expires_at ? fmt(membership.expires_at) : 'No expiration'}</b></div>
+            <div><span>Membership expires</span><b>{membership?.expires_at ? fmt(membership.expires_at) : claims?.membershipExpiresAt ? fmt(new Date(claims.membershipExpiresAt * 1000).toISOString()) : 'No expiration'}</b></div>
             <div><span>Offline entitlement</span><b>{offlineState === 'verified' ? `Signed token valid until ${claims ? fmt(new Date(claims.exp * 1000).toISOString()) : 'expiry'}` : offlineState === 'expired' ? 'Signed token expired — reconnect to refresh' : offlineState === 'invalid' ? 'Signed token could not be verified' : 'No cached signed token'}</b></div>
           </div>
           <p className="account-note">Offline premium access requires a valid signed entitlement token. Remote revocation and extensions take effect when this device reconnects and refreshes; fully offline client features cannot be made completely tamper-proof. Existing citations and court appointments always remain accessible.</p>

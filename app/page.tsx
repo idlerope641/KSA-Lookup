@@ -7,7 +7,7 @@ import { referenceNews } from '../lib/reference-news'
 import { legislativeNewsItems, legislativeNewsMeta } from '../lib/legislative-news'
 import { type Filter, type FineTier, type Offense, type Tab } from '../lib/types'
 import { loadDepartmentProfile, type DepartmentProfile } from '../lib/departments'
-import { ago, codesFor, dismiss, hiddenIds, isProposedStatus, isUpcoming, load as loadNews, markAllRead, markSeen, matchesLegalScope, matchesNewsView, newsSyncState, passesNewsPreferences, seenIds, statusLabel, NEWS_VIEW_FILTERS, type NewsItem, type NewsSyncState, type NewsViewFilter } from '../lib/news'
+import { ago, cached as cachedNews, codesFor, dismiss, hiddenIds, isProposedStatus, isUpcoming, load as loadNews, markAllRead, markSeen, matchesLegalScope, matchesNewsView, newsSyncState, passesNewsPreferences, seenIds, statusLabel, NEWS_VIEW_FILTERS, type NewsItem, type NewsSyncState, type NewsViewFilter } from '../lib/news'
 import { legislativeItems, lastSyncedLabel, statuteFor, statutesByCode, sync } from '../lib/statutes'
 import { isFuture, isReached } from '../lib/dates'
 import {
@@ -61,6 +61,10 @@ const TYPE_LABEL: Record<string, { text: string; cls: string }> = {
 
 export default function Page() {
   const [tab, setTab] = useState<Tab>('lookup')
+  const [visitedTabs, setVisitedTabs] = useState<Set<Tab>>(() => new Set<Tab>(['lookup']))
+  useEffect(() => {
+    setVisitedTabs((prev) => (prev.has(tab) ? prev : new Set(prev).add(tab)))
+  }, [tab])
   const [settings, setSettings] = useState({ theme: 'dark', size: 'normal', aliases: true, compact: false })
   const [department, setDepartment] = useState<DepartmentProfile | null>(null)
   const [activeFines, setActiveFines] = useState<ActiveFine[]>([])
@@ -419,49 +423,96 @@ export default function Page() {
 
   useEffect(() => {
     let alive = true
-    const pull = async () => {
-      const fetched = await loadNews()
-      if (!alive) return
-      const bundled = [...referenceNews, ...legislativeNewsItems, ...legislativeItems]
+    let intervalId: number | null = null
+    let idleId: number | null = null
+    let idleTimer: number | null = null
+    let pulling = false
+    const NEWS_REFRESH_MS = 15 * 60 * 1000
+    const bundled = [...referenceNews, ...legislativeNewsItems, ...legislativeItems]
+    const mergeNews = (fetched: NewsItem[]): NewsItem[] => {
       const merged = new Map<string, NewsItem>()
       for (const item of [...bundled, ...fetched]) if (item?.id) merged.set(item.id, item)
-      const items = Array.from(merged.values())
+      return Array.from(merged.values())
         .filter((i) => !hiddenIds().includes(i.id))
         .sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0))
-      setNews(items)
-      setSeen(seenIds())
-      setNewsSync(newsSyncState())
-      lastNewsCheckRef.current = Date.now()
-      setLastNewsCheckedAt(new Date().toISOString())
+    }
+    // Show bundled + locally cached News immediately without any network wait.
+    setNews(mergeNews(cachedNews()))
+    setSeen(seenIds())
+    setNewsSync(newsSyncState())
+    const pull = async (force = false) => {
+      if (!alive || pulling) return
+      if (!force && document.hidden) return
+      if (!force && typeof navigator !== 'undefined' && navigator.onLine === false) return
+      pulling = true
       try {
-        const r = await fetch(`./last-sync.json?t=${Date.now()}`, { cache: 'no-store' })
-        if (r.ok) {
-          const doc = await r.json()
-          if (doc?.lastSuccessfulSyncAt && alive) setLastSyncAt(doc.lastSuccessfulSyncAt)
-          if (alive) setSyncWarnings(Array.isArray(doc?.sourceWarnings) ? doc.sourceWarnings : [])
+        const fetched = await loadNews()
+        if (!alive) return
+        setNews(mergeNews(fetched))
+        setSeen(seenIds())
+        setNewsSync(newsSyncState())
+        lastNewsCheckRef.current = Date.now()
+        setLastNewsCheckedAt(new Date().toISOString())
+        try {
+          const r = await fetch(`./last-sync.json?t=${Date.now()}`, { cache: 'no-store' })
+          if (r.ok) {
+            const doc = await r.json()
+            if (doc?.lastSuccessfulSyncAt && alive) setLastSyncAt(doc.lastSuccessfulSyncAt)
+            if (alive) setSyncWarnings(Array.isArray(doc?.sourceWarnings) ? doc.sourceWarnings : [])
+          }
+        } catch {
+          /* offline: keep bundled value */
         }
-      } catch {
-        /* offline: keep bundled value */
+      } finally {
+        pulling = false
       }
     }
-    newsPullRef.current = pull
-    void pull()
-    // Active-session check: at least daily while the app is in use, plus
-    // refresh on reconnect and a light periodic check during open sessions.
-    const NEWS_REFRESH_MS = 15 * 60 * 1000
-    const t = window.setInterval(() => void pull(), NEWS_REFRESH_MS)
-    const onLine = () => void pull()
-    const onVisible = () => {
-      if (!document.hidden && Date.now() - lastNewsCheckRef.current >= 15 * 60 * 1000) void pull()
+    const stopInterval = () => {
+      if (intervalId !== null) { window.clearInterval(intervalId); intervalId = null }
+    }
+    const startInterval = () => {
+      stopInterval()
+      if (document.hidden) return
+      intervalId = window.setInterval(() => {
+        if (!document.hidden && Date.now() - lastNewsCheckRef.current >= NEWS_REFRESH_MS) void pull()
+      }, NEWS_REFRESH_MS)
+    }
+    const clearInitialIdle = () => {
+      if (idleId !== null) {
+        const w = window as unknown as { cancelIdleCallback?: (id: number) => void }
+        w.cancelIdleCallback?.(idleId)
+        idleId = null
+      }
+      if (idleTimer !== null) { window.clearTimeout(idleTimer); idleTimer = null }
+    }
+    newsPullRef.current = () => pull(true)
+    // Defer the first network sync until after the legal lookup UI is
+    // interactive; it never blocks startup or ordinary lookup.
+    const w = window as unknown as { requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number }
+    if (typeof w.requestIdleCallback === 'function') {
+      idleId = w.requestIdleCallback(() => { idleId = null; if (!document.hidden) void pull() }, { timeout: 2000 })
+    } else {
+      idleTimer = window.setTimeout(() => { idleTimer = null; if (!document.hidden) void pull() }, 900)
+    }
+    startInterval()
+    const onLine = () => { if (!document.hidden) void pull(true) }
+    const onVisibility = () => {
+      if (document.hidden) {
+        stopInterval()
+      } else {
+        startInterval()
+        if (Date.now() - lastNewsCheckRef.current >= NEWS_REFRESH_MS) void pull()
+      }
     }
     window.addEventListener('online', onLine)
-    document.addEventListener('visibilitychange', onVisible)
+    document.addEventListener('visibilitychange', onVisibility)
     return () => {
       alive = false
       newsPullRef.current = null
-      window.clearInterval(t)
+      stopInterval()
+      clearInitialIdle()
       window.removeEventListener('online', onLine)
-      document.removeEventListener('visibilitychange', onVisible)
+      document.removeEventListener('visibilitychange', onVisibility)
     }
   }, [])
 
@@ -493,7 +544,7 @@ export default function Page() {
       const dark = settings.theme === 'dark' || (settings.theme === 'system' && media.matches)
       root.dataset.theme = dark ? 'dark' : 'light'
       root.dataset.size = settings.size
-      root.style.backgroundColor = dark ? '#0b0f16' : '#f2f2f7'
+      root.style.backgroundColor = dark ? '#071426' : '#f3f5f9'
     }
     applyTheme()
     try { localStorage.setItem('ksa.settings', JSON.stringify(settings)) } catch {}
@@ -1187,10 +1238,13 @@ export default function Page() {
 
 
 
-      <div hidden={tab !== 'sheet'}>
-        <CheatSheet department={department} activeFines={activeFines} />
-      </div>
+      {visitedTabs.has('sheet') && (
+        <div hidden={tab !== 'sheet'}>
+          <CheatSheet department={department} activeFines={activeFines} />
+        </div>
+      )}
 
+      {visitedTabs.has('citation') && (
       <div hidden={tab !== 'citation'}>
         <div className="citation-mode-switch segmented-control" role="tablist" aria-label="Citations and Court Calendar">
           <button
@@ -1252,11 +1306,13 @@ export default function Page() {
           />
         </div>
       </div>
+      )}
 
-
-      <div hidden={tab !== 'admin'} data-admin-panel-wrap>
-        {adminVerified && <AdminPanel session={cloudSession} />}
-      </div>
+      {visitedTabs.has('admin') && (
+        <div hidden={tab !== 'admin'} data-admin-panel-wrap>
+          {adminVerified && <AdminPanel session={cloudSession} />}
+        </div>
+      )}
 
       {welcomeOpen && (
         <WelcomeDialog
@@ -1339,6 +1395,7 @@ export default function Page() {
         </div>
       )}
 
+      {visitedTabs.has('news') && (
       <div hidden={tab !== 'news'} data-news-panel>
         <div className="news-filter-row mb-2 flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none]" role="group" aria-label="News categories">
           {NEWS_VIEW_FILTERS.map((f) => (
@@ -1429,6 +1486,7 @@ export default function Page() {
           Legislative source: Kansas Legislature official API ({legislativeNewsMeta.biennium ?? 'current biennium'}; bundled {legislativeNewsMeta.generatedAt ? legislativeNewsMeta.generatedAt.slice(0, 10) : 'unknown'}). Statute text synced from ksrevisor.gov · last {lastSyncAt ? lastSyncAt.slice(0, 16).replace('T', ' ') : lastSyncedLabel()}.
         </p>
       </div>
+      )}
 
       {charged &&
         (() => {
