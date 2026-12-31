@@ -418,3 +418,44 @@ No production merge or deployment without explicit approval. No claim of complet
 ### Rollback / commit record
 - Source baseline before this cycle: `a399ec5`; current cycle commit is the commit containing this documentation (source changes included in the same commit).
 - GitHub Pages beta unchanged (`a329fbb0c7ef` / deploy `fbddbc0`). No Cloudflare or Supabase deployment exists to roll back yet; local R2 prior manifest is `dist-r2/manifests/previous.json`.
+
+
+## CopHub™ rebranding and live infrastructure cycle (2026-12-31 UTC)
+
+**Outcome:** CopHub rebranding, icons, metadata, CopHub-named Cloudflare/R2/Supabase configuration and local verification are complete (Version 2.1.0 Beta). **Live Cloudflare Pages/R2/DNS and Supabase provisioning are blocked** on missing authentication, R2 billing-method approval and administrator email confirmation; no live beta.cophub.app exists yet. Rollback tag pushed: `pre-cophub-rebrand-9e77420`. No production KSA Lookup or My 10-21 changes were made.
+
+### Implemented this cycle
+- **Central branding:** `lib/branding.ts` (CopHub™, slogan “Your One-Stop Shop for Law Enforcement.”, beta/primary domains, CopHub Free/CopHub Pro labels, colors, issuer/audience, compatibility names). `app/brand.css` navy/gold token layer imported after `globals.css`; existing native iOS layout, light/dark/Auto and large text preserved.
+- **New assets:** abstract gold hub mark on navy (no shield/badge/government or police insignia); SVG + 180/192/512/maskable PNGs; regenerated RGBA favicon.ico for `app/` and `public/`; 1200×630 social card; PWA manifest name/short_name/theme/background/icons updated.
+- **Metadata/social:** root layout title/description/OpenGraph/Twitter metadata, theme color, apple web app title, canonical beta metadataBase `https://beta.cophub.app`.
+- **UI copy:** header lockup/wordmark; Welcome brand mark + slogan; Settings/About CopHub branding (Version 2.1.0, slogan, What’s New, disclaimer/no-affiliation, privacy copy noting Court Calendar and optional accounts); Share CopHub sheet/payload; Admin dashboard/invite share titles; account/membership labels (CopHub Free, CopHub Pro, Complimentary Pro, Beta Tester); backup UI copy; install banner; department setup text; News Preferences push-exclusion text.
+- **Calendar & backups:** `.ics` PRODID `-//CopHub//Court Calendar//EN`, X-WR-CALNAME `CopHub Court Calendar`, UIDs `@cophub.app`, export filenames `cophub-*`; encrypted backup filename `cophub-backup-<env>-<date>.ksa-backup` with `app: CopHub`; department share files `cophub-department-*`; parser keeps accepting legacy KSA Lookup backups; internal IndexedDB/localStorage namespaces remain `ksa` for data preservation.
+- **Data notes:** generated News/case-law/reference/default-department app notes updated from KSA Lookup to CopHub; legal data and K.S.A. terminology unchanged. Coverage audit OK; sync verify OK.
+- **Cloudflare:** `wrangler.jsonc` project `cophub-beta`, bucket `cophub-legal-beta`; `cloudflare-beta.yml` (CopHub names, root basePath, stamp, security/verify gates, Pages deploy, custom-domain check warning, R2 publish with public base requirement + live verification); `cophub-legal-sync.yml` scheduled R2-only legal updates; `setup-cloudflare.mjs` idempotent project/bucket/domain bootstrap; `stamp-cloudflare.mjs`; `verify-r2-live.mjs`; `infra/coming-soon/` apex page (no beta link/payments).
+- **R2 packaging:** content-addressed shared object keys across releases (no per-release duplication); upload skips objects already present at `R2_PUBLIC_BASE_URL`; manifests at `manifests/releases/<id>.json` + `manifests/current.json` last; previous pointer kept; 5-manifest retention. Local release `2.1.0-20261231171448Z`: **219 packages, 26.33 MiB compressed from 39.22 MiB source**.
+- **Supabase:** `config.toml` project_id `cophub`, site_url `https://beta.cophub.app`; migration comments branded; Edge Function issuer `cophub`, default CORS `https://beta.cophub.app`; `generate-entitlement-keys.mjs`; branded HTML email templates; admin/RPC/RLS schema unchanged functionally.
+- **Docs:** new `COPHUB-DEPLOYMENT.md` runbook with exact user steps, pricing, verification and rollback; README, CHANGELOG, matrix/progress, push-feasibility and infrastructure notes updated.
+
+### Verification evidence (local)
+- `npx tsc --noEmit` clean.
+- GitHub Pages beta-path build and Cloudflare root-path build both completed; `stamp-cloudflare.mjs` generated `version.json` 2.1.0 Beta (local root build id `2966b40b59ce`).
+- `security:audit` **OK** (277 files); `sync:verify` **OK**; `audit:coverage` **COVERAGE AUDIT OK**.
+- `scripts/infra/test-core.cjs` **36/36**; `scripts/infra/test-r2-package.mjs` **23/23**.
+- `selftest/embed/cophub-rebrand-test.cjs` **46/46** (Android Chromium + iPhone WebKit emulation): manifest/icons/favicon/social card/version assets, title/OG metadata, header lockup, no user-facing KSA Lookup, 4 tabs/none Admin, navy/gold dark and off-white/white light computed themes, anonymous lookup, Share CopHub payload, Account optional/unconfigured, About 2.1.0 Beta/slogan/What’s New/six status rows/Disclaimer/no-affiliation/privacy, `cophub-backup` file, Court Calendar `.ics` CopHub metadata/privacy, no overflow/page errors.
+- `selftest/embed/calendar-cloud-test.cjs` **64/64** re-run on the CopHub root build (Chromium + WebKit: calendar persistence, recurrence, `.ics` CopHub UID/branding, citation link, encrypted `cophub-backup` migration into a fresh origin, existing-preference preservation, no overflow/errors).
+- `selftest/embed/cloud-admin-mock-test.cjs` **19/19** re-run against CopHub branding/issuer on the mock Supabase server (invitation link/redemption, officer vs admin gating, complimentary indefinite/revoke, states, health, signed token, local-flag tampering; mock only, not live Supabase).
+- Visual screenshots inspected: `selftest/visual-reports/cophub-home-dark.png`, `cophub-home-light.png`, `cophub-settings-dark.png`, `cophub-settings-light.png`, `cophub-about-light.png`.
+- Live infrastructure tests (Cloudflare Pages/DNS/HTTPS, R2 live downloads, Supabase auth/RLS/invites, real emails, physical calendar imports): **not performed** (blocked).
+
+### Blocked / required user actions (also in `COPHUB-DEPLOYMENT.md`)
+1. Cloudflare: OAuth `npx wrangler login` or least-privilege API token; add secrets `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`; **approve R2 payment-method requirement**; run `node scripts/infra/setup-cloudflare.mjs`; enable R2 public access, set variable `COPHUB_R2_PUBLIC_BASE_URL` (and optional `COPHUB_R2_BUCKET`), configure CORS/lifecycle/alerts.
+2. Supabase: create separate Free project named **CopHub** (confirm 2-active-project allowance; never touch My 10-21); `npx supabase login`, link, `db push`, deploy `entitlement-token`; run `generate-entitlement-keys.mjs`; set `ENTITLEMENT_SIGNING_JWK` + `ALLOWED_ORIGIN`; paste email templates/configure SMTP/verify email; add GitHub secrets `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `NEXT_PUBLIC_ENTITLEMENT_PUBLIC_JWK`.
+3. Provide/confirm administrator email; create/confirm user and insert UUID into `public.app_admins`; enable MFA.
+4. Run `gh workflow run "CopHub Beta (Cloudflare Pages + R2)" -R idlerope641/KSA-Lookup --ref statewide-expansion -f deploy_pages=true -f publish_r2=true`; verify `https://beta.cophub.app/version.json`, R2 live verify, Admin tab/MFA, invitations/memberships, migration, offline/PWA and physical devices.
+5. Update remaining obsolete external regression harnesses (old KSA Lookup strings, version 2.0.0, ksa-* backup filenames) before treating them as final gates.
+6. Optional apex coming-soon deployment after beta verification; do not publicly launch CopHub or attach beta to apex.
+
+### Pricing snapshot (official pages fetched 2026-12-31; no charges incurred)
+- Cloudflare Pages Free $0 (500 builds/mo, 20k files, 25 MiB asset); R2 free 10 GB-month + 1M Class A + 10M Class B + free egress; R2 Standard $0.0185/GB-month for new PAYG from 2027-01-01 (existing PAYG $0.015 until 2027-03-15); requires payment method on file.
+- Supabase Free $0 (2 active projects, 500 MB DB, 50k MAU, 5 GB egress, 1 GB storage, 500k edge invocations, pauses after 1 week inactivity); Pro not authorized.
+- No domains purchased, no paid services, no Stripe/payments, no AI/analytics/ads.

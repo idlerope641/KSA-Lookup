@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { ENFORCEMENT_PRESETS, type EnforcementPresetId, type LegalPreferences } from '../lib/legal-database'
 import { DepartmentSetupStep } from './department-setup-step'
+import { BRAND } from '../lib/branding'
 
 type Choice = 'general' | 'specialized' | 'all' | 'custom'
 const SPECIALIZED_IDS: EnforcementPresetId[] = ['patrol', 'sheriff', 'kdwp', 'abc', 'highway-patrol', 'criminal-investigator']
@@ -93,9 +94,15 @@ export function WelcomeDialog({
           />
         ) : (
           <>
-        <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-blue-300">Welcome</p>
-        <h2 id="welcomeTitle" className="mt-1 text-2xl font-extrabold tracking-tight">KSA Lookup</h2>
-        <p className="mt-1.5 text-sm leading-relaxed text-slate-300">Kansas law reference for the field. Works offline from your Home Screen, with your citations, drafts and optional department profile stored on this device.</p>
+        <div className="flex items-center gap-3">
+          <img src="./icons/icon.svg" alt="" className="welcome-brand-mark" width={52} height={52} />
+          <div className="min-w-0">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[color:var(--accent)]">Welcome</p>
+            <h2 id="welcomeTitle" className="mt-0.5 text-2xl font-extrabold tracking-tight">{BRAND.displayName}</h2>
+          </div>
+        </div>
+        <p className="mt-1.5 text-sm font-semibold text-[color:var(--accent)]">{BRAND.slogan}</p>
+        <p className="mt-1.5 text-sm leading-relaxed text-slate-300">Kansas law reference and officer productivity tools for the field. Works offline from your Home Screen, with your citations, Court Calendar, drafts and optional department profile stored on this device.</p>
 
         <div className="mt-4 rounded-2xl border border-slate-800 bg-slate-800/50 p-4">
           <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-400">Customize your legal database</p>
@@ -112,7 +119,7 @@ export function WelcomeDialog({
         <ul className="mt-3 space-y-2 text-[12.5px] leading-snug text-slate-300">
           <li className="rounded-xl border border-slate-800 bg-slate-900/60 p-3"><b className="text-slate-100">News &amp; alerts.</b> The News tab provides legislative and regulatory updates, including proposed legislation, amendments, repeals and upcoming effective dates. Proposed bills are never treated as enforceable law.</li>
           <li className="rounded-xl border border-slate-800 bg-slate-900/60 p-3"><b className="text-slate-100">Department profile (optional).</b> Set up your department&apos;s court costs, speeding fines, school-zone penalties and local ordinances, import a fine sheet photo/PDF/spreadsheet, or import a department profile shared by another officer. Nothing is required to begin, and no Atchison defaults are applied to new users.</li>
-          <li className="rounded-xl border border-slate-800 bg-slate-900/60 p-3"><b className="text-slate-100">Private and offline.</b> Citations, drafts and settings stay on this device. Department fine-schedule OCR and parsing run locally; no account, cloud sync, external AI or paid OCR service is used.</li>
+          <li className="rounded-xl border border-slate-800 bg-slate-900/60 p-3"><b className="text-slate-100">Private and offline.</b> Citations, Court Calendar appointments, drafts and settings stay on this device. Department fine-schedule OCR and parsing run locally. No account is required; optional accounts are only for memberships and invitations. No cloud sync of officer records, external AI or paid OCR service is used.</li>
         </ul>
 
         <details className="mt-3 rounded-xl border border-slate-800 bg-slate-900/60 p-3 text-[12px] text-slate-300">

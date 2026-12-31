@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState, type ChangeEvent } from 'react'
 import { FineSchedulePanel } from './fine-schedule'
 import { ToggleSwitch } from './toggle-switch'
+import { BRAND } from '../lib/branding'
 import {
   DEFAULT_DEPARTMENT,
   clearDepartmentProfile,
@@ -486,7 +487,7 @@ export function DepartmentProfileSettings({
                       )}
                       <details className="mt-2 rounded-xl border border-slate-800 bg-slate-900/50 p-2 text-[11px] text-slate-400">
                         <summary className="cursor-pointer font-semibold text-slate-300">Receiving a profile file</summary>
-                        <ol className="mt-1.5 list-decimal space-y-1 pl-4"><li>Receive the file by text, email, AirDrop or another sharing method and save it to your device.</li><li>Open KSA Lookup and go to Settings → Department Profile → Import Department Profile.</li><li>Choose the file, preview the configuration, enter a password only if encrypted, and confirm.</li></ol>
+                        <ol className="mt-1.5 list-decimal space-y-1 pl-4"><li>Receive the file by text, email, AirDrop or another sharing method and save it to your device.</li><li>Open CopHub and go to Settings → Department Profile → Import Department Profile.</li><li>Choose the file, preview the configuration, enter a password only if encrypted, and confirm.</li></ol>
                       </details>
                     </div>
                   )}

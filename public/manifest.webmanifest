@@ -1,24 +1,37 @@
 {
-  "name": "KSA Lookup",
-  "short_name": "KSA Lookup",
-  "description": "Atchison PD offense sheet and Kansas statutes, offline.",
+  "name": "CopHub™",
+  "short_name": "CopHub",
+  "description": "CopHub™ — Your One-Stop Shop for Law Enforcement. Kansas statutes, regulations, case law, legislative news and officer tools, offline-capable.",
+  "id": "./",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#0b0f16",
-  "theme_color": "#0b0f16",
+  "background_color": "#071426",
+  "theme_color": "#0b1f3a",
   "icons": [
+    {
+      "src": "icons/icon-180.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    },
     {
       "src": "icons/icon-192.png",
       "sizes": "192x192",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any"
     },
     {
       "src": "icons/icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     }
   ]
 }

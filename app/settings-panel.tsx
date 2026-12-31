@@ -15,6 +15,7 @@ import type { ActiveFine } from '../lib/fine-schedule'
 import type { DepartmentProfile } from '../lib/departments'
 import type { CitationRecord } from '../lib/citations'
 import { APP_META, formatUpdateDate, isBetaDeployment, type RuntimeBuildInfo } from '../lib/app-version'
+import { BRAND } from '../lib/branding'
 import { BUNDLED_SOURCE_STATUS, buildStatusRows, type SourceStatusFile } from '../lib/source-status'
 
 type AppSettings = { theme: string; size: string; aliases: boolean; compact: boolean }
@@ -303,27 +304,28 @@ export function SettingsPanel({
             <Icon kind="share" />
             <span className="min-w-0 grow">
               <span className="block text-[16px] font-semibold text-blue-300">Share App</span>
-              <span className="mt-0.5 block truncate text-[13px] text-slate-400">Invite another officer to use KSA Lookup.</span>
+              <span className="mt-0.5 block truncate text-[13px] text-slate-400">Invite another officer to use {BRAND.productName}.</span>
             </span>
             <Chevron />
           </button>
         </div>
         <div>
-          <button type="button" aria-label="About KSA Lookup" aria-expanded={open.about} onClick={() => setOpen((v) => ({ ...v, about: !v.about }))} className="flex min-h-[60px] w-full items-center gap-3 px-4 py-3 text-left">
+          <button type="button" aria-label={`About ${BRAND.productName}`} aria-expanded={open.about} onClick={() => setOpen((v) => ({ ...v, about: !v.about }))} className="flex min-h-[60px] w-full items-center gap-3 px-4 py-3 text-left">
             <Icon kind="info" />
             <span className="min-w-0 grow">
-              <span className="block text-[16px] font-semibold text-slate-100">About KSA Lookup</span>
+              <span className="block text-[16px] font-semibold text-slate-100">About {BRAND.productName}</span>
               <span className="mt-0.5 block truncate text-[13px] text-slate-400">Coverage, legal reference disclaimer and sync status</span>
             </span>
             <Chevron open={open.about} />
           </button>
           <div hidden={!open.about} className="settings-expanded-white settings-pad-sm about-panel" data-about-panel>
             <div className="about-hero">
-              <div className="about-mark" aria-hidden="true">
-                <svg viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H12v16H6.5A2.5 2.5 0 0 0 4 21.5v-16ZM20 5.5A2.5 2.5 0 0 0 17.5 3H12v16h5.5A2.5 2.5 0 0 1 20 21.5v-16Z" strokeLinecap="round" strokeLinejoin="round" /></svg>
+              <div className="about-mark about-mark-brand" aria-hidden="true">
+                <img src="./icons/icon.svg" alt="" width={48} height={48} />
               </div>
               <div className="min-w-0">
-                <p className="about-app-name">{buildInfo?.appName || APP_META.name}</p>
+                <p className="about-app-name">{BRAND.displayName}</p>
+                <p className="about-slogan">{BRAND.slogan}</p>
                 <p className="about-version-line"><span className="about-version">Version {buildInfo?.appVersion || APP_META.version}</span>{isBetaDeployment(buildInfo) && <span className="about-beta-badge">Beta</span>}</p>
                 <p className="about-build-line">Build <span className="font-mono">{buildInfo?.v || 'unavailable offline'}</span> · Updated {formatUpdateDate(buildInfo?.builtAt || APP_META.releaseDate)}</p>
               </div>
@@ -340,7 +342,7 @@ export function SettingsPanel({
                     </ul>
                   </section>
                 ))}
-                <p className="about-note">KSA Lookup {APP_META.version}. Routine legal-database synchronization updates build and source timestamps without incrementing the application version.</p>
+                <p className="about-note">{BRAND.displayName} {APP_META.version}. Routine legal-database synchronization updates build and source timestamps without incrementing the application version.</p>
               </div>
             </details>
 
@@ -365,7 +367,8 @@ export function SettingsPanel({
             <details className="about-details">
               <summary>Legal Reference Disclaimer</summary>
               <div className="about-details-body about-copy">
-                <p>KSA Lookup is a legal reference tool for Kansas law enforcement, not legal advice. Verify the current official statute, regulation, court decision and local policy before enforcement or citation.</p>
+                <p>{BRAND.displayName} — {BRAND.slogan} {BRAND.legalDisclaimer}</p>
+                <p>{BRAND.privacyBrandNote}</p>
                 <p>{trackedStatutes} tracked K.S.A. sections · {offenseCount} offense cards · {legalReferenceCount} legal references · full 45,013 unique official K.S.A. records (45,014 inventory entries, including one duplicate index link) and 18,934-policy K.A.R. corpora available. Proposed legislation and future-effective provisions are labeled and are never treated as currently enforceable law.</p>
                 <p>Official sources: <a href="https://www.ksrevisor.gov/statutes/" target="_blank" rel="noopener noreferrer">ksrevisor.gov</a>, <a href="https://rules.ks.gov/" target="_blank" rel="noopener noreferrer">rules.ks.gov</a>, <a href="https://www.kslegislature.gov/" target="_blank" rel="noopener noreferrer">kslegislature.gov</a>, <a href="https://www.kscourts.gov/Cases-Decisions/Decisions" target="_blank" rel="noopener noreferrer">kscourts.gov</a> and <a href="https://ksoutdoors.gov/programs-services/law-enforcement/regulations-statutes" target="_blank" rel="noopener noreferrer">ksoutdoors.gov</a>.</p>
               </div>
@@ -374,9 +377,9 @@ export function SettingsPanel({
             <details className="about-details">
               <summary>Privacy and Data Storage</summary>
               <div className="about-details-body about-copy">
-                <p>Citations, drafts, favorites, saved Legal Database preferences, department profiles, fine schedules and News read/dismissed state stay on this device. No account, analytics, advertising, external AI inference, paid API, cloud sync or central department database is used.</p>
+                <p>Citations, drafts, favorites, saved Legal Database preferences, department profiles, fine schedules, Court Calendar appointments and News read/dismissed state stay on this device. No account is required for lookup; optional CopHub accounts store only email, membership and state preference for memberships and invitations. No analytics, advertising, external AI inference, paid API, cloud sync of officer records or central department database is used.</p>
                 <p>Fine-schedule photo OCR, PDF, Excel and CSV parsing run locally. Encrypted backups use your password and cannot be recovered if forgotten. Existing data is preserved across upgrades, with separate local storage for Beta and production.</p>
-                <p>Background push notifications are intentionally excluded — KSA Lookup does not request notification permission or run push servers. Legislative updates, News badges and unread indicators are available while using the application; News checks on open, periodically during active sessions and on manual Refresh News. Legal sources can be temporarily unavailable; prior verified data is kept and marked stale.</p>
+                <p>Background push notifications are intentionally excluded — {BRAND.productName} does not request notification permission or run push servers. Legislative updates, News badges and unread indicators are available while using the application; News checks on open, periodically during active sessions and on manual Refresh News. Legal sources can be temporarily unavailable; prior verified data is kept and marked stale.</p>
               </div>
             </details>
 

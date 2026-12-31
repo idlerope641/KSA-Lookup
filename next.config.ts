@@ -1,9 +1,10 @@
 import type { NextConfig } from 'next'
 
-// Served from a sub-path on GitHub Pages, so assets must carry it. The isolated
-// GitHub Pages beta overrides this with NEXT_PUBLIC_BASE_PATH=/KSA-Lookup-Beta;
-// production keeps the default /KSA-Lookup. Cloudflare Pages serves the beta at
-// the origin root, so its build sets NEXT_PUBLIC_BASE_PATH="" explicitly.
+// CopHub legacy GitHub Pages compatibility: old KSA Lookup beta/prod paths stay
+// supported so existing bookmarks and storage namespaces keep working. The
+// Cloudflare CopHub beta (beta.cophub.app) is built with
+// NEXT_PUBLIC_DEPLOY_TARGET=cloudflare-beta and NEXT_PUBLIC_BASE_PATH="", which
+// serves the app at the origin root with the beta environment marker.
 const deployTarget = process.env.NEXT_PUBLIC_DEPLOY_TARGET ?? ''
 const isCloudflareBeta = deployTarget === 'cloudflare-beta'
 const basePath =
@@ -40,6 +41,7 @@ const nextConfig: NextConfig = {
     NEXT_PUBLIC_SUPABASE_URL: process.env.NEXT_PUBLIC_SUPABASE_URL ?? '',
     NEXT_PUBLIC_SUPABASE_ANON_KEY: process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ?? '',
     NEXT_PUBLIC_ENTITLEMENT_PUBLIC_JWK: process.env.NEXT_PUBLIC_ENTITLEMENT_PUBLIC_JWK ?? '',
+    NEXT_PUBLIC_R2_PUBLIC_BASE_URL: process.env.NEXT_PUBLIC_R2_PUBLIC_BASE_URL ?? '',
   },
 }
 

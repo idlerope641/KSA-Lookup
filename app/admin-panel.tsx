@@ -23,6 +23,8 @@ import {
   type ProfileRow,
 } from '../lib/cloud'
 import { entitlementLabel, type EntitlementTier } from '../lib/entitlement'
+import { BRAND } from '../lib/branding'
+import { verifyR2Release, type R2VerifySummary } from '../lib/r2-client'
 
 type AdminSection = 'overview' | 'invitations' | 'users' | 'states' | 'health'
 type StateRow = { state_id: string; availability: string; enabled: boolean; legal_database_version: string | null; notes: string | null }
@@ -64,6 +66,7 @@ export function AdminPanel({ session }: { session: CloudSession | null }) {
   })
   const [grantDraft, setGrantDraft] = useState<Record<string, { tier: EntitlementTier; days: string }>>({})
   const [health, setHealth] = useState<{ version?: Record<string, unknown>; source?: Record<string, unknown>; coverage?: Record<string, unknown>; r2?: Record<string, unknown> | null }>({})
+  const [r2Verify, setR2Verify] = useState<{ busy: boolean; done?: number; total?: number; result?: R2VerifySummary; error?: string } | null>(null)
 
   const load = useCallback(async () => {
     if (!session) return
@@ -98,12 +101,22 @@ export function AdminPanel({ session }: { session: CloudSession | null }) {
 
   const membershipByUser = useMemo(() => new Map(memberships.map((m) => [m.user_id, m])), [memberships])
 
+  async function runR2Verify() {
+    setR2Verify({ busy: true, done: 0, total: 0 })
+    try {
+      const result = await verifyR2Release(CLOUD_CONFIG.r2BaseUrl, (done, total) => setR2Verify((v) => ({ ...(v || { busy: true }), busy: true, done, total })))
+      setR2Verify({ busy: false, result })
+    } catch (err) {
+      setR2Verify({ busy: false, error: (err as Error)?.message || 'R2 verification failed.' })
+    }
+  }
+
   const copyLink = async (link: string) => {
     try { await navigator.clipboard.writeText(link); setNotice('Invitation link copied.') } catch { setNotice('Copy unavailable; select and copy the link manually.') }
   }
   const shareLink = async (link: string, label: string) => {
     try {
-      if (navigator.share) { await navigator.share({ title: 'KSA Lookup Beta invitation', text: label, url: link }); return }
+      if (navigator.share) { await navigator.share({ title: `${BRAND.productName} Beta invitation`, text: label, url: link }); return }
     } catch (err) { if ((err as { name?: string })?.name === 'AbortError') return }
     await copyLink(link)
   }
@@ -178,7 +191,7 @@ export function AdminPanel({ session }: { session: CloudSession | null }) {
       <div className="admin-head">
         <div>
           <p className="admin-eyebrow">Administrator</p>
-          <h2 className="admin-title">KSA Lookup Admin</h2>
+          <h2 className="admin-title">{BRAND.productName} Admin</h2>
           <p className="admin-sub">{session.user.email} · server-verified access</p>
         </div>
         <button type="button" onClick={() => void load()} disabled={loading} className="admin-refresh">{loading ? 'Loading…' : 'Refresh'}</button>
@@ -198,7 +211,7 @@ export function AdminPanel({ session }: { session: CloudSession | null }) {
           <p className="admin-note">Shown once. Only a SHA-256 hash is stored on the server. If lost, regenerate a replacement link.</p>
           <code className="admin-link" data-invite-link>{created.link}</code>
           <div className="admin-btn-row">
-            <button type="button" className="admin-primary" onClick={() => void shareLink(created.link, 'KSA Lookup Beta invitation')}>Share link</button>
+            <button type="button" className="admin-primary" onClick={() => void shareLink(created.link, `${BRAND.productName} Beta invitation`)}>Share link</button>
             <button type="button" className="admin-secondary" onClick={() => void copyLink(created.link)}>Copy link</button>
             <button type="button" className="admin-secondary" onClick={() => setCreated(null)}>Dismiss</button>
           </div>
@@ -354,7 +367,7 @@ export function AdminPanel({ session }: { session: CloudSession | null }) {
           <div className="admin-card">
             <p className="admin-card-title">System Health</p>
             <div className="admin-rows">
-              <div><span>Application / build</span><b>{String(health.version?.appVersion || '2.0.0')} · {String(health.version?.v || 'unavailable')}</b></div>
+              <div><span>Application / build</span><b>{String(health.version?.appVersion || 'unavailable')} · {String(health.version?.v || 'unavailable')}</b></div>
               <div><span>Deployment target</span><b>{process.env.NEXT_PUBLIC_DEPLOY_TARGET || 'unknown'}</b></div>
               <div><span>Authentication</span><b>{session ? `Signed in · session expires ${fmt(new Date(session.expires_at * 1000).toISOString())}` : 'Not signed in'}</b></div>
               <div><span>Legal sync status</span><b>{health.source ? (health.source.overall && (health.source.overall as { ok?: boolean }).ok ? 'All sources current' : 'Source warnings present — prior verified data kept') : 'Status unavailable'}</b></div>
@@ -363,6 +376,19 @@ export function AdminPanel({ session }: { session: CloudSession | null }) {
               <div><span>Server time</span><b>{fmt(stats?.serverTime)}</b></div>
             </div>
             <p className="admin-note">Dashboard metrics come from server-side counts and the public source-status/manifest files. No Cloudflare or Supabase service-role credentials are exposed to the browser, and anonymous visitors are not tracked.</p>
+            {isR2Configured() && (
+              <div className="admin-btn-row">
+                <button type="button" className="admin-secondary admin-btn-sm" disabled={!!r2Verify?.busy} onClick={() => void runR2Verify()} data-r2-verify>
+                  {r2Verify?.busy ? `Verifying packages ${r2Verify.done || 0}/${r2Verify.total || '?'}�` : 'Verify published R2 packages'}
+                </button>
+              </div>
+            )}
+            {r2Verify?.result && (
+              <p className={r2Verify.result.failed ? 'admin-warning' : 'admin-note'} data-r2-verify-result>
+                R2 release {r2Verify.result.releaseId}: {r2Verify.result.verified}/{r2Verify.result.total} packages downloaded, SHA-256 verified ({(r2Verify.result.bytes / 1048576).toFixed(2)} MiB){r2Verify.result.failed ? `; ${r2Verify.result.failed} failed: ${r2Verify.result.failures.slice(0, 3).map((f) => `${f.key} (${f.error})`).join(', ')}` : ''}.
+              </p>
+            )}
+            {r2Verify?.error && <p className="admin-warning" role="alert">{r2Verify.error}</p>}
             <p className="admin-note">R2 storage/request usage should be confirmed in the Cloudflare dashboard; this panel does not request privileged usage APIs.</p>
           </div>
           <div className="admin-card">

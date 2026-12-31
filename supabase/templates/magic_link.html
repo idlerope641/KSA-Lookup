@@ -1,0 +1,27 @@
+<!-- CopHub™ sign-in code email template (Supabase Auth -> Email Templates -> Magic Link).
+     Configure the Magic Link template to include the 6-digit code, because the
+     app verifies email-code sign-in with /auth/v1/verify?type=email&token=<code>. -->
+<!doctype html>
+<html lang="en">
+<body style="margin:0;padding:0;background:#f3f5f9;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#0b1b30;">
+  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#f3f5f9;padding:28px 14px;">
+    <tr><td align="center">
+      <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:520px;background:#ffffff;border:1px solid #dde3ec;border-radius:18px;overflow:hidden;">
+        <tr><td style="background:#0b1f3a;padding:24px 26px;border-bottom:4px solid #d4a017;">
+          <div style="color:#f7f9fc;font-size:26px;font-weight:800;letter-spacing:-0.02em;">CopHub™</div>
+          <div style="color:#f2b705;font-size:13px;font-weight:600;margin-top:4px;">Your One-Stop Shop for Law Enforcement.</div>
+        </td></tr>
+        <tr><td style="padding:26px;">
+          <p style="margin:0 0 12px;font-size:16px;line-height:1.5;">Use this code to sign in to CopHub Beta:</p>
+          <p style="margin:0 0 18px;font-size:34px;font-weight:800;letter-spacing:0.22em;color:#0b1f3a;">{{ .Token }}</p>
+          <p style="margin:0 0 12px;font-size:14px;line-height:1.55;color:#3f5168;">If the button below is shown by your email client, it signs you in directly: <a href="{{ .ConfirmationURL }}" style="color:#7a5200;font-weight:600;">Sign in to CopHub</a>.</p>
+          <p style="margin:0;font-size:13px;line-height:1.55;color:#5f7188;">Account sign-in is optional. Legal lookup, citations and Court Calendar work without an account. If you did not request this email, you can ignore it. This link/code expires automatically.</p>
+        </td></tr>
+        <tr><td style="padding:16px 26px 22px;border-top:1px solid #e2e7ef;font-size:12px;line-height:1.5;color:#5f7188;">
+          CopHub is not affiliated with any government agency or police department. This is an automated message from beta.cophub.app.
+        </td></tr>
+      </table>
+    </td></tr>
+  </table>
+</body>
+</html>

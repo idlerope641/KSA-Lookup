@@ -19,7 +19,7 @@ for (const f of readdirSync('docs/_next/static/chunks').sort()) h.update(f)
 const v = h.digest('hex').slice(0, 12)
 const appMeta = JSON.parse(readFileSync('app-version.json', 'utf8'))
 const indexHtml = readFileSync('docs/index.html', 'utf8')
-const beta = /\/KSA-Lookup-Beta\//.test(indexHtml) || process.env.NEXT_PUBLIC_APP_ENV === 'beta' || process.env.NEXT_PUBLIC_BASE_PATH === '/KSA-Lookup-Beta'
+const beta = /\/KSA-Lookup-Beta\//.test(indexHtml) || process.env.NEXT_PUBLIC_APP_ENV === 'beta' || process.env.NEXT_PUBLIC_DEPLOY_TARGET === 'cloudflare-beta' || process.env.NEXT_PUBLIC_BASE_PATH === '/KSA-Lookup-Beta'
 writeFileSync('docs/version.json', JSON.stringify({
   v,
   appName: appMeta.name,
@@ -132,7 +132,7 @@ if (manual.length) {
   if (trailers.length) items = uniqueNotes([...legislativeNotes(), ...trailers])
   else items = uniqueNotes([...legislativeNotes(), ...subjects])
 }
-if (!items.length) items = ['KSA Lookup received the latest updates and improvements.']
+if (!items.length) items = [`${appMeta.name} received the latest updates and improvements.`]
 
 const whatsnew = {
   id: v,

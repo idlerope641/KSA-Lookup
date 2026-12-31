@@ -1,6 +1,7 @@
 // Central state registry for the future nationwide application. Kansas is the
 // only active/operational state; all other states are placeholders with no
 // fabricated statutes, sources, coverage or databases.
+import { BRAND } from '../branding'
 export type StateAvailability = 'active' | 'internal-development' | 'private-beta' | 'coming-soon' | 'unavailable'
 
 export type StateConfig = {
@@ -83,10 +84,10 @@ const KS: StateConfig = {
   courtTerminology: ['Municipal Court', 'District Court', 'Traffic Court', 'Criminal Hearing', 'Trial', 'Subpoena', 'Preliminary Hearing', 'Administrative Hearing'],
   offlineDownloads: { available: true, packagePath: 'states/ks/', selective: true },
   disclaimers: [
-    'KSA Lookup is a legal reference and officer productivity tool, not legal advice. Verify current official statutes, regulations, court decisions and local policy before enforcement or citation.',
+    BRAND.legalDisclaimer,
     'Court appointment dates are officer-entered; do not treat them as official court scheduling records. Verify all court dates with the court.',
   ],
-  branding: { appName: 'KSA Lookup', shortName: 'KSA Lookup' },
+  branding: { appName: BRAND.productName, shortName: BRAND.productName },
   modules: { legalData: 'states/ks/legal', sync: 'scripts/sync (Kansas module)', search: 'lib/search + lib/smart', court: 'lib/calendar' },
 }
 
@@ -112,7 +113,7 @@ function placeholder(id: string, name: string): StateConfig {
     courtTerminology: [],
     offlineDownloads: { available: false, packagePath: `states/${id}/`, selective: false },
     disclaimers: ['This state is not operational. No legal data or coverage is available or represented as verified.'],
-    branding: { appName: 'KSA Lookup', shortName: 'KSA Lookup' },
+    branding: { appName: BRAND.productName, shortName: BRAND.productName },
     modules: { legalData: `states/${id}/unconfigured`, sync: `states/${id}/unconfigured`, search: `states/${id}/unconfigured` },
   }
 }

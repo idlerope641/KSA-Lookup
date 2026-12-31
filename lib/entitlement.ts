@@ -4,6 +4,8 @@
 // the signing key stays server-side. Offline verification cannot be perfectly
 // tamper-proof on a fully client-controlled device, and remote revocation
 // cannot take effect until the device reconnects and refreshes.
+import { BRAND } from './branding'
+
 export type EntitlementTier = 'free' | 'beta' | 'pro' | 'complimentary'
 
 export type EntitlementClaims = {
@@ -14,7 +16,7 @@ export type EntitlementClaims = {
   membershipExpiresAt: number | null
   iat: number
   exp: number
-  iss: 'ksa-lookup'
+  iss: typeof BRAND.issuer
 }
 
 export type EntitlementVerification = {
@@ -61,7 +63,7 @@ export function parseEntitlementToken(token: string): { header: Record<string, u
   if (typeof raw.sub !== 'string' || !raw.sub) return null
   if (typeof raw.tier !== 'string' || !TIERS.includes(raw.tier as EntitlementTier)) return null
   if (typeof raw.exp !== 'number' || typeof raw.iat !== 'number') return null
-  if (raw.iss !== 'ksa-lookup') return null
+  if (raw.iss !== BRAND.issuer) return null
   const membershipExpiresAt = raw.membershipExpiresAt === null || raw.membershipExpiresAt === undefined ? null : Number(raw.membershipExpiresAt)
   if (membershipExpiresAt !== null && !Number.isFinite(membershipExpiresAt)) return null
   return {
@@ -74,7 +76,7 @@ export function parseEntitlementToken(token: string): { header: Record<string, u
       membershipExpiresAt,
       iat: raw.iat,
       exp: raw.exp,
-      iss: 'ksa-lookup',
+      iss: BRAND.issuer,
     },
   }
 }
@@ -124,8 +126,8 @@ export function isPremiumTier(tier: EntitlementTier): boolean {
 export function entitlementLabel(tier: EntitlementTier): string {
   switch (tier) {
     case 'beta': return 'Beta Tester'
-    case 'pro': return 'Pro Subscriber'
+    case 'pro': return BRAND.membership.pro
     case 'complimentary': return 'Complimentary Pro'
-    default: return 'Free'
+    default: return BRAND.membership.free
   }
 }

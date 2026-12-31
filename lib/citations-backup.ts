@@ -1,4 +1,5 @@
 import type { AppEnvironment } from './app-env'
+import { BRAND } from './branding'
 import {
   centralDateInput,
   CITATIONS_BACKUP_VERSION,
@@ -13,7 +14,7 @@ const PBKDF2_ITERATIONS = 250000
 const enc = new TextEncoder()
 
 type EncryptedEnvelope = {
-  app: 'KSA Lookup'
+  app: string
   kind: typeof CITATIONS_ENCRYPTED_KIND
   version: typeof CITATIONS_BACKUP_VERSION
   environment: AppEnvironment
@@ -85,7 +86,7 @@ export async function encryptCitationsBackup(
   const key = await deriveKey(password, salt, PBKDF2_ITERATIONS)
   const cipher = await s.encrypt({ name: 'AES-GCM', iv }, key, enc.encode(plaintext))
   const envelope: EncryptedEnvelope = {
-    app: 'KSA Lookup',
+    app: BRAND.productName,
     kind: CITATIONS_ENCRYPTED_KIND,
     version: CITATIONS_BACKUP_VERSION,
     environment,
@@ -101,7 +102,7 @@ export async function encryptCitationsBackup(
     },
     ciphertext: bytesToBase64(new Uint8Array(cipher)),
   }
-  const fileName = `ksa-citations-${environment}-${centralDateInput(new Date(exportedAt))}.ksa-backup`
+  const fileName = `cophub-backup-${environment}-${centralDateInput(new Date(exportedAt))}.ksa-backup`
   return { fileName, content: JSON.stringify(envelope, null, 2) }
 }
 

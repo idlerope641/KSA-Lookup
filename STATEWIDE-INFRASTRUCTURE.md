@@ -1,5 +1,7 @@
 # Nationwide Infrastructure, Administration and Court Calendar — Setup & Status
 
+> **CopHub update (2026-12-31):** user-facing branding is now **CopHub™** (Version 2.1.0 Beta). Cloudflare Pages project **`cophub-beta`**, R2 bucket **`cophub-legal-beta`**, Supabase project **`CopHub`**, beta domain **https://beta.cophub.app**. See **`COPHUB-DEPLOYMENT.md`** for the current authoritative runbook and manual actions. Where this older document mentions `cophub-beta` / `ksa-lookup-legal-*` / `cophub` project, those names are superseded by the CopHub names; internal IndexedDB/backup compatibility namespaces remain `ksa`.
+
 **As of:** 2026-12-31 UTC  
 **Status:** local implementation, packaging and tests completed. **Actual Cloudflare Pages / R2 and Supabase provisioning is NOT completed** because no Cloudflare or Supabase authenticated session, token or account access exists in this environment. Nothing in this document should be read as a claim that those services are live. This cycle made **no production changes**.
 
@@ -22,7 +24,7 @@
 ### Explicitly not done / blocked
 
 - No Cloudflare account login, API token, account ID, Pages project, R2 bucket, public R2 URL, CORS/lifecycle rule or billing configuration exists in this environment.
-- No Supabase CLI/session/token exists; the separate `ksa-lookup` project was **not created**; the migration and Edge Function were **not applied/deployed**; no administrator account was created or confirmed.
+- No Supabase CLI/session/token exists; the separate `cophub` project was **not created**; the migration and Edge Function were **not applied/deployed**; no administrator account was created or confirmed.
 - No live authentication emails were sent; Supabase email delivery limits/reliability were **not verified**.
 - No real Apple Calendar, Google Calendar or Outlook import was tested on a physical platform; only `.ics` file generation/validation and emulated downloads/share were tested.
 - No legal package was uploaded to R2; `data/r2-package-report.json` records `upload.performed=false`.
@@ -42,15 +44,15 @@
    - `NEXT_PUBLIC_SUPABASE_ANON_KEY` (public anon key only)
    - `NEXT_PUBLIC_ENTITLEMENT_PUBLIC_JWK` (public JWK JSON only)
 4. Create the Pages project (one time) with Direct Upload or Git integration:
-   `wrangler pages project create ksa-lookup-beta --production-branch beta`
+   `wrangler pages project create cophub-beta --production-branch beta`
 5. Run the **Cloudflare Beta (Pages + R2)** workflow manually (`workflow_dispatch`) or push to `statewide-expansion` after secrets are present. The workflow builds with `NEXT_PUBLIC_BASE_PATH=""`, `NEXT_PUBLIC_APP_ENV=beta`, `NEXT_PUBLIC_DEPLOY_TARGET=cloudflare-beta`, checks `out/version.json` beta metadata, runs `security:audit` + `sync:verify`, packages R2, deploys Pages, and verifies `<deployment-url>/version.json`.
-6. The actual beta URL will be printed by the workflow (`https://<deployment>.<project>.pages.dev`); the stable project URL is expected to be `https://ksa-lookup-beta.pages.dev` — **confirm from the Cloudflare dashboard/workflow output rather than assuming it**.
+6. The actual beta URL will be printed by the workflow (`https://<deployment>.<project>.pages.dev`); the stable project URL is expected to be `https://beta.cophub.app` — **confirm from the Cloudflare dashboard/workflow output rather than assuming it**.
 
 ### Step B — Separate Supabase project (existing account)
 
-1. In the existing Supabase account/organization (currently hosting My 10-21), inspect the plan and active-project allowance. Official Free pricing checked 2026-12-31: **$0/month, 500 MB database, 50,000 MAU, 5 GB egress, 1 GB storage, 500,000 Edge Function invocations, limit of 2 active projects, paused after 1 week of inactivity**. With My 10-21 as one active project, a second `ksa-lookup` project should fit on Free; do not upgrade the plan or modify My 10-21.
-2. Create a **new, separate project named `ksa-lookup`** in the same organization. Do not reuse My 10-21's project/keys/database.
-3. Install/link Supabase CLI locally (`supabase login`, `supabase link --project-ref <ksa-lookup-ref>`), then apply the migration:
+1. In the existing Supabase account/organization (currently hosting My 10-21), inspect the plan and active-project allowance. Official Free pricing checked 2026-12-31: **$0/month, 500 MB database, 50,000 MAU, 5 GB egress, 1 GB storage, 500,000 Edge Function invocations, limit of 2 active projects, paused after 1 week of inactivity**. With My 10-21 as one active project, a second `cophub` project should fit on Free; do not upgrade the plan or modify My 10-21.
+2. Create a **new, separate project named `cophub` (display name CopHub)** in the same organization. Do not reuse My 10-21's project/keys/database.
+3. Install/link Supabase CLI locally (`supabase login`, `supabase link --project-ref <cophub-ref>`), then apply the migration:
    `supabase db push` (applies `supabase/migrations/202612310001_ksa_lookup_init.sql`).
 4. Set project secrets:
    - Generate an ECDSA P-256 key pair locally; put the **private JWK** in Supabase Edge Function secret `ENTITLEMENT_SIGNING_JWK` (never in the repo or frontend).
@@ -66,8 +68,8 @@
 
 ### Step C — R2 bucket (only after billing-method approval)
 
-1. Create bucket `ksa-lookup-legal-beta` (future production: separate `ksa-lookup-legal-production`, not now). Keep staging/unpublished objects private; enable public access only for verified public legal objects (or serve through a scoped Worker/custom domain later).
-2. Run `node scripts/infra/package-r2.mjs --env beta --upload --bucket ksa-lookup-legal-beta` with `wrangler` authenticated, or use the workflow's `publish_r2` input. Packages upload first, then the release manifest, then `manifests/current.json` last. A failed upload never activates a partial release; old content-addressed objects are immutable for rollback.
+1. Create bucket `cophub-legal-beta` (future production: separate `ksa-lookup-legal-production`, not now). Keep staging/unpublished objects private; enable public access only for verified public legal objects (or serve through a scoped Worker/custom domain later).
+2. Run `node scripts/infra/package-r2.mjs --env beta --upload --bucket cophub-legal-beta` with `wrangler` authenticated, or use the workflow's `publish_r2` input. Packages upload first, then the release manifest, then `manifests/current.json` last. A failed upload never activates a partial release; old content-addressed objects are immutable for rollback.
 3. Add lifecycle/cleanup for abandoned `staging/` prefixes and configure R2 usage/billing alerts in the Cloudflare dashboard. **These dashboard rules are not yet configured** (no bucket exists); billing alerts are notifications, not hard spending caps.
 4. Set `NEXT_PUBLIC_R2_PUBLIC_BASE_URL` (or a future custom domain) so System Health can read `manifests/current.json`. Do not expose R2 write credentials to the frontend.
 5. CORS: only the Cloudflare beta origin (and later the approved custom domain) needs read access to the public package/manifest paths.
@@ -92,7 +94,7 @@
 - Invitation tokens: 32 random bytes, base64url, only SHA-256 hash stored; returned once from RPC; replacement-link workflow regenerates hash; no plaintext recovery.
 
 ### Cloudflare / R2
-- `wrangler.jsonc`: project `ksa-lookup-beta`, output `./out`, env beta, bucket `ksa-lookup-legal-beta`; production name not configured here.
+- `wrangler.jsonc`: project `cophub-beta`, output `./out`, env beta, bucket `cophub-legal-beta`; production name not configured here.
 - `public/_headers`: security headers/CSP for Pages (allows self + Supabase connect; no third-party scripts/analytics; camera self only for explicit fine-schedule photo capture, microphone/geolocation/payment disabled) and cache rules.
 - `public/_redirects`: `/invite/*` and `/admin/*` fall back to app shell; invitation UX uses `?invite=<token>` which works on both origins. Tokens are not sent to analytics/referrers (`Referrer-Policy: strict-origin-when-cross-origin`); no query logging is done by the app.
 - `scripts/infra/package-r2.mjs`: packages only public legal data into content-addressed gzip objects, verifies every staged object's SHA-256, writes release manifest + previous/current pointers, keeps local manifests (retention default 3), produces `dist-r2/upload-plan.json` with `manifests/current.json` last. Upload is not performed without Wrangler auth.

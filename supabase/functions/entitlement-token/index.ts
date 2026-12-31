@@ -18,7 +18,7 @@ function b64urlText(text: string): string {
 }
 
 const corsHeaders = {
-  'Access-Control-Allow-Origin': Deno.env.get('ALLOWED_ORIGIN') ?? '*',
+  'Access-Control-Allow-Origin': Deno.env.get('ALLOWED_ORIGIN') ?? 'https://beta.cophub.app',
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
   'Access-Control-Allow-Methods': 'POST, OPTIONS',
 }
@@ -65,7 +65,7 @@ Deno.serve(async (req) => {
     membershipExpiresAt: expiresAt,
     iat: now,
     exp: tokenExp,
-    iss: 'ksa-lookup',
+    iss: 'cophub',
   }
   const signingJwk = JSON.parse(Deno.env.get('ENTITLEMENT_SIGNING_JWK') ?? 'null')
   if (!signingJwk) {

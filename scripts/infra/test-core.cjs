@@ -2,13 +2,15 @@
 const ROOT=path.resolve(__dirname,'../..');
 const ts=require(path.join(ROOT,'node_modules/typescript'));
 const outDir=fs.mkdtempSync(path.join(os.tmpdir(),'ksa-core-test-'));
-const files=['lib/app-env.ts','lib/types.ts','lib/calendar.ts','lib/states/registry.ts','lib/entitlement.ts','lib/citations.ts','lib/citations-backup.ts'];
+const files=['lib/app-env.ts','lib/types.ts','lib/branding.ts','lib/calendar.ts','lib/states/registry.ts','lib/entitlement.ts','lib/citations.ts','lib/citations-backup.ts','lib/share-app.ts'];
 for(const f of files){ const src=fs.readFileSync(path.join(ROOT,f),'utf8'); const js=ts.transpileModule(src,{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2020,esModuleInterop:true}}).outputText; const out=path.join(outDir,f.replace(/\.ts$/,'.js')); fs.mkdirSync(path.dirname(out),{recursive:true}); fs.writeFileSync(out,js); }
 fs.writeFileSync(path.join(outDir,'package.json'),'{"type":"commonjs"}');
 const cal=require(path.join(outDir,'lib/calendar.js'));
 const reg=require(path.join(outDir,'lib/states/registry.js'));
 const ent=require(path.join(outDir,'lib/entitlement.js'));
 const backup=require(path.join(outDir,'lib/citations-backup.js'));
+const share=require(path.join(outDir,'lib/share-app.js'));
+const brand=require(path.join(outDir,'lib/branding.js'));
 const cit=require(path.join(outDir,'lib/citations.js'));
 let pass=0,fail=0; function ok(name,cond){ if(cond){pass++;} else {fail++; console.log('FAIL',name);} }
 const a=cal.parseAppointment({id:'a1',title:'Hearing',type:'municipal',date:'2024-02-29',startTime:'09:00',endTime:'10:00',recurrence:{frequency:'monthly',interval:1},reminderMinutes:30,state:'ks'});
@@ -29,7 +31,7 @@ ok('ics CRLF', ics.includes('\r\nBEGIN:VEVENT') && ics.endsWith('\r\n'));
 ok('ics injection escaped', !/(^|\r\n)ATTENDEE:/.test(ics.replace(/\r\n[ \t]/g,'')) && ics.includes('Hearing\\nATTENDEE:evil@example.com'));
 ok('ics excludes sensitive by default', !ics.includes('24CR1') && !ics.includes('Private notes'));
 ok('ics has VTIMEZONE+RRULE+VALARM', ics.includes('BEGIN:VTIMEZONE')&&ics.includes('RRULE:FREQ=MONTHLY;INTERVAL=1')&&ics.includes('BEGIN:VALARM')&&ics.includes('TRIGGER:-PT30M'));
-ok('ics stable UID', /UID:a1@ksa-lookup/.test(ics));
+ok('ics stable UID', /UID:a1@cophub.app/.test(ics));
 ok('ics override recurrence id', cal.buildIcs([series,ov.override],{}).includes('RECURRENCE-ID;TZID=America/Chicago:20240329T090000'));
 ok('reject bad id', !cal.parseAppointment({id:'../x',date:'2024-01-01',startTime:'09:00'}).ok);
 ok('reject bad date', !cal.parseAppointment({id:'x',date:'2024-02-30',startTime:'09:00'}).ok);
@@ -47,7 +49,7 @@ ok('state-scoped calendar DB names differ', cal.calendarDbNameFor('beta','ks')!=
   const b64=(buf)=>Buffer.from(buf).toString('base64url');
   async function sign(payload, key=kp.privateKey){ const h=b64(JSON.stringify({alg:'ES256',typ:'JWT'})); const p=b64(JSON.stringify(payload)); const sig=await crypto.subtle.sign({name:'ECDSA',hash:'SHA-256'},key,new TextEncoder().encode(`${h}.${p}`)); return `${h}.${p}.${b64(new Uint8Array(sig))}`; }
   const now=Math.floor(Date.now()/1000);
-  const base={sub:'u1',tier:'complimentary',stateId:'ks',membershipExpiresAt:null,iat:now,exp:now+3600,iss:'ksa-lookup'};
+  const base={sub:'u1',tier:'complimentary',stateId:'ks',membershipExpiresAt:null,iat:now,exp:now+3600,iss:'cophub'};
   const good=await sign(base);
   let v=await ent.verifyEntitlementToken(good,pub,now);
   ok('valid signed entitlement token', v.valid && v.claims.tier==='complimentary');
@@ -63,13 +65,18 @@ ok('state-scoped calendar DB names differ', cal.calendarDbNameFor('beta','ks')!=
   const enc=await backup.encryptCitationsBackup([], 'beta', 'password123', '2026-01-01T00:00:00Z', {schema:1, appointments:[{id:'a1'}], preferences:{'ksa.settings':'{}'}});
   const dec=await backup.decryptCitationsBackup(enc.content,'password123');
   ok('backup extras preserved', dec.extras && dec.extras.schema===1 && dec.extras.appointments.length===1 && dec.records.length===0);
-  ok('backup envelope remains compatible version', JSON.parse(enc.content).version===2 && /^ksa-citations-beta-\d{4}-\d{2}-\d{2}\.ksa-backup$/.test(enc.fileName));
+  ok('backup envelope remains compatible version', JSON.parse(enc.content).version===2 && /^cophub-backup-beta-\d{4}-\d{2}-\d{2}\.ksa-backup$/.test(enc.fileName));
   let bad=false; try{ await backup.decryptCitationsBackup(enc.content,'wrongpass'); }catch{ bad=true; }
   ok('backup wrong password rejected', bad);
   const legacy=await backup.encryptCitationsBackup([], 'beta', 'password123', '2025-01-01T00:00:00Z');
   const decLegacy=await backup.decryptCitationsBackup(legacy.content,'password123');
   ok('legacy backup without extras compatible', decLegacy.records.length===0 && decLegacy.extras===undefined);
   ok('citation backup parser roundtrip', JSON.parse(cit.makeCitationsBackup([], 'beta', '2025-01-01T00:00:00Z')).kind==='ksa-lookup-citations');
+  const legacyCit = JSON.parse(cit.makeCitationsBackup([], 'beta', '2025-01-01T00:00:00Z')); legacyCit.app = 'KSA Lookup';
+  ok('legacy KSA Lookup citation backup still parses', cit.parseCitationsBackup(JSON.stringify(legacyCit)).records.length === 0);
+  ok('branding is centralized as CopHub with slogan and domains', brand.BRAND.productName === 'CopHub' && brand.BRAND.slogan === 'Your One-Stop Shop for Law Enforcement.' && brand.BRAND.domains.beta === 'https://beta.cophub.app' && brand.BRAND.membership.free === 'CopHub Free' && brand.BRAND.membership.pro === 'CopHub Pro');
+  ok('share URL selects beta.cophub.app and future production domains', share.appShareUrl({ origin: 'https://beta.cophub.app', pathname: '/', hostname: 'beta.cophub.app' }) === 'https://beta.cophub.app/' && share.appShareUrl({ origin: 'https://cophub.app', pathname: '/', hostname: 'cophub.app' }) === 'https://cophub.app/' && share.appShareUrl({ origin: 'https://idlerope641.github.io', pathname: '/KSA-Lookup-Beta/', hostname: 'idlerope641.github.io' }) === 'https://idlerope641.github.io/KSA-Lookup-Beta/');
+  ok('share copy uses CopHub branding', /CopHub/.test(share.appShareIntro()) && /One-Stop Shop for Law Enforcement/.test(share.appShareIntro()) && share.appSharePayload('https://beta.cophub.app/').title === 'CopHub™');
   console.log(`PASS ${pass} FAIL ${fail}`);
   fs.rmSync(outDir,{recursive:true,force:true});
   process.exit(fail?1:0);

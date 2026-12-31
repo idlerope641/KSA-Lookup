@@ -2,6 +2,7 @@
 // iCalendar (.ics) generation and import validation. Kansas is the only active
 // state; state/jurisdiction fields are retained for future state modules.
 import { APP_ENV } from './app-env'
+import { BRAND } from './branding'
 import { getStateConfig, ACTIVE_STATE_ID } from './states/registry'
 
 export const CALENDAR_DB_PREFIX = 'ksa-lookup-calendar'
@@ -574,7 +575,7 @@ function eventLines(appt: CourtAppointment, options: CalendarExportOptions, occu
   const tz = tzidValue(appt.timezone)
   const isOverride = !!appt.seriesId && !!appt.occurrenceDate
   const uidBase = appt.seriesId || appt.id
-  const uid = `${uidBase}@ksa-lookup`
+  const uid = `${uidBase}@cophub.app`
   const now = options.generatedAt ?? new Date()
   const date = occurrenceDate || appt.date
   const summaryTitle = options.includeTitle === false ? appointmentTypeLabel(appt.type, appt.customType) : appt.title
@@ -620,10 +621,10 @@ export function buildIcs(appointments: CourtAppointment[], options: CalendarExpo
   const lines: string[] = [
     'BEGIN:VCALENDAR',
     'VERSION:2.0',
-    `PRODID:-//KSA Lookup//Court Calendar//EN`,
+    `PRODID:-//${BRAND.productName}//Court Calendar//EN`,
     'CALSCALE:GREGORIAN',
     'METHOD:PUBLISH',
-    `X-WR-CALNAME:${icsEscape('KSA Lookup Court Calendar')}`,
+    `X-WR-CALNAME:${icsEscape(`${BRAND.productName} Court Calendar`)}`,
     `X-WR-TIMEZONE:${tz}`,
     'BEGIN:VTIMEZONE',
     `TZID:${tz}`,
@@ -659,7 +660,7 @@ export function buildIcs(appointments: CourtAppointment[], options: CalendarExpo
 }
 
 export function exportFileName(appt?: CourtAppointment): string {
-  const base = appt ? `${appt.date}-${appointmentTypeLabel(appt.type, appt.customType)}` : `ksa-lookup-court-calendar-${centralDateInput()}`
+  const base = appt ? `${appt.date}-${appointmentTypeLabel(appt.type, appt.customType)}` : `cophub-court-calendar-${centralDateInput()}`
   return `${base.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60) || 'court-appearance'}.ics`
 }
 
@@ -693,5 +694,5 @@ export async function saveIcsFile(content: string, fileName: string): Promise<'s
 /** Validate iCalendar export settings: calendar files are one-way exports, not sync. */
 export function calendarExportWarning(options: CalendarExportOptions): string {
   const sensitive = [options.includeCaseNumber && 'case number', options.includeCitationIds && 'linked citation identifiers', options.includeContact && 'contact information', options.includePrivateNotes && 'private notes'].filter(Boolean)
-  return `Exported calendar files are one-way snapshots, not two-way sync. Rescheduling or cancelling later in KSA Lookup will not automatically update or remove an event already imported into Apple Calendar, Google Calendar or Outlook. External calendars may synchronize exported event data to personal or organizational cloud accounts.${sensitive.length ? ` You selected additional sensitive fields: ${sensitive.join(', ')}.` : ' Case numbers, linked citations, contact information and private notes are excluded by default.'}`
+  return `Exported calendar files are one-way snapshots, not two-way sync. Rescheduling or cancelling later in ${BRAND.productName} will not automatically update or remove an event already imported into Apple Calendar, Google Calendar or Outlook. External calendars may synchronize exported event data to personal or organizational cloud accounts.${sensitive.length ? ` You selected additional sensitive fields: ${sensitive.join(', ')}.` : ' Case numbers, linked citations, contact information and private notes are excluded by default.'}`
 }

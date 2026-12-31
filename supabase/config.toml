@@ -1,7 +1,8 @@
-project_id = "ksa-lookup"
+project_id = "cophub"
 
-# Separate Supabase project for KSA Lookup. Never point this project_id at
-# My 10-21; deploy with `supabase link --project-ref <ksa-lookup-ref>` only.
+# Separate Supabase project for CopHub (display name: CopHub). Never point this
+# project_id at My 10-21; deploy with `supabase link --project-ref <cophub-ref>`
+# only after creating the new `cophub` project in the existing account.
 
 [api]
 enabled = true
@@ -16,8 +17,8 @@ major_version = 17
 
 [auth]
 enabled = true
-site_url = "https://ksa-lookup-beta.pages.dev"
-additional_redirect_urls = ["http://localhost:3000"]
+site_url = "https://beta.cophub.app"
+additional_redirect_urls = ["https://beta.cophub.app", "https://beta.cophub.app/**", "http://localhost:3000"]
 jwt_expiry = 3600
 enable_signup = true
 enable_anonymous_sign_ins = false
@@ -29,6 +30,7 @@ otp_length = 6
 otp_expiry = 3600
 # Supabase's built-in email service is rate-limited and intended for testing;
 # configure custom SMTP and verify delivery limits before recruiting testers.
+# Email templates: see supabase/templates/ for CopHub-branded templates.
 
 [functions.entitlement-token]
 verify_jwt = true

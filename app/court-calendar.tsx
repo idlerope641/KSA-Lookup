@@ -35,6 +35,7 @@ import {
   type RecurrenceFrequency,
 } from '../lib/calendar'
 import type { CitationRecord } from '../lib/citations'
+import { BRAND } from '../lib/branding'
 
 export type CalendarViewMode = 'month' | 'week'
 
@@ -406,7 +407,7 @@ export function CourtCalendarPanel({
   function exportUpcoming() {
     const list = upcoming.slice(0, 25).map((o) => o.appointment.recurrence ? { ...o.appointment, date: o.date } : o.appointment)
     const content = buildIcs(list, { includeTitle: true })
-    void saveIcsFile(content, `ksa-lookup-upcoming-court-${today}.ics`).then((r) => setStatusMessage(r === 'shared' ? 'Upcoming court calendar sent to the share sheet.' : r === 'downloaded' ? 'Upcoming court calendar downloaded (.ics).' : 'Export cancelled.'))
+    void saveIcsFile(content, `cophub-upcoming-court-${today}.ics`).then((r) => setStatusMessage(r === 'shared' ? 'Upcoming court calendar sent to the share sheet.' : r === 'downloaded' ? 'Upcoming court calendar downloaded (.ics).' : 'Export cancelled.'))
   }
 
   function exportAppointmentsForSeries(seriesId: string) {

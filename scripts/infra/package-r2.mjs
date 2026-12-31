@@ -7,9 +7,16 @@
 // manifests. No citations, appointments, notes, department data or other
 // officer/citizen records are ever packaged here.
 //
+// Objects live at stable content-addressed keys (for example
+// states/ks/statutes/chapters/ch12.<sha12>.json.gz). Unchanged legal packages
+// keep the same key across releases, so they are never re-uploaded once present
+// at the configured public R2 base URL. Manifests are published under
+// manifests/releases/<releaseId>.json and manifests/current.json is uploaded
+// LAST so a partial or failed upload never activates an incomplete release.
+//
 // Usage:
 //   node scripts/infra/package-r2.mjs
-//   node scripts/infra/package-r2.mjs --upload --bucket ksa-lookup-legal-beta
+//   node scripts/infra/package-r2.mjs --upload --bucket cophub-legal-beta
 //   node scripts/infra/package-r2.mjs --upload --dry-run
 import fs from 'node:fs'
 import path from 'node:path'
@@ -27,11 +34,12 @@ const opt = (name, fallback = '') => {
   const i = args.indexOf(name)
   return i >= 0 && args[i + 1] ? args[i + 1] : fallback
 }
-const ENV = opt('--env', process.env.KSA_DEPLOY_ENV || 'beta')
-const BUCKET = opt('--bucket', process.env.R2_BUCKET || `ksa-lookup-legal-${ENV}`)
+const ENV = opt('--env', process.env.KSA_DEPLOY_ENV || process.env.COPHUB_ENV || 'beta')
+const BUCKET = opt('--bucket', process.env.R2_BUCKET || `cophub-legal-${ENV}`)
+const PUBLIC_BASE = (opt('--public-base', process.env.R2_PUBLIC_BASE_URL || process.env.NEXT_PUBLIC_R2_PUBLIC_BASE_URL || '')).replace(/\/+$/, '')
 const UPLOAD = flag('--upload')
 const DRY_RUN = flag('--dry-run')
-const KEEP_MANIFESTS = Math.max(2, Number(opt('--keep-manifests', '3')) || 3)
+const KEEP_MANIFESTS = Math.max(2, Number(opt('--keep-manifests', '5')) || 5)
 
 function sha256(buf) {
   return crypto.createHash('sha256').update(buf).digest('hex')
@@ -65,19 +73,24 @@ const appVersion = readJson('app-version.json', { version: '0.0.0' }).version ||
 const builtAt = new Date().toISOString()
 const releaseId = opt('--release-id', `${appVersion}-${builtAt.replace(/[-:]/g, '').replace(/\.\d+Z$/, 'Z')}`)
 const stagingDir = path.join(DIST, `.staging-${releaseId}`)
-const releaseDir = path.join(DIST, 'releases', releaseId)
+const objectsDir = path.join(DIST, 'objects')
+const manifestsDir = path.join(DIST, 'manifests')
+const releaseManifestPath = path.join(manifestsDir, `${releaseId}.json`)
+const currentPath = path.join(manifestsDir, 'current.json')
+const previousPath = path.join(manifestsDir, 'previous.json')
 
 fs.rmSync(stagingDir, { recursive: true, force: true })
 fs.mkdirSync(stagingDir, { recursive: true })
-if (fs.existsSync(releaseDir)) {
-  console.error(`Release already exists: ${releaseDir}`)
+fs.mkdirSync(objectsDir, { recursive: true })
+fs.mkdirSync(manifestsDir, { recursive: true })
+if (fs.existsSync(releaseManifestPath)) {
+  console.error(`Release manifest already exists: ${releaseManifestPath}`)
   process.exit(1)
 }
 
 const packages = []
 const groups = new Map()
 
-/** @param {{groupDir:string, kind:string, name:string, bytes:Buffer, source:string, compressed:boolean, meta?:object}} p */
 function addPackage(p) {
   const hash = sha256(p.bytes)
   const fileName = hashedName(p.name, hash)
@@ -85,7 +98,7 @@ function addPackage(p) {
   const outAbs = path.join(stagingDir, key)
   fs.mkdirSync(path.dirname(outAbs), { recursive: true })
   fs.writeFileSync(outAbs, p.bytes)
-  const entry = {
+  packages.push({
     id: `${p.groupDir}:${p.name}`,
     kind: p.kind,
     group: p.groupDir,
@@ -97,12 +110,11 @@ function addPackage(p) {
     sha256: hash,
     source: p.source,
     ...(p.meta || {}),
-  }
-  packages.push(entry)
+  })
   const g = groups.get(p.groupDir) || { group: p.groupDir, packages: 0, bytes: 0, sourceBytes: 0 }
   g.packages++
-  g.bytes += entry.bytes
-  g.sourceBytes += entry.sourceBytes
+  g.bytes += p.bytes.length
+  g.sourceBytes += p.sourceBytes ?? p.bytes.length
   groups.set(p.groupDir, g)
 }
 
@@ -133,8 +145,7 @@ let statuteChapters = 0
 const ksaDir = path.join(ROOT, 'public/ksa-full')
 if (fs.existsSync(ksaDir)) {
   for (const name of fs.readdirSync(ksaDir).filter((n) => /^ch[0-9]+[a-z]?\.json\.gz$/.test(n)).sort((a, b) => a.localeCompare(b, undefined, { numeric: true }))) {
-    const sourceBytes = fs.statSync(path.join(ksaDir, name)).size
-    if (addRawGz('states/ks/statutes/chapters', 'statute-chapter', `public/ksa-full/${name}`, sourceBytes)) statuteChapters++
+    if (addRawGz('states/ks/statutes/chapters', 'statute-chapter', `public/ksa-full/${name}`)) statuteChapters++
   }
   addGzipJson('states/ks/statutes', 'statute-manifest', 'public/ksa-full/manifest.json', 'statute-manifest.json.gz')
 }
@@ -144,8 +155,7 @@ let karAgencies = 0
 const karDir = path.join(ROOT, 'public/kar-full')
 if (fs.existsSync(karDir)) {
   for (const name of fs.readdirSync(karDir).filter((n) => /^agency-\d+[a-z]?\.json\.gz$/.test(n)).sort((a, b) => a.localeCompare(b, undefined, { numeric: true }))) {
-    const sourceBytes = fs.statSync(path.join(karDir, name)).size
-    if (addRawGz('states/ks/regulations/agencies', 'regulation-agency', `public/kar-full/${name}`, sourceBytes)) karAgencies++
+    if (addRawGz('states/ks/regulations/agencies', 'regulation-agency', `public/kar-full/${name}`)) karAgencies++
   }
   addGzipJson('states/ks/regulations', 'regulation-manifest', 'public/kar-full/manifest.json', 'regulation-manifest.json.gz')
   addGzipJson('states/ks/regulations', 'kar-monitor', 'data/kar-monitor.json', 'kar-monitor.json.gz')
@@ -163,22 +173,33 @@ addGzipJson('states/ks/manifests', 'legal-database-meta', 'data/legal-database.j
 addGzipJson('states/ks/manifests', 'source-status', 'data/source-status.json', 'source-status.json.gz')
 addGzipJson('states/ks/manifests', 'coverage-audit', 'data/coverage-audit.json', 'coverage-audit.json.gz')
 
-// Verify every staged object against its manifest hash before publication.
+// Verify every staged object against its hash before publication.
 for (const p of packages) {
   const actual = sha256(fs.readFileSync(path.join(stagingDir, p.key)))
   if (actual !== p.sha256) throw new Error(`Integrity verification failed for ${p.key}`)
+}
+
+// Copy verified content-addressed objects into the local mirror; unchanged
+// objects keep their existing file and are not duplicated per release.
+let newLocalObjects = 0
+for (const p of packages) {
+  const target = path.join(objectsDir, p.key)
+  if (fs.existsSync(target) && sha256(fs.readFileSync(target)) === p.sha256) continue
+  fs.mkdirSync(path.dirname(target), { recursive: true })
+  fs.copyFileSync(path.join(stagingDir, p.key), target)
+  newLocalObjects++
 }
 
 const totalBytes = packages.reduce((n, p) => n + p.bytes, 0)
 const totalSourceBytes = packages.reduce((n, p) => n + p.sourceBytes, 0)
 const manifest = {
   schema: 1,
-  app: 'KSA Lookup',
+  app: 'CopHub',
   environment: ENV,
   state: 'ks',
   operationalStates: ['ks'],
   releaseId,
-  objectBase: `releases/${releaseId}/`,
+  objectBase: '',
   appVersion,
   build: gitHead(),
   builtAt,
@@ -205,42 +226,34 @@ const manifest = {
   groups: [...groups.values()].sort((a, b) => a.group.localeCompare(b.group)),
   packages,
   rollback: {
-    strategy: 'Content-addressed objects are immutable; the previous manifests (manifests/previous.json) remain valid and no object is overwritten. Publish current.json last so a failed upload never activates a partial release.',
+    strategy:
+      'Content-addressed objects are immutable and shared across releases; manifests/releases/<releaseId>.json and manifests/previous.json remain valid rollback targets. Publish manifests/current.json last so a failed upload never activates a partial release.',
   },
   privacy: 'Public verified legal data only. No officer/citizen records, citations, appointments, notes or department data are included.',
 }
 const manifestText = JSON.stringify(manifest, null, 2) + '\n'
-fs.writeFileSync(path.join(stagingDir, 'manifest.json'), manifestText)
 const manifestSha = sha256(Buffer.from(manifestText, 'utf8'))
-const finalManifestText = manifestText
-
-// Make the verified staging directory an immutable release.
-fs.mkdirSync(path.dirname(releaseDir), { recursive: true })
-fs.renameSync(stagingDir, releaseDir)
-
-// Update local manifest pointers (previous/current) and retention.
-const manifestsDir = path.join(DIST, 'manifests')
-fs.mkdirSync(manifestsDir, { recursive: true })
-const currentPath = path.join(manifestsDir, 'current.json')
-const previousPath = path.join(manifestsDir, 'previous.json')
-const releaseManifestPath = path.join(manifestsDir, `${releaseId}.json`)
-fs.copyFileSync(path.join(releaseDir, 'manifest.json'), releaseManifestPath)
+fs.writeFileSync(releaseManifestPath, manifestText)
 if (fs.existsSync(currentPath)) fs.copyFileSync(currentPath, previousPath)
 fs.copyFileSync(releaseManifestPath, currentPath)
-for (const name of fs.readdirSync(manifestsDir).filter((n) => n.endsWith('.json') && !['current.json', 'previous.json'].includes(n))) {
-  const sorted = fs.readdirSync(manifestsDir).filter((n) => n.endsWith('.json') && !['current.json', 'previous.json'].includes(n)).sort((a, b) => fs.statSync(path.join(manifestsDir, b)).mtimeMs - fs.statSync(path.join(manifestsDir, a)).mtimeMs)
-  if (sorted.indexOf(name) >= KEEP_MANIFESTS) fs.rmSync(path.join(manifestsDir, name), { force: true })
-}
+fs.rmSync(stagingDir, { recursive: true, force: true })
+
+// Keep only the newest manifest files (current + previous + history).
+const history = fs.readdirSync(manifestsDir).filter((n) => n.endsWith('.json') && !['current.json', 'previous.json'].includes(n))
+  .sort((a, b) => fs.statSync(path.join(manifestsDir, b)).mtimeMs - fs.statSync(path.join(manifestsDir, a)).mtimeMs)
+for (const name of history.slice(KEEP_MANIFESTS)) fs.rmSync(path.join(manifestsDir, name), { force: true })
 
 const uploadPlan = {
   bucket: BUCKET,
   environment: ENV,
   releaseId,
-  atomicPublication: 'Upload every package object first, then the release manifest, then manifests/current.json last.',
+  contentAddressedObjects: true,
+  publicBaseUrl: PUBLIC_BASE || null,
+  atomicPublication: 'Upload package objects first (skipping content-addressed keys already present at the public base URL), then the release manifest, then manifests/current.json last.',
   objects: [
-    ...packages.map((p) => ({ key: `releases/${releaseId}/${p.key}`, local: path.relative(ROOT, path.join(releaseDir, p.key)), sha256: p.sha256, bytes: p.bytes })),
-    { key: `manifests/releases/${releaseId}.json`, local: path.relative(ROOT, releaseManifestPath), sha256: manifestSha, bytes: Buffer.byteLength(finalManifestText) },
-    { key: `manifests/current.json`, local: path.relative(ROOT, currentPath), sha256: manifestSha, bytes: Buffer.byteLength(finalManifestText), activatesRelease: true },
+    ...packages.map((p) => ({ key: p.key, local: path.relative(ROOT, path.join(objectsDir, p.key)), sha256: p.sha256, bytes: p.bytes, contentAddressed: true, skipIfPresent: true })),
+    { key: `manifests/releases/${releaseId}.json`, local: path.relative(ROOT, releaseManifestPath), sha256: manifestSha, bytes: Buffer.byteLength(manifestText) },
+    { key: 'manifests/current.json', local: path.relative(ROOT, currentPath), sha256: manifestSha, bytes: Buffer.byteLength(manifestText), activatesRelease: true },
   ],
 }
 fs.writeFileSync(path.join(DIST, 'upload-plan.json'), JSON.stringify(uploadPlan, null, 2) + '\n')
@@ -254,48 +267,71 @@ const report = {
   counts: manifest.counts,
   groups: manifest.groups,
   manifestSha256: manifestSha,
-  releaseDir: path.relative(ROOT, releaseDir),
+  objectsDir: path.relative(ROOT, objectsDir),
   manifestPath: path.relative(ROOT, releaseManifestPath),
   uploadPlan: path.relative(ROOT, path.join(DIST, 'upload-plan.json')),
-  upload: { requested: UPLOAD, dryRun: DRY_RUN, performed: false, reason: UPLOAD ? '' : 'upload not requested; package set built locally (run with --upload after Cloudflare credentials are configured)' },
+  localNewObjects: newLocalObjects,
+  upload: {
+    requested: UPLOAD,
+    dryRun: DRY_RUN,
+    performed: false,
+    uploaded: 0,
+    skipped: 0,
+    reason: UPLOAD ? '' : 'upload not requested; package set built locally (run with --upload after Cloudflare credentials are configured)',
+  },
   notes: [
     'Sizes measured locally from verified Kansas public legal data; objects are gzip-compressed.',
-    'Package paths are content-addressed so unchanged legal packages never need redownloading.',
+    'Package keys are content-addressed and shared across releases so unchanged legal packages never need redownloading or re-uploading.',
     'No private officer, citizen, department or appointment data is included.',
   ],
 }
-fs.writeFileSync(path.join(ROOT, 'data', 'r2-package-report.json'), JSON.stringify(report, null, 2) + '\n')
+function writeReport() {
+  fs.writeFileSync(path.join(ROOT, 'data', 'r2-package-report.json'), JSON.stringify(report, null, 2) + '\n')
+}
+writeReport()
 
-console.log(`R2 package set ${releaseId}: ${packages.length} packages, ${(totalBytes / 1048576).toFixed(2)} MB compressed (from ${(totalSourceBytes / 1048576).toFixed(2)} MB source)`)
-console.log(`Manifest: ${path.relative(ROOT, releaseManifestPath)} (sha256 ${manifestSha.slice(0, 16)}…)`)
+console.log(`R2 package set ${releaseId}: ${packages.length} packages, ${(totalBytes / 1048576).toFixed(2)} MiB compressed (from ${(totalSourceBytes / 1048576).toFixed(2)} MiB source); ${newLocalObjects} new local objects`)
+console.log(`Manifest: ${path.relative(ROOT, releaseManifestPath)} (sha256 ${manifestSha.slice(0, 16)}...)`)
 
 if (UPLOAD) {
   if (DRY_RUN) {
-    report.upload.reason = 'dry-run requested; no upload performed'
-    fs.writeFileSync(path.join(ROOT, 'data', 'r2-package-report.json'), JSON.stringify(report, null, 2) + '\n')
-    console.log(`Dry run: ${uploadPlan.objects.length} objects would be uploaded to bucket ${BUCKET}.`)
+    report.upload.reason = `dry-run requested; no upload performed (${uploadPlan.objects.length} objects planned for bucket ${BUCKET})`
+    writeReport()
+    console.log(report.upload.reason)
     process.exit(0)
   }
   const wranglerBin = process.env.WRANGLER_BIN || (process.platform === 'win32' ? 'wrangler.cmd' : 'wrangler')
   const probe = spawnSync(wranglerBin, ['--version'], { cwd: ROOT, encoding: 'utf8', shell: process.platform === 'win32' })
   if (probe.status !== 0) {
     report.upload.reason = 'Wrangler is not installed/authenticated in this environment; package set built locally and upload-plan.json is ready.'
-    fs.writeFileSync(path.join(ROOT, 'data', 'r2-package-report.json'), JSON.stringify(report, null, 2) + '\n')
+    writeReport()
     console.error(report.upload.reason)
     process.exit(2)
   }
-  // Upload packages + release manifest first; current.json is uploaded last.
   for (const obj of uploadPlan.objects) {
+    if (obj.skipIfPresent && PUBLIC_BASE) {
+      try {
+        const head = await fetch(`${PUBLIC_BASE}/${obj.key}`, { method: 'HEAD' })
+        const len = Number(head.headers.get('content-length') || '0')
+        if (head.ok && (!len || len === obj.bytes)) {
+          report.upload.skipped++
+          continue
+        }
+      } catch {
+        /* if the public URL cannot be checked, upload safely */
+      }
+    }
     const res = spawnSync(wranglerBin, ['r2', 'object', 'put', `${BUCKET}/${obj.key}`, `--file=${path.join(ROOT, obj.local)}`, '--remote'], { cwd: ROOT, stdio: 'inherit', shell: process.platform === 'win32' })
     if (res.status !== 0) {
-      report.upload.reason = `Upload failed at ${obj.key}; current.json was not updated, so the prior verified manifest remains active.`
-      fs.writeFileSync(path.join(ROOT, 'data', 'r2-package-report.json'), JSON.stringify(report, null, 2) + '\n')
+      report.upload.reason = `Upload failed at ${obj.key}; manifests/current.json was not updated, so the prior verified manifest remains active.`
+      writeReport()
       console.error(report.upload.reason)
       process.exit(1)
     }
+    report.upload.uploaded++
   }
   report.upload.performed = true
-  report.upload.reason = 'All package objects, release manifest, and current.json uploaded in atomic order.'
-  fs.writeFileSync(path.join(ROOT, 'data', 'r2-package-report.json'), JSON.stringify(report, null, 2) + '\n')
+  report.upload.reason = `Published to ${BUCKET}: ${report.upload.uploaded} objects uploaded, ${report.upload.skipped} unchanged content-addressed objects skipped; release manifest and manifests/current.json uploaded last.`
+  writeReport()
   console.log(report.upload.reason)
 }

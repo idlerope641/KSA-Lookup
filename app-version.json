@@ -1,8 +1,21 @@
 {
-  "name": "KSA Lookup",
-  "version": "2.0.0",
+  "name": "CopHub™",
+  "version": "2.1.0",
   "releaseDate": "2026-12-31",
   "releases": [
+    {
+      "version": "2.1.0",
+      "date": "2026-12-31",
+      "title": "CopHub rebranding and cloud-ready beta",
+      "items": [
+        "Rebranded as CopHub™ — Your One-Stop Shop for Law Enforcement — with a navy blue and gold identity, new app icon and updated welcome, About, sharing, backup and calendar branding.",
+        "Court Calendar: local month/week calendar, recurring court dates with exceptions, citation links, searchable history and privacy-conscious .ics export.",
+        "Encrypted backup and migration now includes court appointments, drafts, department/fine-schedule data and preferences with legacy backup compatibility.",
+        "Optional CopHub Free / CopHub Pro accounts, beta invitations, complimentary memberships and a server-verified Admin dashboard for the CopHub cloud backend.",
+        "Nationwide-ready state registry with Kansas as the only operational state, plus Cloudflare Pages/R2 and Supabase deployment configuration.",
+        "Anonymous lookup, citations, department profiles, fine schedules, legislative news, offline data and background-push exclusion remain intact."
+      ]
+    },
     {
       "version": "2.0.0",
       "date": "2026-12-31",
@@ -14,7 +27,7 @@
         "Department configuration, manual court costs, local fine-schedule import (photo, PDF, Excel, CSV, manual) and court-cost, surcharge and speeding integration.",
         "Share App Only and Share App & Department Profile with optional password protection, onboarding import, encrypted backup compatibility and clear fallback behavior.",
         "Legislative News from the official Kansas Legislature API plus official Kansas Register/proposed K.A.R. monitoring, KDWP snapshots, CourtListener-supported case-law updates and federal references, with status labels, read/unread state, manual refresh and freshness warnings.",
-        "Local-only citations, drafts and encrypted backups; no accounts, analytics, external AI, paid APIs, added servers or background push notifications."
+        "Local-only citations, drafts and encrypted backups; no analytics, external AI, paid APIs, added servers or background push notifications."
       ]
     },
     {

@@ -1,5 +1,7 @@
 'use client'
 
+import { BRAND } from '../lib/branding'
+
 type DepartmentSetupStepProps = {
   onSetUp: () => void
   onImport: () => void
@@ -16,7 +18,7 @@ const STEPS: Array<{ n: string; title: string; description: string }> = [
 export function DepartmentSetupStep({ onSetUp, onImport, onSkip }: DepartmentSetupStepProps) {
   return (
     <div data-department-setup-step>
-      <p className="px-1 text-[16px] font-medium leading-snug text-slate-400">Welcome to KSA Lookup</p>
+      <p className="px-1 text-[16px] font-medium leading-snug text-slate-400">Welcome to {BRAND.productName}</p>
 
       <div className="mt-4 flex flex-col items-center text-center">
         <svg viewBox="0 0 48 48" aria-hidden="true" className="h-12 w-12 fill-none stroke-blue-500 stroke-[2.6]" data-department-setup-icon>

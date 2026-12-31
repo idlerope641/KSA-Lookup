@@ -16,7 +16,7 @@ const API = 'https://rules.ks.gov/api/policy-library-public'
 const COLLECTION = '0ae1e448-f5a1-4e09-9d6d-a488ac7c284a'
 const AGENCY = 'a3eb93a7-9744-4211-9eb1-e5c35a33e724'
 const SITE = 'https://rules.ks.gov'
-const UA = { accept: 'application/json', 'user-agent': 'KSA-Lookup/1.0 (reference sync)' }
+const UA = { accept: 'application/json', 'user-agent': 'CopHub/2.1 (reference sync)' }
 
 function htmlToText(html) {
   return String(html ?? '')

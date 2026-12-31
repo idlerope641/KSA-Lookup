@@ -1,4 +1,5 @@
 import { CITATIONS_DB_NAME, CITATIONS_DB_VERSION, type AppEnvironment } from './app-env'
+import { BRAND } from './branding'
 import { COURT_COST, type FineTier, type Offense } from './types'
 
 export type CitationCharge = {
@@ -411,7 +412,7 @@ function migrateStoredRecord(raw: unknown): CitationRecord | null {
 // ---------- backup / restore (validated, atomic) ------------------------------
 
 export type CitationsBackup = {
-  app: 'KSA Lookup'
+  app: string
   kind: typeof CITATIONS_BACKUP_KIND
   version: typeof CITATIONS_BACKUP_VERSION
   environment: AppEnvironment
@@ -429,7 +430,7 @@ export function makeCitationsBackup(
   extras?: unknown,
 ): string {
   const backup: CitationsBackup = {
-    app: 'KSA Lookup',
+    app: BRAND.productName,
     kind: CITATIONS_BACKUP_KIND,
     version: CITATIONS_BACKUP_VERSION,
     environment,

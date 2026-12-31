@@ -42,6 +42,7 @@ import tenCodes from '../data/tencodes.json'
 import phonetic from '../data/phonetic.json'
 import searchMeta from '../data/search-meta.json'
 import karFullCoverage from '../data/kar-full/coverage.json'
+import { BRAND } from '../lib/branding'
 
 const FAV_KEY = 'kslaw.favorites'
 const TYPE_LABEL: Record<string, { text: string; cls: string }> = {
@@ -933,8 +934,11 @@ export default function Page() {
 
   return (
     <div className={`mx-auto flex min-h-dvh max-w-2xl flex-col px-4 pt-[calc(env(safe-area-inset-top)+14px)] ${charged ? "pb-[calc(env(safe-area-inset-bottom)+330px)]" : "pb-[calc(env(safe-area-inset-bottom)+16px)]"}`}>
-      <header className="mb-3 flex items-center justify-between gap-2 pr-1">
-        <h1 className="min-w-0 truncate text-[24px] font-bold leading-tight tracking-tight text-slate-50">KSA Lookup</h1>
+      <header className="brand-header mb-3 flex items-center justify-between gap-2 pr-1">
+        <div className="brand-lockup">
+          <img src="./icons/icon.svg" alt="" className="brand-mark" width={34} height={34} />
+          <h1 className="brand-wordmark">{BRAND.displayName}</h1>
+        </div>
         <div className="flex items-center gap-2">
           <button onClick={() => setScreen('settings')} aria-label="Settings" className="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-slate-700 bg-slate-900/70">
             <svg viewBox="0 0 24 24" className="h-4 w-4 fill-none stroke-slate-300 stroke-[1.7]">
@@ -1308,7 +1312,7 @@ export default function Page() {
           style={{ bottom: charged ? 'calc(env(safe-area-inset-bottom) + 300px)' : undefined }}
         >
           <div className="grow">
-            <p className="text-[13.5px] font-bold tracking-[-0.01em]">Add KSA Lookup to your Home Screen</p>
+            <p className="text-[13.5px] font-bold tracking-[-0.01em]">Add {BRAND.productName} to your Home Screen</p>
             <p className="mt-0.5 text-[12.5px] leading-snug text-slate-400">
               Tap Share, then <b>Add to Home Screen</b> — it opens full screen and searches offline.
             </p>

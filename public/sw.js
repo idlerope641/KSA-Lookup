@@ -1,18 +1,31 @@
-// Offline shell: the data is a bundle, so a cached build means a working app
-// with no signal. Network first on navigations, cache as the fallback.
+// CopHub™ offline shell: the data is a bundle, so a cached build means a
+// working app with no signal. Network first on navigations, cache as fallback.
 //
-// Production (/KSA-Lookup/) and beta (/KSA-Lookup-Beta/) share one origin and
-// therefore one Cache Storage area. Namespace every cache by environment and
-// only delete this environment's caches on activate so the two sites never
-// clear each other's offline data.
+// Legacy GitHub Pages production (/KSA-Lookup/) and beta (/KSA-Lookup-Beta/)
+// share one origin and therefore one Cache Storage area. Namespace every cache
+// by environment and only delete this environment's caches on activate so the
+// two sites never clear each other's offline data. The Cloudflare beta
+// (beta.cophub.app / *.pages.dev) is always its own beta namespace.
 const SCOPE_PATH = new URL(self.registration.scope).pathname
-const ENV = SCOPE_PATH.startsWith('/KSA-Lookup-Beta/') ? 'beta' : 'prod'
-const CACHE_PREFIX = `kslaw-${ENV}-`
-const CACHE = `${CACHE_PREFIX}v8`
-// Pre-isolation workers used unscoped cache names. Each environment owns only
-// the legacy caches it actually created; the other environment's are untouched.
-// (Beta only ever shipped v3/v4; production shipped v2/v5.)
-const LEGACY_CACHES = ENV === 'beta' ? ['kslaw-v3', 'kslaw-v4'] : ['kslaw-v2', 'kslaw-v5']
+const HOST = self.location.hostname
+const ENV =
+  HOST === 'beta.cophub.app' ||
+  HOST.endsWith('.pages.dev') ||
+  SCOPE_PATH.startsWith('/KSA-Lookup-Beta/')
+    ? 'beta'
+    : 'prod'
+const CACHE_PREFIX = `cophub-${ENV}-`
+const CACHE = `${CACHE_PREFIX}v9`
+// Pre-isolation legacy workers used unscoped kslaw cache names. Each
+// environment owns only the legacy caches it actually created.
+const LEGACY_CACHES = [
+  'kslaw-v2',
+  'kslaw-v3',
+  'kslaw-v4',
+  'kslaw-v5',
+  'kslaw-beta-v8',
+  'kslaw-prod-v8',
+]
 
 const KEEP = [
   './',

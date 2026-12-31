@@ -1,6 +1,7 @@
 'use client'
 
 import { NEWS_PREFERENCE_CATEGORIES, defaultNewsPreferences, type NewsCategoryKey, type NewsPreferences } from '../lib/news-preferences'
+import { BRAND } from '../lib/branding'
 
 import { ToggleSwitch } from './toggle-switch'
 export function NewsPreferencesSettings({ prefs, onChange, onBack }: { prefs: NewsPreferences; onChange: (prefs: NewsPreferences) => void; onBack: () => void }) {
@@ -57,7 +58,7 @@ export function NewsPreferencesSettings({ prefs, onChange, onBack }: { prefs: Ne
         </div>
         <button type="button" onClick={() => onChange(defaultNewsPreferences())} className="mt-3 min-h-10 w-full rounded-xl border border-slate-700 bg-slate-800 px-3 py-2 text-sm font-semibold text-slate-200">Reset News Preferences</button>
         <p className="mt-3 text-[11px] leading-snug text-slate-500">
-          In-app News badges, unread indicators and active-session checks work while using the app. Background push notifications are intentionally excluded from KSA Lookup (no permission prompts, push servers or subscriptions). Proposed legislation is labeled proposed and is never treated as enforceable law. Where an official legislative or regulatory source is unavailable, existing verified items are preserved and marked with their last verification date.
+          In-app News badges, unread indicators and active-session checks work while using the app. Background push notifications are intentionally excluded from {BRAND.productName} (no permission prompts, push servers or subscriptions). Proposed legislation is labeled proposed and is never treated as enforceable law. Where an official legislative or regulatory source is unavailable, existing verified items are preserved and marked with their last verification date.
         </p>
       </section>
     </div>

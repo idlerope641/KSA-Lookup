@@ -20,9 +20,9 @@ ok('manifest exists', fs.existsSync(manifestPath))
 if (!fs.existsSync(manifestPath)) { console.log(`PASS ${pass} FAIL ${fail}`); process.exit(1) }
 const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'))
 const manifestSha = sha(fs.readFileSync(manifestPath))
-const releaseDir = path.join(ROOT, 'dist-r2', manifest.objectBase)
+const releaseDir = path.join(ROOT, 'dist-r2', 'objects')
 
-ok('only Kansas is operational in the package manifest', manifest.state === 'ks' && manifest.operationalStates.length === 1 && manifest.operationalStates[0] === 'ks')
+ok('manifest is branded CopHub and Kansas-only', manifest.app === 'CopHub' && manifest.state === 'ks' && manifest.operationalStates.length === 1 && manifest.operationalStates[0] === 'ks')
 ok('manifest records 89 statute chapters and 117 KAR agencies', manifest.counts.statuteChapters === 89 && manifest.counts.karAgencies === 117, JSON.stringify(manifest.counts))
 ok('package counts match manifest', manifest.packages.length === manifest.counts.packages && manifest.packages.length > 200)
 ok('content-addressed package names include their hash', manifest.packages.every((p) => p.key.includes(p.sha256.slice(0, 12))))
@@ -43,18 +43,18 @@ ok('upload plan exists', fs.existsSync(uploadPlanPath))
 if (fs.existsSync(uploadPlanPath)) {
   const plan = JSON.parse(fs.readFileSync(uploadPlanPath, 'utf8'))
   const objects = plan.objects
-  ok('upload plan targets the beta bucket', plan.bucket === 'ksa-lookup-legal-beta')
+  ok('upload plan targets the CopHub beta bucket', plan.bucket === 'cophub-legal-beta')
   ok('upload plan includes every package plus release + current manifest', objects.length === manifest.packages.length + 2)
   ok('atomic order: current.json is uploaded last and activates the release', objects[objects.length - 1].key === 'manifests/current.json' && objects[objects.length - 1].activatesRelease === true && objects.slice(0, -1).every((o) => !o.activatesRelease))
   ok('upload plan release manifest precedes current.json', objects[objects.length - 2].key === `manifests/releases/${manifest.releaseId}.json` && objects[objects.length - 2].sha256 === manifestSha)
   ok('upload plan files exist locally', objects.every((o) => fs.existsSync(path.join(ROOT, o.local))))
-  ok('release objects are namespaced by release id', objects.filter((o) => !o.key.startsWith('manifests/')).every((o) => o.key.startsWith(`releases/${manifest.releaseId}/states/`) || o.key.startsWith(`releases/${manifest.releaseId}/shared/`)))
+  ok('package objects use shared content-addressed keys (no per-release duplication)', objects.filter((o) => !o.key.startsWith('manifests/')).every((o) => o.contentAddressed === true && o.skipIfPresent === true && manifest.packages.some((p) => p.key === o.key)))
 }
 ok('current manifest pointer matches the release manifest', fs.existsSync(path.join(ROOT, 'dist-r2/manifests/current.json')) && sha(fs.readFileSync(path.join(ROOT, 'dist-r2/manifests/current.json'))) === manifestSha)
 ok('report matches manifest hash and measured sizes', report.manifestSha256 === manifestSha && report.counts.bytes === manifest.counts.bytes && report.counts.packages === manifest.counts.packages)
 ok('measured compressed size is lower than source size', manifest.counts.bytes < manifest.counts.sourceBytes)
 ok('upload was not claimed when no credentials were available', report.upload.performed === false || report.upload.requested === true)
 
-console.log(`R2 package set verified: ${manifest.counts.packages} packages, ${(manifest.counts.bytes / 1048576).toFixed(2)} MB compressed`)
+console.log(`R2 package set verified for CopHub: ${manifest.counts.packages} packages, ${(manifest.counts.bytes / 1048576).toFixed(2)} MiB compressed`)
 console.log(`PASS ${pass} FAIL ${fail}`)
 process.exit(fail ? 1 : 0)

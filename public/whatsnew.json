@@ -1,6 +1,6 @@
 {
   "id": "2026-12-28b",
-  "title": "KSA Lookup",
+  "title": "CopHub",
   "items": [
     "Cheat sheet now has a collapsible Common 10-codes box with Atchison PD's 10-code list.",
     "Search is smarter: a loose phrase like \"driving too slow\" returns the closest matches instead of a blank screen.",

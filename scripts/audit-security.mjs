@@ -106,9 +106,8 @@ else {
 
 // Environment isolation checks.
 const sw = readFileSync(P('public/sw.js'), 'utf8')
-if (!sw.includes("const ENV = SCOPE_PATH.startsWith('/KSA-Lookup-Beta/') ? 'beta' : 'prod'")) warn('service worker scope isolation check failed')
-if (!sw.includes('const CACHE_PREFIX = `kslaw-${ENV}-`')) warn('service worker cache prefix isolation check failed')
-if (!sw.includes("LEGACY_CACHES = ENV === 'beta' ? ['kslaw-v3', 'kslaw-v4'] : ['kslaw-v2', 'kslaw-v5']")) warn('service worker legacy cache isolation check failed')
+if (!sw.includes("const CACHE_PREFIX = `cophub-${ENV}-`") || !sw.includes("HOST === 'beta.cophub.app'")) warn('service worker scope/brand isolation check failed')
+if (!sw.includes("LEGACY_CACHES = [") || !sw.includes("'kslaw-beta-v8'") || !sw.includes("'kslaw-prod-v8'")) warn('service worker legacy cache isolation check failed')
 const appEnv = readFileSync(P('lib/app-env.ts'), 'utf8')
 if (!appEnv.includes("beta: 'ksa-lookup-citations-beta'") || !appEnv.includes("production: 'ksa-lookup-citations-prod'")) warn('citation IndexedDB environment isolation check failed')
 const departments = readFileSync(P('lib/departments.ts'), 'utf8')

@@ -5,14 +5,14 @@ Environment: GitHub Pages static export, offline-first PWA, no backend, no paid 
 
 ## Classification
 
-**Background push notifications are intentionally excluded from KSA Lookup.** They are not deferred, planned, or an outstanding limitation. The app does not request notification permission, does not register a PushManager subscription, and does not operate push servers, subscription storage or additional infrastructure.
+**Background push notifications are intentionally excluded from CopHub.** They are not deferred, planned, or an outstanding limitation. The app does not request notification permission, does not register a PushManager subscription, and does not operate push servers, subscription storage or additional infrastructure.
 
 ## Why the exclusion is intentional
 
-1. True Web Push requires a permission prompt, a per-device subscription endpoint/keys, a private subscription store and a VAPID-capable sender. KSA Lookup is a static GitHub Pages export with no backend, accounts or secrets store.
+1. True Web Push requires a permission prompt, a per-device subscription endpoint/keys, a private subscription store and a VAPID-capable sender. CopHub is a static GitHub Pages export with no backend, accounts or secrets store.
 2. GitHub Pages cannot send push notifications. GitHub Actions could hold sender secrets but cannot privately store officer subscription endpoints in a public repository, and adding a serverless/database/push vendor would introduce an external account, privacy obligations and likely recurring cost.
 3. iOS does not provide reliable periodic background polling for static sites, so a service worker cannot poll while the app is closed.
-4. Officers can open KSA Lookup to check legislative and regulatory updates. This keeps the app free, private and infrastructure-free.
+4. Officers can open CopHub to check legislative and regulatory updates. This keeps the app free, private and infrastructure-free.
 
 ## Implemented in-app update behavior
 
@@ -24,4 +24,4 @@ Environment: GitHub Pages static export, offline-first PWA, no backend, no paid 
 
 ## Verification
 
-No push, notification-permission, camera autostart, microphone, analytics or external inference code is included. The security audit scans the source/build for these APIs. About KSA Lookup and News Preferences explicitly state that background push notifications are intentionally excluded and explain that updates and badges are available while using the app.
+No push, notification-permission, camera autostart, microphone, analytics or external inference code is included. The security audit scans the source/build for these APIs. About CopHub and News Preferences explicitly state that background push notifications are intentionally excluded and explain that updates and badges are available while using the app.

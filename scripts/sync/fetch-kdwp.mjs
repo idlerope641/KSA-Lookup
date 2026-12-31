@@ -13,7 +13,7 @@ import { extractPdfText } from './pdftotext.mjs'
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
 const P = (...parts) => path.join(ROOT, ...parts)
 const LANDING = 'https://ksoutdoors.gov/programs-services/law-enforcement/regulations-statutes'
-const HTML_HEADERS = { 'user-agent': 'KSA-Lookup/1.0 (KDWP reference sync)' }
+const HTML_HEADERS = { 'user-agent': 'CopHub/2.1 (KDWP reference sync)' }
 
 function clean(value) {
   return String(value ?? '')

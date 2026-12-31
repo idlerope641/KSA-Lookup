@@ -1,4 +1,4 @@
--- KSA Lookup backend schema (separate Supabase project; never shared with My 10-21).
+-- CopHub backend schema (separate Supabase project; never shared with My 10-21).
 -- Anonymous legal reference use does not touch this schema. Supabase is used
 -- only for optional accounts, invitations, memberships/entitlements, admin
 -- audit logs, state preferences and application configuration.

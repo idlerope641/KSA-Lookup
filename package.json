@@ -1,6 +1,6 @@
 {
-  "name": "ks-law",
-  "version": "2.0.0",
+  "name": "cophub",
+  "version": "2.1.0",
   "private": true,
   "scripts": {
     "dev": "next dev",
@@ -38,7 +38,10 @@
     "sync:legaldbmeta": "node scripts/sync/build-legal-database-meta.mjs",
     "package:r2": "node scripts/infra/package-r2.mjs",
     "test:r2": "node scripts/infra/test-r2-package.mjs",
-    "test:infra": "node scripts/infra/test-core.cjs && node scripts/infra/test-r2-package.mjs"
+    "test:infra": "node scripts/infra/test-core.cjs && node scripts/infra/test-r2-package.mjs",
+    "stamp:cloudflare": "node scripts/infra/stamp-cloudflare.mjs --out out",
+    "infra:setup": "node scripts/infra/setup-cloudflare.mjs",
+    "r2:verify": "node scripts/infra/verify-r2-live.mjs"
   },
   "dependencies": {
     "@tesseract.js-data/eng": "^1.0.0",

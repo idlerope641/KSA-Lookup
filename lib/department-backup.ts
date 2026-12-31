@@ -1,4 +1,5 @@
 import { APP_ENV } from './app-env'
+import { BRAND } from './branding'
 import { centralDateInput } from './citations'
 import { parseDepartmentProfile, type DepartmentProfile } from './departments'
 import { normalizeLegalPreferences, type LegalPreferences } from './legal-database'
@@ -89,14 +90,14 @@ export async function encryptDepartmentBackup(
   const salt = crypto.getRandomValues(new Uint8Array(16)) as Bytes
   const iv = crypto.getRandomValues(new Uint8Array(12)) as Bytes
   const key = await deriveKey(password, salt, ITERATIONS)
-  const plain = JSON.stringify({ app: 'KSA Lookup', kind: KIND_LEGACY, version: VERSION_LEGACY, environment: APP_ENV, exportedAt, profile: profile ?? null, legalPreferences: legalPreferences ?? null })
+  const plain = JSON.stringify({ app: BRAND.productName, kind: KIND_LEGACY, version: VERSION_LEGACY, environment: APP_ENV, exportedAt, profile: profile ?? null, legalPreferences: legalPreferences ?? null })
   const cipher = await subtle().encrypt({ name: 'AES-GCM', iv }, key, enc.encode(plain))
   const envelope = {
-    app: 'KSA Lookup', kind: KIND_ENCRYPTED, version: VERSION_LEGACY, environment: APP_ENV, exportedAt,
+    app: BRAND.productName, kind: KIND_ENCRYPTED, version: VERSION_LEGACY, environment: APP_ENV, exportedAt,
     encryption: { algorithm: 'AES-GCM', kdf: 'PBKDF2', hash: 'SHA-256', iterations: ITERATIONS, salt: toB64(salt), iv: toB64(iv) },
     ciphertext: toB64(new Uint8Array(cipher) as Bytes),
   }
-  const base = profile ? `ksa-department-${profile.id || 'profile'}` : 'ksa-settings-local'
+  const base = profile ? `cophub-department-${profile.id || 'profile'}` : 'cophub-settings-local'
   return { fileName: `${base}-${centralDateInput(new Date(exportedAt))}.ksa-dept-backup`, content: JSON.stringify(envelope, null, 2) }
 }
 
@@ -116,7 +117,7 @@ export async function createDepartmentShareFile(
   const revision = profile.revision || exportedAt
   const cleanProfile: DepartmentProfile = { ...parsedProfile.profile, revision }
   const payload = {
-    app: 'KSA Lookup',
+    app: BRAND.productName,
     kind: KIND_SHARE,
     version: VERSION_SHARE,
     exportedAt,
@@ -133,7 +134,7 @@ export async function createDepartmentShareFile(
     const key = await deriveKey(password, salt, ITERATIONS)
     const cipher = await subtle().encrypt({ name: 'AES-GCM', iv }, key, enc.encode(JSON.stringify(payload)))
     content = JSON.stringify({
-      app: 'KSA Lookup',
+      app: BRAND.productName,
       kind: KIND_ENCRYPTED,
       version: VERSION_SHARE,
       exportedAt,
@@ -141,7 +142,7 @@ export async function createDepartmentShareFile(
       ciphertext: toB64(new Uint8Array(cipher) as Bytes),
     }, null, 2)
   }
-  return { fileName: `ksa-department-${slug(cleanProfile.id || cleanProfile.name)}-${centralDateInput(new Date(exportedAt))}.ksa-dept-profile`, content, encrypted: !!password, revision, exportedAt }
+  return { fileName: `cophub-department-${slug(cleanProfile.id || cleanProfile.name)}-${centralDateInput(new Date(exportedAt))}.ksa-dept-profile`, content, encrypted: !!password, revision, exportedAt }
 }
 
 export type ParsedDepartmentShare = {

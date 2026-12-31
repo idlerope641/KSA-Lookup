@@ -1,36 +1,41 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# CopHub™
 
-## Getting Started
+**CopHub™ — Your One-Stop Shop for Law Enforcement.**
 
-First, run the development server:
+CopHub is a Kansas law-enforcement legal reference and officer productivity PWA (formerly KSA Lookup). Kansas is the only operational state; the application is architected for additional states through a 50-state registry.
+
+## Features
+
+- Verified Kansas Statutes (K.S.A., 89 chapters / 45,013 unique records), Kansas Administrative Regulations (K.A.R., 117 agencies / 18,934 policies), KDWP snapshots, appellate case-law metadata/excerpts, federal references and legislative/regulatory News with freshness warnings.
+- My Profile / All Laws search, exact citation lookup, Legal Database presets and selective offline downloads.
+- Department profiles, fine-schedule import (photo/PDF/Excel/CSV/manual), court-cost and multiple-charge calculations.
+- Local citations, drafts, encrypted backups and origin-migration backups.
+- Court Calendar (month/week, recurring dates, exceptions, citation links, searchable history, privacy-conscious `.ics` export).
+- Optional CopHub Free / CopHub Pro accounts, beta invitations, complimentary memberships and a server-verified Admin dashboard (only active when Supabase is configured; anonymous lookup never requires an account).
+- Navy blue and gold CopHub identity, light/dark/Auto themes and large-text accessibility.
+
+## Local development
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm ci
+npm run build        # static export to ./out (GitHub Pages paths by default)
+npm run test:infra   # core branding/calendar/entitlement/backup + R2 package tests
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Cloudflare beta build (root path, `beta.cophub.app`):
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```bash
+NEXT_PUBLIC_BASE_PATH="" NEXT_PUBLIC_APP_ENV=beta NEXT_PUBLIC_DEPLOY_TARGET=cloudflare-beta npm run build
+node scripts/infra/stamp-cloudflare.mjs --out out
+node scripts/infra/package-r2.mjs --env beta
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Infrastructure and deployment
 
-## Learn More
+- **`COPHUB-DEPLOYMENT.md`** — current CopHub deployment runbook, required manual actions, pricing, verification evidence and rollback.
+- **`STATEWIDE-INFRASTRUCTURE.md`** — architecture, R2 packaging/cost background and earlier setup details (CopHub names take precedence where they differ).
+- **`STATEWIDE-PROGRESS.md`**, **`STATEWIDE-COMPLIANCE-MATRIX.md`** — implementation history and requirement checklists.
 
-To learn more about Next.js, take a look at the following resources:
+Live beta target: https://beta.cophub.app (Cloudflare Pages project `cophub-beta`, R2 bucket `cophub-legal-beta`); apex `cophub.app` and `www.cophub.app` are reserved for future public launch / coming-soon. Existing KSA Lookup production and GitHub Pages beta remain protected until explicitly approved.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Brand configuration is centralized in `lib/branding.ts`; user-facing strings and assets should read from it.

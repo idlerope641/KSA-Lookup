@@ -1,15 +1,15 @@
 {
-  "generatedAt": "2026-12-31T16:48:25.158Z",
+  "generatedAt": "2026-12-31T17:14:48.824Z",
   "environment": "beta",
-  "bucket": "ksa-lookup-legal-beta",
-  "releaseId": "2.0.0-20261231T164825Z",
-  "appVersion": "2.0.0",
+  "bucket": "cophub-legal-beta",
+  "releaseId": "2.1.0-20261231T171448Z",
+  "appVersion": "2.1.0",
   "counts": {
     "packages": 219,
     "statuteChapters": 89,
     "karAgencies": 117,
-    "bytes": 27608299,
-    "sourceBytes": 41122691,
+    "bytes": 27608291,
+    "sourceBytes": 41122543,
     "groups": 11
   },
   "groups": [
@@ -23,7 +23,7 @@
       "group": "states/ks/case-law",
       "packages": 1,
       "bytes": 9631,
-      "sourceBytes": 71320
+      "sourceBytes": 71180
     },
     {
       "group": "states/ks/manifests",
@@ -34,14 +34,14 @@
     {
       "group": "states/ks/news",
       "packages": 2,
-      "bytes": 20155,
-      "sourceBytes": 172328
+      "bytes": 20152,
+      "sourceBytes": 172324
     },
     {
       "group": "states/ks/references",
       "packages": 1,
-      "bytes": 862962,
-      "sourceBytes": 5215993
+      "bytes": 862958,
+      "sourceBytes": 5215989
     },
     {
       "group": "states/ks/regulations",
@@ -64,7 +64,7 @@
     {
       "group": "states/ks/statutes",
       "packages": 1,
-      "bytes": 2067,
+      "bytes": 2066,
       "sourceBytes": 12332
     },
     {
@@ -80,19 +80,22 @@
       "sourceBytes": 956616
     }
   ],
-  "manifestSha256": "9c137396b64b8ddb9dd4a42f9e1114f6523a32a2d1cb04534bca75fd8597c3dc",
-  "releaseDir": "dist-r2\\releases\\2.0.0-20261231T164825Z",
-  "manifestPath": "dist-r2\\manifests\\2.0.0-20261231T164825Z.json",
+  "manifestSha256": "b3e68459121240e3da98827d08e053b58e7bc6f3ec86b2dc38c97d2e4d0e2c99",
+  "objectsDir": "dist-r2\\objects",
+  "manifestPath": "dist-r2\\manifests\\2.1.0-20261231T171448Z.json",
   "uploadPlan": "dist-r2\\upload-plan.json",
+  "localNewObjects": 6,
   "upload": {
     "requested": false,
     "dryRun": false,
     "performed": false,
+    "uploaded": 0,
+    "skipped": 0,
     "reason": "upload not requested; package set built locally (run with --upload after Cloudflare credentials are configured)"
   },
   "notes": [
     "Sizes measured locally from verified Kansas public legal data; objects are gzip-compressed.",
-    "Package paths are content-addressed so unchanged legal packages never need redownloading.",
+    "Package keys are content-addressed and shared across releases so unchanged legal packages never need redownloading or re-uploading.",
     "No private officer, citizen, department or appointment data is included."
   ]
 }

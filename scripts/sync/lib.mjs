@@ -14,7 +14,7 @@ export async function fetchWithTimeout(url, { timeoutMs = 15000, retries = 1, ty
     const timer = setTimeout(() => ctrl.abort(), timeoutMs)
     try {
       const res = await fetch(url, {
-        headers: { 'user-agent': 'KSA-Lookup/1.0 (legislative sync)' },
+        headers: { 'user-agent': 'CopHub/2.1 (legislative sync)' },
         signal: ctrl.signal,
       })
       if (!res.ok) {

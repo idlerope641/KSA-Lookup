@@ -1,11 +1,15 @@
-// Helpers shared by the Settings Share App sheet and tests. No network calls
+// Helpers shared by the Settings Share CopHub sheet and tests. No network calls
 // are made here: everything uses the native Web Share API, clipboard or a
 // local file download.
+import { BRAND } from './branding'
 
-export function appShareUrl(loc: Pick<Location, 'origin' | 'pathname'> | undefined = typeof window !== 'undefined' ? window.location : undefined, baseUri?: string): string {
+export function appShareUrl(loc: Pick<Location, 'origin' | 'pathname'> & { hostname?: string } | undefined = typeof window !== 'undefined' ? window.location : undefined, baseUri?: string): string {
   try {
     const path = loc?.pathname ?? ''
     const origin = loc?.origin ?? ''
+    const host = (loc as { hostname?: string } | undefined)?.hostname ?? ''
+    if (host === 'beta.cophub.app') return `${BRAND.domains.beta}/`
+    if (host === 'cophub.app' || host === 'www.cophub.app') return `${BRAND.domains.primary}/`
     if (path.startsWith('/KSA-Lookup-Beta')) return `${origin}/KSA-Lookup-Beta/`
     if (path.startsWith('/KSA-Lookup')) return `${origin}/KSA-Lookup/`
     if (baseUri) return new URL('./', baseUri).href
@@ -23,7 +27,7 @@ export function appInstallInstructions(): string {
 }
 
 export function appShareIntro(): string {
-  return 'KSA Lookup — Kansas law reference for the field. Works offline after the first load.'
+  return BRAND.shareDescription
 }
 
 export function appShareMessage(url = appShareUrl()): string {
@@ -32,7 +36,7 @@ export function appShareMessage(url = appShareUrl()): string {
 
 export function appSharePayload(url = appShareUrl()): ShareData {
   return {
-    title: 'KSA Lookup',
+    title: BRAND.displayName,
     text: `${appShareIntro()}\n\n${appInstallInstructions()}`,
     url,
   }
@@ -147,7 +151,7 @@ export async function shareAppAndDepartment({
   } catch { file = null }
 
   if (file && typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
-    const payload: ShareData = { title: 'KSA Lookup — App & Department Profile', text, files: [file] }
+    const payload: ShareData = { title: `${BRAND.displayName} — App & Department Profile`, text, files: [file] }
     let can = false
     try {
       can = typeof navigator.canShare === 'function' ? navigator.canShare(payload) : true

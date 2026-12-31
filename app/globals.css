@@ -722,7 +722,7 @@ html .divide-slate-700\/80 > * { border-color: var(--divider) !important; }
 .settings-expanded-white { border-top: 1px solid var(--divider); background: var(--surface); color: var(--text-primary); padding: 12px 16px 16px; border-radius: 0 0 16px 16px; }
 .settings-expanded-white.settings-pad-sm { padding: 12px; }
 
-/* About KSA Lookup */
+/* About CopHub */
 .about-panel { display: flex; flex-direction: column; gap: 10px; color: var(--text-primary); font-size: 13px; line-height: 1.45; }
 .about-hero { display: flex; align-items: center; gap: 12px; padding: 2px 2px 6px; }
 .about-mark { display: grid; place-items: center; flex: 0 0 auto; width: 48px; height: 48px; border-radius: 14px; background: var(--accent-bg); color: var(--accent); }

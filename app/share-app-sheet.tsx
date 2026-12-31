@@ -7,6 +7,7 @@ import { saveBackupFile } from '../lib/citations-backup'
 import type { DepartmentProfile } from '../lib/departments'
 import type { ActiveFine } from '../lib/fine-schedule'
 import { appShareUrl, copyText, shareAppAndDepartment, shareAppOnly } from '../lib/share-app'
+import { BRAND } from '../lib/branding'
 
 type Step = 'choose' | 'combined' | 'result'
 
@@ -151,7 +152,7 @@ export function ShareAppSheet({
   }
 
   async function copyFallbackLink() {
-    const text = fallbackText || `KSA Lookup\n${fallbackUrl || appShareUrl()}`
+    const text = fallbackText || `${BRAND.displayName}\n${BRAND.slogan}\n${fallbackUrl || appShareUrl()}`
     const copied = await copyText(text)
     setStatus(copied ? 'App link and sharing instructions copied to the clipboard.' : 'Clipboard unavailable — select and copy the link below.')
   }
@@ -161,7 +162,7 @@ export function ShareAppSheet({
   return (
     <div className="fixed inset-0 z-[80] flex items-end justify-center bg-black/65 p-3 pt-[calc(env(safe-area-inset-top)+16px)] pb-[calc(env(safe-area-inset-bottom)+12px)] sm:items-center" onClick={(e) => { if (e.target === e.currentTarget && !busy) onClose() }}>
       <div role="dialog" aria-modal="true" aria-labelledby="shareAppSheetTitle" className="max-h-[90dvh] w-full max-w-md overflow-y-auto rounded-[28px] border border-slate-700 bg-slate-900 p-4 text-slate-100 shadow-2xl" data-share-app-sheet={step}>
-        <h2 id="shareAppSheetTitle" className="px-2 pb-2 pt-1 text-center text-[22px] font-bold tracking-tight text-slate-50">Share KSA Lookup</h2>
+        <h2 id="shareAppSheetTitle" className="px-2 pb-2 pt-1 text-center text-[22px] font-bold tracking-tight text-slate-50">Share {BRAND.productName}</h2>
 
         {step === 'choose' && (
           <>
@@ -170,7 +171,7 @@ export function ShareAppSheet({
                 <PhoneIcon />
                 <span className="min-w-0 grow">
                   <span className="block text-[18px] font-bold leading-snug text-slate-50">Share App Only</span>
-                  <span className="mt-1 block text-[14px] leading-snug text-slate-400">Share the application with another officer.</span>
+                  <span className="mt-1 block text-[14px] leading-snug text-slate-400">Share {BRAND.productName} with another officer.</span>
                 </span>
                 <Chevron />
               </button>
