@@ -238,15 +238,22 @@ export function AccountAccessSection() {
       try {
         let refreshError = ''
         const [m] = await Promise.all([
-          getMyMembership(s),
+          getMyMembership(s).catch(() => null),
           refreshEntitlementToken(s).catch((err) => { refreshError = (err as Error)?.message || 'Premium authorization could not be refreshed.'; return null }),
         ])
         if (!alive) return
         setMembership(m)
         if (refreshError) {
-          setError(refreshError)
-          setClaims(null)
-          setOfflineState('none')
+          const cached = await verifyCachedEntitlement().catch(() => null)
+          if (alive && cached?.verified && cached.claims) {
+            setClaims(cached.claims)
+            setOfflineState('verified')
+            setStatus('The account service is unreachable. Showing your verified offline authorization on this device; it refreshes when the connection returns.')
+          } else {
+            setError(refreshError)
+            setClaims(null)
+            setOfflineState('none')
+          }
           return
         }
         const verified = await verifyCachedEntitlement().catch(() => null)
@@ -263,7 +270,30 @@ export function AccountAccessSection() {
   }, [configured, session?.user.id])
 
   useEffect(() => {
-    if (!session) { setMembership(null); setClaims(null) }
+    if (session) return
+    let alive = true
+    // When no online session is available (signed out, offline, or the
+    // account service is unreachable), show a still-valid signed offline
+    // entitlement instead of discarding it. Signing out clears the cached
+    // token separately, so a signed-out device has nothing to verify here.
+    void verifyCachedEntitlement().then((v) => {
+      if (!alive) return
+      if (v?.verified && v.claims) {
+        setMembership(null)
+        setClaims(v.claims)
+        setOfflineState('verified')
+      } else {
+        setMembership(null)
+        setClaims(null)
+        setOfflineState('none')
+      }
+    }).catch(() => {
+      if (!alive) return
+      setMembership(null)
+      setClaims(null)
+      setOfflineState('none')
+    })
+    return () => { alive = false }
   }, [session])
 
   const cooldownSec = cooldownUntil > cooldownNow ? Math.max(1, Math.ceil((cooldownUntil - cooldownNow) / 1000)) : 0
@@ -391,6 +421,14 @@ export function AccountAccessSection() {
           ) : (
             <p className="account-note">Use the sign-in form above, then return here to redeem. If accounts are not configured on this build, ask the administrator for a new deployment or complimentary access.</p>
           )}
+        </div>
+      )}
+      {showCloud && !session && offlineState === 'verified' && claims && (
+        <div className="account-card" data-account-offline-entitlement>
+          <p className="account-card-title">Offline access verified</p>
+          <p className="account-note">
+            Signed in as <b>{claims.email || 'your account'}</b> · {entitlementLabel(effectiveTierFromClaims(claims))}. Your signed, device-bound premium authorization remains valid on this device until {fmt(new Date(claims.exp * 1000).toISOString())}. Reconnect and reopen CopHub to refresh your session; online sign-in options remain below.
+          </p>
         </div>
       )}
       {showCloud && !session && (

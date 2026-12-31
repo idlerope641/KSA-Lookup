@@ -285,7 +285,14 @@ export default function Page() {
       setEntitlementChecked(true)
     }
     const refreshTier = async (s: CloudSession | null, force: boolean) => {
-      if (!s) { if (alive) { setEntitlementClaims(null); setEntitlementChecked(true) } return }
+      if (!s) {
+        // Offline with an expired Supabase access token: the refresh fails and
+        // no session is returned, but a still-valid signed device-bound
+        // entitlement must keep Pro available until its own expiry.
+        if (typeof navigator !== 'undefined' && navigator.onLine === false) { await syncCached(); return }
+        if (alive) { setEntitlementClaims(null); setEntitlementChecked(true) }
+        return
+      }
       const now = Date.now()
       if (!force && now - lastEntitlementRefreshRef.current < 5 * 60 * 1000) return
       lastEntitlementRefreshRef.current = now
@@ -297,6 +304,13 @@ export default function Page() {
         setEntitlementChecked(true)
       } catch (err) {
         if (!alive) return
+        const status = (err as { status?: number })?.status
+        if (!status || status >= 500) {
+          // Network/service outage: keep using the verified signed cached
+          // entitlement (device-bound, monotonic clock) until it expires.
+          await syncCached()
+          return
+        }
         const message = (err as Error)?.message || ''
         if (message) setAuthNotice(message)
         setEntitlementClaims(null)

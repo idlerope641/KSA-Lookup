@@ -15,7 +15,7 @@ const ENV =
     ? 'beta'
     : 'prod'
 const CACHE_PREFIX = `cophub-${ENV}-`
-const CACHE = `${CACHE_PREFIX}v11`
+const CACHE = `${CACHE_PREFIX}v12`
 // Pre-isolation legacy workers used unscoped kslaw cache names. Each
 // environment owns only the legacy caches it actually created.
 const LEGACY_CACHES = [
