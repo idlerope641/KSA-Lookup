@@ -232,9 +232,10 @@ export function DepartmentProfileSettings({
     e.target.value = ''
     setImportError(''); setStatus(''); setConfirmReplace(false); setImported(null); setImportEncrypted(false); setImportPassword('')
     if (!file) return
+    if (file.size === 0) { setImportError('The selected file is empty.'); setImportFileName(file.name); setImportText(''); return }
     if (file.size > 2_000_000) { setImportError('Department profile file is too large.'); setImportFileName(file.name); setImportText(''); return }
     try {
-      const text = await file.text()
+      const text = (await file.text()).replace(/^\uFEFF/, '')
       setImportFileName(file.name); setImportText(text)
       try {
         const parsed = await parseDepartmentShareFile(text)
@@ -447,9 +448,9 @@ export function DepartmentProfileSettings({
                   )}
                   {key === 'import' && (
                     <div>
-                      <p className="text-[13px] leading-snug text-slate-300">Received a department profile by text, email, AirDrop or another app? Save the file to your device, choose it below, preview the department name and configuration, then confirm the import.</p>
+                      <p className="text-[13px] leading-snug text-slate-300">Received a department profile by text, email, AirDrop or another app? Save the file to your device, choose it below, preview the department name and configuration, then confirm the import. Any exported KSA Lookup or CopHub profile file is accepted (including .ksa-dept-profile, .ksa-dept-backup and .json); file contents are validated securely after selection.</p>
                       <button type="button" onClick={() => { setImportError(''); setStatus(''); importInputRef.current?.click() }} className={`${secondaryButton} mt-2 w-full`}>Choose Department Profile File</button>
-                      <input ref={importInputRef} type="file" accept=".ksa-dept-profile,.ksa-dept-backup,.json,application/json" aria-label="Choose department profile file" className="hidden" onChange={(e) => void chooseImportFile(e)} />
+                      <input ref={importInputRef} type="file" aria-label="Choose department profile file" className="hidden" onChange={(e) => void chooseImportFile(e)} />
                       {importFileName && <p className="mt-1 break-all text-[11px] text-slate-400">Selected: {importFileName}</p>}
                       {importError && <p role="alert" className="mt-2 rounded-xl border border-red-500/40 bg-red-500/10 p-2 text-[12px] text-red-200">{importError}</p>}
                       {importEncrypted && importText && (

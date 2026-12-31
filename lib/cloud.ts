@@ -110,6 +110,75 @@ export async function getValidSession(): Promise<CloudSession | null> {
   return refreshSessionWith(session).catch(() => null)
 }
 
+function sessionUserFromAccessToken(accessToken: string): CloudUser | null {
+  try {
+    const part = accessToken.split('.')[1]
+    if (!part) return null
+    const b64 = part.replace(/-/g, '+').replace(/_/g, '/') + '='.repeat((4 - (part.length % 4)) % 4)
+    const payload = JSON.parse(atob(b64)) as Record<string, unknown>
+    if (typeof payload.sub !== 'string' || !payload.sub) return null
+    return { id: payload.sub, email: typeof payload.email === 'string' ? payload.email : null }
+  } catch {
+    return null
+  }
+}
+
+/**
+ * Consume a Supabase email-link redirect (implicit flow hash tokens). The
+ * default Supabase magic-link template redirects to Site URL with
+ * #access_token=...&refresh_token=...; store that session, strip the tokens
+ * from the address bar, and notify the app. Returns handled=false when there
+ * is no auth redirect to consume.
+ */
+export async function consumeAuthRedirectFromUrl(): Promise<{ handled: boolean; session?: CloudSession; error?: string }> {
+  if (typeof window === 'undefined') return { handled: false }
+  try {
+    const url = new URL(window.location.href)
+    const hashParams = new URLSearchParams(url.hash.replace(/^#/, ''))
+    const errorDesc = hashParams.get('error_description') || url.searchParams.get('error_description')
+    const accessToken = hashParams.get('access_token') || url.searchParams.get('access_token')
+    const refreshToken = hashParams.get('refresh_token') || url.searchParams.get('refresh_token')
+    const errorCode = hashParams.get('error_code') || url.searchParams.get('error_code')
+    if (errorDesc || errorCode) {
+      const clean = new URL(url.href)
+      for (const k of ['error', 'error_code', 'error_description']) clean.searchParams.delete(k)
+      clean.hash = ''
+      window.history.replaceState({}, '', clean.pathname + clean.search)
+      return { handled: true, error: errorDesc || errorCode || 'Sign-in link could not be used.' }
+    }
+    if (!accessToken || !refreshToken) return { handled: false }
+    const expiresIn = Number(hashParams.get('expires_in') || url.searchParams.get('expires_in') || 3600)
+    let user: CloudUser | null = null
+    try {
+      const res = await supabaseFetch('/auth/v1/user', { token: accessToken })
+      if (res.ok) {
+        const data = await res.json() as { id?: string; email?: string }
+        if (data?.id) user = { id: data.id, email: typeof data.email === 'string' ? data.email : null }
+      }
+    } catch {
+      /* fall back to JWT payload below */
+    }
+    if (!user) user = sessionUserFromAccessToken(accessToken)
+    const clean = new URL(url.href)
+    for (const k of ['access_token', 'refresh_token', 'expires_in', 'expires_at', 'token_type', 'type', 'provider_token', 'provider_refresh_token']) clean.searchParams.delete(k)
+    clean.hash = ''
+    window.history.replaceState({}, '', clean.pathname + clean.search)
+    if (!user) return { handled: true, error: 'Sign-in link did not contain a valid user. Request a new link.' }
+    const session: CloudSession = {
+      access_token: accessToken,
+      refresh_token: refreshToken,
+      expires_at: Math.floor(Date.now() / 1000) + (Number.isFinite(expiresIn) ? expiresIn : 3600),
+      user,
+    }
+    saveSession(session)
+    await refreshEntitlementToken(session).catch(() => null)
+    try { window.dispatchEvent(new CustomEvent('ksa-auth-changed')) } catch {}
+    return { handled: true, session }
+  } catch {
+    return { handled: false }
+  }
+}
+
 export async function sendEmailSignInCode(email: string): Promise<{ ok: boolean; error?: string }> {
   const clean = email.trim().toLowerCase()
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(clean)) return { ok: false, error: 'Enter a valid email address.' }

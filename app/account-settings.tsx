@@ -2,6 +2,7 @@
 
 import { useEffect, useState, type FormEvent } from 'react'
 import {
+  consumeAuthRedirectFromUrl,
   effectiveMembershipTier,
   getMyMembership,
   getValidSession,
@@ -81,6 +82,11 @@ export function AccountAccessSection() {
     })()
     void (async () => {
       if (!configured) return
+      const redirect = await consumeAuthRedirectFromUrl().catch(() => null)
+      if (redirect?.handled) {
+        if (redirect.session) setStatus('Signed in via email link.')
+        else if (redirect.error) setError(redirect.error)
+      }
       const s = await getValidSession().catch(() => null)
       if (!alive) return
       setSession(s)
@@ -110,9 +116,9 @@ export function AccountAccessSection() {
     setError(''); setStatus(''); setBusy('send')
     const res = await sendEmailSignInCode(email)
     setBusy('')
-    if (!res.ok) { setError(res.error || 'Could not send sign-in code.'); return }
+    if (!res.ok) { setError(res.error || 'Could not send sign-in link.'); return }
     setCodeSent(true)
-    setStatus('Sign-in code sent. Check your email. Account sign-in is optional and never required for legal lookup.')
+    setStatus("Sign-in link sent. Check your email and open the link on this device in the same browser; you'll return signed in automatically. If your email includes a code instead, enter it below. Account sign-in is optional and never required for legal lookup.")
   }
 
   async function verifyCode(e: FormEvent) {
@@ -183,15 +189,15 @@ export function AccountAccessSection() {
         <div className="account-card">
           {!codeSent ? (
             <form onSubmit={(e) => void sendCode(e)} className="account-form">
-              <label className="account-label" htmlFor="account-email">Email for optional sign-in code</label>
+              <label className="account-label" htmlFor="account-email">Email for optional sign-in link</label>
               <input id="account-email" type="email" autoComplete="email" inputMode="email" value={email} onChange={(e) => setEmail(e.target.value)} className="account-input" placeholder="officer@example.com" required />
-              <button type="submit" disabled={!!busy} className="account-primary-btn">{busy === 'send' ? 'Sending…' : 'Send sign-in code'}</button>
+              <button type="submit" disabled={!!busy} className="account-primary-btn">{busy === 'send' ? 'Sending…' : 'Send sign-in link'}</button>
             </form>
           ) : (
             <form onSubmit={(e) => void verifyCode(e)} className="account-form">
-              <p className="account-note">Enter the code sent to <b>{email}</b>.</p>
-              <label className="account-label" htmlFor="account-code">Sign-in code</label>
-              <input id="account-code" inputMode="numeric" autoComplete="one-time-code" value={code} onChange={(e) => setCode(e.target.value)} className="account-input" placeholder="6-digit code" required />
+              <p className="account-note">Check <b>{email}</b> for your CopHub sign-in link. Open the link on this device; you'll return signed in automatically. If a code was included, enter it below.</p>
+              <label className="account-label" htmlFor="account-code">Sign-in code (if included)</label>
+              <input id="account-code" inputMode="numeric" autoComplete="one-time-code" value={code} onChange={(e) => setCode(e.target.value)} className="account-input" placeholder="Code (if included)" required />
               <div className="flex gap-2">
                 <button type="submit" disabled={!!busy} className="account-primary-btn">{busy === 'verify' ? 'Verifying…' : 'Verify & sign in'}</button>
                 <button type="button" onClick={() => { setCodeSent(false); setCode('') }} className="account-secondary-btn">Change email</button>

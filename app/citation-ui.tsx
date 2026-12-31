@@ -1399,7 +1399,7 @@ export function CitationStorageSettings({
     }
     setImporting(true)
     try {
-      const text = await importFile.text()
+      const text = (await importFile.text()).replace(/^\uFEFF/, '')
       const backup = await decryptCitationsBackup(text, importPassword)
       const result = await importCitationRecords(backup.records)
       const restored = await restorePersonalExtras(backup.extras)
@@ -1478,7 +1478,6 @@ export function CitationStorageSettings({
         <input
           ref={inputRef}
           type="file"
-          accept=".ksa-backup,.json,application/json,application/octet-stream,*/*"
           aria-label="Choose citations backup file"
           className="hidden"
           onChange={(e) => {
@@ -1486,6 +1485,12 @@ export function CitationStorageSettings({
             setError('')
             setStatus('')
             setExportOpen(false)
+            if (f && f.size > 25_000_000) {
+              setImportFile(null)
+              setError('Backup file is too large (maximum 25 MB).')
+              e.target.value = ''
+              return
+            }
             setImportFile(f)
             setImportPassword('')
           }}

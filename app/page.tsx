@@ -26,7 +26,7 @@ import { CitationsPanel } from './citation-ui'
 import { CourtCalendarPanel } from './court-calendar'
 import { AdminPanel } from './admin-panel'
 import { readInviteTokenFromLocation } from './account-settings'
-import { checkIsAdmin, getValidSession, isCloudConfigured, type CloudSession } from '../lib/cloud'
+import { checkIsAdmin, consumeAuthRedirectFromUrl, getValidSession, isCloudConfigured, type CloudSession } from '../lib/cloud'
 import { LegalDatabaseSettings } from './legal-database'
 import { NewsPreferencesSettings } from './news-preferences'
 import { SettingsPanel } from './settings-panel'
@@ -76,6 +76,7 @@ export default function Page() {
   const [calendarCitationId, setCalendarCitationId] = useState<string | null>(null)
   const [cloudSession, setCloudSession] = useState<CloudSession | null>(null)
   const [adminVerified, setAdminVerified] = useState(false)
+  const [authNotice, setAuthNotice] = useState('')
   const [newCitationRequest, setNewCitationRequest] = useState(0)
   const [saveGroup, setSaveGroup] = useState<number | null>(null)
   const [lastExportAt, setLastExportAt] = useState('')
@@ -255,6 +256,11 @@ export default function Page() {
       if (!isCloudConfigured()) {
         if (alive) { setCloudSession(null); setAdminVerified(false) }
         return
+      }
+      const redirect = await consumeAuthRedirectFromUrl().catch(() => null)
+      if (redirect?.handled) {
+        if (redirect.session) setAuthNotice('Signed in. Welcome to CopHub.')
+        else if (redirect.error) setAuthNotice(redirect.error)
       }
       const s = await getValidSession().catch(() => null)
       const admin = s ? await checkIsAdmin(s).catch(() => false) : false
@@ -978,6 +984,13 @@ export default function Page() {
           </button>
         )}
       </nav>
+
+      {authNotice && (
+        <p role="status" className="mb-3 rounded-xl border border-[color:var(--accent-border)] bg-[var(--accent-bg)] px-3 py-2 text-[13px] text-[color:var(--text-primary)]" data-auth-notice>
+          {authNotice}
+          <button type="button" onClick={() => setAuthNotice('')} className="ml-2 font-semibold text-[color:var(--accent)]">Dismiss</button>
+        </p>
+      )}
 
       <div hidden={tab !== 'lookup'} data-lookup-panel>
         <>

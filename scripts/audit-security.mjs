@@ -39,7 +39,12 @@ const forbidden = [
   ['audio element', /<audio\b/i],
   ['model file', /\.(?:onnx|wasm|tflite|bin)\b/i],
   ['analytics tracker', /googletagmanager|google-analytics|gtag\(|mixpanel|segment\.io|amplitude|posthog|sentry\.io/i],
-  ['AI/cloud SDK', /openai|anthropic|cohere|huggingface|aws-sdk|@firebase\/|firebase\/app|@supabase\/|supabase\.co/i],
+  // The public Supabase project URL and publishable/anon key are intentionally
+  // present in the browser bundle when optional accounts are configured.
+  // Privileged server credentials (service_role, secret keys, signing JWK,
+  // private keys) remain forbidden in any build output.
+  ['AI/cloud SDK', /openai|anthropic|cohere|huggingface|aws-sdk|@firebase\/|firebase\/app|@supabase\//i],
+  ['privileged Supabase secret', /service_role|sb_secret_|SUPABASE_SERVICE_ROLE_KEY|ENTITLEMENT_SIGNING_JWK|BEGIN (?:EC |RSA )?PRIVATE KEY/i],
   ['remote model call', /api\.openai|api\.anthropic|generativelanguage\.googleapis/i],
 ]
 
