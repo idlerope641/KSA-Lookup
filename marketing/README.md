@@ -1,8 +1,10 @@
 # CopHub Marketing Website (cophub.app) — Deployment & Operations
 
-**Status:** Static marketing site deployed to Cloudflare Pages project `cophub-marketing` (preview URL https://cophub-marketing.pages.dev, latest deployment preview e.g. https://b043e757.cophub-marketing.pages.dev); custom domain `cophub.app` is attached to the Pages project but **DNS record is not yet created** because the current local Wrangler OAuth token lacks DNS Edit permission. `cophub.app` therefore does not resolve yet.
+**Status:** Static marketing site deployed to Cloudflare Pages project `cophub-marketing` (preview URL https://cophub-marketing.pages.dev, latest deployment preview https://9f737e9d.cophub-marketing.pages.dev); custom domain `cophub.app` is attached to the Pages project but **DNS record is not yet created** because the current local Wrangler OAuth token lacks DNS Edit permission. `cophub.app` therefore does not resolve yet.
 
 **Legal entity:** CopHub LLC, a Kansas limited liability company. © 2026 CopHub LLC. CopHub™ is a trademark of CopHub LLC (™ only, no ®).
+
+**Light/Dark app screenshots:** all app screenshots in the site use `<picture>` with `assets/<screen>-light.webp` / `<screen>-dark.webp` (540px WebP, ~15–33 KB each); the browser selects the system appearance source automatically, updates live on `prefers-color-scheme` change without reload, and only downloads the matching variant.
 
 **Launch mode:** `marketing/index.html` script `SITE.mode='coming-soon'` (Coming Soon, CTA “Coming Soon”, beta form hidden/disabled). Other modes: `private-beta` (Request Beta Access; request backend/privacy notice not yet approved/enabled) and `commercial-launch` (requires explicit owner approval). Keep Coming Soon until beta request intake backend + approved privacy notice exist.
 
