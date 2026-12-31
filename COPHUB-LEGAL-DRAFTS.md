@@ -1,4 +1,6 @@
-# CopHub™ Commercial Legal Drafts (DRAFTS — owner and attorney review required)
+# CopHub™ Commercial Legal Drafts
+
+**Legal entity:** CopHub LLC, a Kansas limited liability company (formed 2026). All references to “CopHub/owner” should be read as CopHub LLC where appropriate; attorney to confirm entity naming, registered agent and governing-law clauses. (DRAFTS — owner and attorney review required)
 
 > These are plain-language drafts prepared from CopHub's actual architecture as of 2026-12-31. They are **not legal advice**, have not been reviewed by counsel, and are not published as final terms. Owner approval and attorney review are required before commercial launch. No CJIS certification/compliance, uptime SLA, legal-accuracy guarantee or regulatory certification is claimed.
 
