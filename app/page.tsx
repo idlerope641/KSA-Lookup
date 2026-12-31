@@ -92,6 +92,7 @@ export default function Page() {
   const [entitlementClaims, setEntitlementClaims] = useState<EntitlementClaims | null>(null)
   const [entitlementChecked, setEntitlementChecked] = useState(false)
   const [proNotice, setProNotice] = useState('')
+  const [navHidden, setNavHidden] = useState(false)
   const lastEntitlementRefreshRef = useRef(0)
   const proAccess = TEST_PRO_ACCESS || (entitlementChecked && isPremiumTier(effectiveTierFromClaims(entitlementClaims)))
   const requirePro = useCallback((feature: string) => {
@@ -336,6 +337,42 @@ export default function Page() {
       window.removeEventListener('ksa-entitlement-changed', onEntitlement)
       document.removeEventListener('visibilitychange', onVisible)
     }
+  }, [])
+
+  useEffect(() => { setNavHidden(false) }, [tab])
+
+  useEffect(() => {
+    let lastY = Math.max(0, window.scrollY)
+    let ticking = false
+    const compute = () => {
+      ticking = false
+      const y = Math.max(0, window.scrollY)
+      const delta = y - lastY
+      const atBottom = window.innerHeight + y >= document.documentElement.scrollHeight - 12
+      if (y <= 24 || atBottom) setNavHidden(false)
+      else if (delta > 10) setNavHidden(true)
+      else if (delta < -10) setNavHidden(false)
+      lastY = y
+    }
+    const onScroll = () => { if (!ticking) { ticking = true; window.requestAnimationFrame(compute) } }
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => window.removeEventListener('scroll', onScroll)
+  }, [])
+
+  useEffect(() => {
+    const vv = window.visualViewport
+    if (!vv) return
+    let maxH = Math.max(window.innerHeight, vv.height)
+    let lastW = window.innerWidth
+    const onResize = () => {
+      if (Math.abs(window.innerWidth - lastW) > 80) { lastW = window.innerWidth; maxH = Math.max(window.innerHeight, vv.height); setNavHidden(false); return }
+      if (vv.height > maxH * 0.9) maxH = Math.max(window.innerHeight, vv.height)
+      const keyboardOpen = vv.height < maxH * 0.72
+      if (keyboardOpen) setNavHidden(true)
+      else if (!(document.activeElement instanceof HTMLInputElement || document.activeElement instanceof HTMLTextAreaElement)) setNavHidden(false)
+    }
+    vv.addEventListener('resize', onResize)
+    return () => vv.removeEventListener('resize', onResize)
   }, [])
 
   useEffect(() => {
@@ -1078,11 +1115,14 @@ export default function Page() {
   }
 
   return (
-    <div className={`mx-auto flex min-h-dvh max-w-2xl flex-col px-4 pt-[calc(env(safe-area-inset-top)+14px)] ${charged ? "pb-[calc(env(safe-area-inset-bottom)+330px)]" : "pb-[calc(env(safe-area-inset-bottom)+16px)]"}`}>
-      <header className="brand-header mb-3 flex items-center justify-between gap-2 pr-1">
+    <div className={`app-main mx-auto flex min-h-dvh max-w-2xl flex-col px-4 pt-[calc(env(safe-area-inset-top)+14px)] ${charged ? "pb-[calc(env(safe-area-inset-bottom)+330px)]" : "pb-[calc(env(safe-area-inset-bottom)+16px)]"}`} data-nav-hidden={navHidden ? 'true' : 'false'}>
+      <header className="brand-header app-header mb-2 flex items-center justify-between gap-2 pr-1">
         <div className="brand-lockup">
-          <img src="./icons/icon.svg" alt="" className="brand-mark" width={34} height={34} />
-          <h1 className="brand-wordmark">{BRAND.displayName}</h1>
+          <img src="./icons/cophub-emblem.svg" alt="" className="brand-mark" width={40} height={44} />
+          <div className="brand-text">
+            <h1 className="brand-wordmark" aria-label={BRAND.displayName}><span className="brand-cop">Cop</span><span className="brand-hub">Hub</span><sup className="brand-tm">™</sup></h1>
+            <p className="brand-tagline">{BRAND.slogan}</p>
+          </div>
         </div>
         <div className="flex items-center gap-2">
           <button onClick={() => setScreen('settings')} aria-label="Settings" className="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-slate-700 bg-slate-900/70">
@@ -1094,36 +1134,6 @@ export default function Page() {
         </div>
       </header>
 
-      <nav className="nav-tabs" aria-label="Main navigation">
-        {(['lookup', 'sheet', 'citation', 'news'] as Tab[]).map((t) => (
-          <button
-            key={t}
-            type="button"
-            aria-pressed={tab === t}
-            onClick={() => setTab(t)}
-            className="nav-tab"
-          >
-            {t === 'lookup' ? 'Lookup' : t === 'sheet' ? 'Cheat sheet' : t === 'citation' ? 'Citations' : (
-              <>
-                <span>News</span>
-                {unread > 0 && <span className="nav-badge" aria-label={`${unread} unread`}>{unread > 99 ? '99+' : unread}</span>}
-              </>
-            )}
-          </button>
-        ))}
-        {adminVerified && (
-          <button
-            type="button"
-            aria-pressed={tab === 'admin'}
-            onClick={() => setTab('admin')}
-            className="nav-tab"
-            data-admin-tab
-          >
-            Admin
-          </button>
-        )}
-      </nav>
-
       {authNotice && (
         <p role="status" className="mb-3 rounded-xl border border-[color:var(--accent-border)] bg-[var(--accent-bg)] px-3 py-2 text-[13px] text-[color:var(--text-primary)]" data-auth-notice>
           {authNotice}
@@ -1133,6 +1143,7 @@ export default function Page() {
 
       <div hidden={tab !== 'lookup'} data-lookup-panel data-smart-ready={smartReady ? 'true' : 'false'} data-search-pending={searching ? 'true' : 'false'}>
         <>
+          <h2 className="screen-title" data-screen-title>Lookup</h2>
           <SearchBar committedQuery={q} onCommit={setQ} onPendingChange={setSearchPending} />
 
           <div data-lookup-mode-control className="mb-3">
@@ -1558,6 +1569,24 @@ export default function Page() {
       </div>
       )}
 
+      <nav className="nav-tabs app-tabbar" aria-label="Main navigation" data-tabbar data-hidden={navHidden ? 'true' : 'false'}>
+        {(['lookup', 'sheet', 'citation', 'news'] as Tab[]).map((t) => (
+          <button key={t} type="button" aria-pressed={tab === t} onClick={() => setTab(t)} className="nav-tab" data-tab={t}>
+            <TabIcon tab={t} />
+            <span className="nav-label">
+              {t === 'lookup' ? 'Lookup' : t === 'sheet' ? 'Cheat Sheet' : t === 'citation' ? 'Citations' : 'News'}
+              {t === 'news' && unread > 0 && <span className="nav-badge" aria-label={`${unread} unread`}>{unread > 99 ? '99+' : unread}</span>}
+            </span>
+          </button>
+        ))}
+        {adminVerified && (
+          <button type="button" aria-pressed={tab === 'admin'} onClick={() => setTab('admin')} className="nav-tab" data-admin-tab data-tab="admin">
+            <TabIcon tab="admin" />
+            <span className="nav-label">Admin</span>
+          </button>
+        )}
+      </nav>
+
       {proNotice && (
         <div className="fixed inset-0 z-[95] flex items-center justify-center bg-black/65 p-4" role="dialog" aria-modal="true" aria-label="CopHub Pro required" data-pro-notice>
           <div className="w-full max-w-sm rounded-2xl border border-slate-700 bg-slate-900 p-4 text-slate-100">
@@ -1574,7 +1603,7 @@ export default function Page() {
           const grand = totals.reduce((n, t) => n + t.total, 0)
           const hardCount = totals.filter((t) => t.hard).length
           return (
-            <div className="fixed inset-x-0 bottom-0 z-30 mx-auto max-w-2xl px-3 pb-[calc(env(safe-area-inset-bottom)+10px)]">
+            <div className="citation-dock fixed inset-x-0 bottom-0 z-30 mx-auto max-w-2xl px-3 pb-[calc(env(safe-area-inset-bottom)+10px)]">
               <div className="rounded-2xl border border-blue-500/40 bg-slate-900/95 p-2.5 shadow-[0_10px_30px_rgba(0,0,0,0.6)] backdrop-blur">
                 {citations.map((group, gi) => {
                   if (!group.length) return null
@@ -1662,6 +1691,15 @@ export default function Page() {
 
     </div>
   )
+}
+
+function TabIcon({ tab }: { tab: Tab | 'admin' }) {
+  const common = { viewBox: '0 0 24 24', className: 'nav-icon', fill: 'none', stroke: 'currentColor', strokeWidth: 1.8, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const, 'aria-hidden': true }
+  if (tab === 'lookup') return <svg {...common}><circle cx="10.5" cy="10.5" r="6.5" /><path d="m15.5 15.5 5 5" /></svg>
+  if (tab === 'sheet') return <svg {...common}><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H12v16H6.5A2.5 2.5 0 0 0 4 21.5v-16ZM20 5.5A2.5 2.5 0 0 0 17.5 3H12v16h5.5a2.5 2.5 0 0 1 2.5 2.5v-16Z" /></svg>
+  if (tab === 'citation') return <svg {...common}><rect x="5" y="3.5" width="14" height="17" rx="2.2" /><path d="M9 8h6M9 12h6M9 16h3.5" /></svg>
+  if (tab === 'news') return <svg {...common}><path d="M5 19.5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h11a2 2 0 0 1 2 2v10.5a2 2 0 0 0 2 2H5Z" /><path d="M7.5 8.5h8M7.5 12h8M7.5 15.5h4.5" /></svg>
+  return <svg {...common}><path d="M12 3 5 6v5c0 4.4 2.9 8.2 7 9.5 4.1-1.3 7-5.1 7-9.5V6l-7-3Z" /><path d="m9.3 12 1.9 1.9 3.6-3.8" /></svg>
 }
 
 function FreeRecordsView({ citations }: { citations: CitationRecord[] }) {

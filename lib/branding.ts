@@ -35,9 +35,9 @@ export const BRAND = {
   pwa: {
     name: 'CopHub™',
     shortName: 'CopHub',
-    themeColor: '#0b1f3a',
-    backgroundColor: '#071426',
-    lightThemeColor: '#f3f5f9',
+    themeColor: '#0b1220',
+    backgroundColor: '#0b1220',
+    lightThemeColor: '#f2f2f7',
   },
   colors: {
     navy: '#0b1f3a',
@@ -47,7 +47,7 @@ export const BRAND = {
     gold: '#d4a017',
     goldBright: '#f2b705',
     goldDeep: '#8a5a00',
-    lightBg: '#f3f5f9',
+    lightBg: '#f2f2f7',
     white: '#ffffff',
     onGold: '#071426',
   },

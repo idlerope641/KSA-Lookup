@@ -8,7 +8,7 @@ export const metadata: Metadata = {
   applicationName: BRAND.productName,
   title: {
     default: BRAND.metaTitle,
-    template: `%s · ${BRAND.productName}`,
+    template: `%s — ${BRAND.productName}`,
   },
   description: BRAND.metaDescription,
   keywords: ['CopHub', 'Kansas law enforcement', 'K.S.A.', 'K.A.R.', 'statutes', 'court calendar', 'citations'],
@@ -16,11 +16,12 @@ export const metadata: Metadata = {
   appleWebApp: { capable: true, title: BRAND.productName, statusBarStyle: 'black-translucent' },
   icons: {
     icon: [
-      { url: './icons/icon.svg', type: 'image/svg+xml' },
-      { url: './icons/icon-192.png', sizes: '192x192', type: 'image/png' },
+      { url: './icons/cophub-icon.svg', type: 'image/svg+xml' },
+      { url: './icons/cophub-favicon-32.png', sizes: '32x32', type: 'image/png' },
+      { url: './icons/cophub-192.png', sizes: '192x192', type: 'image/png' },
     ],
-    apple: [{ url: './icons/icon-180.png', sizes: '180x180' }],
-    shortcut: './icons/icon-192.png',
+    apple: [{ url: './icons/cophub-180.png', sizes: '180x180', type: 'image/png' }],
+    shortcut: './icons/cophub-192.png',
   },
   openGraph: {
     type: 'website',
@@ -28,13 +29,13 @@ export const metadata: Metadata = {
     title: BRAND.metaTitle,
     description: BRAND.metaDescription,
     url: BRAND.domains.beta,
-    images: [{ url: './icons/social-card.png', width: 1200, height: 630, alt: `${BRAND.displayName} — ${BRAND.slogan}` }],
+    images: [{ url: './icons/cophub-social-card.png', width: 1200, height: 630, alt: `${BRAND.displayName} — ${BRAND.slogan}` }],
   },
   twitter: {
     card: 'summary_large_image',
     title: BRAND.metaTitle,
     description: BRAND.metaDescription,
-    images: ['./icons/social-card.png'],
+    images: ['./icons/cophub-social-card.png'],
   },
 }
 
@@ -60,7 +61,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeBoot }} />
       </head>
-      <body className="min-h-dvh bg-[#071426] text-slate-100 antialiased">{children}</body>
+      <body className="min-h-dvh antialiased">{children}</body>
     </html>
   )
 }

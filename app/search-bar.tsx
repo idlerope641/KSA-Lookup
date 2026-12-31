@@ -97,7 +97,7 @@ export function SearchBar({
   }
 
   return (
-    <div className="mb-3 flex items-center gap-2 rounded-2xl border border-slate-700 bg-slate-900/80 px-3" data-search-bar>
+    <div className="search-bar mb-3 flex items-center gap-2 px-3" data-search-bar>
       <svg viewBox="0 0 24 24" className="h-5 w-5 shrink-0 fill-none stroke-slate-400 stroke-2" aria-hidden="true">
         <circle cx="10.5" cy="10.5" r="7" />
         <path d="M16 16l5 5" strokeLinecap="round" />
@@ -107,7 +107,7 @@ export function SearchBar({
         value={text}
         onChange={(e) => change(e.target.value)}
         placeholder="Search statutes, keywords or situations"
-        className="h-12 grow bg-transparent text-[16px] outline-none placeholder:text-slate-500"
+        className="search-input h-12 grow bg-transparent text-[17px] outline-none"
         enterKeyHint="search"
         autoComplete="off"
         autoCorrect="off"

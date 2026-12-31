@@ -87,6 +87,7 @@ export function AccountAccessSection() {
   const [mfaBusy, setMfaBusy] = useState('')
   const [mfaError, setMfaError] = useState('')
   const [mfaStatus, setMfaStatus] = useState('')
+  const [mfaCopied, setMfaCopied] = useState(false)
   const [devices, setDevices] = useState<{ devices: MyDevice[]; limit: number; activeDevices: number } | null>(null)
   const [devicesBusy, setDevicesBusy] = useState('')
   const [devicesError, setDevicesError] = useState('')
@@ -130,7 +131,7 @@ export function AccountAccessSection() {
 
   async function startMfaEnrollment() {
     if (!session || mfaBusy) return
-    setMfaError(''); setMfaStatus(''); setMfaBusy('enroll')
+    setMfaError(''); setMfaStatus(''); setMfaBusy('enroll'); setMfaCopied(false)
     try {
       const enrollment = await enrollTotp(session, 'CopHub Admin')
       const challengeId = await challengeMfa(session, enrollment.factorId)
@@ -361,7 +362,7 @@ export function AccountAccessSection() {
     setCodeSent(false); setCode(''); setError('')
     setLinkCode(null); setRedeemCode(''); setPastedLink('')
     setDevices(null); setDevicesError(''); setDevicesStatus('')
-    setMfaAal('aal1'); setMfaFactors([]); setMfaEnroll(null); setMfaChallengeId(''); setMfaCode(''); setMfaError(''); setMfaStatus('')
+    setMfaAal('aal1'); setMfaFactors([]); setMfaEnroll(null); setMfaChallengeId(''); setMfaCode(''); setMfaError(''); setMfaStatus(''); setMfaCopied(false)
     setStatus('Signed out on this device. Local citations, appointments and preferences were kept.')
     try { window.dispatchEvent(new CustomEvent('ksa-auth-changed')) } catch {}
   }
@@ -434,8 +435,14 @@ export function AccountAccessSection() {
         </div>
       )}
       {session && (
-        <div className="account-card" data-account-signed-in>
-          <p className="account-card-title">{session.user.email || 'Signed in'}</p>
+        <div className="account-card account-summary-card" data-account-signed-in>
+          <div className="account-summary-head">
+            <div className="min-w-0">
+              <p className="account-card-title">{session.user.email || 'Signed in'}</p>
+              <p className="account-note account-verified-note"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="m8.2 12.2 2.5 2.5 5-5.2" /></svg>Signed in · verified session</p>
+            </div>
+            <span className={`account-tier-pill ${isPremiumTier(displayedTier) ? 'pro' : 'free'}`} data-account-pill>{entitlementLabel(displayedTier)}</span>
+          </div>
           <div className="account-rows">
             <div><span>Access</span><b data-account-tier={displayedTier}>{entitlementLabel(displayedTier)}{isPremiumTier(displayedTier) ? ' · Pro features' : ''}</b></div>
             <div><span>Membership expires</span><b>{membership?.expires_at ? fmt(membership.expires_at) : claims?.membershipExpiresAt ? fmt(new Date(claims.membershipExpiresAt * 1000).toISOString()) : 'No expiration'}</b></div>
@@ -491,7 +498,10 @@ export function AccountAccessSection() {
               <form onSubmit={(e) => void submitMfaEnrollment(e)} className="account-form">
                 <p className="account-note">Scan this QR code with your authenticator app (or enter the setup secret), then enter the current 6-digit code.</p>
                 {mfaEnroll.qrCode && <img src={mfaEnroll.qrCode} alt="Authenticator QR code" className="account-mfa-qr" width={180} height={180} />}
-                <p className="account-note">Setup secret: <code className="account-mfa-secret">{mfaEnroll.secret}</code></p>
+                <div className="account-mfa-key-row">
+                  <p className="account-note">Setup key: <code className="account-mfa-secret" data-mfa-secret>{mfaEnroll.secret}</code></p>
+                  <button type="button" className="account-secondary-btn" data-mfa-copy onClick={() => { try { void navigator.clipboard.writeText(mfaEnroll.secret); setMfaCopied(true) } catch { setMfaCopied(false) } }}>{mfaCopied ? 'Copied' : 'Copy setup key'}</button>
+                </div>
                 <label className="account-label" htmlFor="mfa-enroll-code">Authenticator code</label>
                 <input id="mfa-enroll-code" inputMode="numeric" autoComplete="one-time-code" value={mfaCode} onChange={(e) => setMfaCode(e.target.value)} className="account-input" placeholder="6-digit code" required />
                 <div className="flex gap-2">
