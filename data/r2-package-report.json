@@ -1,8 +1,8 @@
 {
-  "generatedAt": "2026-12-31T17:14:48.824Z",
+  "generatedAt": "2026-12-31T17:39:29.871Z",
   "environment": "beta",
   "bucket": "cophub-legal-beta",
-  "releaseId": "2.1.0-20261231T171448Z",
+  "releaseId": "2.1.0-20261231T173929Z",
   "appVersion": "2.1.0",
   "counts": {
     "packages": 219,
@@ -80,18 +80,18 @@
       "sourceBytes": 956616
     }
   ],
-  "manifestSha256": "b3e68459121240e3da98827d08e053b58e7bc6f3ec86b2dc38c97d2e4d0e2c99",
+  "manifestSha256": "1bd88b17603476a88acc0912dd33278d4fb7f2a11d2dd1de84ef9841df97d822",
   "objectsDir": "dist-r2\\objects",
-  "manifestPath": "dist-r2\\manifests\\2.1.0-20261231T171448Z.json",
+  "manifestPath": "dist-r2\\manifests\\2.1.0-20261231T173929Z.json",
   "uploadPlan": "dist-r2\\upload-plan.json",
-  "localNewObjects": 6,
+  "localNewObjects": 0,
   "upload": {
-    "requested": false,
+    "requested": true,
     "dryRun": false,
-    "performed": false,
-    "uploaded": 0,
+    "performed": true,
+    "uploaded": 221,
     "skipped": 0,
-    "reason": "upload not requested; package set built locally (run with --upload after Cloudflare credentials are configured)"
+    "reason": "Published to cophub-legal-beta: 221 objects uploaded, 0 unchanged content-addressed objects skipped; release manifest and manifests/current.json uploaded last."
   },
   "notes": [
     "Sizes measured locally from verified Kansas public legal data; objects are gzip-compressed.",
