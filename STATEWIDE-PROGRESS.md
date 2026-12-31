@@ -58,9 +58,16 @@ Development: statewide-expansion
 - Browser probe passed case-law search by name/docket, Legal References filter, Cheat sheet guides and reference News items.
 - Documented limitation: `kscourts.gov` blocks automated Node sync via Cloudflare, so case-law metadata is a verified snapshot; full opinions are not stored or summarized.
 
+## Phase 9 — completed
+- Documented push feasibility in `STATEWIDE-PUSH-FEASIBILITY.md`: remote Web Push is not feasible on static GitHub Pages without a backend/subscription store and secrets; iOS has no background polling; in-app What’s New/News update notices are retained. No push, camera, microphone, analytics or external inference code was added.
+
+## Phase 10 — completed
+- Added `scripts/audit-security.mjs` and `npm run security:audit`: scans source and built files for camera/mic APIs, media elements, model/WASM assets, analytics/AI/cloud SDKs and external client fetch targets; verifies beta/prod service-worker cache isolation, citation IndexedDB isolation and environment-scoped department storage.
+- Audit result: `SECURITY AUDIT OK` (1,215 index docs, 512 statutes, 660 legal references, 45 built files scanned).
+- Migration compatibility preserved: citation IndexedDB schema/names untouched; new localStorage keys are additive and environment-scoped; existing profile/citation data remain intact; welcome/What’s New gating is non-destructive. Workflow includes the security audit step.
+- Reference datasets are bundled into the Smart index/News/Cheat sheet so legal references, case-law metadata and update notices work offline.
+
 ## Remaining phases
-9. Push feasibility — pending.
-10. Offline, security, migration — pending.
 11. Regression and beta deployment — pending.
 
 ## Release gates

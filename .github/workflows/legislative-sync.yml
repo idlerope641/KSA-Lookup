@@ -98,6 +98,9 @@ jobs:
             node scripts/sync/last-sync.mjs
           fi
 
+      - name: Security and offline audit
+        run: npm run security:audit
+
       - name: Commit and push changes
         run: |
           git config user.name 'legislative-sync[bot]'
