@@ -1,0 +1,180 @@
+// Build the legal-reference search dataset from the verified KAR and KDWP
+// source files. References are intentionally separate from offenses: they
+// carry reference_type, citation, source URL and full reference text, never
+// fines, elements or citation-basket eligibility.
+import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'node:fs'
+import { fileURLToPath } from 'node:url'
+import path from 'node:path'
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
+const P = (...parts) => path.join(ROOT, ...parts)
+const read = (rel, fallback) => { try { return JSON.parse(readFileSync(P(rel), 'utf8')) } catch { return fallback } }
+const cleanLine = (s) => String(s ?? '').replace(/\s+/g, ' ').trim()
+
+function splitLong(paragraph, maxLen) {
+  const out = []
+  let rest = paragraph
+  while (rest.length > maxLen) {
+    let cut = rest.lastIndexOf(' ', maxLen)
+    if (cut < maxLen * 0.5) cut = maxLen
+    out.push(rest.slice(0, cut).trim())
+    rest = rest.slice(cut).trim()
+  }
+  if (rest) out.push(rest)
+  return out
+}
+
+function chunkText(text, maxLen = 1800) {
+  const paragraphs = String(text ?? '')
+    .split(/\n+/)
+    .map((p) => cleanLine(p))
+    .filter(Boolean)
+    .flatMap((p) => (p.length > maxLen ? splitLong(p, maxLen) : [p]))
+  const chunks = []
+  let cur = ''
+  for (const p of paragraphs) {
+    if (cur && cur.length + 1 + p.length > maxLen) {
+      chunks.push(cur)
+      cur = p
+    } else {
+      cur = cur ? `${cur}\n${p}` : p
+    }
+  }
+  if (cur) chunks.push(cur)
+  return chunks
+}
+
+function excerpt(text, max = 320) {
+  const s = cleanLine(text)
+  return s.length > max ? `${s.slice(0, max - 1).trimEnd()}…` : s
+}
+
+function headingFor(chunk, fallback) {
+  const first = cleanLine(chunk.split('\n')[0] ?? '')
+  if (first.length >= 4 && first.length <= 90) return first
+  return cleanLine(chunk).slice(0, 70) || fallback
+}
+
+function main() {
+  const kar = read('data/kar.json', null)
+  const kdwp = read('data/kdwp.json', null)
+  if (!kar?.policies?.length) throw new Error('data/kar.json is missing or empty; run sync:kar first')
+  if (!kdwp?.documents?.length) throw new Error('data/kdwp.json is missing or empty; run sync:kdwp first')
+
+  const references = []
+
+  // KAR: only currently effective policies are searchable references. The
+  // complete KAR file remains available for audit/history.
+  for (const policy of kar.policies) {
+    if (policy.effectiveStatus !== 'EFFECTIVE') continue
+    if (!policy.citation || !policy.title || !policy.text) continue
+    const citationLabel = `K.A.R. ${policy.citation}`
+    references.push({
+      reference_type: 'kar',
+      reference_id: `kar:${policy.citation}`,
+      reference_citation: citationLabel,
+      reference_authority: `Agency 115 — ${policy.agencyName ?? 'Kansas Department of Wildlife and Parks'}`,
+      reference_heading: policy.articleName ?? '',
+      reference_status: policy.effectiveStatus,
+      reference_url: policy.sourceUrl,
+      reference_text: policy.text,
+      reference_hash: policy.contentHashSha256 ?? '',
+      reference_fetched_at: policy.fetchedAt ?? '',
+      title: policy.title,
+      aliases: [
+        policy.citation,
+        citationLabel,
+        `KAR ${policy.citation}`,
+        policy.articleName ?? '',
+        'Kansas Administrative Regulations',
+        'KDWP regulation',
+        'wildlife regulation',
+      ].filter(Boolean),
+      category: 'Legal Reference',
+      sub_category: `K.A.R. · ${policy.articleName ?? 'KDWP regulation'}`,
+      fine: 'Reference only',
+      court_cost: '',
+      no_court_cost: true,
+      state_law: false,
+      offense_type: '?',
+      elements: [],
+      quick_notes: `${citationLabel} · ${policy.articleName ?? 'KDWP regulation'} · Effective administrative regulation (reference only).`,
+    })
+  }
+
+  // KDWP: chunk the official regulation summaries into searchable reference
+  // cards. Chunks overlap only by paragraph boundaries; all text is retained.
+  const labels = {
+    hunting: 'KDWP Hunting & Furharvesting Regulations',
+    fishing: 'KDWP Fishing Regulations',
+    boating: 'KDWP Boating Regulations',
+  }
+  let kdwpChunks = 0
+  for (const doc of kdwp.documents) {
+    const label = labels[doc.kind] ?? `KDWP ${doc.kind} Regulations`
+    const chunks = chunkText(doc.text, 1800)
+    chunks.forEach((chunk, index) => {
+      if (chunk.length < 40) return
+      const heading = headingFor(chunk, `Part ${index + 1}`)
+      references.push({
+        reference_type: 'kdwp',
+        reference_id: `kdwp:${doc.kind}:${index + 1}`,
+        reference_citation: `${label} · Part ${index + 1}`,
+        reference_authority: 'Kansas Department of Wildlife and Parks',
+        reference_heading: heading,
+        reference_status: doc.title,
+        reference_url: doc.documentUrl,
+        reference_source_page: doc.sourceUrl,
+        reference_text: chunk,
+        reference_hash: doc.contentHashSha256 ?? '',
+        reference_fetched_at: doc.fetchedAt ?? '',
+        title: `${label}: ${heading}`,
+        aliases: [
+          label,
+          doc.title,
+          doc.kind,
+          'KDWP',
+          'Kansas Department of Wildlife and Parks',
+          doc.kind === 'hunting' ? 'hunting regulations' : doc.kind === 'fishing' ? 'fishing regulations' : 'boating regulations',
+          heading,
+        ].filter(Boolean),
+        category: 'Legal Reference',
+        sub_category: `KDWP · ${doc.kind === 'hunting' ? 'Hunting & Furharvesting' : doc.kind === 'fishing' ? 'Fishing' : 'Boating'} summary`,
+        fine: 'Reference only',
+        court_cost: '',
+        no_court_cost: true,
+        state_law: false,
+        offense_type: '?',
+        elements: [],
+        quick_notes: excerpt(chunk, 300),
+      })
+      kdwpChunks++
+    })
+  }
+
+  const dataset = {
+    schema: 1,
+    generatedAt: new Date().toISOString(),
+    sources: {
+      kar: { generatedAt: kar.generatedAt, counts: kar.counts, source: kar.source },
+      kdwp: { generatedAt: kdwp.generatedAt, counts: kdwp.counts, source: kdwp.source },
+    },
+    counts: {
+      total: references.length,
+      karEffective: references.filter((r) => r.reference_type === 'kar').length,
+      kdwpChunks,
+      kdwpDocuments: kdwp.documents.length,
+    },
+    references,
+  }
+  mkdirSync(P('data'), { recursive: true })
+  writeFileSync(P('data/references.json'), JSON.stringify(dataset) + '\n')
+  writeFileSync(P('data/references-status.json'), JSON.stringify({
+    generatedAt: dataset.generatedAt,
+    counts: dataset.counts,
+    sources: dataset.sources,
+  }, null, 1) + '\n')
+  console.log(`legal references: ${dataset.counts.total} (${dataset.counts.karEffective} KAR effective, ${kdwpChunks} KDWP chunks from ${kdwp.documents.length} documents)`)
+}
+
+try { main() } catch (err) { console.error('reference index build failed:', err?.message ?? err); process.exit(1) }

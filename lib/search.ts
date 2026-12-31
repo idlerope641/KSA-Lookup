@@ -3,8 +3,11 @@ import type { Offense } from './types'
 import data from '../data/offenses.json'
 import discovered from '../data/discovered.json'
 import stateLaws from '../data/state-laws.json'
+import { legalReferences, isReferenceQuery } from './references'
 
-export const offenses = [...(data as Offense[]), ...(discovered as Offense[]), ...(stateLaws as Offense[])]
+export { legalReferences }
+export const offenseCards = [...(data as Offense[]), ...(discovered as Offense[]), ...(stateLaws as Offense[])]
+export const offenses = [...offenseCards, ...legalReferences]
 
 export const fuse = new Fuse(offenses, {
   includeScore: true,
@@ -18,6 +21,9 @@ export const fuse = new Fuse(offenses, {
     { name: 'title', weight: 0.2 },
     { name: 'sub_category', weight: 0.08 },
     { name: 'elements', weight: 0.05 },
+    { name: 'reference_citation', weight: 0.35 },
+    { name: 'reference_heading', weight: 0.2 },
+    { name: 'reference_text', weight: 0.25 },
   ],
 })
 
@@ -84,12 +90,16 @@ const loose = new Fuse(offenses, {
     { name: 'title', weight: 0.5 },
     { name: 'aliases', weight: 0.4 },
     { name: 'ksa_code', weight: 0.3 },
+    { name: 'reference_citation', weight: 0.4 },
+    { name: 'reference_heading', weight: 0.3 },
   ],
 })
 
 export function search(q: string, filter: string, favorites: string[]): Offense[] {
   const pool =
-    filter === 'Favorites'
+    filter === 'Legal References'
+      ? offenses.filter((o) => !!o.reference_type)
+      : filter === 'Favorites'
       ? offenses.filter((o) => favorites.includes(keyOf(o)))
       : filter === 'Traffic' || filter === 'Criminal'
         ? offenses.filter((o) => o.category === filter)
@@ -98,7 +108,8 @@ export function search(q: string, filter: string, favorites: string[]): Offense[
           : offenses
 
   const term = q.trim()
-  if (!term) return pool.slice(0, 20)
+  const searchPool = filter === 'Legal References' || filter === 'Favorites' || isReferenceQuery(term) ? pool : pool.filter((o) => !o.reference_type)
+  if (!term) return searchPool.slice(0, 20)
 
   // Exact statute citation fast path (also the offline/no-worker fallback):
   // "8-1567", "KSA 8-1528", "K.S.A. 8-15,110", "8-1567(a)(1)".
@@ -109,11 +120,18 @@ export function search(q: string, filter: string, favorites: string[]): Offense[
       .replace(/\s*[-–—]\s*/, '-')
       .replace(/\([a-z0-9]+\)/gi, '')
       .replace(/,/g, '')
-    const exact = pool.filter((o) => (o.ksa_code ?? '').toLowerCase().replace(/,/g, '') === want)
+    const exact = searchPool.filter((o) => (o.ksa_code ?? '').toLowerCase().replace(/,/g, '') === want)
     if (exact.length) return exact
   }
 
-  const rel = (o: Offense) => `${o.ksa_code ?? ''} ${o.city_ordinance ?? ''} ${o.city_section ?? ''} ${o.title} ${o.aliases.join(' ')}`.toLowerCase()
+  // Administrative regulation citation fast path: "115-25-9" / "K.A.R. 115-25-9".
+  const kar = term.match(/^(?:k\.?\s*a\.?\s*r\.?\s*)?(115-\d+[a-z]?-\d+[a-z]?)\s*\.?$/i)
+  if (kar) {
+    const exactRef = searchPool.filter((o) => o.reference_type === 'kar' && String(o.reference_id ?? '').toLowerCase() === `kar:${kar[1].toLowerCase()}`)
+    if (exactRef.length) return exactRef
+  }
+
+  const rel = (o: Offense) => `${o.ksa_code ?? ''} ${o.city_ordinance ?? ''} ${o.city_section ?? ''} ${o.title} ${o.reference_citation ?? ''} ${o.reference_heading ?? ''} ${o.reference_text ?? ''} ${o.aliases.join(' ')}`.toLowerCase()
   const tokens = term
     .toLowerCase()
     .split(/\s+/)
@@ -132,7 +150,7 @@ export function search(q: string, filter: string, favorites: string[]): Offense[
     }
     return n
   }
-  const direct = pool
+  const direct = searchPool
     .filter((o) => tokens.every((group) => group.some((t) => rel(o).includes(t))))
     .sort((a, b) => score(b) - score(a))
   const fuzzy: Offense[] = []
@@ -154,7 +172,7 @@ export function search(q: string, filter: string, favorites: string[]): Offense[
         }
   }
 
-  return filter === 'All' || !pool.length ? merged : merged.filter((o) => pool.includes(o))
+  return filter === 'All' || !searchPool.length ? merged : merged.filter((o) => searchPool.includes(o))
 }
 
 export function suggestions(q: string, limit = 3): Offense[] {
@@ -168,4 +186,4 @@ export function suggestions(q: string, limit = 3): Offense[] {
   return found.slice(0, limit)
 }
 
-export const keyOf = (o: Offense) => `${o.ksa_code ?? ''}|${o.city_section ?? ''}|${o.title}`
+export const keyOf = (o: Offense) => o.reference_id ? `ref|${o.reference_id}` : `${o.ksa_code ?? ''}|${o.city_section ?? ''}|${o.title}`

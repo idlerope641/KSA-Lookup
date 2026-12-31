@@ -33,8 +33,14 @@ Development: statewide-expansion
 - Extended `.github/workflows/legislative-sync.yml` to run inventory reconciliation, tracked URL/caption reconciliation, KAR sync and KDWP sync before validation, with build-change detection for the new datasets.
 - Extended `scripts/sync/verify.mjs` to gate on inventory reconciliation, tracked URL/caption mismatches, KAR policy integrity/counts, and KDWP document integrity/hashes; fresh verify passes.
 - All sync scripts only write after complete success, preventing partial or failed fetches from replacing committed legal data.
+## Phase 5 — completed
+- Added `scripts/sync/build-references.mjs` and `data/references.json` / `data/references-status.json`: 626 legal reference records (198 effective KAR Agency 115 policies + 428 KDWP searchable chunks from 3 official summaries).
+- Added `lib/references.ts`, local Smart index support (reference text indexing, exact `K.A.R.` citation lookup, reference-intent gate so generic no-match queries are not answered by reference text), and conventional fallback search support.
+- Added a **Legal References** filter and distinct reference cards showing K.A.R./KDWP badges, citation, issuing authority, “Reference only · not an offense”, expandable text and official source link; reference cards are never added to the citation basket.
+- Updated Settings counts to distinguish offense cards from legal references.
+- Smart Lookup eval: 226/226 (including 3 reference cases); synthetic 12/12; sync verify OK; local Chromium regression 51/51; Smart index build 562 ms from cache.
+
 ## Remaining phases
-5. Search and legal cards — pending.
 6. Department profiles and import — pending.
 7. Welcome — pending.
 8. News, cheat sheets, case law — pending.

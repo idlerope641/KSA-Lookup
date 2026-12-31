@@ -94,6 +94,22 @@ else {
   if (kdwp.counts?.documents !== docs.length) warn('kdwp.json document count mismatch')
 }
 
+// Legal-reference search dataset.
+const references = (() => { try { return load('../../data/references.json') } catch { return null } })()
+if (!references) warn('missing data/references.json')
+else {
+  const refs = references.references ?? []
+  if (!refs.length) warn('references.json has no references')
+  if (new Set(refs.map((r) => r.reference_id)).size !== refs.length) warn('duplicate reference ids in references.json')
+  const badRefs = refs.filter((r) => !r.reference_id || !r.reference_citation || !r.reference_text || r.reference_text.length < 40 || !r.reference_url || r.category !== 'Legal Reference')
+  if (badRefs.length) warn(`references missing required reference fields: ${badRefs.length}`)
+  const expectedKar = (kar?.policies ?? []).filter((p) => p.effectiveStatus === 'EFFECTIVE').length
+  const refKar = refs.filter((r) => r.reference_type === 'kar').length
+  const refKdwp = refs.filter((r) => r.reference_type === 'kdwp').length
+  if (refKar !== expectedKar) warn(`references KAR count ${refKar} != effective KAR policies ${expectedKar}`)
+  if (references.counts?.total !== refs.length || references.counts?.karEffective !== refKar || references.counts?.kdwpChunks !== refKdwp) warn('references.json counts do not match records')
+}
+
 // Accidental-removal guard: the tracked set must never shrink.
 const unresolvedCount = (quarantine.unresolved ?? []).length
 if (Object.keys(statutes).length < Object.keys(sections).length - unresolvedCount) {
@@ -104,4 +120,4 @@ if (fail) {
   console.log('VERIFY FAILED — skipping build/deploy')
   process.exit(1)
 }
-console.log(`VERIFY OK - ${Object.keys(statutes).length} statutes, ${codes.length} tracked, ${unresolvedCount} unresolved, ${discCodes.length} discovered, ${stateLawCodes.length} statewide reference statutes, ${kar?.policies?.length ?? 0} KAR policies, ${kdwp?.documents?.length ?? 0} KDWP documents, KSA inventory reconciled`)
+console.log(`VERIFY OK - ${Object.keys(statutes).length} statutes, ${codes.length} tracked, ${unresolvedCount} unresolved, ${discCodes.length} discovered, ${stateLawCodes.length} statewide reference statutes, ${kar?.policies?.length ?? 0} KAR policies, ${kdwp?.documents?.length ?? 0} KDWP documents, ${references?.references?.length ?? 0} legal references, KSA inventory reconciled`)

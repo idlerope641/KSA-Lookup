@@ -4,7 +4,7 @@ export type Offense = {
   city_section: string | null
   title: string
   aliases: string[]
-  category: 'Traffic' | 'Criminal' | 'City Ordinance' | 'Drug / Common KSA'
+  category: 'Traffic' | 'Criminal' | 'City Ordinance' | 'Drug / Common KSA' | 'Legal Reference'
   sub_category: string
   fine: string
   court_cost: string
@@ -17,11 +17,22 @@ export type Offense = {
   offense_type: 'I' | 'M' | 'M/F' | 'F' | '?'
   elements: string[]
   quick_notes: string
+  reference_type?: 'kar' | 'kdwp'
+  reference_id?: string
+  reference_citation?: string
+  reference_authority?: string
+  reference_heading?: string
+  reference_status?: string
+  reference_url?: string
+  reference_source_page?: string
+  reference_text?: string
+  reference_hash?: string
+  reference_fetched_at?: string
 }
 
 export type Tab = 'lookup' | 'sheet' | 'citation' | 'news'
 
-export const FILTERS = ['All', 'Traffic', 'Criminal', 'City Ordinances', 'Favorites', 'Speeding'] as const
+export const FILTERS = ['All', 'Traffic', 'Criminal', 'City Ordinances', 'Legal References', 'Favorites', 'Speeding'] as const
 export type Filter = (typeof FILTERS)[number]
 
 export const SPEEDING: { band: string; fine: string }[] = [

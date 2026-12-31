@@ -21,7 +21,8 @@
     "sync:reconcile": "node scripts/sync/reconcile-tracked.mjs",
     "sync:kar": "node scripts/sync/fetch-kar.mjs",
     "sync:kdwp": "node scripts/sync/fetch-kdwp.mjs",
-    "sync:references": "node scripts/sync/fetch-kar.mjs && node scripts/sync/fetch-kdwp.mjs"
+    "sync:references": "node scripts/sync/fetch-kar.mjs && node scripts/sync/fetch-kdwp.mjs",
+    "sync:refindex": "node scripts/sync/build-references.mjs"
   },
   "dependencies": {
     "fuse.js": "^7.5.0",

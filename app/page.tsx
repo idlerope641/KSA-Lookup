@@ -1,7 +1,8 @@
 'use client'
 
 import { memo, useEffect, useMemo, useRef, useState } from 'react'
-import { search, keyOf, offenses, suggestions } from '../lib/search'
+import { search, keyOf, offenses, offenseCards, legalReferences, suggestions } from '../lib/search'
+import { isLegalReference } from '../lib/references'
 import { COURT_COST, FILTERS, SCHOOL_ZONE_ADD, SPEEDING, type Filter, type Offense, type Tab } from '../lib/types'
 import { ago, codesFor, hide, hiddenIds, load as loadNews, markSeen, seenIds, type NewsItem } from '../lib/news'
 import { legislativeItems, lastSyncedLabel, statuteFor, sync } from '../lib/statutes'
@@ -555,7 +556,7 @@ export default function Page() {
             </p>
 
             <p className="mt-3 text-[11px] text-slate-500">
-              {offenses.length} offenses · works offline · favorites: {favs.length}
+              {offenseCards.length} offenses · {legalReferences.length} legal references · works offline · favorites: {favs.length}
             </p>
 
             <CitationStorageSettings
@@ -679,7 +680,7 @@ export default function Page() {
               <div className="mb-2">
                 {showRelevanceLabel && (
                   <p className="mb-1 text-[11px] font-semibold uppercase tracking-wide text-slate-400">
-                    Potentially relevant statutes.
+                    {shown.some((o) => isLegalReference(o)) && !shown.some((o) => !isLegalReference(o)) ? 'Potentially relevant legal references.' : 'Potentially relevant statutes.'}
                   </p>
                 )}
                 <p className="text-[11px] leading-snug text-slate-500">
@@ -688,20 +689,31 @@ export default function Page() {
               </div>
             )}
             <ul className="space-y-3">
-              {shown.map((o) => (
-                <Card
-                  key={keyOf(o)}
-                  o={o}
-                  fav={favs.includes(keyOf(o))}
-                  onFav={() => toggleFav(keyOf(o))}
-                  showAliases={settings.aliases}
-                  compact={settings.compact}
-                  inBasket={inBasketEverywhere(o)}
-                  onTier={(fine) => setFine(o, fine)}
-                  atLimit={false}
-                  onAdd={(fine) => addCharge(o, fine)}
-                />
-              ))}
+              {shown.map((o) =>
+                isLegalReference(o) ? (
+                  <ReferenceCard
+                    key={keyOf(o)}
+                    o={o}
+                    fav={favs.includes(keyOf(o))}
+                    onFav={() => toggleFav(keyOf(o))}
+                    showAliases={settings.aliases}
+                    compact={settings.compact}
+                  />
+                ) : (
+                  <Card
+                    key={keyOf(o)}
+                    o={o}
+                    fav={favs.includes(keyOf(o))}
+                    onFav={() => toggleFav(keyOf(o))}
+                    showAliases={settings.aliases}
+                    compact={settings.compact}
+                    inBasket={inBasketEverywhere(o)}
+                    onTier={(fine) => setFine(o, fine)}
+                    atLimit={false}
+                    onAdd={(fine) => addCharge(o, fine)}
+                  />
+                ),
+              )}
               {!shown.length && (
                 <li className="rounded-xl border border-slate-800 bg-slate-900/60 p-4 text-sm text-slate-400">
                   {activeSmart ? (
@@ -992,6 +1004,71 @@ export default function Page() {
     </div>
   )
 }
+
+function referencePreview(o: Offense): string {
+  const raw = o.reference_text ?? ''
+  if (!raw) return o.quick_notes ?? ''
+  if (o.reference_type === 'kar') {
+    const body = raw
+      .replace(/^Kansas Administrative Regulations[\s\S]*?Article[^\n]*\n/i, '')
+      .replace(/^\s*K\.A\.R\.[^\n]*\n/i, '')
+      .replace(/^\s*\d+[a-z]?-[^\n]*\n/i, '')
+      .trim()
+    return body.length > 420 ? body.slice(0, 419).trimEnd() + '…' : body
+  }
+  return raw.length > 420 ? raw.slice(0, 419).trimEnd() + '…' : raw
+}
+
+const ReferenceCard = memo(function ReferenceCard({ o, fav, onFav, showAliases, compact }: { o: Offense; fav: boolean; onFav: () => void; showAliases: boolean; compact: boolean }) {
+  const isKar = o.reference_type === 'kar'
+  const sourceLabel = isKar ? 'rules.ks.gov' : 'ksoutdoors.gov'
+  return (
+    <li className="rounded-2xl border border-blue-500/40 bg-slate-900/70 p-3" data-reference-type={o.reference_type ?? 'reference'}>
+      <div className="mb-2 flex items-start gap-2">
+        <div className="flex grow flex-wrap gap-1.5">
+          <span className="inline-flex items-center gap-1 rounded-full border border-blue-500/50 bg-blue-600/20 px-2 py-0.5 text-[11px] text-blue-200">
+            <span className="text-[9px] font-semibold uppercase tracking-wide opacity-70">{isKar ? 'K.A.R.' : 'KDWP'}</span>
+            <span className="font-mono font-semibold">{isKar ? (o.reference_id ?? '').replace(/^kar:/, '') : 'Regulations'}</span>
+          </span>
+          <span className="rounded-full border border-slate-600 bg-slate-800 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-slate-300">
+            {isKar ? 'Administrative regulation' : 'Regulation summary'}
+          </span>
+          <span className="rounded-full border border-amber-500/40 bg-amber-500/10 px-2 py-0.5 text-[10px] font-semibold text-amber-300">
+            Reference only · not an offense
+          </span>
+        </div>
+        <button onClick={onFav} aria-label="Favorite" className="text-lg leading-none">
+          <span className={fav ? 'text-amber-400' : 'text-slate-600'}>{fav ? '★' : '☆'}</span>
+        </button>
+      </div>
+      <p className="text-[10.5px] font-semibold uppercase tracking-wide text-slate-500">{o.reference_citation}</p>
+      <h2 className="mt-0.5 text-[16px] font-bold leading-snug">{o.title}</h2>
+      <p className="mt-1 text-[11px] text-slate-500">
+        {o.reference_authority}{o.reference_heading ? ' · ' + o.reference_heading : ''}
+      </p>
+      {!compact && (
+        <p className="mt-2 line-clamp-5 whitespace-pre-wrap text-sm leading-relaxed text-slate-300">{referencePreview(o)}</p>
+      )}
+      <details className="mt-2 rounded-xl border border-slate-800 bg-slate-900/60 p-2">
+        <summary className="cursor-pointer text-[11px] font-semibold uppercase tracking-wide text-slate-500">
+          {isKar ? 'View regulation text · open official source' : 'View regulation excerpt · open official source'}
+        </summary>
+        <p className="mt-1.5 max-h-64 overflow-y-auto whitespace-pre-wrap text-xs leading-relaxed text-slate-400">{o.reference_text}</p>
+        <a
+          href={o.reference_url}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="mt-2 inline-block rounded-full border border-blue-500/50 bg-blue-600/20 px-2 py-0.5 font-mono text-[11px] text-blue-200"
+        >
+          {o.reference_citation} on {sourceLabel} ↗
+        </a>
+      </details>
+      {showAliases && !!o.aliases.length && (
+        <p className="mt-2 text-[11px] text-slate-500">Also: {o.aliases.join(' · ')}</p>
+      )}
+    </li>
+  )
+})
 
 const Card = memo(function Card({ o, fav, onFav, showAliases, compact, inBasket, onAdd, onTier, atLimit }: { o: Offense; fav: boolean; onFav: () => void; showAliases: boolean; compact: boolean; inBasket: boolean; onAdd: (fine?: string) => void; onTier: (fine: string) => void; atLimit: boolean }) {
   // Some offences carry two fines on the sheet; the card has to say which.

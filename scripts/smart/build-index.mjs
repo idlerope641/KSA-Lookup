@@ -31,6 +31,7 @@ function main() {
   const offenses = readJSON('data/offenses.json')
   const discovered = readJSON('data/discovered.json')
   const stateLaws = existsSync(p('data/state-laws.json')) ? readJSON('data/state-laws.json') : []
+  const references = existsSync(p('data/references.json')) ? readJSON('data/references.json').references ?? [] : []
   const statutes = readJSON('data/statutes.json')
   const sections = existsSync(p('data/sections.json')) ? readJSON('data/sections.json') : {}
 
@@ -43,6 +44,7 @@ function main() {
       offenses,
       discovered,
       stateLaws,
+      references,
     }),
   ).slice(0, 16)
 
@@ -58,8 +60,8 @@ function main() {
     : null
   const prevDocs = new Map((prev?.docs ?? []).map((d) => [d.id, d]))
 
-  const keyOf = (o) => `${o.ksa_code ?? ''}|${o.city_section ?? ''}|${o.title}`
-  const allOffenses = [...offenses, ...discovered, ...stateLaws]
+  const keyOf = (o) => o.reference_id ? `ref|${o.reference_id}` : `${o.ksa_code ?? ''}|${o.city_section ?? ''}|${o.title}`
+  const allOffenses = [...offenses, ...discovered, ...stateLaws, ...references]
   let reused = 0
   let updated = 0
   const docs = allOffenses.map((o) => {
@@ -79,6 +81,18 @@ function main() {
       offenseType: o.offense_type ?? '?',
       fine: o.fine ?? '',
       stateLaw: !!o.state_law,
+      ...(o.reference_type ? {
+        referenceType: o.reference_type,
+        referenceId: o.reference_id ?? null,
+        referenceCitation: o.reference_citation ?? null,
+        referenceAuthority: o.reference_authority ?? null,
+        referenceHeading: o.reference_heading ?? null,
+        referenceStatus: o.reference_status ?? null,
+        referenceUrl: o.reference_url ?? null,
+        referenceSourcePage: o.reference_source_page ?? null,
+        referenceText: o.reference_text ?? '',
+        referenceHash: o.reference_hash ?? null,
+      } : {}),
       statuteTitle: statute?.title ?? '',
       statuteHash: statute
         ? sha(`${statute.title}\u0000${statute.text}\u0000${statute.history ?? ''}\u0000${statute.effectiveDate ?? ''}\u0000${statute.repealed ?? ''}`).slice(0, 12)
@@ -117,7 +131,7 @@ function main() {
     engineVersion: ENGINE_VERSION,
     lexiconVersion: LEXICON_VERSION,
     dataVersion,
-    counts: { docs: docs.length, statutes: Object.keys(compactStatutes).length },
+    counts: { docs: docs.length, statutes: Object.keys(compactStatutes).length, references: references.length },
     docs,
     statutes: compactStatutes,
   }
@@ -157,6 +171,7 @@ function main() {
     dataVersion,
     docCount: docs.length,
     statuteCount: Object.keys(compactStatutes).length,
+    referenceCount: references.length,
     indexFile: 'smart-index.json',
   }
   const metaText = JSON.stringify(meta, null, 1) + '\n'

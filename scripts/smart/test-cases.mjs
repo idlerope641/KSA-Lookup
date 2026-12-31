@@ -228,6 +228,11 @@ const cases = [
   { q: 'criminal possession of a firearm by a convicted felon', cat: 'statewide', top1: ['c:21-6304'] },
   { q: 'animal cruelty', cat: 'statewide', top1: ['c:21-6412'] },
 
+  // ---------------------------------------------------------- legal references
+  { q: 'K.A.R. 115-25-9', cat: 'references', top1: ['id:ref|kar:115-25-9'] },
+  { q: '115-25-9', cat: 'references', top1: ['id:ref|kar:115-25-9'] },
+  { q: 'wildlife control permit', cat: 'references', top1: ['t:Wildlife control permit; operational requirements.'] },
+
   // ---------------------------------------------------------------- no match
   { q: 'weather forecast', cat: 'no-match', none: true },
   { q: 'best pizza in town', cat: 'no-match', none: true },
