@@ -6,6 +6,78 @@ Beta SHA at first audit: 11087eec2e9c1874dbb83e385431c318d50f8e13
 Rollback: rollback/statewide-baseline-2026-12-30
 Development: statewide-expansion
 
+## Legal Database, enforcement profiles, selective search and final audit (2026-12-31 UTC)
+
+**Status: all feasible requirements from the final audit/feature prompt were implemented and tested; genuine authoritative-data limitations remain documented below and in `STATEWIDE-COMPLIANCE-MATRIX.md`.**
+
+### Legal Database settings
+- Added a native iOS-style **Settings → Legal Database** screen (`app/legal-database.tsx`) with segmented **Kansas Statutes** / **Administrative Regulations** tabs, chapter/agency search, Select All, Clear All, Reset to Defaults, enabled counts, individual iOS-style switches, local persistence and selective/complete offline downloads.
+- Verified metadata (`data/legal-database.json`, built by `scripts/sync/build-legal-database-meta.mjs`) contains all **89** official K.S.A. chapters with titles fetched from `ksrevisor.gov/statutes/ksa_chNN.html` and all **117** published K.A.R. agencies from the verified full KAR corpus. No hardcoded classifications were invented.
+- Search preferences are environment-scoped (`ksa.legalprefs.<env>`), default to all laws for existing/new users until changed, never delete disabled datasets, and are included in encrypted settings backups.
+
+### Enforcement profiles and onboarding
+- Optional presets: **Patrol Officer, Sheriff’s Deputy, KDWP Officer, ABC Agent, Highway Patrol, Criminal Investigator, All Kansas Laws, Custom** (`lib/legal-database.ts`). Presets only set individual chapter/agency switches and every switch remains customizable; overlapping/cross-reference chapters and agencies are included.
+- First-run welcome offers optional profile selection (plus All Kansas Laws) without requiring setup. Existing users keep prior all-laws search behavior until they explicitly change preferences.
+
+### Selective search indexes and performance
+- `lib/ksa-full/worker.mjs` and `lib/kar-full/worker.mjs` now lazily load and decompress **only enabled chapters/agencies**, reuse per-worker index state, expose restricted-coverage metadata, and keep a global compact metadata citation index so exact K.S.A./K.A.R. citations resolve regardless of enabled categories.
+- Smart Lookup (`lib/smart/engine.mjs` / `lib/smart/worker.mjs`) is scoped at the search-engine level for non-exact queries, while exact citations bypass scope. Disabled datasets remain in the full synced database and Search All Kansas Laws override is prominent on the lookup page and inside restricted results; restricted counts are clearly shown.
+- **Measured benchmarks** (`STATEWIDE-PERFORMANCE.md`, raw runs in `benchmarks/`, local Chromium, medians of 3 runs):
+  - Before (all laws, commit `4d01987`): cold startup 349 ms; KSA exact 411 ms; KSA first full-text 1,443 ms; KAR exact 410 ms; KAR first full-text 2,040 ms; storage 55 MB; cached files 91 KSA / 119 KAR.
+  - After (all laws): startup 241 ms; KSA exact 427 ms; KSA first full-text 1,437 ms; KAR exact 411 ms; KAR first full-text 2,047 ms; storage 56 MB; same cache counts (full corpus).
+  - After (**Patrol Officer**): startup 256 ms; KSA exact 408 ms; KSA first full-text **923 ms (~36% faster)**; KAR exact 408 ms; KAR first full-text **1,043 ms (~49% faster)**; heap 47 MB; storage **38 MB**; cached files **14 KSA / 8 KAR**.
+- All-laws latency remains at baseline while representative profiles show measurable loading, cache and storage improvements.
+
+### Fine schedule integration and camera
+- Imported active schedules now enrich legal cards, citation baskets, court-cost totals and speeding calculators (`lib/fine-schedule.ts`, `app/page.tsx`, `lib/citations.ts`). Extended model supports **tiers (row or wide First/Second Offense columns), flat/percentage surcharges, mandatory appearances, court-cost exceptions, court-cost overrides, speed bands, local ordinances and custom local cards**.
+- Added explicit **Take Document Photo** button using a hidden `<input type="file" accept="image/*" capture="environment">`. Camera access is only through native user gesture; no `getUserMedia`, live media stream, automatic camera initialization, or `<video>`/`<audio>` exists.
+- Fine integration test passed all **26** checks including tiers, percent surcharge, court-cost override, no-court-cost exception, mandatory appearance reference flag, local ordinance override/custom card, speeding bands without a department profile, and wide-tier parsing.
+
+### News, cheat sheets, dates, warnings and data accuracy
+- News tab now has category filters **All / New laws / Amended / Repealed / Effective dates / Legal references**. `scripts/sync/emit.mjs` emits tracked repealed sections and future effective/enforcement-date watch items from verified metadata.
+- Cheat sheet additions: **Legal changes & effective-date watch** and **Imported local fine schedule**; historical/repealed sections remain searchable by exact citation in Full KSA with history and inactive labels.
+- KDWP reference cards and cheat guide show explicit **seasonal/location validity warnings** and the need to verify current dates, area restrictions and emergency closures on ksoutdoors.gov.
+- Reference notes normalized so all **1,529** records include reference-only / not-an-offense wording; `sync:verify` now also gates Legal Database metadata, offense title/elements/classification/fine integrity, and reference notes.
+- Fixed tiered-fine accuracy bug: legacy sheet strings are parsed from actual data (e.g., Dog at large 2nd offense is $100.00, not the previously hardcoded $800.00; 40-3104 remains $400/$800).
+
+### Offline resilience, storage and upgrades
+- `lib/offline-datasets.ts` implements staging-cache downloads, storage-quota prechecks, preservation of previously downloaded chapters/agencies, safe swap and cleanup; interrupted downloads leave prior data intact. Legal Database exposes **Download Enabled**, **Download Complete Database**, **Remove Offline Legal Database Files**, chapter/agency offline indicators and device storage estimates.
+- Persistent-browser PWA restart test passed all **10** checks: selective cache, simulated interrupted complete download preserving cache, retry complete download (89/89 chapters, 117/117 agencies), close browser, relaunch offline, saved Legal Database preferences, offline full-text search in enabled chapter/agency, offline exact citations including disabled chapter 21 and K.A.R. 68-1-1b, storage within quota.
+- Safe upgrade test from prior production build passed **15/15** Chromium and **15/15** WebKit iPhone; citation redesign **74/74** both; auto-statute **10/10** both; expansion **27/27** both; regression **51/51** Chromium and **54/54** WebKit iPhone (updated to actual Dog-at-large tier fine).
+
+### Beta-only automated synchronization
+- Added `.github/workflows/beta-sync.yml` (canonical source copy and installed in the `KSA-Lookup-Beta` repository). The job is guarded by `if: github.repository == 'idlerope641/KSA-Lookup-Beta'`, clones `KSA-Lookup` source read-only over public HTTPS **without credentials**, syncs tracked/full KSA/KAR/KDWP/federal data, builds with `NEXT_PUBLIC_BASE_PATH=/KSA-Lookup-Beta`, and commits/pushes only `docs` to the Beta repository using the Beta repo's scoped token. Production cannot be modified by this workflow. Security audit statically checks the guard, permissions and credential-free source clone. The scheduled GitHub run was not manually dispatched in this session; all commands were executed locally and passed.
+
+### Final verification (this revision)
+- `npx tsc --noEmit`: passed.
+- Production-path and isolated Beta builds: passed; Smart index **2,084** docs.
+- `sync:verify`: **OK** — 512 tracked statutes, 220 KAR Agency 115 policies, 13 KDWP documents, 1,529 legal references, full KSA **30,981 active / 14,033 repealed**, all-agency KAR **18,934 policies / 117 agencies**, Legal Database **89 chapters / 117 agencies**.
+- `security:audit`: **OK** — no camera/mic/AI/analytics code, no external parser endpoints, no unapproved model/assets, beta workflow isolation checks, environment isolation intact.
+- Smart Lookup **226/226**, synthetic/date **12/12**.
+- Legal Database probe: **26** checks passed (chapter/agency rows, official titles, search, individual toggles, presets, select/clear/reset, persistence, restricted search, Search All override, global exact citation, selective offline).
+- Mobile WebKit Legal Database probe: **7** checks passed, 390 px no horizontal overflow.
+- Fine integration probe: **26** checks passed; legacy fine CSV/PDF/XLSX import and OCR probes passed; OCR **94%** confidence.
+- News/cheat sheet/KDWP warning probe: **12** checks passed.
+- Settings encrypted backup with legal preferences probe: passed; department migration/encryption probe: **7/7**.
+- Persistent PWA offline restart probe: **10/10**.
+- Compact/actual full corpus probes, category probe, etc.: all passed.
+- Live Beta smoke: **17/17** checks (version, welcome profiles, Legal Database rows/preset/selective offline, fine import/tier/basket/speeding integration, active camera input, News categories, KDWP warning, no external resources, no page errors).
+
+### Beta deployment (isolated)
+- Beta repo commit **a2a9f1b** (includes `.github/workflows/beta-sync.yml`); live Beta version **bbaf58219850** at https://idlerope641.github.io/KSA-Lookup-Beta/.
+- Live Beta regression **51/51** Chromium and **54/54** WebKit iPhone.
+- Development branch implementation commit **7c0593f**; docs commit follows.
+- Production untouched: remote `main` remains **44acbe66451068c43d10552b37dd0119ecb37f27**; live production version **0722b393b1cd**.
+
+### Remaining limitations
+- **KDWP dynamic emergency closures/notices** are authoritative snapshot pages, not a real-time feed; verify ksoutdoors.gov before enforcement. Some KDWP routes return HTTP 403 to automation.
+- **Case law** remains a verified 34-decision metadata index (no holdings); `kscourts.gov` Cloudflare blocks automated refresh.
+- **Federal references** are a selected authoritative set (28 sources / 782 excerpts), not all federal law.
+- **Legal classifications/elements** are validated for presence/consistency and sourced from the official sheet/statutes; they are not a substitute for legal review. Fine schedule entries remain sheet-based references until reviewed/activated by the user.
+- **Push notifications** remain deferred (no backend).
+- **Scheduled beta-only GitHub Actions run** was not dispatched from this session; workflow installed and statically audited, local equivalent commands verified.
+- The literal original 24-section master-prompt text was not accessible in the workspace/context; the matrix maps every requirement preserved in the supplied audit/feature prompt and prior master-prompt summary.
+
 ## Final corpus expansion and compliance revision (2026-12-30/31 UTC)
 
 **Status: substantial corpus and feature work completed; not every legal-data requirement is exhaustive.** See `STATEWIDE-COMPLIANCE-MATRIX.md` for the requirement-by-requirement status. The literal original 24-section prompt was not available in the repo/context, so the matrix maps the explicit preserved requirements and phase headings without inventing missing sections.
