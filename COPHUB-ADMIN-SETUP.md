@@ -3,77 +3,58 @@
 **Administrator email:** admin@cophub.app  
 **Supabase project:** CopHub (`mdbwcekjixwappvlyxau`) — Free plan, us-east-2  
 **Auth user id:** `899e667a-4c06-413c-84ef-cb877bacde15` (email confirmed)  
-**Live beta build:** `1ac9780f129c` at https://beta.cophub.app and https://cophub-beta.pages.dev  
-**Source:** current `statewide-expansion` HEAD after this cycle (see git log; previous commits `63a33ce`, `41effa0`)  
-**Email delivery investigation:** see `COPHUB-AUTH-EMAIL-INVESTIGATION.md` for log evidence, root causes and rate-limit details.
+**Live beta build:** `1e1d216dd85c` (built `2026-12-31T19:32:31.655Z`) at https://beta.cophub.app and https://cophub-beta.pages.dev  
+**Source:** current `statewide-expansion` HEAD after this cycle (see git log; prior commits `4738b2e`, `63a33ce`)  
+**Email investigation log evidence:** `COPHUB-AUTH-EMAIL-INVESTIGATION.md`
 
-## Current status (as of 2026-12-31 19:29 UTC)
+## How administrator access works now (simple flow)
 
-- Auth user `admin@cophub.app` is **created, email-confirmed and able to receive sign-in emails**.
-- `public.app_admins` row exists; `public.memberships` row is `tier='complimentary'`, `source='admin-indefinite'`, `expires_at=NULL`, `revoked_at=NULL`; `public.profiles` row exists.
-- **Sign-in email verified working:** the user's iPhone requested a link at **19:12:41 UTC**; Supabase logged `mail.send` to `admin@cophub.app`; the link was opened at **19:13:02 UTC** and logged in as `admin@cophub.app` (AAL1). A second open at 19:15:28 UTC returned 403 invalid/expired because links are single-use.
-- **MFA is not yet enrolled:** current TOTP factor count is **0**. The account is intentionally ready for the owner to enroll their own authenticator; no owner secret is stored or shared. Until MFA is enrolled, the **Admin** tab stays hidden and admin RPCs reject AAL1 sessions.
-- Temporary TOTP factors used for automated gate/UI verification were deleted; factor count is 0.
-- Live end-to-end MFA UI enrollment flow was verified on build `1ac9780f129c` with a temporary test session and temporary factor (deleted after): AAL1 → Set up authenticator app → AAL2 → Back → Admin tab appears → CopHub Admin dashboard loads.
+1. **Sign in with an email link only** — no password, no authenticator app, no MFA steps.
+2. The server identifies the account by `public.app_admins` (`auth.uid()` must match) through `public.is_admin()` (migration `supabase/migrations/202612310003_admin_mfa_optional.sql`). AAL1 email-link sessions are authorized for admin; **MFA is optional**, available inside a collapsed **Optional: two-factor authentication (MFA)** section in Account settings.
+3. The **Admin** tab appears automatically after sign-in when `is_admin()` returns true. Anonymous users remain blocked (`is_admin` false, admin RPCs 401).
 
-## Server-side configuration
+## Exact sign-in steps
 
-1. **Authentication account:** `admin@cophub.app` confirmed via Supabase Auth Admin API. Sign-in uses emailed one-time magic links, then TOTP MFA. No password is stored/hardcoded in CopHub.
-2. **Administrator authorization:** `public.app_admins(user_id, email)` row. Admin is never derived from local storage, frontend flags, email domain or first-user registration.
-3. **Permanent complimentary Pro:** `public.memberships` (`complimentary`, `admin-indefinite`, no expiration/revocation). No payment method, subscription or expiration.
-4. **Server-enforced MFA gate:** migration `supabase/migrations/202612310002_admin_mfa_required.sql` defines `public.is_admin()` to require an `app_admins` row **and** JWT `aal='aal2'`. All admin RPCs/RLS policies call `is_admin()`. AAL1 sessions are rejected even for this account.
-5. **Auth settings:** `mfa_allow_low_aal=false`; TOTP enroll/verify enabled; phone/SMS and WebAuthn MFA disabled; anonymous sign-ins disabled; Site URL `https://beta.cophub.app`; redirect allow-list `https://beta.cophub.app,https://beta.cophub.app/**`; OTP length 6; OTP/link expiry 3600 s; built-in Supabase SMTP (`smtp_host=null`, `rate_limit_email_sent=2` per hour).
-6. **Audit:** `admin.bootstrap` entry written to `public.audit_log` (`method: operator-setup`).
-7. **Frontend:** Settings → Account and Access includes account sign-in with explicit sender/subject/limit guidance and persistent resend cooldown (build `1ac9780f129c`), plus **Two-factor authentication (MFA)**: set up authenticator app (QR or secret + 6-digit code), verify existing authenticator at AAL1, and show AAL2 verified state. Admin tab renders only when server `is_admin()` returns true.
+1. Open **https://beta.cophub.app** → **Settings** gear → **Account and Access**.
+2. **If you are already signed in** (your iPhone session from 19:13 UTC may still be active): you do not need another email — tap **Back** and open the **Admin** tab. If the new build has not loaded, pull-to-refresh once.
+3. **If signed out:** enter **admin@cophub.app** → tap **Send sign-in link** once. The button counts down; do not tap repeatedly. Limits: 1 request per minute for the address and 2 sign-in emails per hour for the whole app.
+4. Check **Inbox and Spam** for **"Your sign-in link"** from **noreply@mail.app.supabase.io** (Cloudflare Email Routing forwards `admin@cophub.app` to your mailbox).
+5. Open the link in the **newest** email **once** on the iPhone. It returns to `beta.cophub.app` signed in automatically. Links are single-use and expire after about 1 hour; newer links invalidate older ones.
+6. Tap **Back**; the **Admin** tab is visible. Open it to manage invitations, memberships, users, states and health. Settings → Account and Access shows **admin@cophub.app**, **Complimentary Pro · Pro features**, **Membership expires: No expiration**.
 
-## First-time sign-in: complete MFA now
+No authenticator setup is required. If you ever want extra security, expand **Optional: two-factor authentication (MFA)** in Account and Access and follow **Set up authenticator app**.
 
-A valid sign-in session from the 19:13:02 UTC email link exists on the owner's iPhone (last email-link login recorded). A new email is not required to finish MFA:
+## Current server-side configuration
 
-1. On the same iPhone/Safari, open **https://beta.cophub.app** (reload once if the newest build is not yet showing; the local session should persist).
-2. Tap **Settings** gear → **Account and Access**.
-3. Confirm **admin@cophub.app**, **Complimentary Pro · Pro features**, **Membership expires: No expiration**.
-4. Under **Two-factor authentication (MFA)** tap **Set up authenticator app**.
-5. Scan the QR code with a standard TOTP authenticator app, or copy the displayed setup secret into the app.
-6. Enter the current 6-digit code and tap **Verify & enable MFA**.
-7. Wait for **"Two-factor authentication enabled. Administrator access now requires verified MFA (AAL2)."** and **"Authenticator verified for this session (AAL2)."**
-8. Tap **Back** (top-left). The **Admin** tab appears (server-verified AAL2). Open it to manage invitations, memberships, states and health.
+- **Auth user:** `admin@cophub.app` created and email-confirmed (Auth Admin API). No password stored in CopHub.
+- **Admin authorization:** `public.app_admins` row `(user_id=899e667a-…, email=admin@cophub.app)`, operator-managed; never derived from local storage, email domain, frontend flags or first-user registration.
+- **Permanent complimentary Pro:** `public.memberships` `tier='complimentary'`, `source='admin-indefinite'`, `starts_at=2026-12-31T19:02:37Z`, `expires_at=NULL`, `revoked_at=NULL`. No payment method, subscription or expiration.
+- **Profile:** `public.profiles` row with `primary_state='ks'`.
+- **Admin gate:** migration `202612310003_admin_mfa_optional.sql` replaces the earlier AAL2-required `is_admin()` with: authenticated `auth.uid()` present in `app_admins`. Earlier migration `202612310002_admin_mfa_required.sql` remains in history but is superseded. All admin RPCs/RLS call `is_admin()`.
+- **MFA:** TOTP enrollment/verification code remains available as an optional feature; no MFA factor is enrolled on the admin account (factor count 0).
+- **Auth URLs/OTP:** Site URL `https://beta.cophub.app`; redirect allow-list `https://beta.cophub.app,https://beta.cophub.app/**`; OTP length 6; OTP/link expiry 3600 s; anonymous sign-ins disabled; email signups enabled.
+- **Email:** Supabase built-in provider (`smtp_host=null`, sender `noreply@mail.app.supabase.io`, subject "Your sign-in link", `rate_limit_email_sent=2` per hour). See limitations below.
+- **Audit:** `admin.bootstrap` entry in `public.audit_log`.
+- **Frontend:** Account & Access shows sender/subject/limit guidance, persistent resend cooldown, friendly expired/reused-link message, and a collapsed optional MFA section. Admin tab mounts only after the server `is_admin()` RPC returns true.
 
-If the MFA section shows **Verify authenticator code** instead of **Set up authenticator app**, a verified factor already exists; enter its code and verify.
+## Live verification (build `1e1d216dd85c`)
 
-## Future sign-ins
+- **Simple admin flow end-to-end (live, 13/13 PASS):** real Supabase magic-link verification redirect → `beta.cophub.app` stored session for `admin@cophub.app` at **AAL1** → **Admin tab appears without MFA setup** → **CopHub Admin** dashboard loads (`admin@cophub.app · server-verified access`, Registered users 1) → server RPCs `is_admin=true`, `admin_stats=200` → Account shows Complimentary Pro / No expiration → MFA collapsed optional, not required → test session signed out.
+- **Anonymous:** `is_admin` false, `admin_stats` 401 `administrator access required`; `app_admins`/`profiles`/`memberships` return `[]`; `entitlement-token` without a session 401.
+- **AAL1 admin direct API check:** `is_admin` 200 `true`; `admin_stats` 200 (`registeredUsers: 1`, operationalStates `["ks"]`).
+- **Regressions:** local OTP UX 8/8; live OTP UX (mocked POST, zero emails) 6/6; live search performance 18 checks 0 FAIL (Chromium + WebKit); calendar-cloud 64/64; department-import-fix 26/26; `security:audit` OK (277 files); TypeScript clean.
+- **No real sign-in emails were consumed by these tests:** magic links were generated server-side via Admin API (`generate_link`) and the test session was signed out. Total `mail.send` events in the last 2 hours at 19:33 UTC remained the two from 19:07:29 and 19:12:41.
 
-1. Open **https://beta.cophub.app** → **Settings** → **Account and Access**.
-2. Enter **admin@cophub.app** → tap **Send sign-in link** once. Wait for the cooldown countdown; do not tap repeatedly. Limits: 1 request per minute per address and **2 sign-in emails per hour for the whole app**.
-3. Check **Inbox and Spam** for **"Your sign-in link"** from **noreply@mail.app.supabase.io** (Cloudflare Email Routing forwards `admin@cophub.app`).
-4. Open the link in the **newest** email **once** on the iPhone. It returns to `beta.cophub.app` signed in at AAL1. Links are single-use and expire after about 1 hour; a newer request invalidates older links.
-5. Go to **Settings → Account and Access → Two-factor authentication (MFA)**, enter the current 6-digit authenticator code, and tap **Verify authenticator code**.
-6. After **"Authenticator verified for this session (AAL2)"**, tap **Back**; the **Admin** tab appears.
+## Email delivery limitations (unchanged, no added cost)
 
-Never share the authenticator secret or sign-in emails. For lost authenticator access, an operator with Supabase dashboard access must remove the TOTP factor; establish a recovery procedure before adding more administrators.
+- Built-in Supabase email is best-effort, no SLA, **2 emails/hour per project** (same on all plans), 1 request/minute per address; Supabase documents recipient restriction to project team addresses (only `dbolling1995@gmail.com` is an organization member; `admin@cophub.app` is an app-level admin, not a Supabase team member—delivery succeeded at 19:12:41 UTC but is not guaranteed long-term).
+- The app now explains the rate limit/wait and cooldown: if sending says wait, wait for the countdown. The two recent sends (19:07 my automated check, 19:12 your link) may occupy the hourly cap until roughly 20:07–20:13 UTC; your existing signed-in session avoids needing a new email.
+- Free projects created after June 3, 2026 cannot customize email templates while using the built-in provider (`entitlement_required`), unless custom SMTP or Send Email hook is configured.
+- **Recommended before inviting beta users:** custom SMTP (free-tier provider + domain verification) or Send Email Auth Hook to a free Cloudflare Worker. Both are documented as Free-plan compatible, require owner credentials/approval, and were not added here. No new costs were introduced.
 
-## Email delivery: built-in provider limitations
-
-- The project uses Supabase's built-in email service (`smtp_host=null`): sender `noreply@mail.app.supabase.io`, best-effort delivery, no SLA, **2 emails/hour per project** (same on all plans), and Supabase documents recipient restriction to project team addresses. Only `dbolling1995@gmail.com` is an organization member; `admin@cophub.app` is an app-level admin, not a Supabase team member. Delivery to `admin@cophub.app` succeeded at 19:12:41 UTC, but this setup is not reliable for production or officer onboarding.
-- On Free projects created after June 3, 2026, Supabase blocks custom email templates while the built-in email service is in use (`entitlement_required`); templates require custom SMTP, the Send Email hook, or a paid plan.
-- **Recommended zero-cost follow-up before inviting beta users:** configure custom SMTP (free-tier provider account + domain verification) or a Send Email Auth Hook to a Cloudflare Worker using Email Routing `send_email`. Both are documented as Free-plan compatible but require owner-provided credentials/approval; none were added in this cycle. No new cost was introduced.
-
-## Live security verification results
-
-- **Anonymous / publishable key, no session:**
-  - `GET /rest/v1/app_admins` → `[]`; `profiles` → `[]`; `memberships` → `[]`
-  - `POST /rest/v1/rpc/admin_stats` → 401 `administrator access required`
-  - `POST /rest/v1/rpc/admin_create_invitation` → 401 `administrator access required`
-  - `POST /functions/v1/entitlement-token` (no session) → 401 `invalid session`
-- **Signed-in admin at AAL1:** `is_admin` → `false`; `admin_stats` → 403; Admin tab hidden; Account offers authenticator setup. Live check confirmed the signed-in admin sees no Admin tab at AAL1.
-- **Signed-in admin at AAL2:** `is_admin` → `true`; `admin_stats` → 200 (registered users 1, KS operational); Admin tab + CopHub Admin dashboard load; Account shows "Authenticator verified for this session (AAL2)".
-- **End-to-end UI enrollment:** live Playwright test on `beta.cophub.app` build `1ac9780f129c` with a temporary factor: 8/8 checks passed; temporary factor deleted (HTTP 200); factor count 0 afterwards.
-- **Signed entitlement token:** Edge Function returns a valid token for the admin; Account caches/displays Complimentary Pro with no expiration; CORS restricted to `https://beta.cophub.app`.
-- **Frontend tampering:** Admin tab visibility depends only on server `is_admin()`; local-storage flags cannot grant admin; admin RPCs/RLS reject AAL1/non-admin server-side.
-
-## Notes and remaining items
+## Other notes
 
 - Supabase Free projects pause after one week of inactivity; optional accounts would be unavailable during a pause while anonymous legal lookup remains unaffected.
-- Additional administrators: create/confirm auth user, insert `app_admins` row, optionally grant complimentary membership, and have each enroll their own TOTP factor. Never hardcode admin emails/IDs in frontend code.
-- GitHub Actions automation still awaits the user-created `CLOUDFLARE_API_TOKEN` secret; this deployment used the local Wrangler OAuth session.
+- Additional administrators: create/confirm auth user, insert `app_admins` row, optionally grant complimentary membership. Never hardcode admin emails/IDs in frontend code.
+- GitHub Actions automation still awaits a user-created `CLOUDFLARE_API_TOKEN` secret; this deployment used the local Wrangler OAuth session.
 - Existing KSA Lookup production, old GitHub Pages beta and My 10-21 were not modified; no payments/Stripe or public launch were activated; no additional costs were introduced.

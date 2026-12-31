@@ -113,7 +113,7 @@ export function AccountAccessSection() {
       const challengeId = mfaChallengeId || await challengeMfa(session, mfaEnroll.factorId)
       const next = await verifyMfaCode(session, mfaEnroll.factorId, challengeId, mfaCode)
       setSession(next); setMfaAal(getSessionAal(next)); setMfaEnroll(null); setMfaChallengeId(''); setMfaCode('')
-      setMfaStatus('Two-factor authentication enabled. Administrator access now requires verified MFA (AAL2).')
+      setMfaStatus('Two-factor authentication enabled for this account. Email-link sign-in and administrator access continue to work without entering a code.')
       try { window.dispatchEvent(new CustomEvent('ksa-auth-changed')) } catch {}
     } catch (err) {
       setMfaError((err as Error)?.message || 'Could not verify authenticator code.')
@@ -343,10 +343,10 @@ export function AccountAccessSection() {
             <div><span>Offline entitlement</span><b>{offlineState === 'verified' ? `Signed token valid until ${claims ? fmt(new Date(claims.exp * 1000).toISOString()) : 'expiry'}` : offlineState === 'expired' ? 'Signed token expired — reconnect to refresh' : offlineState === 'invalid' ? 'Signed token could not be verified' : 'No cached signed token'}</b></div>
           </div>
           <p className="account-note">Offline premium access requires a valid signed entitlement token. Remote revocation and extensions take effect when this device reconnects and refreshes; fully offline client features cannot be made completely tamper-proof. Existing citations and court appointments always remain accessible.</p>
-          <div className="account-card" data-mfa-section>
-            <p className="account-card-title">Two-factor authentication (MFA)</p>
+          <details className="account-card" data-mfa-section>
+            <summary className="account-card-title" style={{ cursor: 'pointer' }}>Optional: two-factor authentication (MFA)</summary>
             <p className="account-note">
-              Optional for officers; <b>required for administrator access</b>. Administrator features are server-restricted to verified MFA sessions.
+              Not required. You can sign in with just your email link and still use administrator features. You can add an authenticator app later for extra security.
             </p>
             {mfaAal === 'aal2' ? (
               <p className="account-status" data-mfa-verified>Authenticator verified for this session (AAL2).</p>
@@ -364,7 +364,7 @@ export function AccountAccessSection() {
               </form>
             ) : mfaFactors.some((f) => f.status === 'verified') ? (
               <form onSubmit={(e) => void submitExistingMfa(e)} className="account-form">
-                <p className="account-note">Enter the current 6-digit code from your authenticator app to elevate this session for administrator access.</p>
+                <p className="account-note">Enter the current 6-digit code from your authenticator app to verify this session (AAL2).</p>
                 <label className="account-label" htmlFor="mfa-existing-code">Authenticator code</label>
                 <input id="mfa-existing-code" inputMode="numeric" autoComplete="one-time-code" value={mfaCode} onChange={(e) => setMfaCode(e.target.value)} className="account-input" placeholder="6-digit code" required />
                 <button type="submit" disabled={!!mfaBusy} className="account-primary-btn">{mfaBusy === 'verify-existing' ? 'Verifying...' : 'Verify authenticator code'}</button>
@@ -374,7 +374,7 @@ export function AccountAccessSection() {
             )}
             {mfaError && <p role="alert" className="account-error">{mfaError}</p>}
             {mfaStatus && <p role="status" className="account-status">{mfaStatus}</p>}
-          </div>
+          </details>
           <button type="button" disabled={!!busy} onClick={() => void signOut()} className="account-secondary-btn">{busy === 'signout' ? 'Signing out…' : 'Sign out on this device'}</button>
         </div>
       )}

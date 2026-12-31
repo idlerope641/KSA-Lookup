@@ -1,99 +1,63 @@
-# CopHub™ Authentication Email Investigation & Resolution
+# CopHub™ Sign-In Email Investigation & Simple Admin Sign-In
 
-**Investigated:** 2026-12-31 19:15–19:29 UTC  
+**Investigated:** 2026-12-31 19:15–19:34 UTC  
 **Supabase project:** CopHub (`mdbwcekjixwappvlyxau`, Free plan, us-east-2)  
 **Administrator:** `admin@cophub.app` (Auth user `899e667a-4c06-413c-84ef-cb877bacde15`)  
-**Deployed fix build:** `1ac9780f129c` (built `2026-12-31T19:27:08.723Z`) at https://beta.cophub.app and https://cophub-beta.pages.dev  
-**Source commit:** see `git log` on `statewide-expansion` after this cycle (previous commit `63a33ce`; OTP UX fix adds `lib/cloud.ts`, `app/account-settings.tsx`, docs)
+**Current live build:** `1e1d216dd85c` (built `2026-12-31T19:32:31.655Z`) at https://beta.cophub.app and https://cophub-beta.pages.dev  
+**Source:** current `statewide-expansion` HEAD (prior commits `4738b2e`, `63a33ce`)
 
-## 1. Summary
+## 1. What the sign-in logs showed
 
-The account configuration was correct and the built-in Supabase email service **did deliver** the sign-in email: authentication logs show an iPhone Safari `/auth/v1/otp` request at **19:12:41 UTC**, a `mail.send` event to `admin@cophub.app` (`magic_link`), and the user opening the link at **19:13:02 UTC** (`GET /verify` → 303 login as `admin@cophub.app`) followed by `/auth/v1/user` calls from the app. A second open at **19:15:28 UTC** returned **403 "Email link is invalid or has expired"** because sign-in links are single-use (and a newer link invalidates earlier ones).
-
-Why it felt like no email arrived / why earlier attempts failed:
-
-1. **Supabase's built-in Free email service is very restricted.** Project config has `smtp_host = null` (built-in provider, sender `noreply@mail.app.supabase.io`, subject **"Your sign-in link"**). Supabase documents the default provider as best-effort, **2 emails per hour per project** (same limit on every plan), no SLA, and intended only for project team addresses. The only Supabase organization member is `dbolling1995@gmail.com`; `admin@cophub.app` is not a team member, so reliable delivery is not guaranteed by Supabase's documented policy (it happened to deliver at 19:12:41).
-2. **Burst/cooldown rate limits.** The provider enforces a short per-address cooldown (the log shows `429 ... only request this after 43 seconds` at 19:06:35 UTC). Project-wide `rate_limit_email_sent = 2` per hour.
-3. **My earlier automated verification consumed one of the two hourly sends.** At 19:07:29 UTC an automated Node test request (`user_agent: node`, not the user's browser) sent a magic link to `admin@cophub.app` (HTTP 200, `mail.send` logged). That consumed 1 of 2 hourly emails. No browser `/otp` request appears in the logs before the user's successful 19:12:41 request.
-4. **Single-use links / newer link invalidates older ones.** The user's 19:12:41 email link was used at 19:13:02 and logged in successfully. The 19:15:28 open of a link produced 403 "invalid or has expired" (either the same link opened twice or the earlier 19:07:29 link superseded by the newer request). Each link expires after `mailer_otp_exp = 3600` seconds (about 1 hour).
-5. **App UX gaps (fixed in build `1ac9780f129c`).** The Account form had no resend cooldown, so repeated taps could hit the 429 limit; the raw provider error was cryptic; and the UI did not tell users the sender, subject, spam folder, single-use rule, or hourly limit. It also showed a raw "Email link is invalid or has expired" message for reused/expired links.
-
-## 2. Evidence from Supabase Auth logs (last 24 h, unified `logs` endpoint)
+The sign-in email **was delivered** and the user's iPhone link worked:
 
 | Time (UTC) | Event | Details |
 |---|---|---|
-| 19:02:37 | `POST /admin/users`, audit `user_signedup` | Admin auth user created/confirmed via Admin API (`admin@cophub.app`, uid `899e667a-…`). |
-| 19:04:41–19:07:54 | `POST /admin/generate_link`, `/verify`, `/factors` | Automated MFA gate verification by Node scripts (`user_agent: node`); temporary TOTP factors deleted immediately afterwards. |
-| 19:06:35 | `POST /auth/v1/otp` → **429** | `over_email_send_rate_limit`: "For security purposes, you can only request this after 43 seconds." Logged request was from the automated Node verification (`user_agent: node`). |
-| 19:07:29 | `POST /auth/v1/otp` → **200** + `mail.send` | Automated Node verification request sent one magic link to `admin@cophub.app` (`mail_from: noreply@mail.app.supabase.io`, `mail_type: magic_link`). Consumed 1 of 2 hourly emails. |
-| 19:12:41 | `POST /auth/v1/otp` → **200** + `mail.send` | **User's iPhone Safari** (same public IP, `User-Agent: iPhone ... Safari/604.1`) requested the sign-in email; `mail.send` to `admin@cophub.app`. |
-| 19:13:02 | `GET /verify` → **303**, audit `login` | User opened the emailed link once; signed in as `admin@cophub.app` (`login_method: implicit`). |
-| 19:13:03–19:13:04 | `GET /user`, `rpc/is_admin` | App loaded the session on iPhone; AAL1 (no MFA yet) → `is_admin = false`, Admin tab hidden by design. |
-| 19:15:28 | `GET /verify` → **403** | "Email link is invalid or has expired" — link reuse/superseded older link. |
+| 19:02:37 | Admin user created | `admin@cophub.app` confirmed via Auth Admin API. |
+| 19:04–19:07 | Automated Node verification (`user_agent: node`) | `generate_link`/`verify`/factor tests; temporary test factors deleted. |
+| 19:06:35 | `POST /auth/v1/otp` → **429** | `over_email_send_rate_limit`: "only request this after 43 seconds" (automated Node request). |
+| 19:07:29 | `POST /auth/v1/otp` → **200** + `mail.send` | Automated Node verification sent one magic link to `admin@cophub.app`; consumed 1 of the 2 hourly emails. |
+| 19:12:41 | `POST /auth/v1/otp` → **200** + `mail.send` | **User's iPhone Safari** requested the link; `mail.send` to `admin@cophub.app` (subject "Your sign-in link", from `noreply@mail.app.supabase.io`). |
+| 19:13:02 | `GET /verify` → **303**, login audit | User opened the emailed link once; signed in as `admin@cophub.app` as an implicit login. |
+| 19:13:03–04 | `GET /user`, `rpc/is_admin` | App loaded session on iPhone; at that time MFA was required, so AAL1 returned `is_admin = false` and Admin tab was hidden. |
+| 19:15:28 | `GET /verify` → **403** | "Email link is invalid or has expired" — link reuse or superseded older link. |
 
-No email delivery error events appear in the window; the only 429 was the Node verification request at 19:06:35. Subsequent automated test sessions at 19:20:49 UTC were Admin API `generate_link` sessions (UA `node`) used to verify the live MFA enrollment UI end-to-end; their temporary TOTP factor was deleted and no email was sent.
+No delivery errors were logged. Earlier confusion came from:
 
-### Current Supabase Auth configuration (observed)
+- **Supabase built-in email limits:** project config `smtp_host=null` (built-in provider); documented 2 emails/hour per project (same on every plan), 1 request/minute per address, best-effort/no SLA, and documented recipient restriction to project team addresses. The only organization member is `dbolling1995@gmail.com`; `admin@cophub.app` is an app-level admin, not a team member. Delivery succeeded at 19:12:41, but the built-in provider is not reliable for onboarding officers.
+- **My automated check at 19:07:29** consumed one of the two hourly sends.
+- **Single-use links:** each link works once and expires after `mailer_otp_exp=3600` s; requesting a newer link invalidates older emails; opening twice returns 403.
+- **Overly heavy MFA setup:** the previous build required TOTP MFA before showing the Admin tab and presented lengthy setup instructions. That requirement is now removed; MFA is optional.
 
-- `site_url = https://beta.cophub.app`; `uri_allow_list = https://beta.cophub.app,https://beta.cophub.app/**`
-- `smtp_host = null` (built-in provider); `rate_limit_email_sent = 2`; `mailer_otp_exp = 3600`; `mailer_otp_length = 6`; `mailer_autoconfirm = false`; `external_email_enabled = true`; `disable_signup = false`
-- Custom magic-link subject/template currently: **"Your sign-in link"** / "Follow the link below to sign in. This link expires shortly and can only be used once."
-- `mfa_allow_low_aal = false`; TOTP enroll/verify enabled; phone MFA disabled.
-- Organization members: `dbolling1995@gmail.com` (Owner) only. `admin@cophub.app` is an app-level administrator (`public.app_admins`), not a Supabase organization member.
-- Admin state: `email_confirmed_at` set; `app_admins` row present; `memberships` = `tier: complimentary`, `source: admin-indefinite`, `expires_at: null`, `revoked_at: null`; **no MFA factors enrolled yet** (0). Last email-link login: 19:13:02 UTC. Last test-session login: 19:20:49 UTC (UA node).
+## 2. Current behavior (deployed build `1e1d216dd85c`)
 
-## 3. Resolution implemented (zero additional cost)
+- **Admin tab appears immediately after email-link sign-in (no authenticator/MFA required).** Server migration `supabase/migrations/202612310003_admin_mfa_optional.sql` makes `public.is_admin()` true for an authenticated `auth.uid()` present in `public.app_admins` (supersedes `202612310002_admin_mfa_required.sql`). Anonymous requests remain blocked.
+- **MFA is optional and collapsed:** Settings → Account and Access contains a closed `<details>` section labeled **"Optional: two-factor authentication (MFA)"**; it does not block or clutter the simple flow. TOTP setup remains available inside if ever wanted.
+- **Sign-in email guidance and cooldown** (added in `1ac9780f129c`, still live): form notes sender `noreply@mail.app.supabase.io`, subject **"Your sign-in link"**, Inbox/Spam, 2 emails/hour app-wide and 1 request/minute per address; 429 errors show an actionable wait; persistent cooldown disables send/resend with a countdown; success message explains single-use/link expiry; reused/expired links show a friendly message.
+- **No additional costs or services:** no paid email service, no paid Supabase plan, no extra permissions/tracking. No new third-party accounts created.
 
-### Product/UI fixes — `lib/cloud.ts`, `app/account-settings.tsx` (build `1ac9780f129c`)
+## 3. Verification on current build `1e1d216dd85c`
 
-- **429 handling:** parses `error_code: over_email_send_rate_limit` and the remaining seconds, and shows an actionable message: wait time, one-request-per-minute and 2-emails-per-hour limits, sender `noreply@mail.app.supabase.io`, subject "Your sign-in link", and Inbox/Spam guidance. Also maps "Email address not authorized" if the built-in provider rejects a non-team recipient.
-- **Persistent resend cooldown:** after a successful send the app enforces a 60-second resend cooldown and persists it in localStorage (`ksa.auth.otpCooldownUntil`); after a 429 it uses the server's requested retry-after seconds. The send/resend buttons are disabled with a visible countdown (`Resend available in Ns` / `Resend in Ns`). Added a **Resend email** button in the code-entry view.
-- **Clear guidance:** the sign-in form now names the sender and subject, mentions Spam, the 2/hour app-wide limit and 1/minute per address; the success message explains links are single-use, expire after about 1 hour, and must be opened once; the code-entry view repeats sender/subject/limits.
-- **Reused/expired link message:** `consumeAuthRedirectFromUrl` maps `otp_expired` / "invalid or has expired" to: "This sign-in link was already used or has expired. Each link works once and expires after about 1 hour. If you are not signed in, request a new link from Settings > Account & Access."
-- **No additional services, costs, paid plans, tracking or permissions.** No Supabase schema/auth-policy changes in this cycle.
+- **Live simple admin flow (13/13 PASS):** real Supabase magic-link verification URL opened in Playwright → redirects to `beta.cophub.app` → stores session for `admin@cophub.app` at **AAL1** → **Admin tab visible** → **CopHub Admin** dashboard loads (`admin@cophub.app · server-verified access`, Registered users 1) → server RPCs `is_admin=true` and `admin_stats=200` → Account shows **Complimentary Pro**, **No expiration** → MFA section collapsed and optional → test session signed out.
+- **Anonymous security preserved:** `is_admin` false, `admin_stats` 401 `administrator access required`; `app_admins`/`profiles`/`memberships` return `[]`; `entitlement-token` without session 401.
+- **No email quota used by these tests:** magic links generated via Admin API (`generate_link`); `mail.send` count in the 2-hour window ending 19:33 UTC remained **2** (19:07:29 and 19:12:41).
+- **Regressions on final build:** local OTP UX 8/8; live OTP UX 6/6 (OTP POST mocked, zero emails); live search performance 18 checks 0 FAIL (Chromium + WebKit); calendar-cloud 64/64; department-import-fix 26/26; `security:audit` OK (277 files); TypeScript clean.
 
-### Live verification of build `1ac9780f129c`
+## 4. Current administrator state
 
-- `otp-ux-test.cjs` (local, mocked `/auth/v1/otp` only — zero real emails): **8/8 PASS** (sender/limit note, 429 guidance, countdown, persisted cooldown, success message, disabled resend, no unhandled errors, friendly expired-link notice).
-- Live mocked-POST check on `https://beta.cophub.app` (OTP POST intercepted so no quota used): **6/6 PASS** (build `1ac9780f129c`, actionable 429 message, countdown, note, no page errors).
-- Live end-to-end MFA enrollment UI test on `beta.cophub.app` with a temporary Admin-API AAL1 session and temporary TOTP factor: **8/8 PASS** — login AAL1 → Set up authenticator app → QR + secret → 6-digit code → "Authenticator verified for this session (AAL2)" → Back → Admin tab appears dynamically → Admin dashboard loads (CopHub Admin, Registered users 1, KS operational) → local session is AAL2. Temporary factor deleted (HTTP 200); factor count back to 0. No owner TOTP secret was retained.
-- Final-build search performance live (`cophub-beta.pages.dev`, Chromium + WebKit): **18 checks, 0 FAIL**; local `calendar-cloud-test.cjs` 64/64, `department-import-fix-test.cjs` 26/26, `statewide-v2`, `visual-audit`, `version-auto`, `offline-lookup` all passed on the beta-test build; `security:audit` OK (277 files), `smart:test` all suites, `test:news` passed, `tsc` clean.
+- Auth user `admin@cophub.app` confirmed; `app_admins` row present; `memberships` = `tier: complimentary`, `source: admin-indefinite`, `expires_at: null`, `revoked_at: null`; **0 MFA factors**.
+- Last real email-link login: **19:13:02 UTC** from iPhone Safari. The local session (`ksa.auth.session`) on that iPhone should still be active; the 19:20:49 UTC and later test sessions were Admin API/Node tests, not the user's phone.
 
-## 4. Recommended zero-cost reliability follow-up (not yet applied)
+## 5. Exact sign-in instructions (short)
 
-Supabase's built-in email provider is not intended for production: 2 emails per hour project-wide, best-effort delivery, and documented recipient restriction to project team members. Both alternatives below are documented as working on the Supabase **Free plan**; neither adds a paid plan or changes CopHub's hosting cost, but both require creating/configuring an external email sender or Cloudflare Worker credentials:
+1. Open **https://beta.cophub.app** on your iPhone → **Settings** gear → **Account and Access**.
+2. **If already signed in:** pull-to-refresh once to load the new build, tap **Back**, and open the **Admin** tab. No new email is needed.
+3. **If signed out:** enter **admin@cophub.app** → tap **Send sign-in link** **once** → check Inbox/Spam for **"Your sign-in link"** from **noreply@mail.app.supabase.io** → open the link **once** on the iPhone → you return to `beta.cophub.app` signed in.
+4. Tap **Back**; the **Admin** tab is there. Open it.
 
-1. **Custom SMTP** (e.g., a free-tier transactional email provider such as Resend/Brevo; exact free allowances depend on that provider and require the owner's account + domain verification). Configure in Supabase Auth → SMTP. Dashboard custom SMTP raises the built-in rate limit (30/hour by default; set `rate_limit_email_sent` explicitly if configuring via API). This is the recommended path before inviting beta officers.
-2. **Send Email hook** (Supabase Auth hook) posting to a small free Cloudflare Worker using Cloudflare Email Routing's `send_email` binding to a verified destination address, with a shared secret. Keeps everything within Cloudflare's free tier but requires deploying a new Worker and verifying the destination address.
+**Only if sending says wait / no email arrives:** the free built-in service allows 2 emails per hour for the whole app (the two sends at 19:07 and 19:12 UTC may hold the quota until roughly 20:07–20:13 UTC). The app shows the wait countdown. Wait for it, then request **one** link and use only the newest email once. Do not tap Send repeatedly. If you are still signed in, skip email entirely.
 
-Deliberately **not** done now: no third-party account was created, no credentials requested/added, no paid plan/SMTP purchased. No new cost has been introduced. Feedback from the user is needed before adding any external email provider or Worker.
+**Optional MFA:** not required. If you ever want it, expand **Optional: two-factor authentication (MFA)** in Account and Access and set up an authenticator app; otherwise ignore it.
 
-## 5. Exact administrator sign-in instructions
+## 6. Recommended zero-cost email reliability follow-up (not applied; needs owner approval)
 
-### Complete MFA now using the session from 19:13 UTC (no new email needed)
-
-1. On the **same iPhone/Safari** where the email link was opened, return to **https://beta.cophub.app** (reload once if the new build has not loaded; your sign-in session is stored locally and should persist).
-2. Tap the **Settings** gear (top-right) → **Account and Access**.
-3. Confirm it shows **admin@cophub.app**, **Complimentary Pro · Pro features**, and **Membership expires: No expiration**.
-4. Scroll to **Two-factor authentication (MFA)** and tap **Set up authenticator app**.
-5. Scan the QR code with a standard TOTP authenticator app (or copy the displayed setup secret into it), then enter the current 6-digit code and tap **Verify & enable MFA**.
-6. Wait for **"Two-factor authentication enabled. Administrator access now requires verified MFA (AAL2)."** and **"Authenticator verified for this session (AAL2)."**
-7. Tap **Back** (top-left). The **Admin** tab now appears in the bottom navigation (server-verified through `is_admin()` with `aal2`). Open it to confirm **CopHub Admin**, **admin@cophub.app · server-verified access**, and **Registered users 1**.
-
-If step 4 shows **Verify authenticator code** instead of **Set up authenticator app**, a verified authenticator already exists: enter its 6-digit code and tap **Verify authenticator code**.
-
-### Future sign-ins (every new session starts at AAL1)
-
-1. Open **https://beta.cophub.app** → **Settings** → **Account and Access**.
-2. Enter **admin@cophub.app** → tap **Send sign-in link** **once**. Do not tap repeatedly. Limits: 1 request per minute for the same address and 2 sign-in emails per hour for the whole app; the button now shows a countdown.
-3. Check **Inbox and Spam** for an email from **noreply@mail.app.supabase.io** with subject **"Your sign-in link"** (Cloudflare Email Routing forwards `admin@cophub.app` to your mailbox).
-4. Open the link in the **most recent** email **once** on the iPhone. It returns to `beta.cophub.app` and signs you in automatically (AAL1). Links are single-use and expire after about 1 hour; requesting a newer link invalidates older emails, so do not use old links or open a link twice (doing so shows "Email link is invalid or has expired").
-5. Return to **Settings** → **Account and Access** → **Two-factor authentication (MFA)** → enter the current 6-digit authenticator code → tap **Verify authenticator code**.
-6. After **"Authenticator verified for this session (AAL2)"**, tap **Back**; the **Admin** tab appears. Administrator features remain server-blocked at AAL1 by design.
-
-### If something goes wrong
-
-- **429 / wait message:** the app shows the remaining wait and disables resend. Wait for the countdown, then try once. The app-wide 2/hour limit means extra test requests consume the same quota—avoid sending test emails.
-- **No email after a successful "Sign-in link sent" message:** wait a few minutes and check Spam/Promotions and Cloudflare Email Routing forwarding; because Supabase's built-in provider is best-effort with a 2/hour cap, retry after the cooldown/rate window. If it persists, configure custom SMTP or the Send Email hook before onboarding other accounts.
-- **"Email link is invalid or has expired":** the link was already used, superseded by a newer link, or older than ~1 hour. Request one new link and use only that email, once.
-- **Lost authenticator:** an operator with Supabase dashboard access must remove the TOTP factor for `admin@cophub.app` (Auth → Users → Factors); the account then returns to "Set up authenticator app". Establish this recovery procedure before adding more administrators. Never share the authenticator secret or sign-in emails.
+Before inviting beta officers, replace the built-in provider with either **custom SMTP** (free-tier provider account + domain verification) or a **Supabase Send Email Auth Hook** to a small free Cloudflare Worker using Email Routing `send_email`. Both are documented as Free-plan compatible, add **$0** in software cost, and require owner credentials/setup; no third-party account or credential was added in this cycle.
