@@ -1,4 +1,4 @@
-// CopHub™ offline shell: the data is a bundle, so a cached build means a
+﻿// CopHubâ„¢ offline shell: the data is a bundle, so a cached build means a
 // working app with no signal. Network first on navigations, cache as fallback.
 //
 // Legacy GitHub Pages production (/KSA-Lookup/) and beta (/KSA-Lookup-Beta/)
@@ -15,7 +15,7 @@ const ENV =
     ? 'beta'
     : 'prod'
 const CACHE_PREFIX = `cophub-${ENV}-`
-const CACHE = `${CACHE_PREFIX}v10`
+const CACHE = `${CACHE_PREFIX}v11`
 // Pre-isolation legacy workers used unscoped kslaw cache names. Each
 // environment owns only the legacy caches it actually created.
 const LEGACY_CACHES = [
@@ -157,3 +157,4 @@ self.addEventListener('fetch', (event) => {
       }),
   )
 })
+
