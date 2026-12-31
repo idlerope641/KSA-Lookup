@@ -94,5 +94,14 @@ Development: statewide-expansion
 Production rollback branch: `rollback/statewide-baseline-2026-12-30` (production baseline `44acbe66451068c43d10552b37dd0119ecb37f27`).
 Beta rollback: `KSA-Lookup-Beta` commit `11087ee` before `3f5b0e1`.
 
+## Revision — compliance audit follow-up (2026-12-30)
+- Added `STATEWIDE-COMPLIANCE-MATRIX.md` with requirement-by-requirement status and gaps.
+- New-user department profile is optional with **no Atchison defaults**; existing Atchison users are migrated from legacy local storage; encrypted AES-GCM/PBKDF2 department export/import verified (wrong password/corrupt rejected, no plaintext).
+- Search categories split into **K.A.R.**, **KDWP**, **Case Law** and **Federal** (generic Legal References filter removed).
+- KDWP expanded to **10 official documents** (3 PDFs + 7 current web pages; 778,712 characters) and **484 searchable excerpts**.
+- Federal references expanded to **18 official U.S. Code/C.F.R. sources** (12 USC + 6 CFR) with **687 searchable excerpts**; legal references total **1,403**; Smart index **1,958 docs / 6,170 KB**.
+- Beta revision deployed: live version **51866e52f93d**, beta repo commit **33b99f5**, development commit **24cffa6**; production remains untouched (live build from baseline main `44acbe6`).
+- Outstanding gaps explicitly retained: **44,497 active-index KSA sections lack full-text import/search**; KAR platform-wide coverage is 117 agencies/~18,934 policies but only Agency 115 (220 policies) is integrated; KDWP emergency notices/location-specific sync incomplete; fine schedule import (OCR/PDF/CSV/Excel review queue) not implemented; case law remains metadata-only; push deferred.
+
 ## Release gates
 No production merge or deployment without explicit approval. No claim of complete coverage until official chapter and XML inventories reconcile. Never replace verified data with failed or partial fetches. Do not label general legal references as offenses. Preserve citation snapshots and environment-specific IndexedDB/cache isolation. No paid services or automatic camera access. Execute baseline and expanded tests in a real checkout before deployment. Record actual results and unresolved gaps here.
