@@ -5,28 +5,34 @@ import {
   adminAuditLog,
   adminCreateInvitation,
   adminExtendMembership,
+  adminListDevices,
   adminListInvitations,
   adminListMemberships,
   adminListProfiles,
   adminListStates,
   adminRegenerateInvitation,
+  adminRemoveDevice,
   adminRevokeInvitation,
   adminRevokeMembership,
+  adminSecurityEvents,
+  adminSetDeviceLimit,
   adminSetMembership,
   adminStats,
   CLOUD_CONFIG,
   isR2Configured,
+  type AdminDeviceRow,
   type AdminStats,
   type CloudSession,
   type InvitationRow,
   type MembershipRow,
   type ProfileRow,
+  type SecurityEventRow,
 } from '../lib/cloud'
 import { entitlementLabel, type EntitlementTier } from '../lib/entitlement'
 import { BRAND } from '../lib/branding'
 import { verifyR2Release, type R2VerifySummary } from '../lib/r2-client'
 
-type AdminSection = 'overview' | 'invitations' | 'users' | 'states' | 'health'
+type AdminSection = 'overview' | 'invitations' | 'users' | 'devices' | 'security' | 'states' | 'health'
 type StateRow = { state_id: string; availability: string; enabled: boolean; legal_database_version: string | null; notes: string | null }
 type AuditRow = { id: number; action: string; target_id: string | null; created_at: string; metadata: Record<string, unknown> }
 
@@ -55,6 +61,9 @@ export function AdminPanel({ session }: { session: CloudSession | null }) {
   const [profiles, setProfiles] = useState<ProfileRow[]>([])
   const [memberships, setMemberships] = useState<MembershipRow[]>([])
   const [states, setStates] = useState<StateRow[]>([])
+  const [devices, setDevices] = useState<AdminDeviceRow[]>([])
+  const [securityEvents, setSecurityEvents] = useState<SecurityEventRow[]>([])
+  const [deviceLimitDraft, setDeviceLimitDraft] = useState<Record<string, string>>({})
   const [audit, setAudit] = useState<AuditRow[]>([])
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
@@ -72,10 +81,11 @@ export function AdminPanel({ session }: { session: CloudSession | null }) {
     if (!session) return
     setLoading(true); setError('')
     try {
-      const [s, inv, prof, mem, st, au] = await Promise.all([
+      const [s, inv, prof, mem, st, au, dev, sec] = await Promise.all([
         adminStats(session), adminListInvitations(session), adminListProfiles(session), adminListMemberships(session), adminListStates(session), adminAuditLog(session),
+        adminListDevices(session).catch(() => []), adminSecurityEvents(session, 100).catch(() => []),
       ])
-      setStats(s); setInvitations(inv); setProfiles(prof); setMemberships(mem); setStates(st); setAudit(au as AuditRow[])
+      setStats(s); setInvitations(inv); setProfiles(prof); setMemberships(mem); setStates(st); setAudit(au as AuditRow[]); setDevices(dev); setSecurityEvents(sec)
     } catch (err) {
       setError((err as Error)?.message || 'Administrator data could not be loaded.')
     } finally { setLoading(false) }
@@ -100,6 +110,11 @@ export function AdminPanel({ session }: { session: CloudSession | null }) {
   }, [])
 
   const membershipByUser = useMemo(() => new Map(memberships.map((m) => [m.user_id, m])), [memberships])
+  const devicesByUser = useMemo(() => {
+    const map = new Map<string, number>()
+    for (const d of devices) if (!d.revoked_at) map.set(d.user_id, (map.get(d.user_id) ?? 0) + 1)
+    return map
+  }, [devices])
 
   async function runR2Verify() {
     setR2Verify({ busy: true, done: 0, total: 0 })
@@ -124,6 +139,7 @@ export function AdminPanel({ session }: { session: CloudSession | null }) {
   async function submitInvite(e: FormEvent) {
     e.preventDefault(); setError(''); setNotice(''); setCreated(null)
     const days = inviteForm.accessKind === 'complimentary' ? null : Number(inviteForm.duration === 'custom' ? inviteForm.customDays : inviteForm.duration)
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(inviteForm.recipientEmail.trim())) { setError('Enter the recipient email; invitations are restricted to that email address.'); return }
     if (inviteForm.accessKind === 'beta' && (!Number.isFinite(days) || Number(days) < 1)) { setError('Choose a beta access duration.'); return }
     setLoading(true)
     try {
@@ -171,6 +187,20 @@ export function AdminPanel({ session }: { session: CloudSession | null }) {
     try { await adminRevokeMembership(session, userId); setNotice('Premium access revoked; the account remains Free and local data is untouched.'); await load() }
     catch (err) { setError((err as Error)?.message || 'Could not revoke membership.') } finally { setLoading(false) }
   }
+  async function removeDevice(deviceId: string) {
+    setError(''); setNotice(''); setLoading(true)
+    try { await adminRemoveDevice(session, deviceId); setNotice('Device removed. Future premium authorization on that device is denied when it next checks in.'); await load() }
+    catch (err) { setError((err as Error)?.message || 'Could not remove device.') } finally { setLoading(false) }
+  }
+  async function setDeviceLimit(userId: string) {
+    setError(''); setNotice('')
+    const raw = (deviceLimitDraft[userId] ?? '').trim()
+    const limit = raw === '' ? null : Number(raw)
+    if (limit !== null && (!Number.isFinite(limit) || limit < 1 || limit > 50)) { setError('Device limit must be 1–50, or blank for the default (3).'); return }
+    setLoading(true)
+    try { const res = await adminSetDeviceLimit(session, userId, limit); setNotice(`Device limit updated to ${res.effectiveLimit}${limit === null ? ' (default)' : ''}.`); await load() }
+    catch (err) { setError((err as Error)?.message || 'Could not update device limit.') } finally { setLoading(false) }
+  }
 
   const groups = useMemo(() => {
     const now = Date.now()
@@ -197,9 +227,9 @@ export function AdminPanel({ session }: { session: CloudSession | null }) {
         <button type="button" onClick={() => void load()} disabled={loading} className="admin-refresh">{loading ? 'Loading…' : 'Refresh'}</button>
       </div>
       <div className="segmented-control admin-tabs" role="tablist" aria-label="Administration sections">
-        {(['overview', 'invitations', 'users', 'states', 'health'] as AdminSection[]).map((s) => (
+        {(['overview', 'invitations', 'users', 'devices', 'security', 'states', 'health'] as AdminSection[]).map((s) => (
           <button key={s} type="button" role="tab" aria-selected={section === s} className="segment-button" onClick={() => setSection(s)}>
-            {s === 'overview' ? 'Summary' : s === 'invitations' ? 'Invites' : s === 'users' ? 'Users' : s === 'states' ? 'States' : 'Health'}
+            {s === 'overview' ? 'Summary' : s === 'invitations' ? 'Invites' : s === 'users' ? 'Users' : s === 'devices' ? 'Devices' : s === 'security' ? 'Security' : s === 'states' ? 'States' : 'Health'}
           </button>
         ))}
       </div>
@@ -230,6 +260,13 @@ export function AdminPanel({ session }: { session: CloudSession | null }) {
               ['Indefinite complimentary', stats?.indefiniteComplimentary, 'No expiration; revocable by admin.'],
               ['Free registered users', stats?.freeRegisteredUsers, 'Registered account with Free tier.'],
               ['Active Pro subscribers', stats?.activePro, 'Paid subscriptions are not activated.'],
+              ['Active Free accounts (incl. expired/revoked)', stats?.activeFree, 'No active Pro entitlement.'],
+              ['Expired memberships', stats?.expiredMemberships, 'Beta/Pro past their expiration.'],
+              ['Revoked memberships', stats?.revokedMemberships, 'Administratively revoked.'],
+              ['Expired invitations', stats?.expiredInvitations, 'Unredeemed links past redemption expiry.'],
+              ['Revoked invitations', stats?.revokedInvitations, 'Revoked before redemption.'],
+              ['Registered devices', stats?.totalDevices, 'Active registered Pro devices.'],
+              ['Security flags (7 days)', stats?.securityFlagCount, 'Suspicious account-sharing indicators for review.'],
             ] as Array<[string, number | undefined, string]>).map(([label, value, hint]) => (
               <div key={label} className="admin-stat" title={hint}>
                 <span>{label}</span><b>{value ?? '—'}</b>
@@ -254,7 +291,7 @@ export function AdminPanel({ session }: { session: CloudSession | null }) {
             <p className="admin-card-title">Create beta invitation</p>
             <div className="admin-form-grid">
               <label className="admin-field"><span>Recipient name (optional)</span><input value={inviteForm.recipientName} onChange={(e) => setInviteForm({ ...inviteForm, recipientName: e.target.value })} className="admin-input" /></label>
-              <label className="admin-field"><span>Recipient email (optional restriction)</span><input type="email" value={inviteForm.recipientEmail} onChange={(e) => setInviteForm({ ...inviteForm, recipientEmail: e.target.value })} className="admin-input" /></label>
+              <label className="admin-field"><span>Recipient email (required — email-bound)</span><input type="email" required value={inviteForm.recipientEmail} onChange={(e) => setInviteForm({ ...inviteForm, recipientEmail: e.target.value })} className="admin-input" /></label>
               <label className="admin-field"><span>Agency (optional)</span><input value={inviteForm.agencyName} onChange={(e) => setInviteForm({ ...inviteForm, agencyName: e.target.value })} className="admin-input" /></label>
               <label className="admin-field"><span>State assignment</span><input value="Kansas (only operational state)" disabled className="admin-input" /></label>
               <label className="admin-field"><span>Access type</span>
@@ -276,7 +313,7 @@ export function AdminPanel({ session }: { session: CloudSession | null }) {
               <label className="admin-field"><span>Link redemption expires after (days)</span><input type="number" min={1} max={365} value={inviteForm.redemptionDays} onChange={(e) => setInviteForm({ ...inviteForm, redemptionDays: e.target.value })} className="admin-input" /></label>
               <label className="admin-field admin-span-2"><span>Administrative notes (optional)</span><input value={inviteForm.notes} onChange={(e) => setInviteForm({ ...inviteForm, notes: e.target.value })} className="admin-input" /></label>
             </div>
-            <p className="admin-note">{inviteForm.accessKind === 'complimentary' ? 'Indefinite complimentary Pro: no membership expiration; the administrator can revoke it later.' : 'The beta period begins when the officer redeems the link. Redemption expiry is separate from membership expiry. Single-use, hashed token, server-validated.'}</p>
+            <p className="admin-note">{inviteForm.accessKind === 'complimentary' ? 'Indefinite complimentary Pro: no membership expiration; the administrator can revoke it later. Email-bound: only the recipient email address can redeem it.' : 'The beta period begins when the officer redeems the link. Redemption expiry is separate from membership expiry. Single-use, hashed token, email-bound, server-validated.'}</p>
             <button type="submit" disabled={loading} className="admin-primary">Generate invitation link</button>
           </form>
 
@@ -287,7 +324,7 @@ export function AdminPanel({ session }: { session: CloudSession | null }) {
                 <div key={inv.id} className="admin-list-row">
                   <div className="min-w-0">
                     <p className="admin-row-title">{inv.recipient_name || inv.recipient_email || 'Unnamed invitation'} <span className="admin-pill">{inv.access_kind === 'complimentary' ? 'Complimentary · indefinite' : `Beta · ${inv.access_days} days`}</span></p>
-                    <p className="admin-row-meta">{inv.recipient_email ? `${inv.recipient_email} · ` : ''}{inv.agency_name ? `${inv.agency_name} · ` : ''}Created {fmt(inv.created_at)} · Link expires {fmt(inv.redemption_expires_at)}{inv.redeemed_at ? ` · Redeemed ${fmt(inv.redeemed_at)}` : ''}{inv.membership_expires_at ? ` · Membership until ${fmt(inv.membership_expires_at)}` : ''}</p>
+                    <p className="admin-row-meta">{inv.recipient_email ? `${inv.recipient_email} · ` : ''}{inv.agency_name ? `${inv.agency_name} · ` : ''}Created {fmt(inv.created_at)} · Link expires {fmt(inv.redemption_expires_at)}{inv.redeemed_at ? ` · Redeemed ${fmt(inv.redeemed_at)}` : ''}{inv.redeemed_by_email ? ` by ${inv.redeemed_by_email}` : ''}{inv.membership_expires_at ? ` · Membership until ${fmt(inv.membership_expires_at)}` : ''}</p>
                     {inv.notes && <p className="admin-row-meta">Notes: {inv.notes}</p>}
                   </div>
                   {inv.status !== 'redeemed' && (
@@ -315,7 +352,7 @@ export function AdminPanel({ session }: { session: CloudSession | null }) {
                 <div key={p.id} className="admin-user-row">
                   <div className="min-w-0">
                     <p className="admin-row-title">{p.email || p.display_name || p.id} <span className="admin-pill">{memberStatus(m)}</span></p>
-                    <p className="admin-row-meta">{p.primary_state.toUpperCase()} · Joined {fmt(p.created_at)}{m?.expires_at ? ` · Expires ${fmt(m.expires_at)}` : ''}{m?.source ? ` · Source ${m.source}` : ''}</p>
+                    <p className="admin-row-meta">{p.primary_state.toUpperCase()} · Joined {fmt(p.created_at)}{m?.expires_at ? ` · Expires ${fmt(m.expires_at)}` : ''}{m?.source ? ` · Source ${m.source}` : ''} · Devices {devicesByUser.get(p.id) ?? 0} active · Limit {m?.device_limit ?? 'default (3)'}</p>
                   </div>
                   <div className="admin-grant-row">
                     <select aria-label={`Tier for ${p.email || p.id}`} value={draft.tier} onChange={(e) => setGrantDraft((d) => ({ ...d, [p.id]: { tier: e.target.value as EntitlementTier, days: draft.days } }))} className="admin-input admin-input-sm">
@@ -335,9 +372,49 @@ export function AdminPanel({ session }: { session: CloudSession | null }) {
                     <button type="button" className="admin-secondary admin-btn-sm" disabled={loading} onClick={() => void extendMembership(p.id, 30)}>Extend +30 days</button>
                     <button type="button" className="admin-secondary admin-btn-sm danger" disabled={loading} onClick={() => void revokeMembership(p.id)}>Revoke to Free</button>
                   </div>
+                  <div className="admin-btn-row">
+                    <input aria-label={`Device limit for ${p.email || p.id}`} type="number" min={1} max={50} placeholder={m?.device_limit ? String(m.device_limit) : 'Default (3)'} value={deviceLimitDraft[p.id] ?? ''} onChange={(e) => setDeviceLimitDraft((d) => ({ ...d, [p.id]: e.target.value }))} className="admin-input admin-input-sm" />
+                    <button type="button" className="admin-secondary admin-btn-sm" disabled={loading} onClick={() => void setDeviceLimit(p.id)}>Set device limit (blank = default)</button>
+                  </div>
                 </div>
               )
             })}
+          </div>
+        </div>
+      )}
+
+      {section === 'devices' && (
+        <div className="admin-section" data-admin-section="devices">
+          <div className="admin-card">
+            <p className="admin-card-title">Registered devices (Pro) · {devices.filter((d) => !d.revoked_at).length} active</p>
+            <p className="admin-note">Default limit is 3 active devices per Pro account; per-user limits can be changed in Users. Device records store only a label, registration date and last active date — no GPS or hardware fingerprints. Removing a device denies its next premium entitlement refresh.</p>
+            {devices.length === 0 ? <p className="admin-note">No devices registered yet.</p> : devices.map((d) => (
+              <div key={d.id} className="admin-list-row" data-admin-device-row data-revoked={d.revoked_at ? 'true' : 'false'}>
+                <div className="min-w-0">
+                  <p className="admin-row-title">{d.label} <span className="admin-pill">{d.email || d.user_id}</span>{d.revoked_at ? <span className="admin-pill">Removed</span> : null}</p>
+                  <p className="admin-row-meta">Registered {fmt(d.created_at)} · Last active {fmt(d.last_seen_at)} · Account limit {d.device_limit}</p>
+                </div>
+                {!d.revoked_at && <div className="admin-btn-row"><button type="button" className="admin-secondary admin-btn-sm danger" disabled={loading} onClick={() => void removeDevice(d.id)}>Remove device</button></div>}
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {section === 'security' && (
+        <div className="admin-section" data-admin-section="security">
+          <div className="admin-card">
+            <p className="admin-card-title">Security flags for manual review · {securityEvents.length}</p>
+            <p className="admin-note">Lightweight, privacy-conscious indicators: repeated device-limit attempts, revoked-device attempts, frequent device removal/replacement, and invitation email mismatches. Flags never automatically ban a user; review before acting.</p>
+            {securityEvents.length === 0 ? <p className="admin-note">No security flags recorded.</p> : securityEvents.map((ev) => (
+              <div key={ev.id} className="admin-list-row" data-security-event={ev.kind}>
+                <div className="min-w-0">
+                  <p className="admin-row-title">{ev.kind.replace(/_/g, ' ')} <span className="admin-pill">{ev.email || ev.user_id || 'unknown'}</span></p>
+                  <p className="admin-row-meta">{fmt(ev.created_at)}{ev.detail && Object.keys(ev.detail).length ? ` · ${JSON.stringify(ev.detail)}` : ''}</p>
+                </div>
+              </div>
+            ))}
+            <p className="admin-note">Supabase Auth rate-limits excessive authentication attempts separately. No paid fraud-detection, analytics or monitoring service is used.</p>
           </div>
         </div>
       )}

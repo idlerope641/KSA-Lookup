@@ -11,6 +11,8 @@ export const CLOUD_CONFIG = {
   r2BaseUrl: (process.env.NEXT_PUBLIC_R2_PUBLIC_BASE_URL || '').replace(/\/+$/, ''),
 }
 
+export const TEST_PRO_ACCESS = process.env.NEXT_PUBLIC_TEST_PRO_ACCESS === '1'
+
 export function isCloudConfigured(): boolean {
   return !!CLOUD_CONFIG.supabaseUrl && !!CLOUD_CONFIG.supabaseAnonKey
 }
@@ -29,6 +31,43 @@ export type CloudSession = {
 const SESSION_KEY = 'ksa.auth.session'
 const ENTITLEMENT_TOKEN_KEY = 'ksa.entitlement.token'
 const ENTITLEMENT_CACHE_KEY = 'ksa.entitlement.cache'
+const DEVICE_KEY_KEY = 'ksa.device.key'
+const DEVICE_ID_KEY = 'ksa.device.id'
+const ENTITLEMENT_DENIAL_KEY = 'ksa.entitlement.denial'
+const ENTITLEMENT_MONOTONIC_KEY = 'ksa.entitlement.monotonic'
+
+/** Stable, privacy-conscious installation identifier (random, not hardware). */
+export function getDeviceKey(): string {
+  let key = storeGet(DEVICE_KEY_KEY)
+  if (key && key.length >= 16) return key
+  try {
+    const bytes = new Uint8Array(24)
+    crypto.getRandomValues(bytes)
+    key = Array.from(bytes).map((b) => b.toString(16).padStart(2, '0')).join('')
+  } catch {
+    key = `dev-${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}-${Math.random().toString(36).slice(2)}`
+  }
+  storeSet(DEVICE_KEY_KEY, key)
+  return key
+}
+
+export function getRegisteredDeviceId(): string | null { return storeGet(DEVICE_ID_KEY) }
+
+export function getDeviceLabel(): string {
+  try {
+    const ua = navigator.userAgent || ''
+    const platform = /iPhone/.test(ua) ? 'iPhone' : /iPad/.test(ua) ? 'iPad' : /Android/.test(ua) ? 'Android' : /Macintosh|Mac OS X/.test(ua) ? 'Mac' : /Windows/.test(ua) ? 'Windows' : /Linux/.test(ua) ? 'Linux' : 'Device'
+    const browser = /Edg\//.test(ua) ? 'Edge' : /CriOS|Chrome\//.test(ua) ? 'Chrome' : /FxiOS|Firefox\//.test(ua) ? 'Firefox' : /Safari\//.test(ua) ? 'Safari' : ''
+    return browser ? `${platform} · ${browser}` : platform
+  } catch { return 'Device' }
+}
+
+export function getEntitlementDenial(): { code: string; message: string; at: number } | null {
+  const raw = storeGet(ENTITLEMENT_DENIAL_KEY)
+  if (!raw) return null
+  try { const parsed = JSON.parse(raw); return parsed && typeof parsed.message === 'string' ? parsed : null } catch { return null }
+}
+export function clearEntitlementDenial(): void { storeRemove(ENTITLEMENT_DENIAL_KEY) }
 
 function storeGet(key: string): string | null {
   try { return localStorage.getItem(key) } catch { return null }
@@ -70,6 +109,8 @@ export function clearStoredSession() {
   storeRemove(SESSION_KEY)
   storeRemove(ENTITLEMENT_TOKEN_KEY)
   storeRemove(ENTITLEMENT_CACHE_KEY)
+  storeRemove(DEVICE_ID_KEY)
+  storeRemove(ENTITLEMENT_DENIAL_KEY)
 }
 
 async function readError(res: Response): Promise<string> {
@@ -351,6 +392,7 @@ export type MembershipRow = {
   expires_at: string | null
   revoked_at: string | null
   updated_at: string
+  device_limit?: number | null
 }
 export type ProfileRow = { id: string; email: string | null; display_name: string | null; primary_state: string; created_at?: string }
 
@@ -366,26 +408,56 @@ export async function getMyMembership(session: CloudSession): Promise<Membership
   return rows[0] ?? null
 }
 
-/** Fetch and cache a signed entitlement token from the Edge Function. */
+/** Fetch and cache a signed, device-bound entitlement token from the Edge Function. */
 export async function refreshEntitlementToken(session: CloudSession): Promise<EntitlementClaims | null> {
-  const res = await supabaseFetch('/functions/v1/entitlement-token', { method: 'POST', token: session.access_token, body: '{}' })
-  if (!res.ok) throw new Error(await readError(res))
+  const res = await supabaseFetch('/functions/v1/entitlement-token', {
+    method: 'POST',
+    token: session.access_token,
+    body: JSON.stringify({ device_key: getDeviceKey(), device_label: getDeviceLabel() }),
+  })
+  if (!res.ok) {
+    let body: { code?: string; message?: string; error?: string } = {}
+    try { body = await res.json() } catch { /* ignore */ }
+    const code = String(body.code || body.error || `http_${res.status}`)
+    const message = String(body.message || body.error || 'Premium authorization could not be refreshed.')
+    if (res.status === 403 || res.status === 400) {
+      // Device limit reached, revoked device, missing device id or inactive Pro:
+      // remove premium authorization from this installation and fall back to Free.
+      storeRemove(ENTITLEMENT_TOKEN_KEY)
+      storeRemove(ENTITLEMENT_CACHE_KEY)
+      storeRemove(DEVICE_ID_KEY)
+      storeSet(ENTITLEMENT_DENIAL_KEY, JSON.stringify({ code, message, at: Date.now() }))
+    }
+    const err = new Error(message) as Error & { code?: string; status?: number; activeDevices?: number | null; limit?: number | null }
+    err.code = code; err.status = res.status
+    if (typeof (body as { activeDevices?: unknown }).activeDevices === 'number') err.activeDevices = (body as { activeDevices: number }).activeDevices
+    if (typeof (body as { limit?: unknown }).limit === 'number') err.limit = (body as { limit: number }).limit
+    throw err
+  }
   const data = await res.json() as { token?: string; entitlement?: EntitlementClaims }
   if (!data.token) return null
+  const claims = data.entitlement ?? null
+  if (claims && claims.tier !== 'free' && claims.did) storeSet(DEVICE_ID_KEY, claims.did)
+  else if (claims && claims.tier === 'free') storeRemove(DEVICE_ID_KEY)
   storeSet(ENTITLEMENT_TOKEN_KEY, data.token)
   storeRemove(ENTITLEMENT_CACHE_KEY)
-  return data.entitlement ?? null
+  storeRemove(ENTITLEMENT_DENIAL_KEY)
+  return claims
 }
 
 /**
  * Verify the cached signed token offline. Only a token whose ES256 signature
- * matches the embedded public JWK and whose times are valid can authorize
- * premium features; unsigned local flags are never trusted.
+ * matches the embedded public JWK, whose times are valid (using a monotonic
+ * high-water clock to resist clock rollback), and whose device binding matches
+ * this installation's registered device id can authorize premium features.
  */
 export async function verifyCachedEntitlement(nowSeconds = Math.floor(Date.now() / 1000)): Promise<{ claims: EntitlementClaims | null; verified: boolean; expired: boolean; error?: string }> {
   const token = storeGet(ENTITLEMENT_TOKEN_KEY)
   if (!token) return { claims: null, verified: false, expired: false, error: 'no cached entitlement token' }
-  const res = await verifyEntitlementToken(token, parsePublicJwk(), nowSeconds)
+  const previous = Number(storeGet(ENTITLEMENT_MONOTONIC_KEY) || 0)
+  const monotonicNow = Math.max(nowSeconds, Number.isFinite(previous) ? previous : 0)
+  storeSet(ENTITLEMENT_MONOTONIC_KEY, String(monotonicNow))
+  const res = await verifyEntitlementToken(token, parsePublicJwk(), monotonicNow, getRegisteredDeviceId())
   return { claims: res.claims ?? null, verified: res.valid, expired: !!res.expired, error: res.error }
 }
 
@@ -488,7 +560,8 @@ export async function checkIsAdmin(sessionOverride?: CloudSession | null): Promi
 }
 
 export async function redeemInvitation(token: string): Promise<{ tier: EntitlementTier; stateId: string; expiresAt: string | null; indefinite: boolean }> {
-  const result = await callRpc<{ tier: EntitlementTier; stateId: string; expiresAt: string | null; indefinite: boolean }>('redeem_invitation', { p_token: token.trim() })
+  const result = await callRpc<{ tier: EntitlementTier; stateId: string; expiresAt: string | null; indefinite: boolean; error?: string; message?: string }>('redeem_invitation', { p_token: token.trim() })
+  if (result?.error) throw new Error(result.message || 'Invitation could not be redeemed.')
   const session = await getValidSession()
   if (session) await refreshEntitlementToken(session).catch(() => null)
   return result
@@ -507,13 +580,36 @@ export type InvitationRow = {
   access_days: number | null
   redemption_expires_at: string
   status: 'pending' | 'redeemed' | 'revoked' | 'expired'
+  created_by?: string | null
   created_at: string
   redeemed_at: string | null
   redeemed_by: string | null
+  redeemed_by_email?: string | null
+  redeemed_by_name?: string | null
   membership_expires_at: string | null
   revoked_at: string | null
   notes: string | null
 }
+
+export type AdminDeviceRow = {
+  id: string
+  user_id: string
+  email: string | null
+  label: string
+  created_at: string
+  last_seen_at: string
+  revoked_at: string | null
+  device_limit: number
+}
+export type SecurityEventRow = {
+  id: number
+  user_id: string | null
+  email: string | null
+  kind: string
+  detail: Record<string, unknown>
+  created_at: string
+}
+export type MyDevice = { id: string; label: string; created_at: string; last_seen_at: string }
 
 export type AdminStats = {
   registeredUsers: number
@@ -524,6 +620,13 @@ export type AdminStats = {
   indefiniteComplimentary: number
   freeRegisteredUsers: number
   activePro: number
+  activeFree?: number
+  expiredMemberships?: number
+  revokedMemberships?: number
+  expiredInvitations?: number
+  revokedInvitations?: number
+  totalDevices?: number
+  securityFlagCount?: number
   usersByState: Record<string, number>
   operationalStates: string[]
   totalInvitations: number
@@ -535,7 +638,28 @@ export async function adminStats(session: CloudSession | null): Promise<AdminSta
   return callRpc<AdminStats>('admin_stats', {}, session)
 }
 export async function adminListInvitations(session: CloudSession | null): Promise<InvitationRow[]> {
-  return selectRows<InvitationRow>('invitations', 'select=*&order=created_at.desc&limit=300', session)
+  return callRpc<InvitationRow[]>('admin_list_invitations', {}, session)
+}
+export async function adminListDevices(session: CloudSession | null): Promise<AdminDeviceRow[]> {
+  return callRpc<AdminDeviceRow[]>('admin_list_devices', {}, session)
+}
+export async function adminRemoveDevice(session: CloudSession | null, deviceId: string): Promise<{ removed: boolean; deviceId: string }> {
+  return callRpc('admin_remove_device', { p_device_id: deviceId }, session)
+}
+export async function adminSetDeviceLimit(session: CloudSession | null, userId: string, limit: number | null): Promise<{ userId: string; deviceLimit: number | null; effectiveLimit: number }> {
+  return callRpc('admin_set_device_limit', { p_user: userId, p_limit: limit }, session)
+}
+export async function adminSecurityEvents(session: CloudSession | null, limit = 100): Promise<SecurityEventRow[]> {
+  return callRpc<SecurityEventRow[]>('admin_security_events', { p_limit: limit }, session)
+}
+export async function listMyDevices(session: CloudSession): Promise<{ devices: MyDevice[]; limit: number; activeDevices: number }> {
+  return callRpc('list_my_devices', {}, session)
+}
+export async function removeMyDevice(session: CloudSession, deviceId: string): Promise<{ removed: boolean; activeDevices: number; limit: number }> {
+  return callRpc('remove_my_device', { p_device_id: deviceId }, session)
+}
+export async function renameMyDevice(session: CloudSession, deviceId: string, label: string): Promise<{ id: string; label: string }> {
+  return callRpc('rename_my_device', { p_device_id: deviceId, p_label: label }, session)
 }
 export async function adminListMemberships(session: CloudSession | null): Promise<MembershipRow[]> {
   return selectRows<MembershipRow>('memberships', 'select=*&order=updated_at.desc&limit=500', session)
@@ -551,7 +675,7 @@ export async function adminListStates(session: CloudSession | null): Promise<Arr
 }
 export type CreateInvitationInput = {
   recipientName?: string
-  recipientEmail?: string
+  recipientEmail: string
   agencyName?: string
   stateId?: string
   accessKind: 'beta' | 'complimentary'
@@ -559,10 +683,10 @@ export type CreateInvitationInput = {
   redemptionDays?: number
   notes?: string
 }
-export async function adminCreateInvitation(session: CloudSession | null, input: CreateInvitationInput): Promise<{ id: string; token: string; accessKind: string; accessDays: number | null; redemptionExpiresAt: string }> {
+export async function adminCreateInvitation(session: CloudSession | null, input: CreateInvitationInput): Promise<{ id: string; token: string; accessKind: string; accessDays: number | null; redemptionExpiresAt: string; recipientEmail?: string }> {
   return callRpc('admin_create_invitation', {
     p_recipient_name: input.recipientName ?? null,
-    p_recipient_email: input.recipientEmail ?? null,
+    p_recipient_email: input.recipientEmail,
     p_agency_name: input.agencyName ?? null,
     p_state_id: input.stateId ?? 'ks',
     p_access_kind: input.accessKind,

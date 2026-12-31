@@ -92,6 +92,7 @@ export function DepartmentProfileSettings({
   onActiveFinesChange,
   initialExpand = null,
   onConsumedInitialExpand,
+  proAccess = true,
 }: {
   department: DepartmentProfile | null
   onChange: (profile: DepartmentProfile | null) => void
@@ -99,6 +100,7 @@ export function DepartmentProfileSettings({
   onActiveFinesChange: (fines: ActiveFine[]) => void
   initialExpand?: 'name' | 'import' | null
   onConsumedInitialExpand?: () => void
+  proAccess?: boolean
 }) {
   const [openMain, setOpenMain] = useState(false)
   const [open, setOpen] = useState<Record<SectionKey, boolean>>({
@@ -145,6 +147,29 @@ export function DepartmentProfileSettings({
     onConsumedInitialExpand?.()
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [initialExpand])
+
+  if (!proAccess) {
+    return (
+      <section className="rounded-2xl border border-slate-800 bg-slate-900/70" aria-label="Department Profile" data-department-pro-locked>
+        <div className="px-4 py-3">
+          <p className="text-[16px] font-semibold text-slate-100">Department Profile</p>
+          <p className="mt-0.5 text-[13px] text-slate-400">{department ? (department.shortName || department.name) : 'No Department Configured'}</p>
+        </div>
+        <div className="border-t border-slate-800 px-4 pb-4 pt-3">
+          <p role="status" className="rounded-xl border border-amber-500/40 bg-amber-500/10 p-2 text-[12px] leading-snug text-amber-100">
+            <b>CopHub Pro required.</b> Creating, editing, importing, sharing or activating a department profile, fine schedule, speeding fines, school-zone penalties and local ordinances requires an active Pro membership. Your existing department profile and fine schedule are preserved and return when Pro is active.
+          </p>
+          {department && (
+            <div className="mt-3 text-[12px] leading-snug text-slate-300" data-department-readonly-summary>
+              <p><b>{department.name}</b>{department.shortName ? ` (${department.shortName})` : ''}</p>
+              <p className="mt-1">Court costs: ${department.courtCost.toFixed(2)} · {activeFines.length} imported fine schedule {activeFines.length === 1 ? 'entry' : 'entries'} · {department.speedBands.length} speeding {department.speedBands.length === 1 ? 'band' : 'bands'}</p>
+              <p className="mt-1 text-slate-400">Read-only while Pro is inactive. Existing citations, court appointments and profile data are not deleted.</p>
+            </div>
+          )}
+        </div>
+      </section>
+    )
+  }
 
   function toggle(key: SectionKey) {
     setOpen((prev) => ({ ...prev, [key]: !prev[key] }))

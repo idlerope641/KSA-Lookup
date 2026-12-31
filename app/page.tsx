@@ -13,6 +13,7 @@ import { isFuture, isReached } from '../lib/dates'
 import {
   applyCitationEdit,
   chargeFromOffense,
+  citationLabel,
   deleteCitationRecord,
   listCitationRecords,
   newCitationId,
@@ -26,7 +27,9 @@ import { CitationsPanel } from './citation-ui'
 import { CourtCalendarPanel } from './court-calendar'
 import { AdminPanel } from './admin-panel'
 import { readInviteTokenFromLocation } from './account-settings'
-import { checkIsAdmin, consumeAuthRedirectFromUrl, getValidSession, isCloudConfigured, type CloudSession } from '../lib/cloud'
+import { checkIsAdmin, consumeAuthRedirectFromUrl, getValidSession, isCloudConfigured, refreshEntitlementToken, TEST_PRO_ACCESS, verifyCachedEntitlement, type CloudSession } from '../lib/cloud'
+import { effectiveTierFromClaims, isPremiumTier, type EntitlementClaims } from '../lib/entitlement'
+import { listAppointments, type CourtAppointment } from '../lib/calendar'
 import { LegalDatabaseSettings } from './legal-database'
 import { NewsPreferencesSettings } from './news-preferences'
 import { SettingsPanel } from './settings-panel'
@@ -86,6 +89,16 @@ export default function Page() {
   const [calendarCitationId, setCalendarCitationId] = useState<string | null>(null)
   const [cloudSession, setCloudSession] = useState<CloudSession | null>(null)
   const [adminVerified, setAdminVerified] = useState(false)
+  const [entitlementClaims, setEntitlementClaims] = useState<EntitlementClaims | null>(null)
+  const [entitlementChecked, setEntitlementChecked] = useState(false)
+  const [proNotice, setProNotice] = useState('')
+  const lastEntitlementRefreshRef = useRef(0)
+  const proAccess = TEST_PRO_ACCESS || (entitlementChecked && isPremiumTier(effectiveTierFromClaims(entitlementClaims)))
+  const requirePro = useCallback((feature: string) => {
+    setProNotice(`CopHub Pro is required for ${feature}. Your existing data is preserved and will be available again when Pro is active.`)
+  }, [])
+  const calcDepartment = proAccess ? department : null
+  const calcFines = proAccess ? activeFines : []
   const [authNotice, setAuthNotice] = useState('')
   const [newCitationRequest, setNewCitationRequest] = useState(0)
   const [saveGroup, setSaveGroup] = useState<number | null>(null)
@@ -264,9 +277,34 @@ export default function Page() {
   // users never see the tab, and backend RLS/RPCs reject unauthorized calls.
   useEffect(() => {
     let alive = true
-    const check = async () => {
+    const syncCached = async () => {
+      const cached = await verifyCachedEntitlement().catch(() => null)
+      if (!alive) return
+      setEntitlementClaims(cached?.verified && cached.claims ? cached.claims : null)
+      setEntitlementChecked(true)
+    }
+    const refreshTier = async (s: CloudSession | null, force: boolean) => {
+      if (!s) { if (alive) { setEntitlementClaims(null); setEntitlementChecked(true) } return }
+      const now = Date.now()
+      if (!force && now - lastEntitlementRefreshRef.current < 5 * 60 * 1000) return
+      lastEntitlementRefreshRef.current = now
+      if (typeof navigator !== 'undefined' && navigator.onLine === false) { await syncCached(); return }
+      try {
+        const claims = await refreshEntitlementToken(s)
+        if (!alive) return
+        if (claims) setEntitlementClaims(claims)
+        setEntitlementChecked(true)
+      } catch (err) {
+        if (!alive) return
+        const message = (err as Error)?.message || ''
+        if (message) setAuthNotice(message)
+        setEntitlementClaims(null)
+        setEntitlementChecked(true)
+      }
+    }
+    const check = async (forceRefresh = false) => {
       if (!isCloudConfigured()) {
-        if (alive) { setCloudSession(null); setAdminVerified(false) }
+        if (alive) { setCloudSession(null); setAdminVerified(false); setEntitlementClaims(null); setEntitlementChecked(true) }
         return
       }
       const redirect = await consumeAuthRedirectFromUrl().catch(() => null)
@@ -279,15 +317,23 @@ export default function Page() {
       if (!alive) return
       setCloudSession(s)
       setAdminVerified(admin)
+      await refreshTier(s, forceRefresh)
     }
-    void check()
-    const onChange = () => void check()
-    const onVisible = () => { if (!document.hidden) void check() }
+    void syncCached()
+    void check(false)
+    const onChange = () => { void check(true); void syncCached() }
+    const onVisible = () => { if (!document.hidden) void check(false) }
+    const onOnline = () => { void check(true) }
+    const onEntitlement = () => { void syncCached() }
     window.addEventListener('ksa-auth-changed', onChange)
+    window.addEventListener('online', onOnline)
+    window.addEventListener('ksa-entitlement-changed', onEntitlement)
     document.addEventListener('visibilitychange', onVisible)
     return () => {
       alive = false
       window.removeEventListener('ksa-auth-changed', onChange)
+      window.removeEventListener('online', onOnline)
+      window.removeEventListener('ksa-entitlement-changed', onEntitlement)
       document.removeEventListener('visibilitychange', onVisible)
     }
   }, [])
@@ -335,8 +381,13 @@ export default function Page() {
 
   useEffect(() => {
     if (!departmentLoaded || welcomeOpen || deptPromptOpen || screen !== 'main') return
+    if (!proAccess) return
     if (!department && !departmentPromptSeen()) setDeptPromptOpen(true)
-  }, [departmentLoaded, department, welcomeOpen, deptPromptOpen, screen])
+  }, [departmentLoaded, department, welcomeOpen, deptPromptOpen, screen, proAccess])
+
+  useEffect(() => {
+    if (!proAccess) { setCitations([[]]); setSaveGroup(null) }
+  }, [proAccess])
 
   const updateLegalPrefs = useCallback((next: LegalPreferences) => {
     setLegalPrefs(saveLegalPreferences(next))
@@ -621,16 +672,16 @@ export default function Page() {
 
   const charged = citations.some((c) => c.length)
   const inBasketEverywhere = (o: Offense) => citations.some((g) => g.some((b) => keyOf(b) === keyOf(o)))
-  const importedOffenseCards = useMemo(() => importedOffensesFromFines(activeFines), [activeFines])
+  const importedOffenseCards = useMemo(() => (proAccess ? importedOffensesFromFines(activeFines) : []), [activeFines, proAccess])
   // Favorites match both the base offense key and the department-enriched card
   // key, so saved favorites remain visible even when an imported fine schedule
-  // supplies a local ordinance override.
+  // supplies a local ordinance override (Pro only; Free uses base offenses).
   const favoriteOffenses = useMemo(() => {
-    const matchesFavorite = (o: Offense) => favs.includes(keyOf(o)) || favs.includes(keyOf(applyActiveFine(o, activeFines)))
+    const matchesFavorite = (o: Offense) => favs.includes(keyOf(o)) || (proAccess && favs.includes(keyOf(applyActiveFine(o, activeFines))))
     const base = offenses.filter(matchesFavorite)
     const baseKeys = new Set(base.map(keyOf))
     return [...base, ...importedOffenseCards.filter((o) => matchesFavorite(o) && !baseKeys.has(keyOf(o)))]
-  }, [favs, activeFines, importedOffenseCards])
+  }, [favs, activeFines, importedOffenseCards, proAccess])
   const exactCitationQuery = useMemo(() => EXACT_CITATION_TEST(q.trim()), [q])
   const results = useMemo(() => {
     if (filter === 'Speeding' || filter === 'Full KSA' || filter === 'K.A.R.') return []
@@ -662,6 +713,7 @@ export default function Page() {
 
   /** Add to the current citation, opening a new one when it holds four. */
   function addCharge(o: Offense, fine?: string, tier?: FineTier) {
+    if (!proAccess) { requirePro('citation creation and fine calculations'); return }
     if (o.state_law) return
     setCitations((groups) => {
       const next = groups.map((g) => [...g])
@@ -694,6 +746,7 @@ export default function Page() {
   }
 
   function setFine(o: Offense, fine: string, tier?: FineTier) {
+    if (!proAccess) { requirePro('department-specific fine calculations'); return }
     setCitations((groups) =>
       groups.map((g) => g.map((b) => {
         if (keyOf(b) !== keyOf(o)) return b
@@ -710,6 +763,7 @@ export default function Page() {
   }
 
   async function saveTemplateCitation(fields: CitationFields) {
+    if (!proAccess) { requirePro('citation creation and management'); return }
     const groupIndex = activeTemplateGroup
     const group = groupIndex >= 0 ? citations[groupIndex] ?? [] : []
     const record: CitationRecord = {
@@ -727,6 +781,7 @@ export default function Page() {
   }
 
   async function updateSavedCitation(id: string, fields: CitationFields) {
+    if (!proAccess) throw new Error('CopHub Pro is required to edit citations. Your saved citations are preserved.')
     const existing = savedCitations.find((r) => r.id === id)
     if (!existing) throw new Error('Citation not found')
     const nextFields: CitationFields = { ...fields, infractions: enrichChargesText(fields.infractions) }
@@ -737,6 +792,7 @@ export default function Page() {
   }
 
   async function removeSavedCitation(id: string) {
+    if (!proAccess) { requirePro('managing citations'); return }
     await deleteCitationRecord(id)
     setSavedCitations((list) => list.filter((r) => r.id !== id))
     setSelectedCitationId(null)
@@ -759,6 +815,13 @@ export default function Page() {
 
   function finishDepartmentSetup(action: 'setup' | 'import' | 'later') {
     try { localStorage.setItem('ksa.welcome.v1', '1') } catch {}
+    if (action !== 'later' && !proAccess) {
+      markDepartmentPromptSeen(action)
+      setWelcomeOpen(false)
+      setDeptPromptOpen(false)
+      requirePro('department profile creation and import')
+      return
+    }
     markDepartmentPromptSeen(action)
     setWelcomeOpen(false)
     setDeptPromptOpen(false)
@@ -939,13 +1002,13 @@ export default function Page() {
   const shown = activeSmart ? activeSmart.results : (awaitingWorker || searchPending) ? (smartReady ? previousSmartResults : results) : results
   const scopedShown = useMemo(() => filterSearchResultsByScope(shown, legalPrefs, searchAllOverride || exactCitationQuery || filter === 'Favorites'), [shown, legalPrefs, searchAllOverride, exactCitationQuery, filter])
   const displayShown = useMemo(() => {
-    const enriched = scopedShown.map((o) => (o.reference_type ? o : applyActiveFine(o, activeFines)))
-    const importedPool = filter === 'Favorites'
+    const enriched = scopedShown.map((o) => (o.reference_type || !proAccess ? o : applyActiveFine(o, activeFines)))
+    const importedPool = !proAccess || filter === 'Favorites'
       ? []
       : (!q.trim() && filter === 'All' ? [] : searchImportedOffenses(importedOffenseCards, q, filter))
     const seen = new Set(enriched.map((o) => keyOf(o)))
     return [...enriched, ...importedPool.filter((o) => !seen.has(keyOf(o)))]
-  }, [scopedShown, activeFines, importedOffenseCards, q, filter, favs])
+  }, [scopedShown, activeFines, importedOffenseCards, q, filter, favs, proAccess])
   const exactOutsideProfile = useMemo(() => {
     if (!exactCitationQuery || searchAllOverride || filter !== 'All' || !displayShown.length) return []
     return displayShown.filter((o) => filterSearchResultsByScope([o], legalPrefs, false).length === 0)
@@ -1009,6 +1072,7 @@ export default function Page() {
         lastSyncAt={lastSyncAt}
         syncErrors={sync.errors.length}
         syncWarnings={syncWarnings}
+        proAccess={proAccess}
       />
     )
   }
@@ -1097,7 +1161,7 @@ export default function Page() {
           </div>
 
           {filter === 'Speeding' ? (
-            <Speeding department={department} activeFines={activeFines} />
+            <Speeding department={calcDepartment} activeFines={calcFines} />
           ) : filter === 'Full KSA' ? (
             <>
               <button type="button" onClick={() => setFilter('All')} className="mb-2 text-[13px] font-semibold text-blue-300">‹ Back to Lookup results</button>
@@ -1168,8 +1232,8 @@ export default function Page() {
                     onTier={(fine, tier) => setFine(o, fine, tier)}
                     atLimit={false}
                     onAdd={(fine, tier) => addCharge(o, fine, tier)}
-                    courtCost={department?.courtCost ?? 0}
-                    departmentName={department ? department.shortName || department.name : ''}
+                    courtCost={calcDepartment?.courtCost ?? 0}
+                    departmentName={calcDepartment ? calcDepartment.shortName || calcDepartment.name : ''}
                   />
                 ),
               )}
@@ -1240,12 +1304,16 @@ export default function Page() {
 
       {visitedTabs.has('sheet') && (
         <div hidden={tab !== 'sheet'}>
-          <CheatSheet department={department} activeFines={activeFines} />
+          <CheatSheet department={calcDepartment} activeFines={calcFines} />
         </div>
       )}
 
       {visitedTabs.has('citation') && (
       <div hidden={tab !== 'citation'}>
+        {!proAccess ? (
+          <FreeRecordsView citations={savedCitations} />
+        ) : (
+        <>
         <div className="citation-mode-switch segmented-control" role="tablist" aria-label="Citations and Court Calendar">
           <button
             type="button"
@@ -1305,6 +1373,8 @@ export default function Page() {
             }}
           />
         </div>
+        </>
+        )}
       </div>
       )}
 
@@ -1320,7 +1390,7 @@ export default function Page() {
           onOpenSettings={() => dismissWelcome(true)}
           legalPrefs={legalPrefs}
           onSelectPreset={(id: EnforcementPresetId) => updateLegalPrefs(prefsForPreset(id, legalPrefs))}
-          shouldOfferDepartment={!department && !departmentPromptSeen()}
+          shouldOfferDepartment={proAccess && !department && !departmentPromptSeen()}
           onSetUpDepartment={() => finishDepartmentSetup('setup')}
           onImportDepartment={() => finishDepartmentSetup('import')}
           onSkipDepartment={() => finishDepartmentSetup('later')}
@@ -1488,6 +1558,16 @@ export default function Page() {
       </div>
       )}
 
+      {proNotice && (
+        <div className="fixed inset-0 z-[95] flex items-center justify-center bg-black/65 p-4" role="dialog" aria-modal="true" aria-label="CopHub Pro required" data-pro-notice>
+          <div className="w-full max-w-sm rounded-2xl border border-slate-700 bg-slate-900 p-4 text-slate-100">
+            <h2 className="text-lg font-bold">CopHub Pro required</h2>
+            <p className="mt-2 text-sm leading-snug text-slate-300">{proNotice}</p>
+            <button type="button" onClick={() => setProNotice('')} className="mt-4 min-h-11 w-full rounded-xl bg-blue-600 px-4 py-2 text-sm font-semibold text-white">OK</button>
+          </div>
+        </div>
+      )}
+
       {charged &&
         (() => {
           const totals = citations.map((g) => totalsForCharges(g, department?.courtCost ?? 0))
@@ -1580,6 +1660,48 @@ export default function Page() {
           )
         })()}
 
+    </div>
+  )
+}
+
+function FreeRecordsView({ citations }: { citations: CitationRecord[] }) {
+  const [appointments, setAppointments] = useState<CourtAppointment[]>([])
+  useEffect(() => {
+    let alive = true
+    void listAppointments().then((rows) => { if (alive) setAppointments(rows) }).catch(() => {})
+    return () => { alive = false }
+  }, [])
+  return (
+    <div data-free-records>
+      <div className="mb-3 rounded-xl border border-amber-500/40 bg-amber-500/10 p-3 text-[13px] leading-snug text-amber-100" role="status">
+        <b>CopHub Pro is required</b> to create or manage citations and court appointments. Your existing records are preserved and remain viewable. Export a backup under Settings → Citation Backup, or restore Pro access to edit again.
+      </div>
+      <h2 className="mb-2 text-[12px] font-bold uppercase tracking-wide text-slate-400">Saved citations ({citations.length})</h2>
+      {citations.length ? (
+        <ul className="space-y-2">
+          {citations.map((c) => (
+            <li key={c.id} className="rounded-xl border border-slate-800 bg-slate-900/70 p-3 text-[13px] text-slate-300" data-readonly-citation>
+              <b className="text-slate-100">{citationLabel(c)}</b>
+              <p className="mt-0.5 text-[12px] text-slate-400">{c.date || (c.createdAt || '').slice(0, 10)}{c.infractions ? ` · ${c.infractions.slice(0, 180)}` : ''}</p>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="rounded-xl border border-slate-800 bg-slate-900/60 p-3 text-sm text-slate-400">No saved citations. CopHub Pro is required to create citations.</p>
+      )}
+      <h2 className="mb-2 mt-4 text-[12px] font-bold uppercase tracking-wide text-slate-400">Court appointments ({appointments.length})</h2>
+      {appointments.length ? (
+        <ul className="space-y-2">
+          {appointments.map((a) => (
+            <li key={a.id} className="rounded-xl border border-slate-800 bg-slate-900/70 p-3 text-[13px] text-slate-300" data-readonly-appointment>
+              <b className="text-slate-100">{a.title || a.caseNumber || 'Court appointment'}</b>
+              <p className="mt-0.5 text-[12px] text-slate-400">{a.date}{a.startTime ? ` ${a.startTime}` : ''}{a.caseNumber ? ` · ${a.caseNumber}` : ''}{a.status ? ` · ${a.status}` : ''}</p>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="rounded-xl border border-slate-800 bg-slate-900/60 p-3 text-sm text-slate-400">No saved court appointments. CopHub Pro is required to create or manage them.</p>
+      )}
     </div>
   )
 }

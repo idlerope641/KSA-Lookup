@@ -286,3 +286,12 @@ Production: not modified by this cycle. Remote `main` is currently `f85e506246f0
 |---|---|---|---|
 | Y1 | Replace 2-email/hour built-in provider with custom SMTP (free), proper sender, 6-digit code in sign-in email | **Completed and configured; owner receipt confirmation pending** | Resend free tier; auth.cophub.app verified in Cloudflare via Auto configure; API key stored only in local smtp.env. Supabase SMTP host/port/user/from/sender name set, rate_limit_email_sent=30 (reloader log 2/1h→30), templates include link + {{ .Token }} subject "Your CopHub sign-in code". POST /auth/v1/otp 20:41:43 UTC → 200. |
 | Y2 | Update app copy/flow for code sign-in and verify | **Completed on build `d15e2fc985a6`** | Copy references CopHub (no-reply@auth.cophub.app), subject "Your CopHub sign-in code", 6-digit code entry for Home Screen app, updated 429/hourly guidance. Local OTP UX 10/10; live mocked OTP UX 6/6 (no real emails). Owner to confirm test email received with 6-digit code. |
+
+
+## Z. Comprehensive security hardening — 2026-12-31 UTC
+
+| # | Area | Status | Evidence |
+|---|---|---|---|
+| Z1 | Free vs Pro gating, server-verified entitlement, My Devices, admin dashboard | **Completed and live-verified** | Build `9405e7b02d9b`; live UI suite 29/29 PASS; Free lookup works; Pro/Admin QA flows pass; My Devices 1/3; admin tabs/stats/invites/devices/security verified. |
+| Z2 | Email-bound invitations, RLS/device/security backend, offline device-bound tokens | **Completed and live-verified** | Migrations 005/006 + entitlement-token v3; backend suite 45/45 PASS (email mismatch, single-use concurrent, expired/revoked, device limit 3, concurrent burst 3 allowed, removal/replacement, revoked device denial, forged token rejection, expired/revoked membership fallback, permanent comp); MFA-if-enrolled 3/3 PASS. |
+| Z3 | Regressions/performance/privacy/cost | **Verified** | Live search-perf 18/0 FAIL; local suites pass (test-only Pro flag for premium suites); smart 226+12, news, security audit OK; no new services/costs; admin preserved; synthetic QA cleaned. Remaining limitations documented in `COPHUB-SECURITY-HARDENING.md`. |

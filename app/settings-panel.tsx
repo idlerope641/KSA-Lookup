@@ -78,6 +78,7 @@ export function SettingsPanel({
   lastSyncAt,
   syncErrors,
   syncWarnings,
+  proAccess,
 }: {
   settings: AppSettings
   setSettings: (updater: (value: AppSettings) => AppSettings) => void
@@ -110,6 +111,7 @@ export function SettingsPanel({
   lastSyncAt: string
   syncErrors: number
   syncWarnings?: string[]
+  proAccess: boolean
 }) {
   const [open, setOpen] = useState({ appearance: false, account: false, offline: false, citation: false, about: false })
   const [cached, setCached] = useState<{ ksa: number; kar: number } | null>(null)
@@ -167,6 +169,7 @@ export function SettingsPanel({
           onActiveFinesChange={onActiveFinesChange}
           initialExpand={initialDepartmentExpand}
           onConsumedInitialExpand={onConsumedDepartmentExpand}
+          proAccess={proAccess}
         />
 
         <div className="rounded-2xl border border-slate-800 bg-slate-900/70 divide-y divide-slate-800">
@@ -391,7 +394,7 @@ export function SettingsPanel({
         </div>
       </div>
       <p className="mt-4 px-1 text-[11px] leading-snug text-slate-500">Settings are stored locally on this device for this deployment environment. Existing citations, drafts, favorites and department data are preserved across upgrades.</p>
-      <ShareAppSheet open={shareOpen} onClose={() => setShareOpen(false)} department={department} activeFines={activeFines} />
+      <ShareAppSheet open={shareOpen} onClose={() => setShareOpen(false)} department={department} activeFines={activeFines} canShareDepartment={proAccess} />
     </div>
   )
 }

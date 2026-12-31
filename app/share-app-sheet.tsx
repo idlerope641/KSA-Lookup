@@ -59,11 +59,13 @@ export function ShareAppSheet({
   onClose,
   department,
   activeFines,
+  canShareDepartment = true,
 }: {
   open: boolean
   onClose: () => void
   department: DepartmentProfile | null
   activeFines: ActiveFine[]
+  canShareDepartment?: boolean
 }) {
   const [step, setStep] = useState<Step>('choose')
   const [busy, setBusy] = useState(false)
@@ -117,14 +119,14 @@ export function ShareAppSheet({
   }
 
   function chooseCombined() {
-    if (!department) return
+    if (!department || !canShareDepartment) return
     setError(''); setStatus(''); setFallbackUrl(''); setFallbackText('')
     setPasswordEnabled(false); setPassword(''); setPasswordConfirm('')
     setStep('combined')
   }
 
   async function shareCombined() {
-    if (!department || busy) return
+    if (!department || busy || !canShareDepartment) return
     setError(''); setStatus('')
     if (passwordEnabled) {
       if (password.length < 8) { setError('Password must be at least 8 characters. Leave password protection off to share without a password.'); return }
@@ -177,11 +179,11 @@ export function ShareAppSheet({
               </button>
               <button
                 type="button"
-                disabled={busy || !department}
+                disabled={busy || !department || !canShareDepartment}
                 onClick={chooseCombined}
                 className="flex min-h-[92px] w-full items-center gap-4 px-2 py-4 text-left disabled:opacity-45"
                 aria-label="Share App & Department Profile"
-                aria-describedby={!department ? 'shareCombinedDisabledReason' : undefined}
+                aria-describedby={(!department || !canShareDepartment) ? 'shareCombinedDisabledReason' : undefined}
               >
                 <BoxIcon />
                 <span className="min-w-0 grow">
@@ -191,7 +193,11 @@ export function ShareAppSheet({
                 <Chevron />
               </button>
             </div>
-            {!department && (
+            {!canShareDepartment ? (
+              <p id="shareCombinedDisabledReason" className="mt-2 rounded-xl border border-amber-500/40 bg-amber-500/10 p-2.5 text-[12px] leading-snug text-amber-100">
+                CopHub Pro is required to share a department profile. Share App Only still works and never transfers membership or premium access.
+              </p>
+            ) : !department && (
               <p id="shareCombinedDisabledReason" className="mt-2 rounded-xl border border-slate-700 bg-slate-800/60 p-2.5 text-[12px] leading-snug text-slate-400">
                 No department profile is configured on this device. Set up or import a department profile under Settings → Department Profile before sharing the app and profile together. Share App Only still works.
               </p>

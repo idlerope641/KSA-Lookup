@@ -14,6 +14,7 @@ export type EntitlementClaims = {
   tier: EntitlementTier
   stateId: string
   membershipExpiresAt: number | null
+  did: string | null
   iat: number
   exp: number
   iss: typeof BRAND.issuer
@@ -74,6 +75,7 @@ export function parseEntitlementToken(token: string): { header: Record<string, u
       tier: raw.tier as EntitlementTier,
       stateId: typeof raw.stateId === 'string' ? raw.stateId : 'ks',
       membershipExpiresAt,
+      did: typeof raw.did === 'string' && raw.did ? raw.did : null,
       iat: raw.iat,
       exp: raw.exp,
       iss: BRAND.issuer,
@@ -86,6 +88,7 @@ export async function verifyEntitlementToken(
   token: string,
   publicJwk: JsonWebKey | null | undefined,
   nowSeconds = Math.floor(Date.now() / 1000),
+  expectedDeviceId?: string | null,
 ): Promise<EntitlementVerification> {
   const parsed = parseEntitlementToken(token)
   if (!parsed) return { valid: false, error: 'malformed token' }
@@ -108,6 +111,10 @@ export async function verifyEntitlementToken(
     return { valid: false, expired: true, claims, error: 'membership expired' }
   }
   if (claims.iat > nowSeconds + 300) return { valid: false, claims, error: 'token issued in the future' }
+  if (claims.tier !== 'free') {
+    if (!claims.did) return { valid: false, claims, error: 'device binding missing' }
+    if (expectedDeviceId !== undefined && claims.did !== expectedDeviceId) return { valid: false, claims, error: 'device mismatch' }
+  }
   return { valid: true, claims }
 }
 

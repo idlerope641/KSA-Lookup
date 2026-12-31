@@ -13,9 +13,12 @@ import {
   listMfaFactors,
   loadStoredSession,
   createDeviceLinkCode,
+  getRegisteredDeviceId,
+  listMyDevices,
   redeemDeviceLinkCode,
   redeemInvitation,
   refreshEntitlementToken,
+  removeMyDevice,
   sendEmailSignInCode,
   signOutCloud,
   verifyCachedEntitlement,
@@ -25,6 +28,7 @@ import {
   type CloudSession,
   type MembershipRow,
   type MfaFactor,
+  type MyDevice,
 } from '../lib/cloud'
 import { effectiveTierFromClaims, entitlementLabel, isPremiumTier, type EntitlementClaims, type EntitlementTier } from '../lib/entitlement'
 
@@ -83,6 +87,33 @@ export function AccountAccessSection() {
   const [mfaBusy, setMfaBusy] = useState('')
   const [mfaError, setMfaError] = useState('')
   const [mfaStatus, setMfaStatus] = useState('')
+  const [devices, setDevices] = useState<{ devices: MyDevice[]; limit: number; activeDevices: number } | null>(null)
+  const [devicesBusy, setDevicesBusy] = useState('')
+  const [devicesError, setDevicesError] = useState('')
+  const [devicesStatus, setDevicesStatus] = useState('')
+
+  useEffect(() => {
+    let alive = true
+    if (!configured || !session) { setDevices(null); setDevicesError(''); setDevicesStatus(''); return }
+    void listMyDevices(session).then((res) => {
+      if (alive) { setDevices(res); setDevicesError('') }
+    }).catch(() => { if (alive) setDevicesError('Device list is temporarily unavailable.') })
+    return () => { alive = false }
+  }, [configured, session?.access_token])
+
+  async function removeDevice(id: string) {
+    if (!session || devicesBusy) return
+    setDevicesBusy(id); setDevicesError(''); setDevicesStatus('')
+    try {
+      await removeMyDevice(session, id)
+      setDevicesStatus('Device removed. It will lose premium authorization the next time it contacts CopHub.')
+      const list = await listMyDevices(session).catch(() => null)
+      if (list) setDevices(list)
+      try { window.dispatchEvent(new CustomEvent('ksa-entitlement-changed')) } catch {}
+    } catch (err) {
+      setDevicesError((err as Error)?.message || 'Could not remove this device.')
+    } finally { setDevicesBusy('') }
+  }
 
   useEffect(() => {
     let alive = true
@@ -204,13 +235,24 @@ export function AccountAccessSection() {
         return
       }
       try {
-        const [m] = await Promise.all([getMyMembership(s), refreshEntitlementToken(s).catch(() => null)])
+        let refreshError = ''
+        const [m] = await Promise.all([
+          getMyMembership(s),
+          refreshEntitlementToken(s).catch((err) => { refreshError = (err as Error)?.message || 'Premium authorization could not be refreshed.'; return null }),
+        ])
         if (!alive) return
         setMembership(m)
+        if (refreshError) {
+          setError(refreshError)
+          setClaims(null)
+          setOfflineState('none')
+          return
+        }
         const verified = await verifyCachedEntitlement().catch(() => null)
         if (alive && verified?.verified && verified.claims) {
           setClaims(verified.claims)
           setOfflineState('verified')
+          try { window.dispatchEvent(new CustomEvent('ksa-entitlement-changed')) } catch {}
         }
       } catch {
         if (alive) setStatus('Signed in. The account service is temporarily unreachable; cached free access and all local features remain available.')
@@ -318,13 +360,13 @@ export function AccountAccessSection() {
     setSession(null); setMembership(null); setClaims(null); setOfflineState('none'); setBusy('')
     setCodeSent(false); setCode(''); setError('')
     setLinkCode(null); setRedeemCode(''); setPastedLink('')
+    setDevices(null); setDevicesError(''); setDevicesStatus('')
     setMfaAal('aal1'); setMfaFactors([]); setMfaEnroll(null); setMfaChallengeId(''); setMfaCode(''); setMfaError(''); setMfaStatus('')
     setStatus('Signed out on this device. Local citations, appointments and preferences were kept.')
     try { window.dispatchEvent(new CustomEvent('ksa-auth-changed')) } catch {}
   }
 
-  const onlineTier: EntitlementTier = effectiveMembershipTier(membership)
-  const displayedTier: EntitlementTier = offlineState === 'verified' && claims ? effectiveTierFromClaims(claims) : onlineTier
+  const displayedTier: EntitlementTier = offlineState === 'verified' && claims ? effectiveTierFromClaims(claims) : 'free'
   const showCloud = configured
 
   return (
@@ -399,7 +441,32 @@ export function AccountAccessSection() {
             <div><span>Membership expires</span><b>{membership?.expires_at ? fmt(membership.expires_at) : claims?.membershipExpiresAt ? fmt(new Date(claims.membershipExpiresAt * 1000).toISOString()) : 'No expiration'}</b></div>
             <div><span>Offline entitlement</span><b>{offlineState === 'verified' ? `Signed token valid until ${claims ? fmt(new Date(claims.exp * 1000).toISOString()) : 'expiry'}` : offlineState === 'expired' ? 'Signed token expired — reconnect to refresh' : offlineState === 'invalid' ? 'Signed token could not be verified' : 'No cached signed token'}</b></div>
           </div>
-          <p className="account-note">Offline premium access requires a valid signed entitlement token. Remote revocation and extensions take effect when this device reconnects and refreshes; fully offline client features cannot be made completely tamper-proof. Existing citations and court appointments always remain accessible.</p>
+          <p className="account-note">Offline premium access requires a valid signed entitlement token bound to a registered device. Remote revocation and extensions take effect when this device reconnects and refreshes; a device that stays completely offline can retain premium access only until its signed token expires (maximum 7 days). Existing citations and court appointments always remain accessible.</p>
+          <div className="account-card" data-my-devices>
+            <p className="account-card-title">My Devices</p>
+            <p className="account-note">
+              {devices ? `${devices.activeDevices} of ${devices.limit} device${devices.limit === 1 ? '' : 's'} used` : 'Loading registered devices…'}
+            </p>
+            {devices && devices.devices.length > 0 ? (
+              <ul data-device-list style={{ listStyle: 'none', margin: 0, padding: 0 }}>
+                {devices.devices.map((d) => {
+                  const current = getRegisteredDeviceId() === d.id
+                  return (
+                    <li key={d.id} data-device-row data-current-device={current ? 'true' : 'false'} style={{ padding: '8px 0', borderTop: '1px solid rgba(148,163,184,0.2)' }}>
+                      <div><b>{d.label}</b>{current ? ' · This device' : ''}</div>
+                      <div className="account-note">Registered {fmt(d.created_at)} · Last active {fmt(d.last_seen_at)}</div>
+                      <button type="button" disabled={!!devicesBusy} onClick={() => void removeDevice(d.id)} className="account-secondary-btn" style={{ marginTop: 6 }}>{devicesBusy === d.id ? 'Removing…' : 'Remove device'}</button>
+                    </li>
+                  )
+                })}
+              </ul>
+            ) : devices ? (
+              <p className="account-note">No registered devices yet. A device registers automatically when Pro authorization is refreshed on it.</p>
+            ) : null}
+            {devicesError && <p role="alert" className="account-error">{devicesError}</p>}
+            {devicesStatus && <p role="status" className="account-status">{devicesStatus}</p>}
+            <p className="account-note">My Devices stores only a device name, registration date and last active date. No GPS location or hardware fingerprints are collected. Removing a device frees a slot for a replacement.</p>
+          </div>
           <details className="account-card" data-device-link-section>
             <summary className="account-card-title" style={{ cursor: 'pointer' }}>Sign in on the Home Screen app</summary>
             <p className="account-note">Get a one-time code here, then in the Home Screen app open <b>Settings → Account &amp; Access → Sign in with a linking code</b> and enter it there. No email is sent; the code works once for 10 minutes.</p>
