@@ -1,0 +1,1927 @@
+{
+ "schema": 1,
+ "generatedAt": "2026-12-31T13:11:24.103Z",
+ "source": {
+  "ksa": "Kansas Office of the Revisor of Statutes chapter indexes (ksrevisor.gov/statutes/ksa_chNN.html)",
+  "kar": "Kansas Secretary of State public policy library (rules.ks.gov), all published agencies"
+ },
+ "chapters": [
+  {
+   "id": "1",
+   "officialTitle": "ACCOUNTANTS; CERTIFIED PUBLIC",
+   "title": "Accountants; Certified Public",
+   "sourceUrl": "https://www.ksrevisor.gov/statutes/ksa_ch1.html",
+   "sections": 32,
+   "active": 26,
+   "repealed": 6,
+   "inactive": 6,
+   "bytes": 20828
+  },
+  {
+   "id": "2",
+   "officialTitle": "AGRICULTURE",
+   "title": "Agriculture",
+   "sourceUrl": "https://www.ksrevisor.gov/statutes/ksa_ch2.html",
+   "sections": 618,
+   "active": 448,
+   "repealed": 170,
+   "inactive": 170,
+   "bytes": 233751
+  },
+  {
+   "id": "3",
+   "officialTitle": "AIRCRAFT AND AIRFIELDS",
+   "title": "Aircraft and Airfields",
+   "sourceUrl": "https://www.ksrevisor.gov/statutes/ksa_ch3.html",
+   "sections": 170,
+   "active": 152,
+   "repealed": 18,
+   "inactive": 18,
+   "bytes": 47468
+  },
+  {
+   "id": "4",
+   "officialTitle": "APPORTIONMENT",
+   "title": "Apportionment",
+   "sourceUrl": "https://www.ksrevisor.gov/statutes/ksa_ch4.html",
+   "sections": 265,
+   "active": 230,
+   "repealed": 35,
+   "inactive": 35,
+   "bytes": 65722
+  },
+  {
+   "id": "5",
+   "officialTitle": "ARBITRATION AND AWARD",
+   "title": "Arbitration and Award",
+   "sourceUrl": "https://www.ksrevisor.gov/statutes/ksa_ch5.html",
+   "sections": 87,
+   "active": 62,
+   "repealed": 25,
+   "inactive": 25,
+   "bytes": 21883
+  },
+  {
+   "id": "6",
+   "officialTitle": "ARCHITECTS",
+   "title": "Architects",
+   "sourceUrl": "https://www.ksrevisor.gov/statutes/ksa_ch6.html",
+   "sections": 39,
+   "active": 0,
+   "repealed": 39,
+   "inactive": 39,
+   "bytes": 2470
+  },
+  {
+   "id": "7",
+   "officialTitle": "ATTORNEYS AT LAW",
+   "title": "Attorneys at Law",
+   "sourceUrl": "https://www.ksrevisor.gov/statutes/ksa_ch7.html",
+   "sections": 22,
+   "active": 5,
+   "repealed": 17,
+   "inactive": 17,
+   "bytes": 4589
+  },
+  {
+   "id": "8",
+   "officialTitle": "AUTOMOBILES AND OTHER VEHICLES",
+   "title": "Automobiles and Other Vehicles",
+   "sourceUrl": "https://www.ksrevisor.gov/statutes/ksa_ch8.html",
+   "sections": 1217,
+   "active": 895,
+   "repealed": 322,
+   "inactive": 322,
+   "bytes": 480575
+  },
+  {
+   "id": "9",
+   "officialTitle": "BANKS AND BANKING; TRUST COMPANIES",
+   "title": "Banks and Banking; Trust Companies",
+   "sourceUrl": "https://www.ksrevisor.gov/statutes/ksa_ch9.html",
+   "sections": 505,
+   "active": 312,
+   "repealed": 193,
+   "inactive": 193,
+   "bytes": 201600
+  },
+  {
+   "id": "10",
+   "officialTitle": "BONDS AND WARRANTS",
+   "title": "Bonds and Warrants",
+   "sourceUrl": "https://www.ksrevisor.gov/statutes/ksa_ch10.html",
+   "sections": 184,
+   "active": 144,
+   "repealed": 40,
+   "inactive": 40,
+   "bytes": 57373
+  },
+  {
+   "id": "11",
+   "officialTitle": "CENSUS",
+   "title": "Census",
+   "sourceUrl": "https://www.ksrevisor.gov/statutes/ksa_ch11.html",
+   "sections": 37,
+   "active": 6,
+   "repealed": 31,
+   "inactive": 31,
+   "bytes": 3957
+  },
+  {
+   "id": "12",
+   "officialTitle": "CITIES AND MUNICIPALITIES",
+   "title": "Cities and Municipalities",
+   "sourceUrl": "https://www.ksrevisor.gov/statutes/ksa_ch12.html",
+   "sections": 1977,
+   "active": 1579,
+   "repealed": 398,
+   "inactive": 398,
+   "bytes": 738404
+  },
+  {
+   "id": "13",
+   "officialTitle": "CITIES OF THE FIRST CLASS",
+   "title": "Cities of the First Class",
+   "sourceUrl": "https://www.ksrevisor.gov/statutes/ksa_ch13.html",
+   "sections": 969,
+   "active": 392,
+   "repealed": 577,
+   "inactive": 577,
+   "bytes": 174248
+  },
+  {
+   "id": "14",
+   "officialTitle": "CITIES OF THE SECOND CLASS",
+   "title": "Cities of the Second Class",
+   "sourceUrl": "https://www.ksrevisor.gov/statutes/ksa_ch14.html",
+   "sections": 389,
+   "active": 218,
+   "repealed": 171,
+   "inactive": 171,
+   "bytes": 84374
+  },
+  {
+   "id": "15",
+   "officialTitle": "CITIES OF THE THIRD CLASS",
+   "title": "Cities of the Third Class",
+   "sourceUrl": "https://www.ksrevisor.gov/statutes/ksa_ch15.html",
+   "sections": 256,
+   "active": 124,
+   "repealed": 132,
+   "inactive": 132,
+   "bytes": 50799
+  },
+  {
+   "id": "16",
+   "officialTitle": "CONTRACTS AND PROMISES",
+   "title": "Contracts and Promises",
+   "sourceUrl": "https://www.ksrevisor.gov/statutes/ksa_ch16.html",
+   "sections": 226,
+   "active": 166,
+   "repealed": 60,
+   "inactive": 60,
+   "bytes": 68561
+  },
+  {
+   "id": "16a",
+   "officialTitle": "CONSUMER CREDIT CODE",
+   "title": "Consumer Credit Code",
+   "sourceUrl": "https://www.ksrevisor.gov/statutes/ksa_ch16a.html",
+   "sections": 147,
+   "active": 102,
+   "repealed": 45,
+   "inactive": 45,
+   "bytes": 56036
+  },
+  {
+   "id": "17",
+   "officialTitle": "CORPORATIONS",
+   "title": "Corporations",
+   "sourceUrl": "https://www.ksrevisor.gov/statutes/ksa_ch17.html",
+   "sections": 1674,
+   "active": 899,
+   "repealed": 775,
+   "inactive": 775,
+   "bytes": 525819
+  },
+  {
+   "id": "18",
+   "officialTitle": "COUNTIES",
+   "title": "Counties",
+   "sourceUrl": "https://www.ksrevisor.gov/statutes/ksa_ch18.html",
+   "sections": 133,
+   "active": 133,
+   "repealed": 0,
+   "inactive": 0,
+   "bytes": 24662
+  },
+  {
+   "id": "19",
+   "officialTitle": "COUNTIES AND COUNTY OFFICERS",
+   "title": "Counties and County Officers",
+   "sourceUrl": "https://www.ksrevisor.gov/statutes/ksa_ch19.html",
+   "sections": 1694,
+   "active": 1279,
+   "repealed": 415,
+   "inactive": 415,
+   "bytes": 549821
+  },
+  {
+   "id": "20",
+   "officialTitle": "COURTS",
+   "title": "Courts",
+   "sourceUrl": "https://www.ksrevisor.gov/statutes/ksa_ch20.html",
+   "sections": 782,
+   "active": 268,
+   "repealed": 514,
+   "inactive": 514,
+   "bytes": 152453
+  },
+  {
+   "id": "21",
+   "officialTitle": "CRIMES AND PUNISHMENTS",
+   "title": "Crimes and Punishments",
+   "sourceUrl": "https://www.ksrevisor.gov/statutes/ksa_ch21.html",
+   "sections": 1181,
+   "active": 426,
+   "repealed": 755,
+   "inactive": 755,
+   "bytes": 315432
+  },
+  {
+   "id": "22",
+   "officialTitle": "CRIMINAL PROCEDURE",
+   "title": "Criminal Procedure",
+   "sourceUrl": "https://www.ksrevisor.gov/statutes/ksa_ch22.html",
+   "sections": 462,
+   "active": 404,
+   "repealed": 58,
+   "inactive": 58,
+   "bytes": 255915
+  },
+  {
+   "id": "22a",
+   "officialTitle": "DISTRICT OFFICERS AND EMPLOYEES",
+   "title": "District Officers and Employees",
+   "sourceUrl": "https://www.ksrevisor.gov/statutes/ksa_ch22a.html",
+   "sections": 48,
+   "active": 27,
+   "repealed": 21,
+   "inactive": 21,
+   "bytes": 19660
+  },
+  {
+   "id": "23",
+   "officialTitle": "KANSAS FAMILY LAW CODE-REVISED",
+   "title": "Kansas Family Law Code-revised",
+   "sourceUrl": "https://www.ksrevisor.gov/statutes/ksa_ch23.html",
+   "sections": 533,
+   "active": 452,
+   "repealed": 81,
+   "inactive": 81,
+   "bytes": 141645
+  },
+  {
+   "id": "24",
+   "officialTitle": "DRAINAGE AND LEVEES",
+   "title": "Drainage and Levees",
+   "sourceUrl": "https://www.ksrevisor.gov/statutes/ksa_ch24.html",
+   "sections": 377,
+   "active": 345,
+   "repealed": 32,
+   "inactive": 32,
+   "bytes": 160557
+  },
+  {
+   "id": "25",
+   "officialTitle": "ELECTIONS",
+   "title": "Elections",
+   "sourceUrl": "https://www.ksrevisor.gov/statutes/ksa_ch25.html",
+   "sections": 876,
+   "active": 627,
+   "repealed": 249,
+   "inactive": 249,
+   "bytes": 274112
+  },
+  {
+   "id": "26",
+   "officialTitle": "EMINENT DOMAIN",
+   "title": "Eminent Domain",
+   "sourceUrl": "https://www.ksrevisor.gov/statutes/ksa_ch26.html",
+   "sections": 40,
+   "active": 32,
+   "repealed": 8,
+   "inactive": 8,
+   "bytes": 12707
+  },
+  {
+   "id": "26a",
+   "officialTitle": "ENGINEERS",
+   "title": "Engineers",
+   "sourceUrl": "https://www.ksrevisor.gov/statutes/ksa_ch26a.html",
+   "sections": 37,
+   "active": 0,
+   "repealed": 37,
+   "inactive": 37,
+   "bytes": 2414
+  },
+  {
+   "id": "27",
+   "officialTitle": "FEDERAL JURISDICTION",
+   "title": "Federal Jurisdiction",
+   "sourceUrl": "https://www.ksrevisor.gov/statutes/ksa_ch27.html",
+   "sections": 67,
+   "active": 62,
+   "repealed": 5,
+   "inactive": 5,
+   "bytes": 25859
+  },
+  {
+   "id": "28",
+   "officialTitle": "FEES AND SALARIES",
+   "title": "Fees and Salaries",
+   "sourceUrl": "https://www.ksrevisor.gov/statutes/ksa_ch28.html",
+   "sections": 336,
+   "active": 102,
+   "repealed": 234,
+   "inactive": 234,
+   "bytes": 50664
+  },
+  {
+   "id": "29",
+   "officialTitle": "FENCES",
+   "title": "Fences",
+   "sourceUrl": "https://www.ksrevisor.gov/statutes/ksa_ch29.html",
+   "sections": 43,
+   "active": 40,
+   "repealed": 3,
+   "inactive": 3,
+   "bytes": 12046
+  },
+  {
+   "id": "30",
+   "officialTitle": "FERRIES",
+   "title": "Ferries",
+   "sourceUrl": "https://www.ksrevisor.gov/statutes/ksa_ch30.html",
+   "sections": 1,
+   "active": 0,
+   "repealed": 1,
+   "inactive": 1,
+   "bytes": 340
+  },
+  {
+   "id": "31",
+   "officialTitle": "FIRE PROTECTION",
+   "title": "Fire Protection",
+   "sourceUrl": "https://www.ksrevisor.gov/statutes/ksa_ch31.html",
+   "sections": 108,
+   "active": 78,
+   "repealed": 30,
+   "inactive": 30,
+   "bytes": 40486
+  },
+  {
+   "id": "32",
+   "officialTitle": "WILDLIFE, PARKS AND RECREATION",
+   "title": "Wildlife, Parks and Recreation",
+   "sourceUrl": "https://www.ksrevisor.gov/statutes/ksa_ch32.html",
+   "sections": 450,
+   "active": 327,
+   "repealed": 123,
+   "inactive": 123,
+   "bytes": 160976
+  },
+  {
+   "id": "33",
+   "officialTitle": "STATUTE OF FRAUDS; FRAUDULENT CONVEYANCES",
+   "title": "Statute of Frauds; Fraudulent Conveyances",
+   "sourceUrl": "https://www.ksrevisor.gov/statutes/ksa_ch33.html",
+   "sections": 20,
+   "active": 18,
+   "repealed": 2,
+   "inactive": 2,
+   "bytes": 7456
+  },
+  {
+   "id": "34",
+   "officialTitle": "GRAIN AND FORAGE",
+   "title": "Grain and Forage",
+   "sourceUrl": "https://www.ksrevisor.gov/statutes/ksa_ch34.html",
+   "sections": 149,
+   "active": 99,
+   "repealed": 50,
+   "inactive": 50,
+   "bytes": 56033
+  },
+  {
+   "id": "35",
+   "officialTitle": "HOLIDAYS AND DAYS OF COMMEMORATION",
+   "title": "Holidays and Days of Commemoration",
+   "sourceUrl": "https://www.ksrevisor.gov/statutes/ksa_ch35.html",
+   "sections": 17,
+   "active": 11,
+   "repealed": 6,
+   "inactive": 6,
+   "bytes": 3778
+  },
+  {
+   "id": "36",
+   "officialTitle": "HOTELS, LODGINGHOUSES AND RESTAURANTS",
+   "title": "Hotels, Lodginghouses and Restaurants",
+   "sourceUrl": "https://www.ksrevisor.gov/statutes/ksa_ch36.html",
+   "sections": 70,
+   "active": 32,
+   "repealed": 38,
+   "inactive": 38,
+   "bytes": 16012
+  },
+  {
+   "id": "37",
+   "officialTitle": "IMPEACHMENT",
+   "title": "Impeachment",
+   "sourceUrl": "https://www.ksrevisor.gov/statutes/ksa_ch37.html",
+   "sections": 17,
+   "active": 17,
+   "repealed": 0,
+   "inactive": 0,
+   "bytes": 3365
+  },
+  {
+   "id": "38",
+   "officialTitle": "MINORS",
+   "title": "Minors",
+   "sourceUrl": "https://www.ksrevisor.gov/statutes/ksa_ch38.html",
+   "sections": 886,
+   "active": 481,
+   "repealed": 405,
+   "inactive": 405,
+   "bytes": 301920
+  },
+  {
+   "id": "39",
+   "officialTitle": "MENTALLY ILL, INCAPACITATED AND DEPENDENT PERSONS; SOCIAL WELFARE",
+   "title": "Mentally Ill, Incapacitated and Dependent Persons; Social Welfare",
+   "sourceUrl": "https://www.ksrevisor.gov/statutes/ksa_ch39.html",
+   "sections": 505,
+   "active": 331,
+   "repealed": 174,
+   "inactive": 174,
+   "bytes": 211923
+  },
+  {
+   "id": "40",
+   "officialTitle": "INSURANCE",
+   "title": "Insurance",
+   "sourceUrl": "https://www.ksrevisor.gov/statutes/ksa_ch40.html",
+   "sections": 1705,
+   "active": 1465,
+   "repealed": 240,
+   "inactive": 240,
+   "bytes": 949889
+  },
+  {
+   "id": "41",
+   "officialTitle": "INTOXICATING LIQUORS AND BEVERAGES",
+   "title": "Intoxicating Liquors and Beverages",
+   "sourceUrl": "https://www.ksrevisor.gov/statutes/ksa_ch41.html",
+   "sections": 292,
+   "active": 237,
+   "repealed": 55,
+   "inactive": 55,
+   "bytes": 130399
+  },
+  {
+   "id": "42",
+   "officialTitle": "IRRIGATION",
+   "title": "Irrigation",
+   "sourceUrl": "https://www.ksrevisor.gov/statutes/ksa_ch42.html",
+   "sections": 165,
+   "active": 152,
+   "repealed": 13,
+   "inactive": 13,
+   "bytes": 61554
+  },
+  {
+   "id": "43",
+   "officialTitle": "JURORS",
+   "title": "Jurors",
+   "sourceUrl": "https://www.ksrevisor.gov/statutes/ksa_ch43.html",
+   "sections": 64,
+   "active": 23,
+   "repealed": 41,
+   "inactive": 41,
+   "bytes": 10685
+  },
+  {
+   "id": "44",
+   "officialTitle": "LABOR AND INDUSTRIES",
+   "title": "Labor and Industries",
+   "sourceUrl": "https://www.ksrevisor.gov/statutes/ksa_ch44.html",
+   "sections": 623,
+   "active": 502,
+   "repealed": 121,
+   "inactive": 121,
+   "bytes": 370700
+  },
+  {
+   "id": "45",
+   "officialTitle": "PUBLIC RECORDS, DOCUMENTS AND INFORMATION",
+   "title": "Public Records, Documents and Information",
+   "sourceUrl": "https://www.ksrevisor.gov/statutes/ksa_ch45.html",
+   "sections": 95,
+   "active": 62,
+   "repealed": 33,
+   "inactive": 33,
+   "bytes": 45878
+  },
+  {
+   "id": "46",
+   "officialTitle": "LEGISLATURE",
+   "title": "Legislature",
+   "sourceUrl": "https://www.ksrevisor.gov/statutes/ksa_ch46.html",
+   "sections": 344,
+   "active": 239,
+   "repealed": 105,
+   "inactive": 105,
+   "bytes": 110831
+  },
+  {
+   "id": "47",
+   "officialTitle": "LIVESTOCK AND DOMESTIC ANIMALS",
+   "title": "Livestock and Domestic Animals",
+   "sourceUrl": "https://www.ksrevisor.gov/statutes/ksa_ch47.html",
+   "sections": 438,
+   "active": 255,
+   "repealed": 183,
+   "inactive": 183,
+   "bytes": 121538
+  },
+  {
+   "id": "48",
+   "officialTitle": "MILITIA, DEFENSE AND PUBLIC SAFETY",
+   "title": "Militia, Defense and Public Safety",
+   "sourceUrl": "https://www.ksrevisor.gov/statutes/ksa_ch48.html",
+   "sections": 505,
+   "active": 384,
+   "repealed": 121,
+   "inactive": 121,
+   "bytes": 175693
+  },
+  {
+   "id": "49",
+   "officialTitle": "MINES AND MINING",
+   "title": "Mines and Mining",
+   "sourceUrl": "https://www.ksrevisor.gov/statutes/ksa_ch49.html",
+   "sections": 133,
+   "active": 81,
+   "repealed": 52,
+   "inactive": 52,
+   "bytes": 53370
+  },
+  {
+   "id": "50",
+   "officialTitle": "UNFAIR TRADE AND CONSUMER PROTECTION",
+   "title": "Unfair Trade and Consumer Protection",
+   "sourceUrl": "https://www.ksrevisor.gov/statutes/ksa_ch50.html",
+   "sections": 369,
+   "active": 318,
+   "repealed": 51,
+   "inactive": 51,
+   "bytes": 188647
+  },
+  {
+   "id": "51",
+   "officialTitle": "MOTION PICTURES",
+   "title": "Motion Pictures",
+   "sourceUrl": "https://www.ksrevisor.gov/statutes/ksa_ch51.html",
+   "sections": 15,
+   "active": 5,
+   "repealed": 10,
+   "inactive": 10,
+   "bytes": 3408
+  },
+  {
+   "id": "52",
+   "officialTitle": "NEGOTIABLE INSTRUMENTS",
+   "title": "Negotiable Instruments",
+   "sourceUrl": "https://www.ksrevisor.gov/statutes/ksa_ch52.html",
+   "sections": 113,
+   "active": 1,
+   "repealed": 112,
+   "inactive": 112,
+   "bytes": 7070
+  },
+  {
+   "id": "53",
+   "officialTitle": "NOTARIES PUBLIC AND COMMISSIONERS",
+   "title": "Notaries Public and Commissioners",
+   "sourceUrl": "https://www.ksrevisor.gov/statutes/ksa_ch53.html",
+   "sections": 70,
+   "active": 34,
+   "repealed": 36,
+   "inactive": 36,
+   "bytes": 17830
+  },
+  {
+   "id": "54",
+   "officialTitle": "OATHS",
+   "title": "Oaths",
+   "sourceUrl": "https://www.ksrevisor.gov/statutes/ksa_ch54.html",
+   "sections": 10,
+   "active": 9,
+   "repealed": 1,
+   "inactive": 1,
+   "bytes": 2016
+  },
+  {
+   "id": "55",
+   "officialTitle": "OIL AND GAS",
+   "title": "Oil and Gas",
+   "sourceUrl": "https://www.ksrevisor.gov/statutes/ksa_ch55.html",
+   "sections": 374,
+   "active": 278,
+   "repealed": 96,
+   "inactive": 96,
+   "bytes": 122718
+  },
+  {
+   "id": "56",
+   "officialTitle": "PARTNERSHIPS",
+   "title": "Partnerships",
+   "sourceUrl": "https://www.ksrevisor.gov/statutes/ksa_ch56.html",
+   "sections": 120,
+   "active": 56,
+   "repealed": 64,
+   "inactive": 64,
+   "bytes": 21835
+  },
+  {
+   "id": "56a",
+   "officialTitle": "KANSAS UNIFORM PARTNERSHIP ACT",
+   "title": "Kansas Uniform Partnership Act",
+   "sourceUrl": "https://www.ksrevisor.gov/statutes/ksa_ch56a.html",
+   "sections": 68,
+   "active": 60,
+   "repealed": 8,
+   "inactive": 8,
+   "bytes": 24454
+  },
+  {
+   "id": "57",
+   "officialTitle": "PATENT RIGHTS AND COPYRIGHTS",
+   "title": "Patent Rights and Copyrights",
+   "sourceUrl": "https://www.ksrevisor.gov/statutes/ksa_ch57.html",
+   "sections": 17,
+   "active": 11,
+   "repealed": 6,
+   "inactive": 6,
+   "bytes": 4159
+  },
+  {
+   "id": "58",
+   "officialTitle": "PERSONAL AND REAL PROPERTY",
+   "title": "Personal and Real Property",
+   "sourceUrl": "https://www.ksrevisor.gov/statutes/ksa_ch58.html",
+   "sections": 1157,
+   "active": 906,
+   "repealed": 251,
+   "inactive": 251,
+   "bytes": 406485
+  },
+  {
+   "id": "58a",
+   "officialTitle": "KANSAS UNIFORM TRUST CODE",
+   "title": "Kansas Uniform Trust Code",
+   "sourceUrl": "https://www.ksrevisor.gov/statutes/ksa_ch58a.html",
+   "sections": 98,
+   "active": 97,
+   "repealed": 1,
+   "inactive": 1,
+   "bytes": 37523
+  },
+  {
+   "id": "59",
+   "officialTitle": "PROBATE CODE",
+   "title": "Probate Code",
+   "sourceUrl": "https://www.ksrevisor.gov/statutes/ksa_ch59.html",
+   "sections": 864,
+   "active": 619,
+   "repealed": 245,
+   "inactive": 245,
+   "bytes": 305246
+  },
+  {
+   "id": "60",
+   "officialTitle": "PROCEDURE, CIVIL",
+   "title": "Procedure, Civil",
+   "sourceUrl": "https://www.ksrevisor.gov/statutes/ksa_ch60.html",
+   "sections": 733,
+   "active": 670,
+   "repealed": 63,
+   "inactive": 63,
+   "bytes": 349844
+  },
+  {
+   "id": "61",
+   "officialTitle": "PROCEDURE, CIVIL, FOR LIMITED ACTIONS",
+   "title": "Procedure, Civil, for Limited Actions",
+   "sourceUrl": "https://www.ksrevisor.gov/statutes/ksa_ch61.html",
+   "sections": 383,
+   "active": 113,
+   "repealed": 270,
+   "inactive": 270,
+   "bytes": 59968
+  },
+  {
+   "id": "64",
+   "officialTitle": "PUBLICATIONS, BIBLIOGRAPHY AND CALENDAR",
+   "title": "Publications, Bibliography and Calendar",
+   "sourceUrl": "https://www.ksrevisor.gov/statutes/ksa_ch64.html",
+   "sections": 14,
+   "active": 14,
+   "repealed": 0,
+   "inactive": 0,
+   "bytes": 6365
+  },
+  {
+   "id": "65",
+   "officialTitle": "PUBLIC HEALTH",
+   "title": "Public Health",
+   "sourceUrl": "https://www.ksrevisor.gov/statutes/ksa_ch65.html",
+   "sections": 2675,
+   "active": 2009,
+   "repealed": 666,
+   "inactive": 666,
+   "bytes": 1368726
+  },
+  {
+   "id": "66",
+   "officialTitle": "PUBLIC UTILITIES",
+   "title": "Public Utilities",
+   "sourceUrl": "https://www.ksrevisor.gov/statutes/ksa_ch66.html",
+   "sections": 723,
+   "active": 477,
+   "repealed": 246,
+   "inactive": 246,
+   "bytes": 274569
+  },
+  {
+   "id": "67",
+   "officialTitle": "REAL PROPERTY",
+   "title": "Real Property",
+   "sourceUrl": "https://www.ksrevisor.gov/statutes/ksa_ch67.html",
+   "sections": 2,
+   "active": 2,
+   "repealed": 0,
+   "inactive": 0,
+   "bytes": 3165
+  },
+  {
+   "id": "68",
+   "officialTitle": "ROADS AND BRIDGES",
+   "title": "Roads and Bridges",
+   "sourceUrl": "https://www.ksrevisor.gov/statutes/ksa_ch68.html",
+   "sections": 779,
+   "active": 544,
+   "repealed": 235,
+   "inactive": 235,
+   "bytes": 227698
+  },
+  {
+   "id": "69",
+   "officialTitle": "SABBATH",
+   "title": "Sabbath",
+   "sourceUrl": "https://www.ksrevisor.gov/statutes/ksa_ch69.html",
+   "sections": 5,
+   "active": 3,
+   "repealed": 2,
+   "inactive": 2,
+   "bytes": 1234
+  },
+  {
+   "id": "70",
+   "officialTitle": "SALVAGE",
+   "title": "Salvage",
+   "sourceUrl": "https://www.ksrevisor.gov/statutes/ksa_ch70.html",
+   "sections": 4,
+   "active": 4,
+   "repealed": 0,
+   "inactive": 0,
+   "bytes": 1870
+  },
+  {
+   "id": "70a",
+   "officialTitle": "SAND AND GRAVEL",
+   "title": "Sand and Gravel",
+   "sourceUrl": "https://www.ksrevisor.gov/statutes/ksa_ch70a.html",
+   "sections": 17,
+   "active": 12,
+   "repealed": 5,
+   "inactive": 5,
+   "bytes": 4995
+  },
+  {
+   "id": "71",
+   "officialTitle": "SCHOOLS—COMMUNITY COLLEGES",
+   "title": "Schools—community Colleges",
+   "sourceUrl": "https://www.ksrevisor.gov/statutes/ksa_ch71.html",
+   "sections": 147,
+   "active": 107,
+   "repealed": 40,
+   "inactive": 40,
+   "bytes": 44996
+  },
+  {
+   "id": "72",
+   "officialTitle": "SCHOOLS",
+   "title": "Schools",
+   "sourceUrl": "https://www.ksrevisor.gov/statutes/ksa_ch72.html",
+   "sections": 3050,
+   "active": 1844,
+   "repealed": 1206,
+   "inactive": 1206,
+   "bytes": 625967
+  },
+  {
+   "id": "73",
+   "officialTitle": "SOLDIERS, SAILORS AND PATRIOTIC EMBLEMS",
+   "title": "Soldiers, Sailors and Patriotic Emblems",
+   "sourceUrl": "https://www.ksrevisor.gov/statutes/ksa_ch73.html",
+   "sections": 264,
+   "active": 195,
+   "repealed": 69,
+   "inactive": 69,
+   "bytes": 72506
+  },
+  {
+   "id": "74",
+   "officialTitle": "STATE BOARDS, COMMISSIONS AND AUTHORITIES",
+   "title": "State Boards, Commissions and Authorities",
+   "sourceUrl": "https://www.ksrevisor.gov/statutes/ksa_ch74.html",
+   "sections": 2680,
+   "active": 2036,
+   "repealed": 644,
+   "inactive": 644,
+   "bytes": 1048811
+  },
+  {
+   "id": "75",
+   "officialTitle": "STATE DEPARTMENTS; PUBLIC OFFICERS AND EMPLOYEES",
+   "title": "State Departments; Public Officers and Employees",
+   "sourceUrl": "https://www.ksrevisor.gov/statutes/ksa_ch75.html",
+   "sections": 2911,
+   "active": 2130,
+   "repealed": 781,
+   "inactive": 781,
+   "bytes": 1063525
+  },
+  {
+   "id": "76",
+   "officialTitle": "STATE INSTITUTIONS AND AGENCIES; HISTORICAL PROPERTY",
+   "title": "State Institutions and Agencies; Historical Property",
+   "sourceUrl": "https://www.ksrevisor.gov/statutes/ksa_ch76.html",
+   "sections": 1251,
+   "active": 807,
+   "repealed": 444,
+   "inactive": 444,
+   "bytes": 370035
+  },
+  {
+   "id": "77",
+   "officialTitle": "STATUTES; ADMINISTRATIVE RULES AND REGULATIONS AND PROCEDURE",
+   "title": "Statutes; Administrative Rules and Regulations and Procedure",
+   "sourceUrl": "https://www.ksrevisor.gov/statutes/ksa_ch77.html",
+   "sections": 199,
+   "active": 173,
+   "repealed": 26,
+   "inactive": 26,
+   "bytes": 80644
+  },
+  {
+   "id": "78",
+   "officialTitle": "SURETYSHIP",
+   "title": "Suretyship",
+   "sourceUrl": "https://www.ksrevisor.gov/statutes/ksa_ch78.html",
+   "sections": 12,
+   "active": 10,
+   "repealed": 2,
+   "inactive": 2,
+   "bytes": 3782
+  },
+  {
+   "id": "79",
+   "officialTitle": "TAXATION",
+   "title": "Taxation",
+   "sourceUrl": "https://www.ksrevisor.gov/statutes/ksa_ch79.html",
+   "sections": 2132,
+   "active": 1232,
+   "repealed": 900,
+   "inactive": 900,
+   "bytes": 749327
+  },
+  {
+   "id": "80",
+   "officialTitle": "TOWNSHIPS AND TOWNSHIP OFFICERS",
+   "title": "Townships and Township Officers",
+   "sourceUrl": "https://www.ksrevisor.gov/statutes/ksa_ch80.html",
+   "sections": 447,
+   "active": 295,
+   "repealed": 152,
+   "inactive": 152,
+   "bytes": 124552
+  },
+  {
+   "id": "81",
+   "officialTitle": "TRADEMARKS AND SERVICE MARKS",
+   "title": "Trademarks and Service Marks",
+   "sourceUrl": "https://www.ksrevisor.gov/statutes/ksa_ch81.html",
+   "sections": 35,
+   "active": 21,
+   "repealed": 14,
+   "inactive": 14,
+   "bytes": 11387
+  },
+  {
+   "id": "82",
+   "officialTitle": "WAREHOUSES",
+   "title": "Warehouses",
+   "sourceUrl": "https://www.ksrevisor.gov/statutes/ksa_ch82.html",
+   "sections": 25,
+   "active": 16,
+   "repealed": 9,
+   "inactive": 9,
+   "bytes": 5789
+  },
+  {
+   "id": "82a",
+   "officialTitle": "WATERS AND WATERCOURSES",
+   "title": "Waters and Watercourses",
+   "sourceUrl": "https://www.ksrevisor.gov/statutes/ksa_ch82a.html",
+   "sections": 516,
+   "active": 453,
+   "repealed": 63,
+   "inactive": 63,
+   "bytes": 230253
+  },
+  {
+   "id": "83",
+   "officialTitle": "WEIGHTS AND MEASURES",
+   "title": "Weights and Measures",
+   "sourceUrl": "https://www.ksrevisor.gov/statutes/ksa_ch83.html",
+   "sections": 90,
+   "active": 42,
+   "repealed": 48,
+   "inactive": 48,
+   "bytes": 25724
+  },
+  {
+   "id": "84",
+   "officialTitle": "UNIFORM COMMERCIAL CODE",
+   "title": "Uniform Commercial Code",
+   "sourceUrl": "https://www.ksrevisor.gov/statutes/ksa_ch84.html",
+   "sections": 635,
+   "active": 627,
+   "repealed": 8,
+   "inactive": 8,
+   "bytes": 267635
+  }
+ ],
+ "agencies": [
+  {
+   "id": "1",
+   "name": "Department of Administration",
+   "policies": 571,
+   "effective": 382,
+   "inactive": 189,
+   "bytes": 224763
+  },
+  {
+   "id": "2",
+   "name": "Municipal Accounting Board",
+   "policies": 32,
+   "effective": 2,
+   "inactive": 30,
+   "bytes": 6529
+  },
+  {
+   "id": "3",
+   "name": "State Treasurer",
+   "policies": 16,
+   "effective": 16,
+   "inactive": 0,
+   "bytes": 9407
+  },
+  {
+   "id": "4",
+   "name": "Kansas Department of Agriculture",
+   "policies": 904,
+   "effective": 329,
+   "inactive": 575,
+   "bytes": 323994
+  },
+  {
+   "id": "5",
+   "name": "Kansas Department of Agriculture—Division of Water Resources",
+   "policies": 410,
+   "effective": 382,
+   "inactive": 28,
+   "bytes": 279161
+  },
+  {
+   "id": "6",
+   "name": "State Election Board",
+   "policies": 2,
+   "effective": 2,
+   "inactive": 0,
+   "bytes": 1783
+  },
+  {
+   "id": "7",
+   "name": "Secretary of State",
+   "policies": 176,
+   "effective": 123,
+   "inactive": 53,
+   "bytes": 78615
+  },
+  {
+   "id": "8",
+   "name": "Livestock Brand Commissioner",
+   "policies": 5,
+   "effective": 5,
+   "inactive": 0,
+   "bytes": 1468
+  },
+  {
+   "id": "9",
+   "name": "Kansas Department of Agriculture—Division of Animal Health",
+   "policies": 324,
+   "effective": 168,
+   "inactive": 156,
+   "bytes": 127936
+  },
+  {
+   "id": "10",
+   "name": "Kansas Bureau of Investigation",
+   "policies": 83,
+   "effective": 47,
+   "inactive": 36,
+   "bytes": 27091
+  },
+  {
+   "id": "11",
+   "name": "Kansas Department of Agriculture—Division of Conservation",
+   "policies": 118,
+   "effective": 96,
+   "inactive": 22,
+   "bytes": 59420
+  },
+  {
+   "id": "12",
+   "name": "Agricultural Labor Relations Board",
+   "policies": 19,
+   "effective": 19,
+   "inactive": 0,
+   "bytes": 12467
+  },
+  {
+   "id": "13",
+   "name": "Alcoholic Beverage Control Board of Review",
+   "policies": 28,
+   "effective": 0,
+   "inactive": 28,
+   "bytes": 5299
+  },
+  {
+   "id": "14",
+   "name": "Kansas Department of Revenue—Division of Alcoholic Beverage Control",
+   "policies": 467,
+   "effective": 181,
+   "inactive": 286,
+   "bytes": 174537
+  },
+  {
+   "id": "15",
+   "name": "Athletic Commission",
+   "policies": 273,
+   "effective": 0,
+   "inactive": 273,
+   "bytes": 44666
+  },
+  {
+   "id": "16",
+   "name": "Attorney General",
+   "policies": 92,
+   "effective": 71,
+   "inactive": 21,
+   "bytes": 53571
+  },
+  {
+   "id": "17",
+   "name": "Office of the State Bank Commissioner",
+   "policies": 102,
+   "effective": 76,
+   "inactive": 26,
+   "bytes": 56028
+  },
+  {
+   "id": "18",
+   "name": "Employee Award Board",
+   "policies": 9,
+   "effective": 0,
+   "inactive": 9,
+   "bytes": 2070
+  },
+  {
+   "id": "19",
+   "name": "Kansas Public Disclosure Commission",
+   "policies": 128,
+   "effective": 102,
+   "inactive": 26,
+   "bytes": 60683
+  },
+  {
+   "id": "20",
+   "name": "Crime Victims Compensation Board",
+   "policies": 44,
+   "effective": 9,
+   "inactive": 35,
+   "bytes": 12372
+  },
+  {
+   "id": "21",
+   "name": "Kansas Human Rights Commission",
+   "policies": 357,
+   "effective": 144,
+   "inactive": 213,
+   "bytes": 107724
+  },
+  {
+   "id": "22",
+   "name": "State Fire Marshal",
+   "policies": 223,
+   "effective": 91,
+   "inactive": 132,
+   "bytes": 88319
+  },
+  {
+   "id": "23",
+   "name": "Kansas Department of Wildlife and Parks",
+   "policies": 175,
+   "effective": 0,
+   "inactive": 175,
+   "bytes": 30649
+  },
+  {
+   "id": "24",
+   "name": "Kansas Wheat Commission",
+   "policies": 1,
+   "effective": 1,
+   "inactive": 0,
+   "bytes": 832
+  },
+  {
+   "id": "25",
+   "name": "Kansas State Grain Inspection Department",
+   "policies": 56,
+   "effective": 0,
+   "inactive": 56,
+   "bytes": 10537
+  },
+  {
+   "id": "26",
+   "name": "Kansas Department for Aging and Disability Services",
+   "policies": 203,
+   "effective": 146,
+   "inactive": 57,
+   "bytes": 192029
+  },
+  {
+   "id": "27",
+   "name": "Kansas Energy Office",
+   "policies": 27,
+   "effective": 26,
+   "inactive": 1,
+   "bytes": 11386
+  },
+  {
+   "id": "28",
+   "name": "Department of Health and Environment",
+   "policies": 3396,
+   "effective": 1663,
+   "inactive": 1733,
+   "bytes": 1826284
+  },
+  {
+   "id": "30",
+   "name": "Kansas Department for Children and Families",
+   "policies": 1162,
+   "effective": 651,
+   "inactive": 511,
+   "bytes": 499553
+  },
+  {
+   "id": "33",
+   "name": "Park and Resources Authority",
+   "policies": 34,
+   "effective": 0,
+   "inactive": 34,
+   "bytes": 6430
+  },
+  {
+   "id": "35",
+   "name": "State Salvage Board",
+   "policies": 14,
+   "effective": 13,
+   "inactive": 1,
+   "bytes": 3106
+  },
+  {
+   "id": "36",
+   "name": "Kansas Department of Transportation",
+   "policies": 358,
+   "effective": 174,
+   "inactive": 184,
+   "bytes": 120225
+  },
+  {
+   "id": "37",
+   "name": "Kansas Highway Patrol",
+   "policies": 13,
+   "effective": 0,
+   "inactive": 13,
+   "bytes": 2761
+  },
+  {
+   "id": "38",
+   "name": "Office of the State Bank Commissioner—Division of Banking",
+   "policies": 28,
+   "effective": 0,
+   "inactive": 28,
+   "bytes": 5514
+  },
+  {
+   "id": "39",
+   "name": "Kansas Turnpike Authority",
+   "policies": 31,
+   "effective": 18,
+   "inactive": 13,
+   "bytes": 10330
+  },
+  {
+   "id": "40",
+   "name": "Kansas Department of Insurance",
+   "policies": 463,
+   "effective": 260,
+   "inactive": 203,
+   "bytes": 218716
+  },
+  {
+   "id": "41",
+   "name": "Food Service and Lodging Board",
+   "policies": 0,
+   "effective": 0,
+   "inactive": 0,
+   "bytes": 198
+  },
+  {
+   "id": "42",
+   "name": "Commission on Alcoholism",
+   "policies": 0,
+   "effective": 0,
+   "inactive": 0,
+   "bytes": 192
+  },
+  {
+   "id": "43",
+   "name": "Corrections Ombudsman Board",
+   "policies": 1,
+   "effective": 1,
+   "inactive": 0,
+   "bytes": 1046
+  },
+  {
+   "id": "44",
+   "name": "Department of Corrections",
+   "policies": 331,
+   "effective": 240,
+   "inactive": 91,
+   "bytes": 166249
+  },
+  {
+   "id": "45",
+   "name": "Kansas Prisoner Review Board",
+   "policies": 69,
+   "effective": 16,
+   "inactive": 53,
+   "bytes": 19112
+  },
+  {
+   "id": "46",
+   "name": "Executive Council",
+   "policies": 10,
+   "effective": 0,
+   "inactive": 10,
+   "bytes": 2217
+  },
+  {
+   "id": "47",
+   "name": "Mined-Land Conservation and Reclamation (KDHE)",
+   "policies": 251,
+   "effective": 65,
+   "inactive": 186,
+   "bytes": 100228
+  },
+  {
+   "id": "48",
+   "name": "Department of Labor—Employment Security Board of Review",
+   "policies": 20,
+   "effective": 17,
+   "inactive": 3,
+   "bytes": 9871
+  },
+  {
+   "id": "49",
+   "name": "Department of Labor",
+   "policies": 309,
+   "effective": 204,
+   "inactive": 105,
+   "bytes": 132641
+  },
+  {
+   "id": "50",
+   "name": "Department of Labor—Division of Employment",
+   "policies": 61,
+   "effective": 51,
+   "inactive": 10,
+   "bytes": 40877
+  },
+  {
+   "id": "51",
+   "name": "Department of Labor—Division of Workers Compensation",
+   "policies": 166,
+   "effective": 52,
+   "inactive": 114,
+   "bytes": 54857
+  },
+  {
+   "id": "53",
+   "name": "State Records Board",
+   "policies": 2,
+   "effective": 2,
+   "inactive": 0,
+   "bytes": 2249
+  },
+  {
+   "id": "54",
+   "name": "State Library",
+   "policies": 34,
+   "effective": 29,
+   "inactive": 5,
+   "bytes": 10937
+  },
+  {
+   "id": "55",
+   "name": "Board for the Registration and Examination of Landscape Architects",
+   "policies": 10,
+   "effective": 10,
+   "inactive": 0,
+   "bytes": 2332
+  },
+  {
+   "id": "56",
+   "name": "Adjutant General’s Department",
+   "policies": 14,
+   "effective": 14,
+   "inactive": 0,
+   "bytes": 9827
+  },
+  {
+   "id": "60",
+   "name": "State Board of Nursing",
+   "policies": 125,
+   "effective": 89,
+   "inactive": 36,
+   "bytes": 77505
+  },
+  {
+   "id": "61",
+   "name": "Kansas Board of Barbering",
+   "policies": 64,
+   "effective": 48,
+   "inactive": 16,
+   "bytes": 21691
+  },
+  {
+   "id": "63",
+   "name": "State Board of Mortuary Arts",
+   "policies": 95,
+   "effective": 61,
+   "inactive": 34,
+   "bytes": 40673
+  },
+  {
+   "id": "64",
+   "name": "Board of Engineering Examiners",
+   "policies": 12,
+   "effective": 1,
+   "inactive": 11,
+   "bytes": 2748
+  },
+  {
+   "id": "65",
+   "name": "Board of Examiners in Optometry",
+   "policies": 87,
+   "effective": 32,
+   "inactive": 55,
+   "bytes": 30341
+  },
+  {
+   "id": "66",
+   "name": "State Board of Technical Professions",
+   "policies": 89,
+   "effective": 52,
+   "inactive": 37,
+   "bytes": 33094
+  },
+  {
+   "id": "67",
+   "name": "Kansas Board of Examiners in Fitting and Dispensing of Hearing Instruments",
+   "policies": 75,
+   "effective": 22,
+   "inactive": 53,
+   "bytes": 19117
+  },
+  {
+   "id": "68",
+   "name": "State Board of Pharmacy",
+   "policies": 193,
+   "effective": 109,
+   "inactive": 84,
+   "bytes": 112893
+  },
+  {
+   "id": "69",
+   "name": "Kansas State Board of Cosmetology",
+   "policies": 179,
+   "effective": 85,
+   "inactive": 94,
+   "bytes": 58460
+  },
+  {
+   "id": "70",
+   "name": "State Board of Veterinary Examiners",
+   "policies": 31,
+   "effective": 19,
+   "inactive": 12,
+   "bytes": 20802
+  },
+  {
+   "id": "71",
+   "name": "Kansas Dental Board",
+   "policies": 84,
+   "effective": 51,
+   "inactive": 33,
+   "bytes": 39147
+  },
+  {
+   "id": "72",
+   "name": "Board of Examiners of Psychologists",
+   "policies": 63,
+   "effective": 0,
+   "inactive": 63,
+   "bytes": 10862
+  },
+  {
+   "id": "73",
+   "name": "Registration and Examining Board for Architects",
+   "policies": 12,
+   "effective": 0,
+   "inactive": 12,
+   "bytes": 2673
+  },
+  {
+   "id": "74",
+   "name": "Board of Accountancy",
+   "policies": 112,
+   "effective": 50,
+   "inactive": 62,
+   "bytes": 40264
+  },
+  {
+   "id": "75",
+   "name": "State Bank Commissioner—Division of Consumer and Mortgage Lending",
+   "policies": 84,
+   "effective": 9,
+   "inactive": 75,
+   "bytes": 21619
+  },
+  {
+   "id": "76",
+   "name": "Board of Basic Science Examiners",
+   "policies": 6,
+   "effective": 0,
+   "inactive": 6,
+   "bytes": 1647
+  },
+  {
+   "id": "80",
+   "name": "Kansas Public Employees Retirement System",
+   "policies": 116,
+   "effective": 65,
+   "inactive": 51,
+   "bytes": 38853
+  },
+  {
+   "id": "81",
+   "name": "Department of Insurance Assistant Commissioner, Securities Division",
+   "policies": 94,
+   "effective": 50,
+   "inactive": 44,
+   "bytes": 80295
+  },
+  {
+   "id": "82",
+   "name": "Kansas Corporation Commission",
+   "policies": 626,
+   "effective": 371,
+   "inactive": 255,
+   "bytes": 368948
+  },
+  {
+   "id": "84",
+   "name": "Public Employee Relations Board",
+   "policies": 33,
+   "effective": 31,
+   "inactive": 2,
+   "bytes": 19549
+  },
+  {
+   "id": "85",
+   "name": "Abstracters' Board of Examiners",
+   "policies": 12,
+   "effective": 4,
+   "inactive": 8,
+   "bytes": 3197
+  },
+  {
+   "id": "86",
+   "name": "Kansas Real Estate Commission",
+   "policies": 61,
+   "effective": 27,
+   "inactive": 34,
+   "bytes": 23495
+  },
+  {
+   "id": "87",
+   "name": "Education Commission",
+   "policies": 0,
+   "effective": 0,
+   "inactive": 0,
+   "bytes": 190
+  },
+  {
+   "id": "88",
+   "name": "State Board of Regents",
+   "policies": 303,
+   "effective": 164,
+   "inactive": 139,
+   "bytes": 122354
+  },
+  {
+   "id": "89",
+   "name": "School Budget Review Board",
+   "policies": 6,
+   "effective": 0,
+   "inactive": 6,
+   "bytes": 1618
+  },
+  {
+   "id": "90",
+   "name": "School Retirement Board",
+   "policies": 0,
+   "effective": 0,
+   "inactive": 0,
+   "bytes": 192
+  },
+  {
+   "id": "91",
+   "name": "State Department of Education",
+   "policies": 866,
+   "effective": 360,
+   "inactive": 506,
+   "bytes": 268702
+  },
+  {
+   "id": "92",
+   "name": "Kansas Department of Revenue",
+   "policies": 1075,
+   "effective": 328,
+   "inactive": 747,
+   "bytes": 348701
+  },
+  {
+   "id": "93",
+   "name": "Kansas Department of Revenue—Division of Property Valuation",
+   "policies": 34,
+   "effective": 20,
+   "inactive": 14,
+   "bytes": 11808
+  },
+  {
+   "id": "94",
+   "name": "State Board of Tax Appeals",
+   "policies": 59,
+   "effective": 29,
+   "inactive": 30,
+   "bytes": 23432
+  },
+  {
+   "id": "95",
+   "name": "Crop Improvement Association",
+   "policies": 186,
+   "effective": 0,
+   "inactive": 186,
+   "bytes": 29972
+  },
+  {
+   "id": "97",
+   "name": "Kansas Office of Veterans Services",
+   "policies": 60,
+   "effective": 38,
+   "inactive": 22,
+   "bytes": 31171
+  },
+  {
+   "id": "98",
+   "name": "Kansas Water Office",
+   "policies": 56,
+   "effective": 28,
+   "inactive": 28,
+   "bytes": 27091
+  },
+  {
+   "id": "99",
+   "name": "Kansas Department of Agriculture—Division of Weights and Measures",
+   "policies": 187,
+   "effective": 28,
+   "inactive": 159,
+   "bytes": 40225
+  },
+  {
+   "id": "100",
+   "name": "State Board of Healing Arts",
+   "policies": 307,
+   "effective": 197,
+   "inactive": 110,
+   "bytes": 155523
+  },
+  {
+   "id": "101",
+   "name": "Podiatry Board",
+   "policies": 0,
+   "effective": 0,
+   "inactive": 0,
+   "bytes": 186
+  },
+  {
+   "id": "102",
+   "name": "Behavioral Sciences Regulatory Board",
+   "policies": 165,
+   "effective": 116,
+   "inactive": 49,
+   "bytes": 173226
+  },
+  {
+   "id": "103",
+   "name": "Office of the State Bank Commissioner",
+   "policies": 1,
+   "effective": 1,
+   "inactive": 0,
+   "bytes": 1034
+  },
+  {
+   "id": "104",
+   "name": "Consumer Credit Commissioner, Credit Union Administrator, and Bank Commissioner—joint regulations",
+   "policies": 2,
+   "effective": 1,
+   "inactive": 1,
+   "bytes": 1536
+  },
+  {
+   "id": "105",
+   "name": "State Board of Indigents' Defense Services",
+   "policies": 67,
+   "effective": 59,
+   "inactive": 8,
+   "bytes": 28680
+  },
+  {
+   "id": "106",
+   "name": "Kansas Commission on Peace Officers' Standards and Training (KSCPOST)",
+   "policies": 23,
+   "effective": 15,
+   "inactive": 8,
+   "bytes": 12750
+  },
+  {
+   "id": "107",
+   "name": "Law Enforcement Training Center",
+   "policies": 7,
+   "effective": 0,
+   "inactive": 7,
+   "bytes": 1929
+  },
+  {
+   "id": "108",
+   "name": "Kansas State Employees Health Care Commission",
+   "policies": 4,
+   "effective": 4,
+   "inactive": 0,
+   "bytes": 7443
+  },
+  {
+   "id": "109",
+   "name": "Emergency Medical Services Board",
+   "policies": 96,
+   "effective": 51,
+   "inactive": 45,
+   "bytes": 50061
+  },
+  {
+   "id": "110",
+   "name": "Department of Commerce",
+   "policies": 134,
+   "effective": 106,
+   "inactive": 28,
+   "bytes": 68515
+  },
+  {
+   "id": "111",
+   "name": "Kansas Lottery",
+   "policies": 109,
+   "effective": 109,
+   "inactive": 0,
+   "bytes": 119695
+  },
+  {
+   "id": "112",
+   "name": "Kansas Racing and Gaming Commission",
+   "policies": 579,
+   "effective": 559,
+   "inactive": 20,
+   "bytes": 408305
+  },
+  {
+   "id": "115",
+   "name": "Kansas Department of Wildlife and Parks",
+   "policies": 220,
+   "effective": 198,
+   "inactive": 22,
+   "bytes": 164463
+  },
+  {
+   "id": "116",
+   "name": "Kansas State Fair Board",
+   "policies": 7,
+   "effective": 7,
+   "inactive": 0,
+   "bytes": 3579
+  },
+  {
+   "id": "117",
+   "name": "Real Estate Appraisal Board",
+   "policies": 37,
+   "effective": 36,
+   "inactive": 1,
+   "bytes": 22413
+  },
+  {
+   "id": "118",
+   "name": "State Historical Society",
+   "policies": 35,
+   "effective": 35,
+   "inactive": 0,
+   "bytes": 23437
+  },
+  {
+   "id": "120",
+   "name": "Health Care Data Governing Board",
+   "policies": 2,
+   "effective": 0,
+   "inactive": 2,
+   "bytes": 1009
+  },
+  {
+   "id": "121",
+   "name": "State Department of Credit Unions",
+   "policies": 28,
+   "effective": 27,
+   "inactive": 1,
+   "bytes": 25734
+  },
+  {
+   "id": "122",
+   "name": "Pooled Money Investment Board",
+   "policies": 16,
+   "effective": 16,
+   "inactive": 0,
+   "bytes": 8943
+  },
+  {
+   "id": "123",
+   "name": "Department of Corrections—Division of Juvenile Services",
+   "policies": 132,
+   "effective": 132,
+   "inactive": 0,
+   "bytes": 77731
+  },
+  {
+   "id": "124",
+   "name": "State Child Death Review Board",
+   "policies": 4,
+   "effective": 4,
+   "inactive": 0,
+   "bytes": 2788
+  },
+  {
+   "id": "125",
+   "name": "Kansas Agricultural Remediation Board",
+   "policies": 9,
+   "effective": 9,
+   "inactive": 0,
+   "bytes": 6695
+  },
+  {
+   "id": "126",
+   "name": "Unmarked Burial Sites Preservation Board",
+   "policies": 2,
+   "effective": 2,
+   "inactive": 0,
+   "bytes": 2891
+  },
+  {
+   "id": "127",
+   "name": "Kansas Housing Resources Corporation",
+   "policies": 4,
+   "effective": 4,
+   "inactive": 0,
+   "bytes": 3823
+  },
+  {
+   "id": "128",
+   "name": "Department of Commerce— Kansas Athletic Commission",
+   "policies": 34,
+   "effective": 34,
+   "inactive": 0,
+   "bytes": 48471
+  },
+  {
+   "id": "129",
+   "name": "Department of Health and Environment—Division of Health Care Finance",
+   "policies": 179,
+   "effective": 175,
+   "inactive": 4,
+   "bytes": 177257
+  },
+  {
+   "id": "130",
+   "name": "Home Inspectors Registration Board",
+   "policies": 10,
+   "effective": 10,
+   "inactive": 0,
+   "bytes": 7010
+  },
+  {
+   "id": "131",
+   "name": "Committee on Surety Bonds and Insurance",
+   "policies": 1,
+   "effective": 1,
+   "inactive": 0,
+   "bytes": 1040
+  },
+  {
+   "id": "132",
+   "name": "State 911 Board",
+   "policies": 9,
+   "effective": 8,
+   "inactive": 1,
+   "bytes": 5565
+  },
+  {
+   "id": "133",
+   "name": "Office of Administrative Hearings",
+   "policies": 4,
+   "effective": 4,
+   "inactive": 0,
+   "bytes": 3852
+  },
+  {
+   "id": "136",
+   "name": "Office of Early Childhood",
+   "policies": 0,
+   "effective": 0,
+   "inactive": 0,
+   "bytes": 196
+  }
+ ]
+}

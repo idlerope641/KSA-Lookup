@@ -25,16 +25,16 @@ function sourceLabel(row: { sourceType: string; sourceName: string }): string {
 }
 
 function draftFromActive(f: ActiveFine): FineScheduleRow {
-  const row: FineScheduleRow = {
-    id: f.id, statute: f.statute, statuteTitle: f.statuteTitle, offense: f.offense, fine: f.fine, courtCost: f.courtCost,
-    notes: f.notes, sourceName: f.sourceName, sourceType: f.sourceType, rawText: '', ocrConfidence: null,
-    matchType: 'citation', matchedCitation: '', matchedStatus: '', matchedTitle: '', flags: f.flaggedAtActivation,
-    reviewed: true, rejected: false,
+  return {
+    id: f.id, statute: f.statute, statuteTitle: f.statuteTitle, ordinance: f.ordinance, tier: f.tier, offense: f.offense,
+    fine: f.fine, surcharge: f.surcharge, courtCost: f.courtCost, mustAppear: f.mustAppear, noCourtCost: f.noCourtCost,
+    speedBand: f.speedBand, notes: f.notes, sourceName: f.sourceName, sourceType: f.sourceType, rawText: '',
+    ocrConfidence: null, matchType: f.ordinance && !f.statute ? 'ordinance' : 'citation', matchedCitation: '', matchedStatus: '',
+    matchedTitle: '', flags: f.flaggedAtActivation, reviewed: true, rejected: false,
   }
-  return row
 }
 
-export function FineSchedulePanel() {
+export function FineSchedulePanel({ onActiveChange }: { onActiveChange?: (fines: ActiveFine[]) => void } = {}) {
   const [rows, setRows] = useState<FineScheduleRow[]>([])
   const [active, setActive] = useState<ActiveFine[]>([])
   const [summary, setSummary] = useState('')
@@ -48,18 +48,28 @@ export function FineSchedulePanel() {
   const [activeQuery, setActiveQuery] = useState('')
   const [loaded, setLoaded] = useState(false)
   const inputRef = useRef<HTMLInputElement>(null)
+  const cameraRef = useRef<HTMLInputElement>(null)
 
   useEffect(() => {
-    setActive(loadActiveFines())
+    const initial = loadActiveFines()
+    setActive(initial)
+    onActiveChange?.(initial)
     const draft = loadFineDraft()
     if (draft) { setRows(draft.rows); setSummary(draft.importSummary) }
     setLoaded(true)
+    // Parent callback identity is not a data dependency; load once on mount.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
   useEffect(() => {
     if (!loaded) return
     saveFineDraft(rows, summary)
   }, [rows, summary, loaded])
+
+  function publishActive(next: ActiveFine[]) {
+    setActive(next)
+    onActiveChange?.(next)
+  }
 
   const blockers = useMemo(() => activationBlockers(rows, finalConfirm), [rows, finalConfirm])
   const reviewedCount = rows.filter((r) => r.reviewed && !r.rejected).length
@@ -79,8 +89,7 @@ export function FineSchedulePanel() {
       const next = { ...row, ...patch }
       if (markUnreviewed) {
         next.reviewed = false
-        // Statute/title changes invalidate the prior match/suggestion.
-        if ('statute' in patch || 'offense' in patch) {
+        if ('statute' in patch || 'offense' in patch || 'ordinance' in patch) {
           next.matchType = 'none'
           next.matchedCitation = ''
           next.matchedStatus = ''
@@ -95,9 +104,10 @@ export function FineSchedulePanel() {
   function addManualRow() {
     const row: FineScheduleRow = {
       id: `fine-manual-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`,
-      statute: '', statuteTitle: '', offense: '', fine: '', courtCost: '', notes: '', sourceName: 'Manual entry', sourceType: 'manual',
+      statute: '', statuteTitle: '', ordinance: '', tier: '', offense: '', fine: '', surcharge: '', courtCost: '',
+      mustAppear: false, noCourtCost: false, speedBand: '', notes: '', sourceName: 'Manual entry', sourceType: 'manual',
       rawText: '', ocrConfidence: null, matchType: 'none', matchedCitation: '', matchedStatus: '', matchedTitle: '',
-      flags: ['Missing offense description', 'Missing statute citation', 'Missing fine amount'], reviewed: false, rejected: false,
+      flags: ['Missing offense description', 'Missing statute or ordinance citation', 'Missing fine amount'], reviewed: false, rejected: false,
     }
     replaceRows([...rows, row])
   }
@@ -111,7 +121,7 @@ export function FineSchedulePanel() {
       const result = await importFineFiles(files, (p) => setProgress(`${p.fileCount > 1 ? `File ${p.fileIndex + 1}/${p.fileCount}: ` : ''}${p.message}`))
       setMessages(result.messages)
       if (!result.rows.length) {
-        setError('No candidate fine rows were found. Check that the file contains statute citations, offense descriptions, or dollar amounts, or add rows manually.')
+        setError('No candidate fine rows were found. Check that the file contains statute/ordinance citations, offense descriptions, or dollar amounts, or add rows manually.')
         return
       }
       const prepared: FineScheduleRow[] = []
@@ -119,8 +129,7 @@ export function FineSchedulePanel() {
         setProgress(`Matching statutes and flagging uncertainty: ${i + 1}/${result.rows.length}`)
         prepared.push(await prepareFineRow(result.rows[i], i))
       }
-      const next = [...rows, ...prepared]
-      setRows(next)
+      setRows([...rows, ...prepared])
       setSummary(`${prepared.length} row(s) imported from ${files.map((f) => f.name).join(', ')}. Every row requires review before activation.`)
       setFinalConfirm(false)
       setStatus(`${prepared.length} row(s) added to the review queue.`)
@@ -163,15 +172,17 @@ export function FineSchedulePanel() {
     if (currentBlockers.length) { setError(currentBlockers.join(' ')); return }
     const now = new Date().toISOString()
     const additions: ActiveFine[] = rows.filter((r) => !r.rejected).map((r) => ({
-      id: r.id, statute: r.statute, statuteTitle: r.statuteTitle, offense: r.offense, fine: r.fine, courtCost: r.courtCost,
-      notes: r.notes, sourceName: r.sourceName, sourceType: r.sourceType, flaggedAtActivation: r.flags, activatedAt: now,
+      id: r.id, statute: r.statute, statuteTitle: r.statuteTitle, ordinance: r.ordinance, tier: r.tier, offense: r.offense,
+      fine: r.mustAppear ? 'M/A' : r.fine, surcharge: r.surcharge, courtCost: r.noCourtCost ? '' : r.courtCost,
+      mustAppear: r.mustAppear, noCourtCost: r.noCourtCost, speedBand: r.speedBand, notes: r.notes,
+      sourceName: r.sourceName, sourceType: r.sourceType, flaggedAtActivation: r.flags, activatedAt: now,
     }))
-    const key = (f: ActiveFine) => [f.statute.trim().toLowerCase(), f.offense.trim().toLowerCase(), f.fine.trim().toLowerCase(), f.courtCost.trim().toLowerCase()].join('|')
+    const key = (f: ActiveFine) => [f.statute.trim().toLowerCase(), f.ordinance.trim().toLowerCase(), f.tier.trim().toLowerCase(), f.offense.trim().toLowerCase(), f.fine.trim().toLowerCase(), f.surcharge.trim().toLowerCase(), f.courtCost.trim().toLowerCase(), f.mustAppear ? 'ma' : '', f.noCourtCost ? 'ncc' : ''].join('|')
     const existing = new Set(active.map(key))
     const merged = [...active, ...additions.filter((a) => !existing.has(key(a)))]
     try {
       saveActiveFines(merged)
-      setActive(merged)
+      publishActive(merged)
       const added = merged.length - active.length
       setRows([]); setSummary(''); setFinalConfirm(false); setMessages([]); setProgress('')
       clearFineDraft()
@@ -183,12 +194,12 @@ export function FineSchedulePanel() {
 
   function removeActive(id: string) {
     const next = active.filter((f) => f.id !== id)
-    saveActiveFines(next); setActive(next)
+    saveActiveFines(next); publishActive(next)
     setStatus('Removed row from the active local fine schedule.')
   }
 
   function clearActive() {
-    saveActiveFines([]); setActive([])
+    saveActiveFines([]); publishActive([])
     setStatus('Cleared the active local fine schedule.')
   }
 
@@ -200,12 +211,12 @@ export function FineSchedulePanel() {
   function reopenActive(f: ActiveFine) {
     const row = draftFromActive(f)
     replaceRows([...rows.filter((r) => r.id !== row.id), { ...row, reviewed: false }])
-    setStatus('Copied an active row into the review queue. Review edits before activating.')
+    setStatus('Copied an active row into the review queue. Review edits before activating; the active row is unchanged until you remove it or activate a different key.')
   }
 
   const filteredActive = active.filter((f) => {
     const q = activeQuery.trim().toLowerCase()
-    return !q || `${f.statute} ${f.offense} ${f.fine} ${f.courtCost} ${f.sourceName}`.toLowerCase().includes(q)
+    return !q || `${f.statute} ${f.ordinance} ${f.tier} ${f.offense} ${f.fine} ${f.surcharge} ${f.courtCost} ${f.speedBand} ${f.sourceName}`.toLowerCase().includes(q)
   })
 
   return (
@@ -213,11 +224,14 @@ export function FineSchedulePanel() {
       <section className="rounded-2xl border border-slate-800 bg-slate-900/60 p-3" aria-label="Fine schedule import">
         <h2 className="text-[15px] font-bold text-slate-100">Fine schedule import &amp; review</h2>
         <p className="mt-1 text-[12px] leading-snug text-slate-400">
-          Import a local photo or PDF, CSV, TSV, XLSX or XLS fine schedule. Text extraction, OCR and parsing happen entirely on this device — no upload, camera, or cloud inference. Nothing becomes active until every row is reviewed or rejected and you confirm the activation.
+          Import a local photo or PDF, CSV, TSV, XLSX/XLS or ODS fine schedule. Parsing and OCR happen entirely on this device — no upload, live media stream, automatic camera access, or cloud inference. Camera photos are opened only when you explicitly tap Take Document Photo (native device camera via the browser); you can also choose existing files. Multiple tiers, mandatory appearances, surcharges, court-cost exceptions, speed bands and local ordinances are supported. Nothing becomes active until every row is reviewed or rejected and you confirm activation.
         </p>
         <div className="mt-3 flex flex-wrap gap-2">
           <button type="button" disabled={busy} onClick={() => inputRef.current?.click()} className="rounded-xl border border-blue-500 bg-blue-600 px-3 py-2 text-sm font-semibold text-white disabled:opacity-50">
             {busy ? 'Processing locally…' : 'Import Fine Schedule Files'}
+          </button>
+          <button type="button" disabled={busy} onClick={() => cameraRef.current?.click()} className="rounded-xl border border-slate-700 bg-slate-800 px-3 py-2 text-sm font-semibold text-slate-200 disabled:opacity-50">
+            Take Document Photo
           </button>
           <button type="button" disabled={busy} onClick={addManualRow} className="rounded-xl border border-slate-700 bg-slate-800 px-3 py-2 text-sm font-semibold text-slate-200 disabled:opacity-50">
             Add Row Manually
@@ -242,7 +256,16 @@ export function FineSchedulePanel() {
           className="hidden"
           onChange={(e) => void chooseFiles(e)}
         />
-        <p className="mt-2 text-[11px] text-slate-500">Supported: CSV/TSV/TXT, Excel workbooks, PDFs, and photos/screenshots (PNG/JPEG/WebP). First OCR use needs the local OCR assets available; no camera is opened.</p>
+        <input
+          ref={cameraRef}
+          type="file"
+          accept="image/*"
+          capture="environment"
+          aria-label="Take fine schedule document photo"
+          className="hidden"
+          onChange={(e) => void chooseFiles(e)}
+        />
+        <p className="mt-2 text-[11px] text-slate-500">Supported: CSV/TSV/TXT, Excel/ODS workbooks, PDFs, and photos/screenshots (PNG/JPEG/WebP). Choose existing photos from the device library, or tap Take Document Photo for an explicit native-camera capture. No live camera media stream is created and no camera is opened automatically. First OCR/PDF/Excel use needs the local parser assets available; no external CDN is contacted.</p>
         {(busy || progress) && <p role="status" className="mt-2 rounded-lg border border-blue-500/30 bg-blue-600/10 p-2 text-[12px] text-blue-200">{progress || 'Processing locally…'}</p>}
         {!!messages.length && (
           <ul className="mt-2 space-y-1 rounded-lg border border-slate-800 bg-slate-900/60 p-2 text-[11px] text-slate-400">
@@ -261,7 +284,7 @@ export function FineSchedulePanel() {
             <span className="text-[11px] text-slate-400">{rows.length} row(s) · {reviewedCount} reviewed · {rejectedCount} rejected · {flagCount} with flags</span>
           </div>
           <p className="mt-1 text-[11px] leading-snug text-amber-200/80">
-            Compare each row with the official source. Edit any field, use Match to refresh statute matching, then check “Reviewed” (or Reject). Mandatory review gates activation.
+            Compare each row with the official source. Edit any field, use Match to refresh statute/ordinance matching, then check “Reviewed” (or Reject). Mandatory review gates activation.
           </p>
           <div className="mt-3 space-y-3">
             {rows.map((row, index) => {
@@ -277,30 +300,56 @@ export function FineSchedulePanel() {
                   </div>
                   <div className="grid gap-2 sm:grid-cols-2">
                     <label className="block text-[11px] font-semibold uppercase tracking-wide text-slate-500">
-                      Statute / citation
-                      <input aria-label={`Row ${n} statute`} value={row.statute} onChange={(e) => updateRow(row.id, { statute: e.target.value })} className={inputClass} placeholder="e.g. K.S.A. 21-5801 or Ord. 123" />
+                      Statute / K.S.A. citation
+                      <input aria-label={`Row ${n} statute`} value={row.statute} onChange={(e) => updateRow(row.id, { statute: e.target.value })} className={inputClass} placeholder="e.g. K.S.A. 21-5801" />
                     </label>
                     <label className="block text-[11px] font-semibold uppercase tracking-wide text-slate-500">
-                      Fine
-                      <input aria-label={`Row ${n} fine`} value={row.fine} onChange={(e) => updateRow(row.id, { fine: e.target.value })} onBlur={(e) => updateRow(row.id, { fine: e.target.value }, false)} className={inputClass} placeholder="$0.00 or M/A" />
+                      Local ordinance (optional)
+                      <input aria-label={`Row ${n} ordinance`} value={row.ordinance} onChange={(e) => updateRow(row.id, { ordinance: e.target.value })} className={inputClass} placeholder="e.g. Ord. 6667 § 7/40" />
                     </label>
                     <label className="block text-[11px] font-semibold uppercase tracking-wide text-slate-500 sm:col-span-2">
                       Offense description
                       <input aria-label={`Row ${n} offense`} value={row.offense} onChange={(e) => updateRow(row.id, { offense: e.target.value })} className={inputClass} placeholder="Offense title exactly as printed" />
                     </label>
                     <label className="block text-[11px] font-semibold uppercase tracking-wide text-slate-500">
-                      Court cost
-                      <input aria-label={`Row ${n} court cost`} value={row.courtCost} onChange={(e) => updateRow(row.id, { courtCost: e.target.value })} onBlur={(e) => updateRow(row.id, { courtCost: e.target.value }, false)} className={inputClass} placeholder="$0.00" />
+                      Fine tier
+                      <input aria-label={`Row ${n} tier`} value={row.tier} onChange={(e) => updateRow(row.id, { tier: e.target.value })} className={inputClass} placeholder="e.g. First offense" />
+                    </label>
+                    <label className="block text-[11px] font-semibold uppercase tracking-wide text-slate-500">
+                      Fine
+                      <input aria-label={`Row ${n} fine`} value={row.mustAppear ? 'M/A' : row.fine} disabled={row.mustAppear} onChange={(e) => updateRow(row.id, { fine: e.target.value })} className={inputClass} placeholder="$0.00 or M/A" />
+                    </label>
+                    <label className="block text-[11px] font-semibold uppercase tracking-wide text-slate-500">
+                      Surcharge (optional)
+                      <input aria-label={`Row ${n} surcharge`} value={row.surcharge} onChange={(e) => updateRow(row.id, { surcharge: e.target.value })} className={inputClass} placeholder="$25.00 or 10%" />
+                    </label>
+                    <label className="block text-[11px] font-semibold uppercase tracking-wide text-slate-500">
+                      Court cost override (optional)
+                      <input aria-label={`Row ${n} court cost`} value={row.courtCost} disabled={row.noCourtCost} onChange={(e) => updateRow(row.id, { courtCost: e.target.value })} className={inputClass} placeholder="$0.00; blank uses department" />
+                    </label>
+                    <label className="block text-[11px] font-semibold uppercase tracking-wide text-slate-500">
+                      Speeding band (optional)
+                      <input aria-label={`Row ${n} speed band`} value={row.speedBand} onChange={(e) => updateRow(row.id, { speedBand: e.target.value })} className={inputClass} placeholder="e.g. 11-15 mph over" />
                     </label>
                     <label className="block text-[11px] font-semibold uppercase tracking-wide text-slate-500">
                       Notes
                       <input aria-label={`Row ${n} notes`} value={row.notes} onChange={(e) => updateRow(row.id, { notes: e.target.value })} className={inputClass} placeholder="Optional review note" />
                     </label>
                   </div>
+                  <div className="mt-2 flex flex-wrap items-center gap-4 text-[12px]">
+                    <label className="inline-flex items-center gap-1.5 text-slate-200">
+                      <input type="checkbox" aria-label={`Row ${n} mandatory appearance`} checked={row.mustAppear} onChange={(e) => updateRow(row.id, { mustAppear: e.target.checked, fine: e.target.checked ? 'M/A' : (row.fine === 'M/A' ? '' : row.fine) })} className="h-4 w-4" />
+                      Mandatory appearance (M/A)
+                    </label>
+                    <label className="inline-flex items-center gap-1.5 text-slate-200">
+                      <input type="checkbox" aria-label={`Row ${n} no court cost`} checked={row.noCourtCost} onChange={(e) => updateRow(row.id, { noCourtCost: e.target.checked, courtCost: e.target.checked ? '' : row.courtCost })} className="h-4 w-4" />
+                      No court cost (exception)
+                    </label>
+                  </div>
                   <div className="mt-2 flex flex-wrap gap-1.5 text-[11px]">
                     {row.matchType !== 'none' && (
                       <span className="rounded-full border border-emerald-500/40 bg-emerald-500/10 px-2 py-0.5 text-emerald-200">
-                        {row.matchType === 'citation' ? 'Citation match' : 'Title suggestion'}: {row.matchedCitation || '—'}{row.matchedStatus ? ` · ${row.matchedStatus}` : ''}
+                        {row.matchType === 'citation' ? 'Citation match' : row.matchType === 'ordinance' ? 'Local ordinance' : 'Title suggestion'}: {row.matchedCitation || '—'}{row.matchedStatus ? ` · ${row.matchedStatus}` : ''}
                       </span>
                     )}
                     {row.matchType === 'none' && <span className="rounded-full border border-slate-700 bg-slate-800 px-2 py-0.5 text-slate-300">No verified statute match</span>}
@@ -347,7 +396,7 @@ export function FineSchedulePanel() {
           <h2 className="text-[15px] font-bold text-slate-100">Active local fine schedule</h2>
           <span className="text-[11px] text-slate-400">{active.length} activated row(s)</span>
         </div>
-        <p className="mt-1 text-[11px] leading-snug text-slate-500">Stored only in this environment on this device. Activating a reviewed queue adds reviewed rows here; flagged rows are shown with their acknowledged flags.</p>
+        <p className="mt-1 text-[11px] leading-snug text-slate-500">Stored only in this environment on this device. Activated rows enrich matching legal cards, citation-basket totals and speeding bands; flagged rows show acknowledged flags. Matching uses K.S.A. citation, local ordinance, or exact offense title.</p>
         {!!active.length && (
           <>
             <input aria-label="Search active fine schedule" value={activeQuery} onChange={(e) => setActiveQuery(e.target.value)} placeholder="Search active fine schedule" className={`${inputClass} mt-2`} />
@@ -355,15 +404,15 @@ export function FineSchedulePanel() {
               {filteredActive.map((f) => (
                 <div key={f.id} className="rounded-xl border border-slate-800 bg-slate-900/70 p-2.5 text-[12px]">
                   <div className="flex flex-wrap items-baseline justify-between gap-2">
-                    <span className="font-semibold text-slate-100">{f.offense || 'Unlabeled offense'}</span>
-                    <span className="font-mono text-slate-200">{f.fine || 'No fine'}{f.courtCost ? ` + ${f.courtCost}` : ''}</span>
+                    <span className="font-semibold text-slate-100">{f.tier ? `${f.tier} · ` : ''}{f.offense || 'Unlabeled offense'}</span>
+                    <span className="font-mono text-slate-200">{f.mustAppear ? 'M/A' : (f.fine || 'No fine')}{f.surcharge ? ` + surcharge ${f.surcharge}` : ''}{!f.noCourtCost && f.courtCost ? ` + court ${f.courtCost}` : f.noCourtCost ? ' · no court cost' : ''}</span>
                   </div>
-                  <p className="mt-0.5 font-mono text-[11px] text-blue-200">{f.statute || 'No citation'}{f.statuteTitle ? ` · ${f.statuteTitle}` : ''}</p>
+                  <p className="mt-0.5 font-mono text-[11px] text-blue-200">{f.statute || f.ordinance || 'No citation'}{f.statute && f.ordinance ? ` · ${f.ordinance}` : ''}{f.statuteTitle ? ` · ${f.statuteTitle}` : ''}{f.speedBand ? ` · ${f.speedBand}` : ''}</p>
                   <p className="mt-0.5 text-[11px] text-slate-500">{sourceLabel(f)} · activated {f.activatedAt.slice(0, 10)}</p>
                   {!!f.flaggedAtActivation.length && <p className="mt-1 text-[11px] text-amber-200/80">Flags at activation: {f.flaggedAtActivation.join('; ')}</p>}
                   <div className="mt-1.5 flex gap-2">
                     <button type="button" onClick={() => reopenActive(f)} className={smallButton}>Copy to queue</button>
-                    <button type="button" onClick={() => removeActive(f.id)} className={smallButton} aria-label={`Remove ${f.offense || f.statute || 'row'} from active fine schedule`}>Remove</button>
+                    <button type="button" onClick={() => removeActive(f.id)} className={smallButton} aria-label={`Remove ${f.offense || f.statute || f.ordinance || 'row'} from active fine schedule`}>Remove</button>
                   </div>
                 </div>
               ))}

@@ -55,17 +55,20 @@ function KarCard({ r }: { r: KarResult }) {
   )
 }
 
-export function FullKarResults({ query, only = false }: { query: string; only?: boolean }) {
+export function FullKarResults({ query, only = false, onSearchAll, enabledAgencies, searchAllOverride = false }: { query: string; only?: boolean; onSearchAll?: () => void; enabledAgencies?: string[]; searchAllOverride?: boolean }) {
   const [results, setResults] = useState<KarResult[]>([])
   const [counts, setCounts] = useState<KarCounts | null>(null)
   const [progress, setProgress] = useState<{ loaded: number; total: number } | null>(null)
   const [status, setStatus] = useState<'idle' | 'loading' | 'ready' | 'unavailable'>('idle')
   const [message, setMessage] = useState('')
+  const [restriction, setRestriction] = useState<{ restricted?: boolean; searchedAgencies?: number; totalAgencies?: number } | null>(null)
   const [showAll, setShowAll] = useState(false)
   const workerRef = useRef<Worker | null>(null)
   const reqRef = useRef(0)
   const readyRef = useRef(false)
-  const pendingRef = useRef<{ id: number; q: string } | null>(null)
+  const pendingRef = useRef<{ id: number; q: string; enabledAgencies: string[] | null } | null>(null)
+  const enabledKey = searchAllOverride ? null : (enabledAgencies ?? null)
+  const enabledSignature = enabledKey ? enabledKey.join(',') : 'all'
 
   useEffect(() => {
     if (typeof Worker === 'undefined') { setStatus('unavailable'); setMessage('Web Workers are unavailable in this browser.'); return }
@@ -86,7 +89,7 @@ export function FullKarResults({ query, only = false }: { query: string; only?: 
         setCounts(msg.counts ?? null)
         setStatus('ready')
         const pending = pendingRef.current
-        if (pending) worker.postMessage({ type: 'search', id: pending.id, q: pending.q, limit: 30 })
+        if (pending) worker.postMessage({ type: 'search', id: pending.id, q: pending.q, limit: 30, enabledAgencies: pending.enabledAgencies })
         return
       }
       if (msg.type === 'unavailable') { setStatus('unavailable'); setMessage(String(msg.reason ?? 'Full K.A.R. dataset unavailable.')); return }
@@ -96,6 +99,7 @@ export function FullKarResults({ query, only = false }: { query: string; only?: 
         if (msg.id !== reqRef.current) return
         setResults(msg.results ?? [])
         setCounts(msg.counts ?? null)
+        setRestriction({ restricted: !!msg.restricted, searchedAgencies: msg.searchedAgencies ?? msg.totalAgencies, totalAgencies: msg.totalAgencies })
         setProgress(null)
         setStatus('ready')
         setMessage('')
@@ -109,16 +113,18 @@ export function FullKarResults({ query, only = false }: { query: string; only?: 
   useEffect(() => {
     setShowAll(false)
     const term = query.trim()
-    if (term.length < 2) { reqRef.current++; setResults([]); setMessage(''); setProgress(null); return }
+    if (term.length < 2) { reqRef.current++; setResults([]); setMessage(''); setProgress(null); setRestriction(null); return }
     const id = ++reqRef.current
     const timer = window.setTimeout(() => {
       const w = workerRef.current
       if (!w) return
-      if (readyRef.current) w.postMessage({ type: 'search', id, q: term, limit: 30 })
-      else pendingRef.current = { id, q: term }
+      if (readyRef.current) w.postMessage({ type: 'search', id, q: term, limit: 30, enabledAgencies: enabledKey })
+      else pendingRef.current = { id, q: term, enabledAgencies: enabledKey }
     }, 220)
     return () => window.clearTimeout(timer)
-  }, [query])
+    // enabledSignature captures enabledAgencies contents without relying on array identity.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [query, enabledSignature])
 
   const term = query.trim()
   if (term.length < 2) {
@@ -128,6 +134,9 @@ export function FullKarResults({ query, only = false }: { query: string; only?: 
           <p className="font-semibold text-slate-200">Kansas Administrative Regulations — all published agencies</p>
           <p className="mt-1 text-[12px] leading-snug">
             {counts ? `${counts.policies ?? 0} official policies across ${counts.agencies ?? 0} agencies (${counts.effective ?? 0} effective, ${counts.inactive ?? 0} inactive).` : 'Loading the official K.A.R. index…'}
+          </p>
+          <p className="mt-1 text-[12px] leading-snug">
+            {searchAllOverride ? 'Search All Kansas Laws override is ON: all 117 agencies are searched.' : enabledKey ? `Searching your enabled K.A.R. agencies (${enabledKey.length} of 117). Exact citations always resolve from the global citation index.` : 'All 117 agencies are enabled.'}
           </p>
           <p className="mt-1 text-[12px] leading-snug">Search by citation (for example <span className="font-mono text-blue-200">K.A.R. 115-25-9</span>), policy title, agency, or full text. Regulations are legal references, not offenses.</p>
         </div>
@@ -144,10 +153,32 @@ export function FullKarResults({ query, only = false }: { query: string; only?: 
           {counts ? `${counts.effective ?? 0} effective · ${counts.inactive ?? 0} inactive · ${counts.agencies ?? 0} agencies` : 'Official K.A.R. corpus'}
         </span>
       </div>
-      {status === 'loading' && <p className="rounded-xl border border-slate-800 bg-slate-900/60 p-3 text-sm text-slate-400">Loading all-agency K.A.R. search…</p>}
+      {!searchAllOverride && enabledKey && (
+        <div className="mb-2 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-blue-500/30 bg-blue-600/10 p-2 text-[11px] text-blue-200" role="status">
+          <span>Search restricted to your enabled K.A.R. agencies. Exact citations still resolve globally.</span>
+          {onSearchAll && <button type="button" onClick={onSearchAll} className="rounded-full border border-blue-400/60 bg-blue-600/30 px-2.5 py-1 text-[11px] font-semibold text-white">Search All Kansas Laws</button>}
+        </div>
+      )}
+      {searchAllOverride && (
+        <div className="mb-2 rounded-xl border border-amber-500/40 bg-amber-500/10 p-2 text-[11px] text-amber-200" role="status">Search All Kansas Laws override is ON — searching all 117 agencies and ignoring your Legal Database preferences for this search.</div>
+      )}
+      {!searchAllOverride && restriction?.restricted && (
+        <div className="mb-2 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-500/40 bg-amber-500/10 p-2 text-[11px] text-amber-200" role="status">
+          <span>Results restricted to {restriction?.searchedAgencies ?? 0} of {restriction?.totalAgencies ?? 117} enabled K.A.R. agencies.</span>
+          {onSearchAll && <button type="button" onClick={onSearchAll} className="rounded-full border border-amber-400/60 bg-amber-500/20 px-2.5 py-1 text-[11px] font-semibold text-white">Search All Kansas Laws</button>}
+        </div>
+      )}
+      {status === 'loading' && <p className="rounded-xl border border-slate-800 bg-slate-900/60 p-3 text-sm text-slate-400">Loading enabled K.A.R. agencies…</p>}
       {status === 'unavailable' && <p className="rounded-xl border border-amber-500/40 bg-amber-500/10 p-3 text-sm text-amber-200">Full K.A.R. text search unavailable: {message}</p>}
-      {progress && <p className="mb-2 text-[11px] text-slate-500">Loading compressed agency data {progress.loaded}/{progress.total}…</p>}
-      {status === 'ready' && !results.length && !message && <p className="rounded-xl border border-slate-800 bg-slate-900/60 p-3 text-sm text-slate-400">No matching official K.A.R. policy found.</p>}
+      {progress && <p className="mb-2 text-[11px] text-slate-500">Loading enabled compressed agency data {progress.loaded}/{progress.total}…</p>}
+      {status === 'ready' && !results.length && !message && (restriction?.restricted ? (
+        <div className="rounded-xl border border-slate-800 bg-slate-900/60 p-3 text-sm text-slate-400">
+          <p>No matches in your enabled K.A.R. agencies. Disabled agencies were not loaded or scanned.</p>
+          {onSearchAll && <button type="button" onClick={onSearchAll} className="mt-2 rounded-xl border border-blue-500/50 bg-blue-600/20 px-3 py-1.5 text-xs font-semibold text-blue-200">Search All Kansas Laws</button>}
+        </div>
+      ) : (
+        <p className="rounded-xl border border-slate-800 bg-slate-900/60 p-3 text-sm text-slate-400">No matching official K.A.R. policy found.</p>
+      ))}
       {message && <p className="rounded-xl border border-amber-500/40 bg-amber-500/10 p-3 text-sm text-amber-200">{message}</p>}
       {!!visible.length && (
         <ul className="kar-full-list space-y-2.5">
@@ -213,30 +244,53 @@ export function FullKarOfflineSettings() {
   async function downloadAll() {
     if (!manifest?.agencies?.length || progress) return
     setError(''); setStatus('')
+    const stagingName = `${CACHE_NAME}-staging`
     try {
       if (typeof caches === 'undefined') throw new Error('This browser does not support offline dataset storage.')
+      const required = manifest.bytes ?? 0
+      if (navigator.storage?.estimate && required) {
+        const est = await navigator.storage.estimate()
+        if (est.quota && est.usage !== undefined && est.usage + required * 1.15 > est.quota) {
+          throw new Error(`Not enough device storage: this offline dataset needs about ${(required / 1048576).toFixed(1)} MB plus headroom. Free space or remove another offline dataset first.`)
+        }
+      }
       const base = new URL('./kar-full/', document.baseURI).href
-      // Start from a clean dataset cache: replacing entries that a worker
-      // preloaded can drop them on some WebKit versions.
-      await caches.delete(CACHE_NAME)
-      const cache = await caches.open(CACHE_NAME)
-      const files = ['manifest.json', manifest.metaFile || 'meta.json.gz', ...manifest.agencies.map((a) => a.file)]
+      const files = ['manifest.json', manifest.metaFile || 'meta.json.gz', ...manifest.agencies.map((item) => item.file)]
       let done = 0
       let cursor = 0
       setProgress({ done: 0, total: files.length })
-      await Promise.all(Array.from({ length: 5 }, async () => {
-        while (true) {
-          const i = cursor++
-          if (i >= files.length) break
-          const res = await fetch(base + files[i], { cache: 'no-cache' })
-          if (!res.ok) throw new Error(`HTTP ${res.status} for ${files[i]}`)
-          const buf = await res.arrayBuffer()
-          const headers: Record<string, string> = { 'Content-Type': files[i].endsWith('.gz') ? 'application/gzip' : 'application/json', 'X-Dataset-Bytes': String(buf.byteLength) }
-          await cache.put(base + files[i], new Response(buf, { headers }))
-          done++
-          setProgress({ done, total: files.length })
-        }
+      // Download to a staging cache first. If the connection drops or the app
+      // is interrupted, the last complete offline dataset remains untouched.
+      await caches.delete(stagingName)
+      const staging = await caches.open(stagingName)
+      try {
+        await Promise.all(Array.from({ length: 5 }, async () => {
+          while (true) {
+            const i = cursor++
+            if (i >= files.length) break
+            const res = await fetch(base + files[i], { cache: 'no-cache' })
+            if (!res.ok) throw new Error(`HTTP ${res.status} for ${files[i]}`)
+            const buf = await res.arrayBuffer()
+            const headers: Record<string, string> = { 'Content-Type': files[i].endsWith('.gz') ? 'application/gzip' : 'application/json', 'X-Dataset-Bytes': String(buf.byteLength) }
+            await staging.put(base + files[i], new Response(buf, { headers }))
+            done++
+            setProgress({ done, total: files.length })
+          }
+        }))
+      } catch (err) {
+        await caches.delete(stagingName).catch(() => undefined)
+        throw new Error(`Download interrupted: ${(err as Error)?.message || 'network error'}. Existing offline dataset was preserved; retry when online.`)
+      }
+      // Swap only after every file is staged. Recreate the active cache to
+      // avoid the WebKit overwrite issue for entries a worker preloaded.
+      await caches.delete(CACHE_NAME)
+      const cache = await caches.open(CACHE_NAME)
+      const keys = await staging.keys()
+      await Promise.all(keys.map(async (req) => {
+        const res = await staging.match(req)
+        if (res) await cache.put(req, res)
       }))
+      await caches.delete(stagingName)
       await refreshCache()
       setStatus(`Downloaded full K.A.R. offline dataset (${files.length} files).`)
     } catch (err) {

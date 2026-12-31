@@ -1,5 +1,5 @@
 import { CITATIONS_DB_NAME, CITATIONS_DB_VERSION, type AppEnvironment } from './app-env'
-import { COURT_COST, type Offense } from './types'
+import { COURT_COST, type FineTier, type Offense } from './types'
 
 export type CitationCharge = {
   key: string
@@ -14,6 +14,9 @@ export type CitationCharge = {
   state_law?: boolean
   category?: string
   sub_category?: string
+  surcharge?: string
+  court_cost_override?: string
+  tier_label?: string
 }
 
 /** The five citation-template fields. */
@@ -59,6 +62,7 @@ export type CitationDraft = CitationFields & {
 
 export type CitationTotals = {
   sum: number
+  surcharge: number
   court: number
   total: number
   appear: number
@@ -77,32 +81,59 @@ function chargeKey(o: Pick<Offense, 'ksa_code' | 'city_section' | 'title'>): str
 }
 
 /** Snapshot a basket offense into a plain, future-proof citation charge. */
-export function chargeFromOffense(o: Offense, fine?: string): CitationCharge {
+export function chargeFromOffense(o: Offense, fine?: string, tier?: FineTier): CitationCharge {
   return {
     key: chargeKey(o),
     ksa_code: o.ksa_code ?? null,
     city_ordinance: o.city_ordinance ?? null,
     city_section: o.city_section ?? null,
     title: o.title,
-    fine: fine ?? o.fine,
+    fine: fine ?? tier?.fine ?? o.fine,
     offense_type: o.offense_type,
-    must_appear: !!o.must_appear,
-    no_court_cost: !!o.no_court_cost,
+    must_appear: !!(tier?.mustAppear ?? o.must_appear),
+    no_court_cost: !!(tier?.noCourtCost ?? o.no_court_cost),
     state_law: !!o.state_law,
     category: o.category,
     sub_category: o.sub_category,
+    surcharge: tier?.surcharge ?? o.surcharge,
+    court_cost_override: tier?.noCourtCost ? undefined : (tier?.courtCost ?? o.court_cost_override),
+    tier_label: tier?.label,
   }
 }
 
 /** Same totals math as the live basket, shared by saved records. */
-export function totalsForCharges(charges: Array<Pick<CitationCharge, 'fine' | 'no_court_cost' | 'must_appear'>>, courtCost = COURT_COST): CitationTotals {
+function moneyNumber(value: string | undefined): number | null {
+  const m = String(value ?? '').match(/\$?\s*(\d[\d,]*(?:\.\d{1,2})?)/)
+  if (!m) return null
+  const n = Number(m[1].replace(/,/g, ''))
+  return Number.isFinite(n) ? n : null
+}
+
+function surchargeAmount(surcharge: string | undefined, fine: string): number {
+  const s = String(surcharge ?? '').trim()
+  if (!s) return 0
+  const pct = s.match(/^(\d+(?:\.\d+)?)\s*%$/)
+  if (pct) return Math.round((moneyNumber(fine) ?? 0) * (Number(pct[1]) / 100) * 100) / 100
+  return moneyNumber(s) ?? 0
+}
+
+export function totalsForCharges(charges: Array<Pick<CitationCharge, 'fine' | 'no_court_cost' | 'must_appear' | 'surcharge' | 'court_cost_override'>>, courtCost = COURT_COST): CitationTotals {
   const fined = charges.filter((b) => b.fine.startsWith('$'))
   const sum = fined.reduce((n, b) => n + Number(b.fine.replace(/[$,]/g, '')), 0)
-  const court = fined.some((b) => !b.no_court_cost) ? courtCost : 0
+  const surcharge = fined.reduce((n, b) => n + surchargeAmount(b.surcharge, b.fine), 0)
+  const chargeable = fined.filter((b) => !b.no_court_cost)
+  let court = 0
+  if (chargeable.length) {
+    // Imported per-offense court cost overrides the flat department court cost
+    // once per citation; all-exempt charges pay no court cost.
+    const override = chargeable.map((b) => moneyNumber(b.court_cost_override)).find((v) => v !== null)
+    court = override ?? courtCost
+  }
   return {
     sum,
+    surcharge,
     court,
-    total: sum + court,
+    total: sum + surcharge + court,
     appear: charges.length - fined.length,
     hard: charges.some((b) => b.must_appear),
   }
@@ -210,10 +241,12 @@ export function citationSummary(record: CitationRecord, courtCost = COURT_COST):
   lines.push('', 'Linked charges:')
   if (!record.charges?.length) lines.push('- No charges linked')
   for (const c of record.charges ?? []) {
-    lines.push(`- ${c.title} (${chargeCodeLabel(c)}) — fine ${c.fine}${c.must_appear ? ' — must appear' : ''}`)
+    lines.push(`- ${c.title} (${chargeCodeLabel(c)})${c.tier_label ? ` [${c.tier_label}]` : ''} — fine ${c.fine}${c.surcharge ? ` + surcharge ${c.surcharge}` : ''}${c.court_cost_override ? ` + court ${c.court_cost_override}` : ''}${c.must_appear ? ' — must appear' : ''}${c.no_court_cost ? ' — no court cost' : ''}`)
   }
   lines.push('')
-  const totalBits = [`Fines $${t.sum.toFixed(2)}`, `court $${t.court.toFixed(2)}`, `total ${totalDisplay(t.total)}`]
+  const totalBits = [`Fines $${t.sum.toFixed(2)}`]
+  if (t.surcharge) totalBits.push(`surcharge $${t.surcharge.toFixed(2)}`)
+  totalBits.push(`court $${t.court.toFixed(2)}`, `total ${totalDisplay(t.total)}`)
   if (t.appear) totalBits.push(`${t.appear} must appear`)
   lines.push(totalBits.join(' · '))
   if (record.history?.length) lines.push('', `Edit history: ${record.history.length} edit${record.history.length === 1 ? '' : 's'}`)
@@ -258,6 +291,9 @@ function normalizeCharge(raw: unknown): CitationCharge | null {
     state_law: !!o.state_law,
     category: optionalStr(o.category, 80) ?? undefined,
     sub_category: optionalStr(o.sub_category, 120) ?? undefined,
+    surcharge: optionalStr(o.surcharge, 40) ?? undefined,
+    court_cost_override: optionalStr(o.court_cost_override, 40) ?? undefined,
+    tier_label: optionalStr(o.tier_label, 80) ?? undefined,
   }
 }
 

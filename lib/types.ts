@@ -1,10 +1,19 @@
+export type FineTier = {
+  label: string
+  fine: string
+  surcharge?: string
+  mustAppear?: boolean
+  noCourtCost?: boolean
+  courtCost?: string
+}
+
 export type Offense = {
   ksa_code: string | null
   city_ordinance: string | null
   city_section: string | null
   title: string
   aliases: string[]
-  category: 'Traffic' | 'Criminal' | 'City Ordinance' | 'Drug / Common KSA' | 'Legal Reference'
+  category: 'Traffic' | 'Criminal' | 'City Ordinance' | 'Drug / Common KSA' | 'Legal Reference' | 'Imported'
   sub_category: string
   fine: string
   court_cost: string
@@ -17,6 +26,10 @@ export type Offense = {
   offense_type: 'I' | 'M' | 'M/F' | 'F' | '?'
   elements: string[]
   quick_notes: string
+  fine_tiers?: FineTier[]
+  surcharge?: string
+  court_cost_override?: string
+  imported_fine?: string
   reference_type?: 'kar' | 'kdwp' | 'case_law' | 'federal'
   reference_id?: string
   reference_citation?: string

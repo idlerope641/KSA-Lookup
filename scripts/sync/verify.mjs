@@ -115,6 +115,8 @@ else {
   if (new Set(refs.map((r) => r.reference_id)).size !== refs.length) warn('duplicate reference ids in references.json')
   const badRefs = refs.filter((r) => !r.reference_id || !r.reference_citation || !r.reference_text || r.reference_text.length < 40 || !r.reference_url || r.category !== 'Legal Reference')
   if (badRefs.length) warn(`references missing required reference fields: ${badRefs.length}`)
+  const badNotes = refs.filter((r) => !/reference only/i.test(r.quick_notes ?? '') || !/not an offense/i.test(r.quick_notes ?? ''))
+  if (badNotes.length) warn(`references missing accurate reference-only/not-an-offense notes: ${badNotes.length}`)
   const expectedKar = (kar?.policies ?? []).filter((p) => p.effectiveStatus === 'EFFECTIVE').length
   const refKar = refs.filter((r) => r.reference_type === 'kar').length
   const refKdwp = refs.filter((r) => r.reference_type === 'kdwp').length
@@ -193,6 +195,27 @@ else {
   if (diskBytes !== c.bytes) warn(`all-agency KAR dataset bytes ${diskBytes} != coverage ${c.bytes}`)
 }
 
+// Legal Database metadata and offense classification/element integrity.
+const legalDb = (() => { try { return load('../../data/legal-database.json') } catch { return null } })()
+if (!legalDb) warn('missing data/legal-database.json')
+else {
+  const ch = legalDb.chapters ?? []
+  const ag = legalDb.agencies ?? []
+  if (ch.length !== 89) warn(`legal-database.json has ${ch.length} KSA chapters, expected 89`)
+  if (ag.length !== 117) warn(`legal-database.json has ${ag.length} KAR agencies, expected 117`)
+  const badCh = ch.filter((c) => !c.id || !c.title || !c.officialTitle || !c.sourceUrl || !/^https:\/\/www\.ksrevisor\.gov\/statutes\/ksa_ch/i.test(c.sourceUrl))
+  if (badCh.length) warn(`legal-database chapters missing verified titles/URLs: ${badCh.length}`)
+  const badAg = ag.filter((a) => !a.id || !a.name || !Number.isFinite(a.policies))
+  if (badAg.length) warn(`legal-database agencies missing official names/counts: ${badAg.length}`)
+  if (new Set(ch.map((c) => c.id)).size !== ch.length) warn('duplicate KSA chapter ids in legal-database.json')
+  if (new Set(ag.map((a) => a.id)).size !== ag.length) warn('duplicate KAR agency ids in legal-database.json')
+  if (ksaFull && ch.length !== (ksaFull.counts?.totalChapters ?? -1)) warn('legal-database chapter count does not match full KSA coverage')
+  if (karFull && ag.length !== (karFull.counts?.agenciesListed ?? -1)) warn('legal-database agency count does not match full KAR coverage')
+}
+for (const [file, list] of [['offenses.json', offenses], ['discovered.json', discovered], ['state-laws.json', stateLaws]]) {
+  const bad = list.filter((o) => !o.title || !Array.isArray(o.elements) || o.elements.length === 0 || !['I', 'M', 'M/F', 'F', '?'].includes(o.offense_type) || (!o.state_law && !o.fine) || o.reference_type)
+  if (bad.length) warn(`${file} has ${bad.length} record(s) missing title/elements/classification/fine or mislabeled as references`)
+}
 // Accidental-removal guard: the tracked set must never shrink.
 const unresolvedCount = (quarantine.unresolved ?? []).length
 if (Object.keys(statutes).length < Object.keys(sections).length - unresolvedCount) {

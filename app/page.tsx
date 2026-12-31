@@ -4,10 +4,10 @@ import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { search, keyOf, offenses, offenseCards, legalReferences, suggestions } from '../lib/search'
 import { isLegalReference, caseLawReferences, legalReferenceCounts } from '../lib/references'
 import { referenceNews } from '../lib/reference-news'
-import { FILTERS, type Filter, type Offense, type Tab } from '../lib/types'
+import { FILTERS, type Filter, type FineTier, type Offense, type Tab } from '../lib/types'
 import { loadDepartmentProfile, type DepartmentProfile } from '../lib/departments'
-import { ago, codesFor, hide, hiddenIds, load as loadNews, markSeen, seenIds, type NewsItem } from '../lib/news'
-import { legislativeItems, lastSyncedLabel, statuteFor, sync } from '../lib/statutes'
+import { ago, codesFor, hide, hiddenIds, load as loadNews, markSeen, NEWS_FILTERS, newsCategory, seenIds, type NewsCategory, type NewsItem } from '../lib/news'
+import { legislativeItems, lastSyncedLabel, statuteFor, statutesByCode, sync } from '../lib/statutes'
 import { isFuture, isReached } from '../lib/dates'
 import {
   applyCitationEdit,
@@ -24,8 +24,11 @@ import { enrichChargesText, enrichCitationRecordCharges } from '../lib/citation-
 import { CitationsPanel, CitationStorageSettings } from './citation-ui'
 import { DepartmentProfileSettings } from './department-settings'
 import { FineSchedulePanel } from './fine-schedule'
+import { LegalDatabaseSettings } from './legal-database'
+import { defaultLegalPreferences, filterSearchResultsByScope, legalPrefsSummary, loadLegalPreferences, prefsForPreset, saveLegalPreferences, type EnforcementPresetId, type LegalPreferences } from '../lib/legal-database'
 import { FullKsaOfflineSettings, FullKsaResults } from './full-ksa'
 import { FullKarOfflineSettings, FullKarResults } from './full-kar'
+import { applyActiveFine, importedOffensesFromFines, importedSpeedBands, loadActiveFines, moneyValue, parseFineTiers, searchImportedOffenses, surchargeValue, type ActiveFine } from '../lib/fine-schedule'
 import { WelcomeDialog } from './welcome'
 import tenCodes from '../data/tencodes.json'
 import phonetic from '../data/phonetic.json'
@@ -45,8 +48,11 @@ export default function Page() {
   const [tab, setTab] = useState<Tab>('lookup')
   const [settings, setSettings] = useState({ theme: 'dark', size: 'normal', aliases: true, compact: false })
   const [department, setDepartment] = useState<DepartmentProfile | null>(null)
+  const [activeFines, setActiveFines] = useState<ActiveFine[]>([])
   const [welcomeOpen, setWelcomeOpen] = useState(false)
-  const [screen, setScreen] = useState<'main' | 'settings'>('main')
+  const [screen, setScreen] = useState<'main' | 'settings' | 'database'>('main')
+  const [legalPrefs, setLegalPrefs] = useState<LegalPreferences>(() => defaultLegalPreferences())
+  const [searchAllOverride, setSearchAllOverride] = useState(false)
   const [citations, setCitations] = useState<Offense[][]>([[]])
   const [savedCitations, setSavedCitations] = useState<CitationRecord[]>([])
   const [citationsLoaded, setCitationsLoaded] = useState(false)
@@ -62,6 +68,7 @@ export default function Page() {
   const [notes, setNotes] = useState<{ id: string; title: string; items: string[] } | null>(null)
   const dialog = useRef<HTMLDialogElement>(null)
   const [news, setNews] = useState<NewsItem[]>([])
+  const [newsFilter, setNewsFilter] = useState<NewsCategory>('all')
   const [lastSyncAt, setLastSyncAt] = useState('')
   const [unread, setUnread] = useState(0)
   const [swiped, setSwiped] = useState<{ id: string; dx: number } | null>(null)
@@ -90,7 +97,9 @@ export default function Page() {
   const workerRef = useRef<Worker | null>(null)
   const reqIdRef = useRef(0)
   const reqContextRef = useRef<{ id: number; key: string } | null>(null)
-  const smartContextKey = `${q}\u0000${filter}\u0000${favs.join('\u0001')}`
+  const legalScopeSignature = searchAllOverride ? 'all' : `${legalPrefs.chapters.join(',')}|${legalPrefs.agencies.join(',')}`
+  const smartContextKey = `${q}\u0000${filter}\u0000${favs.join('\u0001')}\u0000${legalScopeSignature}`
+  const legalSummary = legalPrefsSummary(legalPrefs)
 
   useEffect(() => {
     if (typeof Worker === 'undefined') return
@@ -171,7 +180,7 @@ export default function Page() {
     // screen in the meantime.
     const timer = window.setTimeout(() => {
       if (reqIdRef.current !== id || workerRef.current !== w) return
-      w.postMessage({ type: 'search', id, q: term, filter, favorites: favs })
+      w.postMessage({ type: 'search', id, q: term, filter, favorites: favs, scope: searchAllOverride ? { searchAll: true } : { chapters: legalPrefs.chapters, agencies: legalPrefs.agencies } })
     }, 70)
     return () => window.clearTimeout(timer)
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -211,6 +220,12 @@ export default function Page() {
 
   useEffect(() => {
     setDepartment(loadDepartmentProfile())
+    setActiveFines(loadActiveFines())
+    setLegalPrefs(loadLegalPreferences())
+  }, [])
+
+  const updateLegalPrefs = useCallback((next: LegalPreferences) => {
+    setLegalPrefs(saveLegalPreferences(next))
   }, [])
 
   useEffect(() => {
@@ -370,6 +385,8 @@ export default function Page() {
     })
   }, [q, news])
 
+  const visibleNews = useMemo(() => news.filter((n) => newsFilter === 'all' || newsCategory(n) === newsFilter), [news, newsFilter])
+
   const results = useMemo(
     () => (filter === 'Speeding' || filter === 'Full KSA' || filter === 'K.A.R.' ? [] : search(q, filter, favs)),
     [q, filter, favs],
@@ -377,7 +394,8 @@ export default function Page() {
 
   const charged = citations.some((c) => c.length)
   const inBasketEverywhere = (o: Offense) => citations.some((g) => g.some((b) => keyOf(b) === keyOf(o)))
-  const favoriteOffenses = useMemo(() => offenses.filter((o) => favs.includes(keyOf(o))), [favs])
+  const importedOffenseCards = useMemo(() => importedOffensesFromFines(activeFines), [activeFines])
+  const favoriteOffenses = useMemo(() => [...offenses.filter((o) => favs.includes(keyOf(o))), ...importedOffenseCards.filter((o) => favs.includes(keyOf(o)))], [favs, importedOffenseCards])
   const activeTemplateGroup =
     saveGroup !== null && (citations[saveGroup]?.length ?? 0) > 0
       ? saveGroup
@@ -386,15 +404,22 @@ export default function Page() {
     activeTemplateGroup >= 0 ? citations[activeTemplateGroup].map((o) => chargeFromOffense(o)) : []
 
   /** Add to the current citation, opening a new one when it holds four. */
-  function addCharge(o: Offense, fine?: string) {
+  function addCharge(o: Offense, fine?: string, tier?: FineTier) {
     if (o.state_law) return
     setCitations((groups) => {
       const next = groups.map((g) => [...g])
+      const tierPatch = (base: Offense): Offense => tier ? {
+        ...base,
+        fine: fine ?? tier.fine,
+        surcharge: tier.surcharge,
+        must_appear: !!tier.mustAppear,
+        no_court_cost: !!tier.noCourtCost,
+        court_cost_override: tier.noCourtCost ? undefined : tier.courtCost,
+      } : { ...base, ...(fine ? { fine } : {}) }
       const existing = next.findIndex((g) => g.some((b) => keyOf(b) === keyOf(o)))
       if (existing >= 0) {
         const at = next[existing].findIndex((b) => keyOf(b) === keyOf(o))
-        const item = { ...next[existing][at], fine: fine ?? next[existing][at].fine }
-        next[existing][at] = item
+        next[existing][at] = tierPatch({ ...next[existing][at], ...o })
         return next
       }
       let target = next.length - 1
@@ -402,7 +427,7 @@ export default function Page() {
         if (target === next.length - 1) next.push([])
         target = next.length - 1
       }
-      next[target].push({ ...o, fine: fine ?? o.fine })
+      next[target].push(tierPatch(o))
       return next
     })
   }
@@ -411,9 +436,19 @@ export default function Page() {
     setCitations((groups) => groups.map((g) => g.filter((b) => keyOf(b) !== keyOf(o))))
   }
 
-  function setFine(o: Offense, fine: string) {
+  function setFine(o: Offense, fine: string, tier?: FineTier) {
     setCitations((groups) =>
-      groups.map((g) => g.map((b) => (keyOf(b) === keyOf(o) ? { ...b, fine } : b))),
+      groups.map((g) => g.map((b) => {
+        if (keyOf(b) !== keyOf(o)) return b
+        if (!tier) return { ...b, fine }
+        return {
+          ...b, fine,
+          surcharge: tier.surcharge,
+          must_appear: !!tier.mustAppear,
+          no_court_cost: !!tier.noCourtCost,
+          court_cost_override: tier.noCourtCost ? undefined : tier.courtCost,
+        }
+      })),
     )
   }
 
@@ -478,9 +513,21 @@ export default function Page() {
 
   const activeSmart = smartContext && smartContext.key === smartContextKey ? smartContext : null
   const shown = activeSmart ? activeSmart.results : results
+  const exactCitationQuery = /^(?:k\.?\s*s\.?\s*a\.?\s*)?\d{1,3}[a-z]?\s*[-\u2010-\u2015]\s*\d[\d,]*(?:[a-z]?)(?:\s*\([a-z0-9]+\))*\s*\.?$/i.test(q.trim()) || /^(?:k\.?\s*a\.?\s*r\.?\s*)?\d+-\d+[a-z]?-\d+[a-z]?\s*\.?$/i.test(q.trim())
+  const scopedShown = useMemo(() => filterSearchResultsByScope(shown, legalPrefs, searchAllOverride || exactCitationQuery), [shown, legalPrefs, searchAllOverride, exactCitationQuery])
+  const displayShown = useMemo(() => {
+    const enriched = scopedShown.map((o) => (o.reference_type ? o : applyActiveFine(o, activeFines)))
+    const extra = searchImportedOffenses(importedOffenseCards, q, filter)
+    const seen = new Set(enriched.map((o) => keyOf(o)))
+    return [...enriched, ...extra.filter((o) => !seen.has(keyOf(o)))]
+  }, [scopedShown, activeFines, importedOffenseCards, q, filter])
   const looksLikeCitation = /^\s*(?:k\.?s\.?a\.?\s*)?\d+\s*[-–—]\s*\d[\d,]*(?:\s*\([a-z0-9]+\))*\s*$/i.test(q)
-  const showRelevanceLabel = !!q.trim() && shown.length > 0 && (activeSmart ? activeSmart.natural : !looksLikeCitation)
-  const nearest = useMemo(() => (shown.length ? [] : suggestions(q)), [q, shown.length])
+  const showRelevanceLabel = !!q.trim() && displayShown.length > 0 && (activeSmart ? activeSmart.natural : !looksLikeCitation)
+  const nearest = useMemo(() => (displayShown.length ? [] : suggestions(q)), [q, displayShown.length])
+
+  if (screen === 'database') {
+    return <LegalDatabaseSettings prefs={legalPrefs} onChange={updateLegalPrefs} onBack={() => setScreen('settings')} />
+  }
 
   if (screen === 'settings') {
     return (
@@ -493,6 +540,19 @@ export default function Page() {
           </button>
           <h1 className="text-lg font-bold">Settings</h1>
         </header>
+        <button
+          type="button"
+          aria-label="Legal Database"
+          onClick={() => setScreen('database')}
+          className="mb-4 flex w-full items-center gap-3 rounded-2xl border border-slate-700 bg-slate-900/70 px-4 py-3 text-left"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true" className="h-6 w-6 shrink-0 fill-none stroke-slate-200 stroke-[1.7]"><ellipse cx="12" cy="5.5" rx="7.5" ry="3" /><path d="M4.5 5.5v6c0 1.66 3.36 3 7.5 3s7.5-1.34 7.5-3v-6" /><path d="M4.5 11.5v6c0 1.66 3.36 3 7.5 3s7.5-1.34 7.5-3v-6" /></svg>
+          <span className="min-w-0 grow">
+            <span className="block text-[15px] font-semibold text-slate-100">Legal Database</span>
+            <span className="block text-[12px] text-slate-400">{legalSummary.chapters} of {legalSummary.totalChapters} K.S.A. chapters · {legalSummary.agencies} of {legalSummary.totalAgencies} K.A.R. agencies enabled</span>
+          </span>
+          <svg viewBox="0 0 24 24" aria-hidden="true" className="h-4 w-4 shrink-0 fill-none stroke-slate-500 stroke-2"><path d="m9 5 7 7-7 7" strokeLinecap="round" strokeLinejoin="round" /></svg>
+        </button>
             <p className="mb-1 text-[11px] font-semibold uppercase tracking-wide text-slate-500">Theme</p>
             <div className="mb-4 flex gap-2">
               {(['system', 'light', 'dark'] as const).map((t) => (
@@ -600,7 +660,7 @@ export default function Page() {
               </button>
             </div>
 
-            <DepartmentProfileSettings department={department} onChange={setDepartment} />
+            <DepartmentProfileSettings department={department} onChange={setDepartment} legalPrefs={legalPrefs} onLegalPrefsChange={updateLegalPrefs} />
 
             <FullKsaOfflineSettings />
 
@@ -621,7 +681,7 @@ export default function Page() {
               {sync.tracked} K.S.A. sections tracked · last synced {lastSyncAt ? lastSyncAt.slice(0, 16).replace('T', ' ') : lastSyncedLabel()}
               {sync.errors.length ? ` · ${sync.errors.length} fetch error(s)` : ''}
             </p>
-        {welcomeOpen && <WelcomeDialog onDismiss={() => dismissWelcome(false)} onOpenSettings={() => dismissWelcome(true)} />}
+        {welcomeOpen && <WelcomeDialog onDismiss={() => dismissWelcome(false)} onOpenSettings={() => dismissWelcome(true)} legalPrefs={legalPrefs} onSelectProfile={(id: EnforcementPresetId) => updateLegalPrefs(prefsForPreset(id, legalPrefs))} />}
       </div>
     )
   }
@@ -720,19 +780,37 @@ export default function Page() {
             ))}
           </div>
 
+          {(legalSummary.restricted || searchAllOverride) && (
+            <div className="mb-3 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-blue-500/40 bg-blue-600/10 p-2.5 text-[12px] text-blue-100" data-search-scope-banner>
+              <span>
+                {searchAllOverride
+                  ? 'Search All Kansas Laws is ON — ignoring Legal Database preferences for this search.'
+                  : `Search restricted by Legal Database preferences: ${legalSummary.chapters} of ${legalSummary.totalChapters} K.S.A. chapters and ${legalSummary.agencies} of ${legalSummary.totalAgencies} K.A.R. agencies enabled.`}
+              </span>
+              <button
+                type="button"
+                aria-pressed={searchAllOverride}
+                onClick={() => setSearchAllOverride((v) => !v)}
+                className={`min-h-9 rounded-full border px-3 py-1.5 text-[12px] font-semibold ${searchAllOverride ? 'border-amber-400/60 bg-amber-500/20 text-amber-100' : 'border-blue-400/60 bg-blue-600 text-white'}`}
+              >
+                {searchAllOverride ? 'Use Enabled Laws Only' : 'Search All Kansas Laws'}
+              </button>
+            </div>
+          )}
+
           {filter === 'Speeding' ? (
-            <Speeding department={department} />
+            <Speeding department={department} activeFines={activeFines} />
           ) : filter === 'Full KSA' ? (
-            <FullKsaResults query={q} only />
+            <FullKsaResults query={q} only enabledChapters={legalPrefs.chapters} searchAllOverride={searchAllOverride} onSearchAll={() => setSearchAllOverride(true)} />
           ) : filter === 'K.A.R.' ? (
-            <FullKarResults query={q} only />
+            <FullKarResults query={q} only enabledAgencies={legalPrefs.agencies} searchAllOverride={searchAllOverride} onSearchAll={() => setSearchAllOverride(true)} />
           ) : (
             <>
             {q.trim() && (
               <div className="mb-2">
                 {showRelevanceLabel && (
                   <p className="mb-1 text-[11px] font-semibold uppercase tracking-wide text-slate-400">
-                    {shown.some((o) => isLegalReference(o)) && !shown.some((o) => !isLegalReference(o)) ? 'Potentially relevant legal references.' : 'Potentially relevant statutes.'}
+                    {displayShown.some((o) => isLegalReference(o)) && !displayShown.some((o) => !isLegalReference(o)) ? 'Potentially relevant legal references.' : 'Potentially relevant statutes.'}
                   </p>
                 )}
                 <p className="text-[11px] leading-snug text-slate-500">
@@ -741,7 +819,7 @@ export default function Page() {
               </div>
             )}
             <ul className="space-y-3">
-              {shown.map((o) =>
+              {displayShown.map((o) =>
                 isLegalReference(o) ? (
                   <ReferenceCard
                     key={keyOf(o)}
@@ -760,15 +838,15 @@ export default function Page() {
                     showAliases={settings.aliases}
                     compact={settings.compact}
                     inBasket={inBasketEverywhere(o)}
-                    onTier={(fine) => setFine(o, fine)}
+                    onTier={(fine, tier) => setFine(o, fine, tier)}
                     atLimit={false}
-                    onAdd={(fine) => addCharge(o, fine)}
+                    onAdd={(fine, tier) => addCharge(o, fine, tier)}
                     courtCost={department?.courtCost ?? 0}
                     departmentName={department ? department.shortName || department.name : ''}
                   />
                 ),
               )}
-              {!shown.length && (
+              {!displayShown.length && (
                 <li className="rounded-xl border border-slate-800 bg-slate-900/60 p-4 text-sm text-slate-400">
                   {activeSmart ? (
                     <>
@@ -816,7 +894,7 @@ export default function Page() {
 
 
       <div hidden={tab !== 'sheet'}>
-        <CheatSheet department={department} />
+        <CheatSheet department={department} activeFines={activeFines} />
       </div>
 
       <div hidden={tab !== 'citation'}>
@@ -838,7 +916,7 @@ export default function Page() {
       </div>
 
 
-      {welcomeOpen && <WelcomeDialog onDismiss={() => dismissWelcome(false)} onOpenSettings={() => dismissWelcome(true)} />}
+      {welcomeOpen && <WelcomeDialog onDismiss={() => dismissWelcome(false)} onOpenSettings={() => dismissWelcome(true)} legalPrefs={legalPrefs} onSelectProfile={(id: EnforcementPresetId) => updateLegalPrefs(prefsForPreset(id, legalPrefs))} />}
 
       {notes && !welcomeOpen && (
         <dialog
@@ -908,17 +986,31 @@ export default function Page() {
       )}
 
       <div hidden={tab !== 'fines'}>
-        <FineSchedulePanel />
+        <FineSchedulePanel onActiveChange={setActiveFines} />
       </div>
 
       <div hidden={tab !== 'news'}>
-        {!news.length ? (
+        {!!news.length && (
+          <div className="mb-3 flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none]" role="group" aria-label="News categories">
+            {NEWS_FILTERS.map((f) => (
+              <button
+                key={f.id}
+                type="button"
+                onClick={() => setNewsFilter(f.id)}
+                className={`shrink-0 rounded-full border px-3 py-1.5 text-xs font-semibold ${newsFilter === f.id ? 'border-blue-500 bg-blue-600 text-white' : 'border-slate-700 bg-slate-900 text-slate-300'}`}
+              >
+                {f.label}
+              </button>
+            ))}
+          </div>
+        )}
+        {!visibleNews.length ? (
           <p className="rounded-xl border border-slate-800 bg-slate-900/60 p-4 text-sm text-slate-400">
-            No law updates cached yet. They arrive when the phone has signal.
+            {news.length ? 'No updates in this category.' : 'No law updates cached yet. They arrive when the phone has signal.'}
           </p>
         ) : (
           <ul className="space-y-3">
-            {news.map((n) => (
+            {visibleNews.map((n) => (
               <li key={n.id} className={`swipe-row${swiped?.id === n.id ? ' open' : ''}`}>
                 <button
                   className="swipe-del"
@@ -1057,7 +1149,7 @@ export default function Page() {
                       </div>
                       <div className="mt-1.5 flex items-baseline justify-between text-[11.5px] text-slate-400">
                         <span>
-                          Fines ${t.sum.toFixed(2)} · {t.court ? `court $${t.court.toFixed(2)}` : 'no court cost'}
+                          Fines ${t.sum.toFixed(2)}{t.surcharge ? ` + surcharge $${t.surcharge.toFixed(2)}` : ''} · {t.court ? `court $${t.court.toFixed(2)}` : 'no court cost'}
                           {t.appear ? ` · ${t.appear} M/A` : ''}
                         </span>
                         <span className="flex items-baseline gap-1.5">
@@ -1130,6 +1222,11 @@ const ReferenceCard = memo(function ReferenceCard({ o, fav, onFav, showAliases, 
       <p className="mt-1 text-[11px] text-slate-500">
         {o.reference_authority}{o.reference_heading ? ' · ' + o.reference_heading : ''}
       </p>
+      {!isKar && !isCase && !isFederal && (
+        <p className="mt-2 rounded-lg border border-amber-500/40 bg-amber-500/10 p-2 text-[11px] leading-snug text-amber-200">
+          KDWP seasonal/location warning: seasons, limits, location restrictions and closures are date- and area-specific. Verify current dates, area-specific restrictions and emergency closures on ksoutdoors.gov before enforcement.
+        </p>
+      )}
       {!compact && (
         <p className="mt-2 line-clamp-5 whitespace-pre-wrap text-sm leading-relaxed text-slate-300">{referencePreview(o)}</p>
       )}
@@ -1154,15 +1251,22 @@ const ReferenceCard = memo(function ReferenceCard({ o, fav, onFav, showAliases, 
   )
 })
 
-const Card = memo(function Card({ o, fav, onFav, showAliases, compact, inBasket, onAdd, onTier, atLimit, courtCost, departmentName }: { o: Offense; fav: boolean; onFav: () => void; showAliases: boolean; compact: boolean; inBasket: boolean; onAdd: (fine?: string) => void; onTier: (fine: string) => void; atLimit: boolean; courtCost: number; departmentName: string }) {
-  // Some offences carry two fines on the sheet; the card has to say which.
-  const isTiered = /^\$?1st:/.test(o.fine)
-  const [tier, setTier] = useState<1 | 2>(1)
-  const tierFine = isTiered ? (tier === 1 ? '$400.00' : '$800.00') : o.fine
-  const type = TYPE_LABEL[o.offense_type]
+const Card = memo(function Card({ o, fav, onFav, showAliases, compact, inBasket, onAdd, onTier, atLimit, courtCost, departmentName }: { o: Offense; fav: boolean; onFav: () => void; showAliases: boolean; compact: boolean; inBasket: boolean; onAdd: (fine?: string, tier?: FineTier) => void; onTier: (fine: string, tier?: FineTier) => void; atLimit: boolean; courtCost: number; departmentName: string }) {
+  // Imported schedules may provide explicit tiers; legacy sheet strings such as
+  // "1st: $400.00, 2nd: $800.00" are parsed into the same structure.
+  const tiers = o.fine_tiers?.length ? o.fine_tiers : parseFineTiers(o.fine)
+  const [tierIndex, setTierIndex] = useState(0)
+  const safeIndex = tiers?.length ? Math.min(tierIndex, tiers.length - 1) : 0
+  const selectedTier = tiers?.[safeIndex]
+  const tierFine = selectedTier?.fine ?? o.fine
+  const effectiveMustAppear = selectedTier?.mustAppear ?? !!o.must_appear
+  const effectiveNoCourt = selectedTier?.noCourtCost ?? !!o.no_court_cost
+  const effectiveSurcharge = selectedTier?.surcharge ?? o.surcharge
+  const effectiveCourtOverride = selectedTier?.noCourtCost ? undefined : (selectedTier?.courtCost ?? o.court_cost_override)
+  const type = o.imported_fine ? { text: 'Imported local', cls: 'border-amber-500/40 bg-amber-500/10 text-amber-300' } : TYPE_LABEL[o.offense_type]
   const st = statuteFor(o.ksa_code)
   return (
-    <li className="rounded-2xl border border-slate-800 bg-slate-900/70 p-3">
+    <li className="rounded-2xl border border-slate-800 bg-slate-900/70 p-3" data-offense-card={keyOf(o)}>
       <div className="mb-2 flex items-start gap-2">
         <div className="flex grow flex-wrap gap-1.5">
           {o.ksa_code && (
@@ -1181,7 +1285,7 @@ const Card = memo(function Card({ o, fav, onFav, showAliases, compact, inBasket,
           )}
         </div>
         <button
-          onClick={() => onAdd(tierFine)}
+          onClick={() => onAdd(tierFine, selectedTier)}
           disabled={o.state_law || (atLimit && !inBasket)}
           aria-label="Add to total"
           title={o.state_law ? (departmentName ? `State law - no ${departmentName} fine` : 'State law - no local fine') : undefined}
@@ -1198,17 +1302,29 @@ const Card = memo(function Card({ o, fav, onFav, showAliases, compact, inBasket,
 
       <div className="mt-1.5 flex flex-wrap items-center gap-1.5 text-[11px]">
         <span className={`rounded-full border px-2 py-0.5 font-semibold ${type.cls}`}>{type.text}</span>
+        {o.imported_fine && (
+          <span className="rounded-full border border-amber-500/40 bg-amber-500/10 px-2 py-0.5 text-amber-200">
+            Imported fine schedule{o.imported_fine && o.imported_fine !== 'Imported fine schedule' ? ` · ${o.imported_fine}` : ''}
+          </span>
+        )}
         {o.state_law ? (
           <span className="rounded-full border border-blue-400/50 bg-blue-500/15 px-2 py-0.5 font-mono text-blue-200">
-            {departmentName ? `State law · no ${departmentName} amount` : 'State law · no local amount'}
+            {departmentName ? `State law — no ${departmentName} amount` : 'State law — no local amount'}
           </span>
         ) : (
           <>
             <span className="rounded-full border border-slate-600 bg-slate-800 px-2 py-0.5 font-mono text-white">
-              Fine {tierFine}
+              {selectedTier && selectedTier.label !== 'Default' ? `${selectedTier.label} · ` : ''}Fine {tierFine}
             </span>
-            {o.no_court_cost ? (
-              <span className="text-slate-500">no court cost</span>
+            {effectiveSurcharge && (
+              <span className="rounded-full border border-slate-600 bg-slate-800 px-2 py-0.5 font-mono text-slate-200">
+                + surcharge {effectiveSurcharge}
+              </span>
+            )}
+            {effectiveNoCourt ? (
+              <span className="text-slate-500">no court cost (exception)</span>
+            ) : effectiveCourtOverride ? (
+              <span className="text-slate-500">+ court {effectiveCourtOverride} (imported)</span>
             ) : departmentName ? (
               <span className="text-slate-500">+ court ${courtCost.toFixed(2)}</span>
             ) : (
@@ -1240,24 +1356,24 @@ const Card = memo(function Card({ o, fav, onFav, showAliases, compact, inBasket,
         )}
       </div>
 
-      {o.must_appear && (
+      {effectiveMustAppear && (
         <p className="mt-2 rounded-lg border border-red-500/50 bg-red-500/10 px-2 py-1 text-[11px] font-bold uppercase tracking-wide text-red-300">
           Must appear — do not write a fine on the citation
         </p>
       )}
 
-      {isTiered && (
-        <div className="mt-2 flex gap-2">
-          {([1, 2] as const).map((t) => (
+      {tiers && tiers.length > 1 && (
+        <div className="mt-2 flex flex-wrap gap-2">
+          {tiers.map((t, i) => (
             <button
-              key={t}
+              key={`${t.label}-${i}`}
               onClick={() => {
-                setTier(t)
-                onTier(t === 1 ? '$400.00' : '$800.00')
+                setTierIndex(i)
+                onTier(t.fine, t)
               }}
-              className={`rounded-lg border px-2.5 py-1 text-xs font-semibold ${tier === t ? 'border-blue-500 bg-blue-600 text-white' : 'border-slate-600 text-slate-300'}`}
+              className={`rounded-lg border px-2.5 py-1 text-xs font-semibold ${safeIndex === i ? 'border-blue-500 bg-blue-600 text-white' : 'border-slate-600 text-slate-300'}`}
             >
-              {t === 1 ? 'First offense' : 'Second offense'}
+              {t.label}
             </button>
           ))}
         </div>
@@ -1284,7 +1400,7 @@ const Card = memo(function Card({ o, fav, onFav, showAliases, compact, inBasket,
       {st && (
         <details className="mt-2 rounded-xl border border-slate-800 bg-slate-900/60 p-2">
           <summary className="cursor-pointer text-[11px] font-semibold uppercase tracking-wide text-slate-500">
-            Official statute {st?.repealed ? '(repealed)' : ''} · open source
+            Official statute {st?.repealed ? '(repealed)' : ''} — open source
           </summary>
           <p className="mt-1.5 text-[13px] font-semibold text-slate-200">{st.title}</p>
           <p className="mt-1 max-h-48 overflow-y-auto whitespace-pre-wrap text-xs leading-relaxed text-slate-400">
@@ -1321,40 +1437,54 @@ function bandRange(label: string): [number, number] | null {
   return null
 }
 
-function Speeding({ department }: { department: DepartmentProfile | null }) {
+function Speeding({ department, activeFines }: { department: DepartmentProfile | null; activeFines: ActiveFine[] }) {
   const [zone, setZone] = useState(false)
   const [over, setOver] = useState('')
-  if (!department) return (
+  const imported = importedSpeedBands(activeFines)
+  const usingImported = imported.length > 0
+  if (!department && !usingImported) return (
     <div className="rounded-2xl border border-amber-500/40 bg-amber-500/10 p-4 text-sm text-amber-200">
-      <p className="font-semibold">No department profile configured.</p>
-      <p className="mt-1">Open Settings → Department profile to choose Atchison PD or import an encrypted department backup. No speeding defaults are active for new users.</p>
+      <p className="font-semibold">No department profile or imported speeding schedule configured.</p>
+      <p className="mt-1">Open Settings → Department profile to choose Atchison PD or import an encrypted department backup, or import a fine schedule with speed bands under Fines. No speeding defaults are active for new users.</p>
     </div>
   )
-  const bands = department.speedBands.length ? department.speedBands : [{ band: 'No bands configured', fine: 'M/A' }]
-  const courtCost = department.courtCost
-  const zoneAdd = department.schoolZoneAdd
+  const bands: Array<{ band: string; fine: string; surcharge?: string; mustAppear?: boolean; noCourtCost?: boolean; courtCost?: string; sourceName?: string }> = usingImported
+    ? imported
+    : (department?.speedBands ?? []).map((b) => ({ ...b }))
+  const baseCourt = department?.courtCost ?? 0
+  const zoneAdd = department?.schoolZoneAdd ?? 0
+  const sourceNames = [...new Set(imported.map((b) => b.sourceName).filter(Boolean))].join(', ')
 
   const mph = Number(over)
-  const band =
-    !mph || mph < 1
-      ? null
-      : bands.find((s) => {
-          const range = bandRange(s.band)
-          return range ? mph >= range[0] && mph <= range[1] : false
-        }) ?? null
-  const base = band && band.fine !== 'M/A' ? Number(band.fine.replace(/[$,]/g, '')) : null
-  const total = base === null ? null : base + (zone ? zoneAdd : 0) + courtCost
+  const band = !mph || mph < 1
+    ? null
+    : bands.find((s) => {
+        const range = bandRange(s.band)
+        return range ? mph >= range[0] && mph <= range[1] : false
+      }) ?? null
+  const bandFine = band?.fine && band.fine.startsWith('$') ? moneyValue(band.fine) : null
+  const bandSurcharge = band ? surchargeValue(band.surcharge, band.fine) : 0
+  const bandCourt = band ? (band.noCourtCost ? 0 : (moneyValue(band.courtCost ?? '') ?? baseCourt)) : baseCourt
+  const mustAppearBand = !!band && (band.mustAppear || band.fine === 'M/A' || bandFine === null)
+  const total = band && !mustAppearBand && bandFine !== null ? bandFine + bandSurcharge + (zone && department ? zoneAdd : 0) + bandCourt : null
 
   return (
     <div className="space-y-3">
       <div className="rounded-2xl border border-slate-800 bg-slate-900/70 p-3">
         <p className="text-sm text-slate-300">
-          {department.shortName || department.name} speeding fines by band. Court cost is a flat ${courtCost.toFixed(2)} and is added to the total.
+          {usingImported ? `Imported speeding bands from ${sourceNames || 'the active fine schedule'} override profile bands.` : `${department?.shortName || department?.name} speeding fines by band.`}
+          {' '}
+          {usingImported
+            ? `Court cost uses each imported override if present${department ? `, otherwise the department flat $${baseCourt.toFixed(2)}` : '; no department court cost is configured'}.`
+            : `Court cost is a flat $${baseCourt.toFixed(2)} and is added to the total.`}
         </p>
-        <label className="mt-3 flex items-center justify-between rounded-xl bg-slate-800 px-3 py-2 text-sm font-semibold">
-          School zone (+${zoneAdd.toFixed(2)})
-          <input type="checkbox" checked={zone} onChange={(e) => setZone(e.target.checked)} className="h-5 w-5" />
-        </label>
+        {department && (
+          <label className="mt-3 flex items-center justify-between rounded-xl bg-slate-800 px-3 py-2 text-sm font-semibold">
+            School zone (+${zoneAdd.toFixed(2)})
+            <input type="checkbox" checked={zone} onChange={(e) => setZone(e.target.checked)} className="h-5 w-5" />
+          </label>
+        )}
+        {!department && <p className="mt-2 text-[11px] text-slate-500">No department profile is configured, so no school-zone add or default court cost is applied.</p>}
       </div>
 
       <div className="rounded-2xl border border-slate-800 bg-slate-900/70 p-3">
@@ -1372,9 +1502,9 @@ function Speeding({ department }: { department: DepartmentProfile | null }) {
           {band ? (
             <>
               <span className="text-slate-400">{band.band}: </span>
-              <span className="font-mono">{band.fine}</span>
+              <span className="font-mono">{band.fine}{band.surcharge ? ` + ${band.surcharge} surcharge` : ''}</span>
               <span className="text-slate-400"> → total </span>
-              <span className="font-mono text-white">{total === null ? 'M/A' : `$${total.toFixed(2)}`}</span>
+              <span className="font-mono text-white">{mustAppearBand ? 'M/A' : total === null ? 'M/A' : `$${total.toFixed(2)}`}</span>
             </>
           ) : (
             <span className="text-slate-500">Enter a number over the limit.</span>
@@ -1385,12 +1515,14 @@ function Speeding({ department }: { department: DepartmentProfile | null }) {
       <table className="w-full overflow-hidden rounded-2xl border border-slate-800 text-sm">
         <tbody>
           {bands.map((s) => {
-            const numeric = s.fine === 'M/A' ? null : Number(s.fine.replace(/[$,]/g, ''))
-            const rowTotal = numeric === null ? null : numeric + (zone ? zoneAdd : 0) + courtCost
+            const numeric = s.fine.startsWith('$') ? moneyValue(s.fine) : null
+            const surcharge = surchargeValue(s.surcharge, s.fine)
+            const court = s.noCourtCost ? 0 : (moneyValue(s.courtCost ?? '') ?? baseCourt)
+            const rowTotal = numeric === null || s.mustAppear ? null : numeric + surcharge + (zone && department ? zoneAdd : 0) + court
             return (
               <tr key={s.band} className="border-b border-slate-800 last:border-0">
                 <td className="p-3 text-slate-300">{s.band}</td>
-                <td className="p-3 text-right font-mono text-slate-200">{s.fine}</td>
+                <td className="p-3 text-right font-mono text-slate-200">{s.fine}{s.surcharge ? ` + ${s.surcharge}` : ''}</td>
                 <td className="p-3 text-right font-mono text-slate-400">
                   {rowTotal === null ? 'M/A' : `$${rowTotal.toFixed(2)}`}
                 </td>
@@ -1400,13 +1532,18 @@ function Speeding({ department }: { department: DepartmentProfile | null }) {
         </tbody>
       </table>
       <p className="text-[11px] text-slate-500">
-        Middle column is the fine, right is fine, school-zone add and court cost together.
+        Middle column is the fine (plus surcharge if imported); right adds fine, surcharge, school-zone add where applicable and court cost.
       </p>
     </div>
   )
 }
-
-function CheatSheet({ department }: { department: DepartmentProfile | null }) {
+function CheatSheet({ department, activeFines }: { department: DepartmentProfile | null; activeFines: ActiveFine[] }) {
+  const today = new Date().toISOString().slice(0, 10)
+  const trackedStatutes = Object.values(statutesByCode)
+  const watchStatutes = trackedStatutes.filter((s) => (s.warningUntil && s.warningUntil > today) || (s.effectiveDate && s.effectiveDate > today))
+  const repealedCount = trackedStatutes.filter((s) => s.repealed).length
+  const importedBands = importedSpeedBands(activeFines)
+  const importedSources = [...new Set(activeFines.map((f) => f.sourceName).filter(Boolean))]
   const ordinanceBits = department ? [
     department.ordinances.traffic ? `${department.ordinances.traffic} - traffic` : '',
     department.ordinances.criminal ? `${department.ordinances.criminal} - criminal` : '',
@@ -1469,6 +1606,7 @@ function CheatSheet({ department }: { department: DepartmentProfile | null }) {
         <ul className="mt-3 space-y-1.5 text-sm text-slate-300">
           <li>{legalReferenceCounts.karEffective} effective K.A.R. Agency 115 regulations</li>
           <li>{karFullCoverage.counts.policies} official K.A.R. policies across {karFullCoverage.counts.agenciesListed} agencies ({karFullCoverage.counts.effective} effective, {karFullCoverage.counts.inactive} inactive)</li>
+          <li>KDWP seasons, limits and location restrictions are date/area-specific — verify current notices and emergency closures on ksoutdoors.gov</li>
           <li>{legalReferenceCounts.kdwpDocuments} official KDWP regulation summaries ({legalReferenceCounts.kdwpChunks} searchable excerpts)</li>
           <li>{legalReferenceCounts.caseLaw} published Kansas appellate decisions in the case-law index</li>
           <li>{legalReferenceCounts.federalSections ?? 0} federal U.S. Code/C.F.R. references ({legalReferenceCounts.federal ?? 0} searchable excerpts)</li>
@@ -1495,6 +1633,42 @@ function CheatSheet({ department }: { department: DepartmentProfile | null }) {
         <p className="mt-2 text-[12px] text-slate-400">
           Metadata index only; open the official opinion on kscourts.gov before relying on a holding.
         </p>
+      </details>
+      <details className="rounded-2xl border border-slate-800 bg-slate-900/70 p-4">
+        <summary className="cursor-pointer list-none">
+          <span className="text-[16px] font-semibold uppercase tracking-wide text-slate-500">Legal changes &amp; effective-date watch</span>
+          <span className="float-right text-[13px] text-slate-500">{watchStatutes.length} watch · {repealedCount} repealed</span>
+        </summary>
+        <p className="mt-3 text-sm text-slate-300">Tracked amendments this sync: {sync.amended.length ? sync.amended.join(', ') : 'none'}.</p>
+        {watchStatutes.length ? (
+          <ul className="mt-2 space-y-1.5 text-sm text-slate-300">
+            {watchStatutes.slice(0, 12).map((s) => (
+              <li key={s.code} className="border-b border-slate-800/60 pb-1.5 last:border-0">
+                <span className="font-mono font-semibold text-blue-200">{s.code}</span>{' '}
+                <span>{s.warningUntil ? `watch until ${s.warningUntil}` : `effective ${s.effectiveDate}`} — {s.title}</span>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="mt-2 text-[12px] text-slate-500">No tracked future effective/enforcement dates in the current snapshot.</p>
+        )}
+        <p className="mt-2 text-[12px] text-slate-400">Historical/repealed sections remain searchable by exact citation in Full KSA with their official history and inactive labels. Confirm current status on ksrevisor.gov before enforcement.</p>
+      </details>
+      <details className="rounded-2xl border border-slate-800 bg-slate-900/70 p-4">
+        <summary className="cursor-pointer list-none">
+          <span className="text-[16px] font-semibold uppercase tracking-wide text-slate-500">Imported local fine schedule</span>
+          <span className="float-right text-[13px] text-slate-500">{activeFines.length} rows · {importedBands.length} speed bands</span>
+        </summary>
+        {activeFines.length ? (
+          <ul className="mt-3 space-y-1.5 text-sm text-slate-300">
+            <li>Activated local rows: {activeFines.length} ({new Set(activeFines.map((f) => f.tier).filter(Boolean)).size} named tiers, {activeFines.filter((f) => f.surcharge).length} surcharges, {activeFines.filter((f) => f.mustAppear).length} mandatory appearances, {activeFines.filter((f) => f.noCourtCost).length} court-cost exceptions).</li>
+            <li>Imported speeding bands: {importedBands.length}.</li>
+            <li>Source: {importedSources.length ? importedSources.join(', ') : 'local import'}.</li>
+            <li>Matching legal cards, citation totals and speeding calculations use these activated values. Verify the official schedule and your department profile before writing a fine.</li>
+          </ul>
+        ) : (
+          <p className="mt-3 text-sm text-slate-400">No active imported fine schedule. Add or import one under Fines; nothing activates without mandatory review.</p>
+        )}
       </details>
     </div>
   )

@@ -3,7 +3,7 @@
 // served from this app's own /vendor/tesseract path (never a CDN). No camera,
 // microphone, network inference or upload is used.
 import type { DraftFineRow, FineRowSourceType } from './fine-schedule'
-import { extractStatuteCitation, formatMoney, moneyValue } from './fine-schedule'
+import { extractStatuteCitation, formatMoney, formatSurcharge, moneyValue } from './fine-schedule'
 
 type RawTableRow = unknown[]
 const MAX_ROWS_PER_FILE = 1200
@@ -69,47 +69,76 @@ export function parseDelimited(text: string, delimiter?: string): string[][] {
   return rows
 }
 
+type ColumnMap = {
+  statute: number
+  ordinance: number
+  offense: number
+  tier: number
+  fine: number
+  surcharge: number
+  courtCost: number
+  mustAppear: number
+  noCourtCost: number
+  speedBand: number
+  notes: number
+}
+const NO_COLUMNS: ColumnMap = { statute: -1, ordinance: -1, offense: -1, tier: -1, fine: -1, surcharge: -1, courtCost: -1, mustAppear: -1, noCourtCost: -1, speedBand: -1, notes: -1 }
+
 const HEADER_PATTERNS: Array<[keyof ColumnMap, RegExp]> = [
+  ['noCourtCost', /no\s*court\s*cost|court\s*cost\s*(?:exception|exempt|waiver)|costs?\s*waived|exempt\s*(?:from\s*)?costs?/i],
   ['courtCost', /court\s*cost|costs?\b/i],
-  ['statute', /statute|k\.?\s*s\.?\s*a|code|section|citation|ordinance|law\s*#?|^law$/i],
-  ['fine', /\bfine\b|amount|penalty|bond|fee\b/i],
+  ['surcharge', /surcharge|assessment|add[\s-]?on|additional\s*(?:fee|penalty)/i],
+  ['speedBand', /\b(?:speed\s*band|mph|miles?\s*per\s*hour|speed\s*over|speed\s*range)\b/i],
+  ['ordinance', /ordinance|city\s*(?:code|ord)|municipal\s*(?:code|ord)|\bord\.?\b/i],
+  ['statute', /statute|k\.?\s*s\.?\s*a|section|citation|law\s*#?|^law$|^code$/i],
+  ['fine', /\bfine\b|amount|penalty|bond/i],
   ['offense', /offense|title|charge|description|violation|crime|offence|item/i],
+  ['tier', /tier|offense\s*(?:level|#|number)|penalty\s*level|conviction\s*level/i],
+  ['mustAppear', /mandatory|must\s*appear|appear\b|\bm\/a\b/i],
   ['notes', /note|comment|remark|detail|explanation/i],
 ]
-type ColumnMap = { statute: number; offense: number; fine: number; courtCost: number; notes: number }
-const NO_COLUMNS: ColumnMap = { statute: -1, offense: -1, fine: -1, courtCost: -1, notes: -1 }
 
 function recognizeHeader(row: RawTableRow): ColumnMap {
   const map = { ...NO_COLUMNS }
   const cells = row.map(cleanCell)
   cells.forEach((cell, i) => {
-    if (!cell || cell.length > 60) return
+    if (!cell || cell.length > 80) return
     for (const [key, re] of HEADER_PATTERNS) {
       if (map[key] === -1 && re.test(cell)) { map[key] = i; break }
     }
   })
   const recognized = Object.values(map).filter((v) => v >= 0).length
-  return recognized >= 2 || (recognized === 1 && map.offense >= 0) ? map : { ...NO_COLUMNS }
+  return recognized >= 2 || (recognized === 1 && (map.offense >= 0 || map.statute >= 0 || map.ordinance >= 0)) ? map : { ...NO_COLUMNS }
 }
 
 function isCitation(value: string): boolean {
   return /(?:^|\b)(?:K\.?\s*S\.?\s*A\.?\s*)?\d{1,3}[a-z]?\s*[-\u2010-\u2015]\s*\d+[0-9,a-z().-]*\b/i.test(value) || /\bK\.?\s*A\.?\s*R\.?\b/i.test(value)
 }
 
+function looksOrdinance(value: string): boolean {
+  return /^\s*(?:ord(?:inance)?\.?|city\s+code|municipal\s+code)\b/i.test(value)
+}
+
 function isMoneyish(value: string): boolean {
   return /\$\s*\d/.test(value) || /^\d[\d,]*(?:\.\d{1,2})?$/.test(value.trim()) || /^M\/A$|mandatory appearance/i.test(value.trim())
+}
+
+function extractOrdinance(value: string): string {
+  const m = value.match(/\b(?:Ord(?:inance)?\.?|City\s+Code|Municipal\s+Code)\s*(?:No\.?\s*)?[A-Za-z0-9-]+(?:\s*(?:§|Sec\.?|Section)\s*[0-9A-Za-z./-]+)?/i)
+  return m ? m[0].trim() : ''
 }
 
 function inferColumns(rows: string[][]): ColumnMap {
   if (!rows.length) return { ...NO_COLUMNS }
   const width = Math.max(...rows.map((r) => r.length), 1)
-  const map: ColumnMap = { statute: -1, offense: -1, fine: -1, courtCost: -1, notes: -1 }
+  const map: ColumnMap = { ...NO_COLUMNS }
   const stats = Array.from({ length: width }, (_, col) => {
     const vals = rows.map((r) => cleanCell(r[col])).filter(Boolean)
     return {
       col,
       count: vals.length,
       citation: vals.filter(isCitation).length / Math.max(1, vals.length),
+      ordinance: vals.filter(looksOrdinance).length / Math.max(1, vals.length),
       money: vals.filter(isMoneyish).length / Math.max(1, vals.length),
       avgLen: vals.reduce((n, v) => n + v.length, 0) / Math.max(1, vals.length),
       alpha: vals.filter((v) => /[a-z]{3}/i.test(v)).length / Math.max(1, vals.length),
@@ -121,15 +150,82 @@ function inferColumns(rows: string[][]): ColumnMap {
     if (sorted[0] && fn(sorted[0]) > threshold) { used.add(sorted[0].col); return sorted[0].col }
     return -1
   }
+  map.ordinance = pick((s) => s.ordinance, 0.35)
   map.statute = pick((s) => s.citation, 0.35)
   map.fine = pick((s) => s.money * 2 + (s.avgLen < 18 ? 0.2 : 0), 0.45)
   map.offense = pick((s) => s.avgLen + s.alpha * 30, 15)
-  // Any extra mostly-alpha column becomes notes only if offense was found; avoid
-  // swallowing meaningful description columns into notes.
   const leftovers = stats.filter((s) => !used.has(s.col) && s.count > 0)
   const note = leftovers.filter((s) => s.alpha > 0.3 && s.avgLen < 60).sort((a, b) => a.avgLen - b.avgLen)[0]
   if (note && map.offense !== -1) map.notes = note.col
   return map
+}
+
+type TierColumn = { col: number; label: string }
+
+function detectTierColumns(header: string[]): TierColumn[] {
+  const out: TierColumn[] = []
+  header.forEach((cell, col) => {
+    const m = cleanCell(cell).match(/\b(1st|2nd|3rd|4th|5th|first|second|third|fourth|fifth)\b(?:\s+(?:offense|violation|conviction))?(?:\s+(?:fine|penalty|amount|tier))?/i)
+    if (!m) return
+    // Do not treat a normal "Offense" title column as a tier just because another
+    // word appears far away; require the ordinal near the start or a fine/penalty word.
+    if (!/\b(?:offense|violation|conviction|fine|penalty|amount|tier)\b/i.test(cell)) return
+    const lower = m[1].toLowerCase()
+    const n = lower === '1st' || lower === 'first' ? 1 : lower === '2nd' || lower === 'second' ? 2 : lower === '3rd' || lower === 'third' ? 3 : lower === '4th' || lower === 'fourth' ? 4 : 5
+    const label = n === 1 ? 'First offense' : n === 2 ? 'Second offense' : n === 3 ? 'Third offense' : n === 4 ? 'Fourth offense' : 'Fifth offense'
+    out.push({ col, label })
+  })
+  return out
+}
+
+function truthy(value: string): boolean {
+  return /^(?:y|yes|true|1|x|mandatory|required|m\/a|applies|app)$/i.test(value.trim())
+}
+
+function parseRowFields(row: string[], columns: ColumnMap, sourceName: string, sourceType: FineRowSourceType, ocrConfidence: number | null): DraftFineRow | null {
+  const get = (idx: number) => (idx >= 0 && idx < row.length ? row[idx] : '')
+  const cells = row.map(cleanCell)
+  const all = cells.join(' ')
+  let statute = get(columns.statute)
+  let ordinance = get(columns.ordinance)
+  let offense = get(columns.offense)
+  let tier = get(columns.tier)
+  let fine = get(columns.fine)
+  let surcharge = get(columns.surcharge)
+  let courtCost = get(columns.courtCost)
+  let mustAppear = truthy(get(columns.mustAppear))
+  let noCourtCost = truthy(get(columns.noCourtCost))
+  const speedBand = get(columns.speedBand)
+  const notes = get(columns.notes)
+  const header = recognizeHeader(cells)
+  if (header.offense >= 0 && !moneyValue(fine) && !/^m\/a$/i.test(fine.trim()) && !extractStatuteCitation(all) && !extractOrdinance(all)) return null
+  if (looksOrdinance(statute)) {
+    if (!ordinance) ordinance = statute
+    statute = ''
+  }
+  if (!statute && !ordinance) statute = extractStatuteCitation(all)
+  if (!ordinance) ordinance = extractOrdinance(all)
+  if (columns.fine < 0 && !fine) {
+    const candidate = cells.find((c) => c !== statute && c !== offense && c !== courtCost && isMoneyish(c) && moneyValue(c) !== null)
+    if (candidate) fine = candidate
+  }
+  const cleanPunct = (s: string) => s.replace(/^[\s:;,.•\-–—]+|[\s:;,•\-–—]+$/g, '').replace(/\s+/g, ' ').trim()
+  offense = cleanPunct(offense)
+  statute = cleanPunct(statute)
+  ordinance = cleanPunct(ordinance)
+  tier = cleanPunct(tier)
+  if (/^m\/a$|mandatory appearance/i.test(fine)) mustAppear = true
+  if (mustAppear) fine = 'M/A'
+  else fine = formatMoney(fine)
+  surcharge = formatSurcharge(surcharge)
+  if (/^(?:none|no|n\/a|waived|exempt|no court cost)$/i.test(courtCost.trim()) || (courtCost.trim() && moneyValue(courtCost) === 0)) noCourtCost = true
+  if (noCourtCost) courtCost = ''
+  else courtCost = formatMoney(courtCost)
+  if (!offense && !statute && !ordinance && !fine) return null
+  if (!statute && !ordinance && !fine && !mustAppear && !moneyValue(courtCost)) {
+    if (offense.length < 6 || /^(?:fine schedule|city of|effective|page \d|appendix|table of)/i.test(offense)) return null
+  }
+  return { statute, ordinance, offense, tier, fine, surcharge, courtCost, mustAppear, noCourtCost, speedBand, notes, sourceName, sourceType, rawText: all.slice(0, 1000), ocrConfidence }
 }
 
 function rowsFromTable(rawRows: RawTableRow[], sourceName: string, sourceType: FineRowSourceType, ocrConfidence: number | null = null): DraftFineRow[] {
@@ -137,64 +233,61 @@ function rowsFromTable(rawRows: RawTableRow[], sourceName: string, sourceType: F
   if (!rows.length) return []
   let headerIndex = -1
   let columns = { ...NO_COLUMNS }
+  let headerCells: string[] = []
   for (let i = 0; i < Math.min(rows.length, 20); i++) {
     const recognized = recognizeHeader(rows[i])
-    if (recognized.offense >= 0 || Object.values(recognized).filter((v) => v >= 0).length >= 2) { columns = recognized; headerIndex = i; break }
+    const tierCols = detectTierColumns(rows[i])
+    const recognizedCount = Object.values(recognized).filter((v) => v >= 0).length
+    const tierHeader = tierCols.length > 0 && (recognized.offense >= 0 || recognized.statute >= 0 || recognized.ordinance >= 0 || recognized.fine >= 0 || recognizedCount >= 2)
+    if (tierHeader || recognized.offense >= 0 || recognizedCount >= 2) {
+      columns = recognized; headerIndex = i; headerCells = rows[i]; break
+    }
   }
   let data = rows
   if (headerIndex >= 0) data = rows.slice(headerIndex + 1)
   if (headerIndex < 0 || Object.values(columns).filter((v) => v >= 0).length < 2) {
-    // Some sheets have title rows before the actual data. Try inference on the
-    // suffix starting at each plausible multi-cell row and keep the best.
     let best: { start: number; map: ColumnMap; score: number } | null = null
     for (let start = 0; start < Math.min(rows.length, 12); start++) {
       const sample = rows.slice(start, start + 25).filter((r) => r.filter(Boolean).length >= 2)
       if (sample.length < 2) continue
       const map = inferColumns(sample)
-      const score = [map.statute, map.fine, map.offense].filter((v) => v >= 0).length
+      const score = [map.statute, map.ordinance, map.fine, map.offense].filter((v) => v >= 0).length
       if (!best || score > best.score) best = { start, map, score }
     }
     if (best && best.score >= 2) { columns = best.map; data = rows.slice(best.start) }
     else { columns = inferColumns(rows); data = rows }
+    headerCells = []
   }
+  const tierColumns = detectTierColumns(headerCells)
   const out: DraftFineRow[] = []
   for (const row of data) {
     if (out.length >= MAX_ROWS_PER_FILE) break
     const cells = row.map(cleanCell)
     if (!cells.some(Boolean)) continue
-    const get = (idx: number) => (idx >= 0 && idx < cells.length ? cells[idx] : '')
-    let statute = get(columns.statute)
-    let offense = get(columns.offense)
-    let fine = get(columns.fine)
-    let courtCost = get(columns.courtCost)
-    const notes = get(columns.notes)
-    // Header rows that repeat mid-table (page breaks, repeated <thead>) are skipped.
-    if (recognizeHeader(cells).offense >= 0 && !moneyValue(fine) && !extractStatuteCitation(cells.join(' '))) continue
-    const all = cells.join(' ')
-    if (!statute) statute = extractStatuteCitation(all)
-    if (columns.fine < 0 && !fine) {
-      // No usable fine column: use an explicit dollar amount/M/A cell.
-      const candidate = cells.find((c) => c !== statute && c !== offense && isMoneyish(c) && moneyValue(c) !== null)
-      if (candidate) fine = candidate
+    if (tierColumns.length) {
+      // Wide tables: one column per offense tier. Emit one normalized row per
+      // populated tier so matching/review/activation all handle tiers uniformly.
+      for (const tc of tierColumns) {
+        if (out.length >= MAX_ROWS_PER_FILE) break
+        const tierFine = cleanCell(cells[tc.col])
+        if (!tierFine) continue
+        const base = cells.slice()
+        base[tc.col] = tierFine
+        const parsed = parseRowFields(base, { ...columns, fine: tc.col }, sourceName, sourceType, ocrConfidence)
+        if (parsed) out.push({ ...parsed, tier: tc.label })
+      }
+      continue
     }
-    // Drop trailing punctuation from PDF/OCR descriptions.
-    offense = offense.replace(/^[•\-–—\s]+/, '').replace(/\s+/g, ' ').trim()
-    statute = statute.replace(/^[•\-–—\s]+/, '').trim()
-    fine = formatMoney(fine)
-    courtCost = formatMoney(courtCost)
-    if (!offense && !statute && !fine) continue
-    // Skip obvious table title/header pieces with no usable data.
-    if (!statute && !fine && !moneyValue(courtCost)) {
-      if (offense.length < 6 || /^(?:fine schedule|city of|effective|page \d|appendix|table of)/i.test(offense)) continue
-    }
-    out.push({ statute, offense, fine, courtCost, notes, sourceName, sourceType, rawText: all.slice(0, 1000), ocrConfidence })
+    const parsed = parseRowFields(cells, columns, sourceName, sourceType, ocrConfidence)
+    if (parsed) out.push(parsed)
   }
   return out
 }
 
-function extractCourtCost(line: string): string {
+function extractCourtCost(line: string): { amount: string; noCourtCost: boolean } {
+  if (/\b(?:no\s+court\s+cost|no\s+costs?|court\s+cost[s]?\s+(?:waived|exempt|none)|court\s+costs?\s*[:=]?\s*\$?0(?:\.00)?)\b/i.test(line)) return { amount: '', noCourtCost: true }
   const m = line.match(/court(?:\s+cost[s]?)?(?:\s+fee)?\s*[:=]?\s*\$?\s*(\d[\d,]*(?:\.\d{1,2})?)/i)
-  return m ? `$${Number(m[1].replace(/,/g, '')).toFixed(2)}` : ''
+  return m ? { amount: `$${Number(m[1].replace(/,/g, '')).toFixed(2)}`, noCourtCost: false } : { amount: '', noCourtCost: false }
 }
 
 function rowsFromLines(text: string, sourceName: string, sourceType: FineRowSourceType, ocrConfidence: number | null = null): DraftFineRow[] {
@@ -208,37 +301,56 @@ function rowsFromLines(text: string, sourceName: string, sourceType: FineRowSour
     if (out.length >= MAX_ROWS_PER_FILE) break
     if (line.length < 6 || line.length > 600) continue
     const citation = extractStatuteCitation(line)
-    const moneyMatches = [...line.matchAll(/\$\s*\d[\d,]*(?:\.\d{1,2})?/g)]
+    const ordinance = extractOrdinance(line)
+    const baseMoney = [...line.matchAll(/\$\s*\d[\d,]*(?:\.\d{1,2})?/g)]
     const hasMA = /\b(?:M\/A|mandatory appearance)\b/i.test(line)
-    if (!citation && !moneyMatches.length && !hasMA) continue
-    if (!citation && /(?:page\s+\d+|table of contents|revision date|effective date|published by)/i.test(line)) continue
-    // Remove page numbers and obvious header noise before extracting the title.
+    if (!citation && !ordinance && !baseMoney.length && !hasMA) continue
+    if (!citation && !ordinance && /(?:page\s+\d+|table of contents|revision date|effective date|published by)/i.test(line)) continue
     let working = line.replace(/^\s*(?:page\s*)?\d{1,3}\s*[|•·]\s*/i, '').replace(/\s*[|•·]\s*$/g, '')
-    let fine = ''
-    let courtCost = extractCourtCost(working)
+    let mustAppear = hasMA
+    let noCourtCost = false
+    let courtCost = ''
+    let surcharge = ''
+    let tier = ''
+    let speedBand = ''
+    const tierMatch = working.match(/\b(first|second|third|fourth|fifth|1st|2nd|3rd|4th|5th)\s+(?:offense|conviction|violation)\b/i)
+    if (tierMatch) {
+      const t = tierMatch[1].toLowerCase()
+      const n = t.startsWith('1') || t === 'first' ? 1 : t.startsWith('2') || t === 'second' ? 2 : t.startsWith('3') || t === 'third' ? 3 : t.startsWith('4') || t === 'fourth' ? 4 : 5
+      tier = n === 1 ? 'First offense' : n === 2 ? 'Second offense' : n === 3 ? 'Third offense' : n === 4 ? 'Fourth offense' : 'Fifth offense'
+      working = working.replace(tierMatch[0], ' ')
+    }
+    const bandMatch = working.match(/\b(\d{1,3}\s*(?:-|–|—|to)\s*\d{1,3}\s*mph(?:\s+over)?|\d{1,3}\s*\+\s*mph)\b/i)
+    if (bandMatch) { speedBand = bandMatch[1].replace(/\s+/g, ' '); working = working.replace(bandMatch[0], ' ') }
+    const surchargeMatch = working.match(/\bsurcharge\s*[:=]?\s*(\$\s*\d[\d,]*(?:\.\d{1,2})?|\d+(?:\.\d+)?\s*%)/i)
+    if (surchargeMatch) { surcharge = formatSurcharge(surchargeMatch[1].replace(/\s+/g, '')); working = working.replace(surchargeMatch[0], ' ') }
+    const court = extractCourtCost(working)
+    if (court.noCourtCost) {
+      noCourtCost = true
+      working = working.replace(/\b(?:no\s+court\s+cost[s]?|no\s+costs?|court\s+cost[s]?\s+(?:waived|exempt|none)|court\s+costs?\s*[:=]?\s*\$?0(?:\.00)?)\b/gi, ' ')
+    } else if (court.amount) {
+      courtCost = court.amount
+      const cAt = working.search(/court(?:\s+cost[s]?)?(?:\s+fee)?\s*[:=]?\s*\$?\s*\d/i)
+      if (cAt >= 0) working = working.slice(0, cAt)
+    }
+    if (ordinance) working = working.replace(new RegExp(ordinance.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i'), ' ')
     if (citation) {
       working = working.replace(new RegExp(citation.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/[-–—]/g, '[-\\u2010-\\u2015]'), 'i'), ' ')
     }
-    // Prefer a money value after an explicit "fine" label, otherwise the first
-    // non-court-cost money value.
+    let fine = ''
+    const moneyMatches = [...working.matchAll(/\$\s*\d[\d,]*(?:\.\d{1,2})?/g)]
     const fineLabel = working.match(/\b(?:fine|penalty|amount)\b[^$]{0,18}(\$\s*\d[\d,]*(?:\.\d{1,2})?|M\/A)/i)
-    if (fineLabel) {
+    if (mustAppear) {
+      fine = 'M/A'
+      working = working.replace(/\b(?:M\/A|mandatory appearance)\b/gi, ' ')
+    } else if (fineLabel) {
       fine = fineLabel[1]
       working = working.replace(fineLabel[0], ' ')
     } else if (moneyMatches.length) {
-      const courtNum = courtCost ? moneyValue(courtCost) : null
-      const candidate = moneyMatches.map((m) => m[0]).find((m) => courtNum === null || moneyValue(m) !== courtNum) ?? moneyMatches[0][0]
+      const candidate = moneyMatches[0][0]
       fine = candidate
-      // Remove only the chosen occurrence from the title text.
       const at = working.indexOf(candidate)
       if (at >= 0) working = `${working.slice(0, at)} ${working.slice(at + candidate.length)}`
-    } else if (hasMA) {
-      fine = 'M/A'
-      working = working.replace(/\b(?:M\/A|mandatory appearance)\b/gi, ' ')
-    }
-    if (courtCost) {
-      const cAt = working.search(/court(?:\s+cost[s]?)?(?:\s+fee)?\s*[:=]?\s*\$?\s*\d/i)
-      if (cAt >= 0) working = working.slice(0, cAt)
     }
     let offense = working
       .replace(/\bK\.?\s*S\.?\s*A\.?(?=\s|$)/gi, ' ')
@@ -250,9 +362,9 @@ function rowsFromLines(text: string, sourceName: string, sourceType: FineRowSour
       .replace(/^[\s:;,.•\-–—]+|[\s:;,•\-–—]+$/g, '')
       .trim()
     if (offense.length > 300) offense = `${offense.slice(0, 297)}…`
-    if (!offense && !citation) offense = fine ? 'Unlabeled fine row' : ''
-    if (!offense && !citation && !fine) continue
-    out.push({ statute: citation, offense, fine, courtCost, notes: '', sourceName, sourceType, rawText: line.slice(0, 1000), ocrConfidence })
+    if (!offense && !citation && !ordinance) offense = fine ? 'Unlabeled fine row' : ''
+    if (!offense && !citation && !ordinance && !fine) continue
+    out.push({ statute: citation, ordinance, offense, tier, fine, surcharge, courtCost, mustAppear, noCourtCost, speedBand, notes: '', sourceName, sourceType, rawText: line.slice(0, 1000), ocrConfidence })
   }
   return out
 }
@@ -261,7 +373,6 @@ function parseCsvText(text: string, sourceName: string, sourceType: FineRowSourc
   const rows = parseDelimited(text)
   const tabular = rowsFromTable(rows, sourceName, sourceType)
   if (tabular.length) return tabular
-  // If a CSV is actually one textual column of lines, fall back to line parsing.
   return rowsFromLines(rows.map((r) => r.join(' ')).join('\n'), sourceName, sourceType)
 }
 
@@ -293,7 +404,6 @@ export async function extractPdfText(buffer: ArrayBuffer, onProgress?: (message:
       const page = await doc.getPage(n)
       const content = await page.getTextContent()
       const spaced = content.items.filter((i) => i.str && i.str.trim()).map((i) => ({ str: i.str as string, x: i.transform?.[4] ?? 0, y: i.transform?.[5] ?? 0 }))
-      // Reconstruct reading lines from text-item coordinates.
       const grouped: Array<{ y: number; items: Array<{ str: string; x: number }> }> = []
       for (const item of spaced) {
         let g = grouped.find((line) => Math.abs(line.y - item.y) <= 2.5)

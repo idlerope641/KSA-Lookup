@@ -20,11 +20,15 @@ const severity = { repealed: 'watch', amended: 'watch', restored: 'info', new: '
 const label = { repealed: 'repealed', amended: 'amended — verify', restored: 'restored', new: 'new in the database' }
 
 const items = []
+const emitted = new Set()
 const push = (code, kind) => {
+  const id = `leg-${kind}-${code}`
+  if (emitted.has(id)) return
+  emitted.add(id)
   const s = statutes[code]
   const eff = s?.effective ? ` Effective ${s.effective}.` : ''
   items.push({
-    id: `leg-${kind}-${code}`,
+    id,
     date: (status.lastSyncedAt ?? '').slice(0, 10),
     title: `K.S.A. ${code} ${label[kind]}`,
     summary: s?.title
@@ -34,6 +38,7 @@ const push = (code, kind) => {
     sourceUrl: s?.sourceUrl ?? '',
     effective: s?.effective ?? '',
     status: kind,
+    category: kind === 'repealed' ? 'repealed' : kind === 'amended' ? 'amended' : 'new',
     severity: severity[kind],
   })
 }
@@ -41,6 +46,8 @@ const push = (code, kind) => {
 for (const c of status.repealed ?? []) push(c, 'repealed')
 for (const c of status.amended ?? []) push(c, 'amended')
 for (const c of status.restored ?? []) push(c, 'restored')
+// Include tracked repealed sections even when the latest diff did not change.
+for (const [code, s] of Object.entries(statutes)) if (s?.repealed) push(code, 'repealed')
 if ((status.added ?? []).length && (status.added ?? []).length <= 50) for (const c of status.added) push(c, 'new')
 
 // Entirely new statutes discovered from the composite lists, each already
@@ -59,6 +66,28 @@ for (const d of discoveredExists) {
     status: 'new',
     severity: 'watch',
   })
+}
+
+// Upcoming effective dates and enforcement/expiration watch dates from verified
+// statute metadata. These are historical/future-date notices, not fine changes.
+const today = new Date().toISOString().slice(0, 10)
+for (const [code, s] of Object.entries(statutes)) {
+  if (s?.effectiveDate && /^\d{4}-\d{2}-\d{2}$/.test(s.effectiveDate) && s.effectiveDate > today) {
+    items.push({
+      id: `effective-${code}`, date: today,
+      title: `Upcoming effective date: K.S.A. ${code} — ${s.title}`,
+      summary: `Verified official text takes effect ${s.effectiveDate}. History: ${s.history ? s.history.slice(0, 180) : 'see official source'}. Confirm before enforcement.`,
+      ksa: [code], sourceUrl: s.sourceUrl ?? '', effective: s.effectiveDate, status: 'upcoming', category: 'upcoming', severity: 'watch',
+    })
+  }
+  if (s?.warningUntil && /^\d{4}-\d{2}-\d{2}$/.test(s.warningUntil) && s.warningUntil > today) {
+    items.push({
+      id: `warning-${code}`, date: today,
+      title: `Enforcement date watch: K.S.A. ${code} — ${s.title}`,
+      summary: `Official history marks ${s.warningUntil} for this section. Verify current effective/enforcement status before charging. History: ${s.history ? s.history.slice(0, 160) : 'see official source'}`,
+      ksa: [code], sourceUrl: s.sourceUrl ?? '', effective: s.warningUntil, status: 'upcoming', category: 'upcoming', severity: 'watch',
+    })
+  }
 }
 
 items.sort((a, b) => (a.date < b.date ? 1 : -1))

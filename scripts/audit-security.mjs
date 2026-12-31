@@ -89,6 +89,21 @@ for (const dir of ['app', 'lib']) {
   }
 }
 
+// Beta-only synchronized workflow isolation: production source is cloned
+// read-only without credentials; only KSA-Lookup-Beta uses its write token.
+const betaWorkflowPath = P('.github/workflows/beta-sync.yml')
+if (!existsSync(betaWorkflowPath)) warn('missing beta-only sync workflow .github/workflows/beta-sync.yml')
+else {
+  const wf = readFileSync(betaWorkflowPath, 'utf8')
+  if (!wf.includes("if: github.repository == 'idlerope641/KSA-Lookup-Beta'")) warn('beta sync workflow lacks Beta-repository guard')
+  if (!wf.includes('permissions:\n  contents: write')) warn('beta sync workflow lacks scoped write permission declaration')
+  if (!wf.includes('git clone --depth 1 --branch "$SOURCE_REF" https://github.com/idlerope641/KSA-Lookup.git source')) warn('beta sync workflow source clone is not credential-free public HTTPS')
+  if (!wf.includes('test "$GITHUB_REPOSITORY" = "idlerope641/KSA-Lookup-Beta"')) warn('beta sync workflow does not verify its write repository guard')
+  const sourceStep = wf.split('Clone production source read-only without credentials')[1]?.split('- uses:')[0] ?? ''
+  if (/x-access-token|secrets\.|GITHUB_TOKEN/.test(sourceStep)) warn('beta sync source clone references credentials')
+  if (!wf.includes('git push origin HEAD:main')) warn('beta sync workflow missing Beta-only docs push')
+}
+
 // Environment isolation checks.
 const sw = readFileSync(P('public/sw.js'), 'utf8')
 if (!sw.includes("const ENV = SCOPE_PATH.startsWith('/KSA-Lookup-Beta/') ? 'beta' : 'prod'")) warn('service worker scope isolation check failed')

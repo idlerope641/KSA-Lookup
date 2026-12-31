@@ -1,0 +1,22 @@
+{
+  "label": "Patrol Officer",
+  "timestamp": "2026-12-31T13:40:10.576Z",
+  "coldStartupMs": 343,
+  "ksaExactMs": 410,
+  "ksaFirstFulltextMs": 920,
+  "ksaSubsequentMs": 570,
+  "karExactMs": 409,
+  "karFirstFulltextMs": 1048,
+  "karSubsequentMs": 82,
+  "perf": {
+    "heapMB": 47,
+    "usageMB": 38,
+    "quotaMB": 10278,
+    "caches": {
+      "kslaw-prod-v8": 27,
+      "ksa-full-production-v1": 14,
+      "kar-full-production-v1": 8
+    }
+  },
+  "notes": ""
+}

@@ -1,12 +1,19 @@
 'use client'
 
+import { ENFORCEMENT_PRESETS, type EnforcementPresetId, type LegalPreferences } from '../lib/legal-database'
+
 export function WelcomeDialog({
   onDismiss,
   onOpenSettings,
+  legalPrefs,
+  onSelectProfile,
 }: {
   onDismiss: () => void
   onOpenSettings: () => void
+  legalPrefs?: LegalPreferences
+  onSelectProfile?: (preset: EnforcementPresetId) => void
 }) {
+  const active = legalPrefs?.preset ?? 'all'
   return (
     <div className="fixed inset-0 z-[70] flex items-center justify-center bg-black/70 p-4 pt-[calc(env(safe-area-inset-top)+16px)] pb-[calc(env(safe-area-inset-bottom)+16px)]">
       <div
@@ -38,10 +45,10 @@ export function WelcomeDialog({
             official text and local department policy before enforcement.
           </li>
           <li className="rounded-xl border border-slate-800 bg-slate-800/60 p-3">
-            <span className="font-semibold text-slate-100">Department profile</span>
+            <span className="font-semibold text-slate-100">Department profile (optional)</span>
             <br />
-            Court cost, school-zone add, speeding bands and ordinances come from the active department profile. Atchison PD is
-            included by default; import or export a profile in Settings.
+            Court cost, school-zone add, speeding bands and ordinances come only from a department profile you choose or import.
+            No Atchison defaults are active for new users; choose Atchison PD explicitly or import an encrypted backup in Settings.
           </li>
           <li className="rounded-xl border border-slate-800 bg-slate-800/60 p-3">
             <span className="font-semibold text-slate-100">Private and offline</span>
@@ -49,6 +56,27 @@ export function WelcomeDialog({
             Citations, drafts and settings stay on this device. No account, cloud sync or AI service is used.
           </li>
         </ul>
+
+        <div className="mt-4 rounded-2xl border border-slate-800 bg-slate-800/50 p-3">
+          <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-400">Search coverage (optional)</p>
+          <p className="mt-1 text-[12px] leading-snug text-slate-400">
+            Choose an enforcement profile shortcut if useful, or keep All Kansas Laws. You can change every chapter and agency
+            switch later in Settings → Legal Database.
+          </p>
+          <div className="mt-2 flex flex-wrap gap-2" role="group" aria-label="Optional search coverage profile">
+            {ENFORCEMENT_PRESETS.filter((p) => p.id !== 'custom').map((p) => (
+              <button
+                key={p.id}
+                type="button"
+                aria-pressed={active === p.id}
+                onClick={() => onSelectProfile?.(p.id)}
+                className={`rounded-full border px-3 py-1.5 text-[12px] font-semibold ${active === p.id ? 'border-blue-500 bg-blue-600 text-white' : 'border-slate-700 bg-slate-900 text-slate-300'}`}
+              >
+                {p.label}
+              </button>
+            ))}
+          </div>
+        </div>
 
         <div className="mt-5 flex flex-col gap-2 sm:flex-row">
           <button
@@ -66,7 +94,7 @@ export function WelcomeDialog({
             Department Settings
           </button>
         </div>
-        <p className="mt-3 text-center text-[11px] text-slate-500">You can reopen this welcome message from Settings.</p>
+        <p className="mt-3 text-center text-[11px] text-slate-500">You can reopen this welcome message or customize your Legal Database from Settings.</p>
       </div>
     </div>
   )

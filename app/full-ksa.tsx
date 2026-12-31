@@ -47,17 +47,20 @@ function FullCard({ r }: { r: FullResult }) {
   )
 }
 
-export function FullKsaResults({ query, only = false, exactOnly = false, onSearchAll }: { query: string; only?: boolean; exactOnly?: boolean; onSearchAll?: () => void }) {
+export function FullKsaResults({ query, only = false, exactOnly = false, onSearchAll, enabledChapters, searchAllOverride = false }: { query: string; only?: boolean; exactOnly?: boolean; onSearchAll?: () => void; enabledChapters?: string[]; searchAllOverride?: boolean }) {
   const [results, setResults] = useState<FullResult[]>([])
   const [counts, setCounts] = useState<FullCounts | null>(null)
   const [progress, setProgress] = useState<{ loaded: number; total: number } | null>(null)
   const [status, setStatus] = useState<'idle' | 'loading' | 'ready' | 'unavailable'>('idle')
   const [message, setMessage] = useState('')
+  const [restriction, setRestriction] = useState<{ restricted?: boolean; searchedChapters?: number; totalChapters?: number } | null>(null)
   const [showAll, setShowAll] = useState(false)
   const workerRef = useRef<Worker | null>(null)
   const reqRef = useRef(0)
   const readyRef = useRef(false)
-  const pendingRef = useRef<{ id: number; q: string; exactOnly: boolean } | null>(null)
+  const pendingRef = useRef<{ id: number; q: string; exactOnly: boolean; enabledChapters: string[] | null } | null>(null)
+  const enabledKey = searchAllOverride ? null : (enabledChapters ?? null)
+  const enabledSignature = enabledKey ? enabledKey.join(',') : 'all'
 
   useEffect(() => {
     if (typeof Worker === 'undefined') { setStatus('unavailable'); setMessage('Web Workers are unavailable in this browser.'); return }
@@ -78,7 +81,7 @@ export function FullKsaResults({ query, only = false, exactOnly = false, onSearc
         setCounts(msg.counts ?? null)
         setStatus('ready')
         const pending = pendingRef.current
-        if (pending) worker.postMessage({ type: 'search', id: pending.id, q: pending.q, limit: 30, exactOnly: pending.exactOnly })
+        if (pending) worker.postMessage({ type: 'search', id: pending.id, q: pending.q, limit: 30, exactOnly: pending.exactOnly, enabledChapters: pending.enabledChapters })
         return
       }
       if (msg.type === 'unavailable') { setStatus('unavailable'); setMessage(String(msg.reason ?? 'Full KSA dataset unavailable.')); return }
@@ -88,6 +91,7 @@ export function FullKsaResults({ query, only = false, exactOnly = false, onSearc
         if (msg.id !== reqRef.current) return
         setResults(msg.results ?? [])
         setCounts(msg.counts ?? null)
+        setRestriction({ restricted: !!msg.restricted, searchedChapters: msg.searchedChapters ?? msg.totalChapters, totalChapters: msg.totalChapters })
         setProgress(null)
         setStatus('ready')
         setMessage('')
@@ -100,18 +104,21 @@ export function FullKsaResults({ query, only = false, exactOnly = false, onSearc
 
   useEffect(() => {
     const term = query.trim()
-    if (term.length < 2) { reqRef.current++; setResults([]); setMessage(''); setProgress(null); return }
+    if (term.length < 2) { reqRef.current++; setResults([]); setMessage(''); setProgress(null); setRestriction(null); return }
     const id = ++reqRef.current
     const timer = window.setTimeout(() => {
       const w = workerRef.current
       if (!w) return
-      if (readyRef.current) w.postMessage({ type: 'search', id, q: term, limit: 30, exactOnly })
-      else pendingRef.current = { id, q: term, exactOnly }
+      if (readyRef.current) w.postMessage({ type: 'search', id, q: term, limit: 30, exactOnly, enabledChapters: enabledKey })
+      else pendingRef.current = { id, q: term, exactOnly, enabledChapters: enabledKey }
     }, 220)
     return () => window.clearTimeout(timer)
-  }, [query, exactOnly])
+    // enabledSignature captures enabledChapters contents without relying on array identity.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [query, exactOnly, enabledSignature])
 
   const term = query.trim()
+  const restrictedNotice = !searchAllOverride && restriction?.restricted
   if (term.length < 2) {
     return (
       <section className={only ? '' : 'mt-4 border-t border-slate-800 pt-3'} aria-label="Full Kansas Statutes">
@@ -119,6 +126,9 @@ export function FullKsaResults({ query, only = false, exactOnly = false, onSearc
           <p className="font-semibold text-slate-200">Official Kansas Statutes — complete verified corpus</p>
           <p className="mt-1 text-[12px] leading-snug">
             {counts ? `${counts.active ?? 0} active and ${counts.repealed ?? 0} repealed/inactive sections across 89 chapters.` : 'Loading the official K.S.A. index…'}
+          </p>
+          <p className="mt-1 text-[12px] leading-snug">
+            {searchAllOverride ? 'Search All Kansas Laws override is ON: all 89 chapters are searched.' : enabledKey ? `Searching your enabled Legal Database chapters (${enabledKey.length} of 89). Exact citations always resolve from the global citation index.` : 'All 89 chapters are enabled.'}
           </p>
           <p className="mt-1 text-[12px] leading-snug">Search by exact citation (for example <span className="font-mono text-blue-200">K.S.A. 21-5801</span>), title/caption, keywords, or full statute text. Repealed sections resolve by exact citation and are clearly labeled inactive.</p>
         </div>
@@ -135,13 +145,33 @@ export function FullKsaResults({ query, only = false, exactOnly = false, onSearc
           {counts ? `${counts.active ?? 0} active · ${counts.repealed ?? 0} repealed` : 'Official corpus'}
         </span>
       </div>
+      {!searchAllOverride && enabledKey && (
+        <div className="mb-2 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-blue-500/30 bg-blue-600/10 p-2 text-[11px] text-blue-200" role="status">
+          <span>Search restricted to your enabled K.S.A. chapters. Exact citations still resolve globally.</span>
+          {onSearchAll && <button type="button" onClick={onSearchAll} className="rounded-full border border-blue-400/60 bg-blue-600/30 px-2.5 py-1 text-[11px] font-semibold text-white">Search All Kansas Laws</button>}
+        </div>
+      )}
+      {searchAllOverride && (
+        <div className="mb-2 rounded-xl border border-amber-500/40 bg-amber-500/10 p-2 text-[11px] text-amber-200" role="status">Search All Kansas Laws override is ON — searching all 89 chapters and ignoring your Legal Database preferences for this search.</div>
+      )}
+      {restrictedNotice && (
+        <div className="mb-2 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-500/40 bg-amber-500/10 p-2 text-[11px] text-amber-200" role="status">
+          <span>Results restricted to {restriction?.searchedChapters ?? 0} of {restriction?.totalChapters ?? 89} enabled K.S.A. chapters.</span>
+          {onSearchAll && <button type="button" onClick={onSearchAll} className="rounded-full border border-amber-400/60 bg-amber-500/20 px-2.5 py-1 text-[11px] font-semibold text-white">Search All Kansas Laws</button>}
+        </div>
+      )}
       {status === 'loading' && <p className="rounded-xl border border-slate-800 bg-slate-900/60 p-3 text-sm text-slate-400">Loading full KSA search…</p>}
       {status === 'unavailable' && <p className="rounded-xl border border-amber-500/40 bg-amber-500/10 p-3 text-sm text-amber-200">Full KSA text search unavailable: {message}</p>}
-      {progress && <p className="mb-2 text-[11px] text-slate-500">Loading compressed chapter data {progress.loaded}/{progress.total}…</p>}
+      {progress && <p className="mb-2 text-[11px] text-slate-500">Loading enabled compressed chapter data {progress.loaded}/{progress.total}…</p>}
       {status === 'ready' && !results.length && !message && (exactOnly ? (
         <div className="rounded-xl border border-slate-800 bg-slate-900/60 p-3 text-sm text-slate-400">
           <p>No exact K.S.A. citation match. To search all 30,981 official active statutes by title, keyword, or full text, switch to the Full KSA filter.</p>
           {onSearchAll && <button type="button" onClick={onSearchAll} className="mt-2 rounded-xl border border-blue-500/50 bg-blue-600/20 px-3 py-1.5 text-xs font-semibold text-blue-200">Search all Kansas Statutes for “{term}”</button>}
+        </div>
+      ) : restriction?.restricted ? (
+        <div className="rounded-xl border border-slate-800 bg-slate-900/60 p-3 text-sm text-slate-400">
+          <p>No matches in your enabled K.S.A. chapters. Disabled chapters were not loaded or scanned.</p>
+          {onSearchAll && <button type="button" onClick={onSearchAll} className="mt-2 rounded-xl border border-blue-500/50 bg-blue-600/20 px-3 py-1.5 text-xs font-semibold text-blue-200">Search All Kansas Laws</button>}
         </div>
       ) : (
         <p className="rounded-xl border border-slate-800 bg-slate-900/60 p-3 text-sm text-slate-400">No full-text matches in the official KSA corpus.</p>
@@ -203,30 +233,53 @@ export function FullKsaOfflineSettings() {
   async function downloadAll() {
     if (!manifest?.chapters?.length || progress) return
     setError(''); setStatus('')
+    const stagingName = `${CACHE_NAME}-staging`
     try {
       if (typeof caches === 'undefined') throw new Error('This browser does not support offline dataset storage.')
+      const required = manifest.bytes ?? 0
+      if (navigator.storage?.estimate && required) {
+        const est = await navigator.storage.estimate()
+        if (est.quota && est.usage !== undefined && est.usage + required * 1.15 > est.quota) {
+          throw new Error(`Not enough device storage: this offline dataset needs about ${(required / 1048576).toFixed(1)} MB plus headroom. Free space or remove another offline dataset first.`)
+        }
+      }
       const base = new URL('./ksa-full/', document.baseURI).href
-      // Start from a clean dataset cache: replacing entries that a worker
-      // preloaded can drop them on some WebKit versions.
-      await caches.delete(CACHE_NAME)
-      const cache = await caches.open(CACHE_NAME)
-      const files = ['manifest.json', manifest.metaFile || 'meta.json.gz', ...manifest.chapters.map((c) => c.file)]
+      const files = ['manifest.json', manifest.metaFile || 'meta.json.gz', ...manifest.chapters.map((item) => item.file)]
       let done = 0
       let cursor = 0
       setProgress({ done: 0, total: files.length })
-      await Promise.all(Array.from({ length: 5 }, async () => {
-        while (true) {
-          const i = cursor++
-          if (i >= files.length) break
-          const res = await fetch(base + files[i], { cache: 'no-cache' })
-          if (!res.ok) throw new Error(`HTTP ${res.status} for ${files[i]}`)
-          const buf = await res.arrayBuffer()
-          const headers: Record<string, string> = { 'Content-Type': files[i].endsWith('.gz') ? 'application/gzip' : 'application/json', 'X-Dataset-Bytes': String(buf.byteLength) }
-          await cache.put(base + files[i], new Response(buf, { headers }))
-          done++
-          setProgress({ done, total: files.length })
-        }
+      // Download to a staging cache first. If the connection drops or the app
+      // is interrupted, the last complete offline dataset remains untouched.
+      await caches.delete(stagingName)
+      const staging = await caches.open(stagingName)
+      try {
+        await Promise.all(Array.from({ length: 5 }, async () => {
+          while (true) {
+            const i = cursor++
+            if (i >= files.length) break
+            const res = await fetch(base + files[i], { cache: 'no-cache' })
+            if (!res.ok) throw new Error(`HTTP ${res.status} for ${files[i]}`)
+            const buf = await res.arrayBuffer()
+            const headers: Record<string, string> = { 'Content-Type': files[i].endsWith('.gz') ? 'application/gzip' : 'application/json', 'X-Dataset-Bytes': String(buf.byteLength) }
+            await staging.put(base + files[i], new Response(buf, { headers }))
+            done++
+            setProgress({ done, total: files.length })
+          }
+        }))
+      } catch (err) {
+        await caches.delete(stagingName).catch(() => undefined)
+        throw new Error(`Download interrupted: ${(err as Error)?.message || 'network error'}. Existing offline dataset was preserved; retry when online.`)
+      }
+      // Swap only after every file is staged. Recreate the active cache to
+      // avoid the WebKit overwrite issue for entries a worker preloaded.
+      await caches.delete(CACHE_NAME)
+      const cache = await caches.open(CACHE_NAME)
+      const keys = await staging.keys()
+      await Promise.all(keys.map(async (req) => {
+        const res = await staging.match(req)
+        if (res) await cache.put(req, res)
       }))
+      await caches.delete(stagingName)
       await refreshCache()
       setStatus(`Downloaded full KSA offline dataset (${files.length} files).`)
     } catch (err) {

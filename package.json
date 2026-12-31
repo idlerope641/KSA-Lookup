@@ -28,7 +28,8 @@
     "sync:federal": "node scripts/sync/fetch-federal.mjs",
     "sync:ksafull": "node scripts/sync/fetch-ksa-full.mjs",
     "sync:karfull": "node scripts/sync/fetch-kar-full.mjs",
-    "sync:clients": "node scripts/sync/build-ksa-client.mjs && node scripts/sync/build-kar-client.mjs"
+    "sync:clients": "node scripts/sync/build-ksa-client.mjs && node scripts/sync/build-kar-client.mjs",
+    "sync:legaldbmeta": "node scripts/sync/build-legal-database-meta.mjs"
   },
   "dependencies": {
     "@tesseract.js-data/eng": "^1.0.0",

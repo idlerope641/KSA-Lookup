@@ -7,6 +7,28 @@ export type NewsItem = {
   severity?: 'info' | 'watch'
   sourceUrl?: string
   status?: string
+  category?: string
+  effective?: string
+}
+
+export type NewsCategory = 'all' | 'new' | 'amended' | 'repealed' | 'upcoming' | 'reference' | 'other'
+export const NEWS_FILTERS: Array<{ id: NewsCategory; label: string }> = [
+  { id: 'all', label: 'All' },
+  { id: 'new', label: 'New laws' },
+  { id: 'amended', label: 'Amended' },
+  { id: 'repealed', label: 'Repealed' },
+  { id: 'upcoming', label: 'Effective dates' },
+  { id: 'reference', label: 'Legal references' },
+]
+
+export function newsCategory(item: NewsItem): NewsCategory {
+  const status = String(item.status ?? '').toLowerCase()
+  if (item.category === 'upcoming' || status === 'upcoming' || item.id.startsWith('effective-') || item.id.startsWith('warning-')) return 'upcoming'
+  if (status === 'new' || status === 'restored' || item.id.startsWith('disc-') || item.id.startsWith('leg-new')) return 'new'
+  if (status === 'amended' || item.id.startsWith('leg-amended')) return 'amended'
+  if (status === 'repealed' || item.id.startsWith('leg-repealed')) return 'repealed'
+  if (status === 'reference' || item.id.startsWith('ref-')) return 'reference'
+  return 'other'
 }
 
 const KEY = 'ksa.news'

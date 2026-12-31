@@ -100,7 +100,7 @@ function main() {
       state_law: false,
       offense_type: '?',
       elements: [],
-      quick_notes: `${citationLabel} · ${policy.articleName ?? 'KDWP regulation'} · Effective administrative regulation (reference only).`,
+      quick_notes: `Reference only — not an offense. ${citationLabel} · ${policy.articleName ?? 'KDWP regulation'} · Effective administrative regulation.`,
     })
   }
 
@@ -113,6 +113,7 @@ function main() {
     'hunting-web': 'KDWP Hunting & Furharvesting Regulations (web)',
     'fishing-web': 'KDWP Fishing Regulations (web)',
     'boating-web': 'KDWP Boating Regulations (web)',
+    'notices-web': 'KDWP Notices, Seasonal Reports & Closures (web)',
   }
   let kdwpChunks = 0
   for (const doc of kdwp.documents) {
@@ -144,14 +145,14 @@ function main() {
           heading,
         ].filter(Boolean),
         category: 'Legal Reference',
-        sub_category: `KDWP · ${doc.kind === 'hunting' ? 'Hunting & Furharvesting' : doc.kind === 'fishing' ? 'Fishing' : 'Boating'} summary`,
+        sub_category: `KDWP · ${doc.kind.startsWith('hunting') ? 'Hunting & Furharvesting' : doc.kind.startsWith('fishing') ? 'Fishing' : doc.kind.startsWith('boating') ? 'Boating' : 'Notices & Seasonal Reports'} summary`,
         fine: 'Reference only',
         court_cost: '',
         no_court_cost: true,
         state_law: false,
         offense_type: '?',
         elements: [],
-        quick_notes: excerpt(chunk, 300),
+        quick_notes: `Reference only — not an offense. KDWP seasonal/location warning: verify dates, area restrictions and closures on ksoutdoors.gov. ${excerpt(chunk, 260)}`,
       })
       kdwpChunks++
     })
@@ -184,7 +185,7 @@ function main() {
       state_law: false,
       offense_type: '?',
       elements: [],
-      quick_notes: `No. ${c.docket} · Kansas ${c.court} · Published ${c.date} · Official decision metadata (reference only).`,
+      quick_notes: `Reference only — not an offense. No. ${c.docket} · Kansas ${c.court} · Published ${c.date} · Official decision metadata only; no holding summarized.`,
     })
     caseCount++
   }
@@ -212,7 +213,7 @@ function main() {
         category: 'Legal Reference',
         sub_category: `Federal · ${item.id.startsWith('cfr-') ? 'C.F.R.' : 'U.S. Code'}`,
         fine: 'Reference only', court_cost: '', no_court_cost: true, state_law: false, offense_type: '?', elements: [],
-        quick_notes: `${label} · ${item.title} · Federal legal reference (not an offense).`,
+        quick_notes: `Reference only — not an offense. ${label} · ${item.title} · Federal legal reference.`,
       })
       federalChunks++
     })

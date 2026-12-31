@@ -4,10 +4,11 @@ import { useRef, useState, type ChangeEvent, type FormEvent } from 'react'
 import { DEFAULT_DEPARTMENT, clearDepartmentProfile, departmentProfileFile, saveDepartmentProfile, type DepartmentProfile } from '../lib/departments'
 import { DEPARTMENT_BACKUP_MIN_PASSWORD, decryptDepartmentBackup, encryptDepartmentBackup } from '../lib/department-backup'
 import { saveBackupFile } from '../lib/citations-backup'
+import { saveLegalPreferences, type LegalPreferences } from '../lib/legal-database'
 
 const fieldClass = 'mt-1 w-full rounded-xl border border-slate-700 bg-slate-800 px-3 py-2 text-[16px] text-slate-100 outline-none placeholder:text-slate-500'
 
-export function DepartmentProfileSettings({ department, onChange }: { department: DepartmentProfile | null; onChange: (profile: DepartmentProfile | null) => void }) {
+export function DepartmentProfileSettings({ department, onChange, legalPrefs, onLegalPrefsChange }: { department: DepartmentProfile | null; onChange: (profile: DepartmentProfile | null) => void; legalPrefs?: LegalPreferences; onLegalPrefsChange?: (prefs: LegalPreferences) => void }) {
   const [exportPassword, setExportPassword] = useState('')
   const [exporting, setExporting] = useState(false)
   const [importFile, setImportFile] = useState<File | null>(null)
@@ -19,7 +20,7 @@ export function DepartmentProfileSettings({ department, onChange }: { department
 
   async function exportProfile(e: FormEvent) {
     e.preventDefault()
-    if (!department || exporting) return
+    if ((!department && !legalPrefs) || exporting) return
     setError(''); setStatus('')
     if (exportPassword.length < DEPARTMENT_BACKUP_MIN_PASSWORD) {
       setError(`Backup password must be at least ${DEPARTMENT_BACKUP_MIN_PASSWORD} characters.`)
@@ -27,11 +28,12 @@ export function DepartmentProfileSettings({ department, onChange }: { department
     }
     setExporting(true)
     try {
-      const { fileName, content } = await encryptDepartmentBackup(department, exportPassword)
+      const { fileName, content } = await encryptDepartmentBackup(department, exportPassword, new Date().toISOString(), legalPrefs)
       const result = await saveBackupFile(content, fileName)
       if (result === 'cancelled') { setStatus('Export cancelled.'); return }
       setExportPassword('')
-      setStatus(result === 'shared' ? `Shared encrypted department profile ${fileName}.` : `Exported encrypted department profile to ${fileName}.`)
+      const what = department ? 'department profile' : 'settings'
+      setStatus(result === 'shared' ? `Shared encrypted ${what} ${fileName}.` : `Exported encrypted ${what} to ${fileName}.`)
     } catch (err) {
       setError((err as Error)?.message || 'Could not export department profile.')
     } finally { setExporting(false) }
@@ -54,10 +56,16 @@ export function DepartmentProfileSettings({ department, onChange }: { department
       const text = await importFile.text()
       if (text.length > 200_000) throw new Error('Backup file is too large.')
       const backup = await decryptDepartmentBackup(text, importPassword)
-      saveDepartmentProfile(backup.profile)
-      onChange(backup.profile)
+      if (backup.profile) {
+        saveDepartmentProfile(backup.profile)
+        onChange(backup.profile)
+      }
+      if (backup.legalPreferences) {
+        const saved = saveLegalPreferences(backup.legalPreferences)
+        onLegalPrefsChange?.(saved)
+      }
       setImportFile(null); setImportPassword('')
-      setStatus(`Imported encrypted department profile: ${backup.profile.name}.`)
+      setStatus(backup.profile ? `Imported encrypted department profile: ${backup.profile.name}.${backup.legalPreferences ? ' Legal Database preferences restored.' : ''}` : 'Imported encrypted Legal Database preferences.')
     } catch (err) {
       setError((err as Error)?.message || 'Could not import department profile. Existing profile was not changed.')
     } finally { setImporting(false) }
@@ -96,14 +104,14 @@ export function DepartmentProfileSettings({ department, onChange }: { department
           </div>
         )}
 
-        {department && (
+        {(department || legalPrefs) && (
           <form onSubmit={exportProfile} className="mt-3 rounded-xl border border-slate-800 bg-slate-900/50 p-3">
             <label className="block">
               <span className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">Encrypted export password (min {DEPARTMENT_BACKUP_MIN_PASSWORD} characters)</span>
               <input id="department-export-password" type="password" value={exportPassword} onChange={(e) => setExportPassword(e.target.value)} autoComplete="new-password" className={fieldClass} />
             </label>
             <button type="submit" disabled={exporting} className="mt-2 w-full rounded-xl border border-blue-500 bg-blue-600 py-2.5 text-sm font-semibold text-white disabled:opacity-50">
-              {exporting ? 'Encrypting...' : 'Encrypt & Export Profile'}
+              {exporting ? 'Encrypting...' : department ? 'Encrypt & Export Profile' : 'Encrypt & Export Settings'}
             </button>
           </form>
         )}
@@ -138,7 +146,7 @@ export function DepartmentProfileSettings({ department, onChange }: { department
           )}
         </div>
         <p className="mt-3 text-[11px] leading-snug text-slate-500">
-          Encrypted department backups use AES-GCM/PBKDF2 on this device; keep the password safe (it cannot be recovered). Imported profiles stay on this device. Validate a profile against the issuing department before field use.
+          Encrypted settings backups use AES-GCM/PBKDF2 on this device and include the department profile (when configured) plus your Legal Database search preferences. Keep the password safe (it cannot be recovered). Imported profiles stay on this device. Validate a profile against the issuing department before field use.
         </p>
         {error && <p role="alert" className="mt-3 rounded-xl border border-red-500/40 bg-red-500/10 p-2 text-sm text-red-200">{error}</p>}
         {status && <p role="status" className="mt-3 rounded-xl border border-blue-500/40 bg-blue-600/10 p-2 text-sm text-blue-200">{status}</p>}

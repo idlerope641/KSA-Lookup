@@ -1,0 +1,22 @@
+{
+  "label": "all",
+  "timestamp": "2026-12-31T13:40:16.845Z",
+  "coldStartupMs": 241,
+  "ksaExactMs": 427,
+  "ksaFirstFulltextMs": 1437,
+  "ksaSubsequentMs": 573,
+  "karExactMs": 411,
+  "karFirstFulltextMs": 2051,
+  "karSubsequentMs": 83,
+  "perf": {
+    "heapMB": 51,
+    "usageMB": 56,
+    "quotaMB": 10296,
+    "caches": {
+      "kslaw-prod-v8": 27,
+      "ksa-full-production-v1": 91,
+      "kar-full-production-v1": 119
+    }
+  },
+  "notes": ""
+}
