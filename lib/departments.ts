@@ -15,6 +15,8 @@ export type DepartmentProfile = {
   speedBands: SpeedBand[]
   ordinances: { traffic: string; criminal: string }
   notes: string
+  /** ISO date/time of this department profile revision (for shared-profile previews). */
+  revision?: string
 }
 
 export const DEPARTMENT_STORAGE_KEY = `ksa.department.${APP_ENV}`
@@ -59,6 +61,7 @@ function normalizeProfileUnchecked(raw: unknown): DepartmentProfile {
       criminal: str(ord.criminal, 60),
     },
     notes: str(o.notes, 300),
+    ...(str(o.revision, 40) ? { revision: str(o.revision, 40) } : {}),
   }
 }
 
@@ -77,8 +80,8 @@ export function parseDepartmentProfile(raw: unknown): ProfileParseResult {
   if (typeof o.schoolZoneAdd !== 'number' || !Number.isFinite(o.schoolZoneAdd) || o.schoolZoneAdd < 0 || o.schoolZoneAdd > 2000) {
     return { ok: false, error: 'School-zone add must be a number between 0 and 2000.' }
   }
-  if (!Array.isArray(o.speedBands) || o.speedBands.length < 1 || o.speedBands.length > 30) {
-    return { ok: false, error: 'Profile must include 1–30 speeding bands.' }
+  if (!Array.isArray(o.speedBands) || o.speedBands.length > 30) {
+    return { ok: false, error: 'Profile may include up to 30 speeding bands.' }
   }
   const bands: SpeedBand[] = []
   for (const item of o.speedBands) {
@@ -100,6 +103,15 @@ export function parseDepartmentProfile(raw: unknown): ProfileParseResult {
     ordinances: { traffic: str(ord.traffic, 60), criminal: str(ord.criminal, 60) },
   })
   return { ok: true, profile }
+}
+
+export const DEPARTMENT_PROMPT_KEY = `ksa.department.prompt.${APP_ENV}`
+
+export function departmentPromptSeen(): boolean {
+  try { return !!localStorage.getItem(DEPARTMENT_PROMPT_KEY) } catch { return false }
+}
+export function markDepartmentPromptSeen(choice: 'setup' | 'import' | 'later' = 'later'): void {
+  try { localStorage.setItem(DEPARTMENT_PROMPT_KEY, choice) } catch {}
 }
 
 const DEPARTMENT_MIGRATION_KEY = `ksa.department.migration.${APP_ENV}`

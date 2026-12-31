@@ -48,6 +48,7 @@ export function FineSchedulePanel({ onActiveChange }: { onActiveChange?: (fines:
   const [activeQuery, setActiveQuery] = useState('')
   const [loaded, setLoaded] = useState(false)
   const inputRef = useRef<HTMLInputElement>(null)
+  const photoInputRef = useRef<HTMLInputElement>(null)
   const cameraRef = useRef<HTMLInputElement>(null)
 
   useEffect(() => {
@@ -222,31 +223,39 @@ export function FineSchedulePanel({ onActiveChange }: { onActiveChange?: (fines:
   return (
     <div className="space-y-4">
       <section className="rounded-2xl border border-slate-800 bg-slate-900/60 p-3" aria-label="Fine schedule import">
-        <h2 className="text-[15px] font-bold text-slate-100">Fine schedule import &amp; review</h2>
-        <p className="mt-1 text-[12px] leading-snug text-slate-400">
-          Import a local photo or PDF, CSV, TSV, XLSX/XLS or ODS fine schedule. Parsing and OCR happen entirely on this device — no upload, live media stream, automatic camera access, or cloud inference. Camera photos are opened only when you explicitly tap Take Document Photo (native device camera via the browser); you can also choose existing files. Multiple tiers, mandatory appearances, surcharges, court-cost exceptions, speed bands and local ordinances are supported. Nothing becomes active until every row is reviewed or rejected and you confirm activation.
-        </p>
-        <div className="mt-3 flex flex-wrap gap-2">
-          <button type="button" disabled={busy} onClick={() => inputRef.current?.click()} className="rounded-xl border border-blue-500 bg-blue-600 px-3 py-2 text-sm font-semibold text-white disabled:opacity-50">
-            {busy ? 'Processing locally…' : 'Import Fine Schedule Files'}
+        <div className="divide-y divide-slate-800/80">
+          <button type="button" disabled={busy} onClick={() => photoInputRef.current?.click()} className="flex min-h-11 w-full items-center gap-3 px-1 py-2.5 text-left text-[15px] font-medium text-blue-300 disabled:opacity-50">
+            <svg viewBox="0 0 24 24" aria-hidden="true" className="h-5 w-5 shrink-0 fill-none stroke-current stroke-[1.8]"><rect x="3" y="4" width="18" height="16" rx="3" /><circle cx="8.5" cy="9" r="1.5" /><path d="m21 15-5-5L5 20" /></svg>
+            <span className="grow">{busy ? 'Processing locally…' : 'Photo Library'}</span>
+            <svg viewBox="0 0 24 24" aria-hidden="true" className="h-4 w-4 shrink-0 fill-none stroke-slate-500 stroke-2"><path d="m9 5 7 7-7 7" strokeLinecap="round" strokeLinejoin="round" /></svg>
           </button>
-          <button type="button" disabled={busy} onClick={() => cameraRef.current?.click()} className="rounded-xl border border-slate-700 bg-slate-800 px-3 py-2 text-sm font-semibold text-slate-200 disabled:opacity-50">
-            Take Document Photo
+          <button type="button" disabled={busy} onClick={() => cameraRef.current?.click()} className="flex min-h-11 w-full items-center gap-3 px-1 py-2.5 text-left text-[15px] font-medium text-blue-300 disabled:opacity-50">
+            <svg viewBox="0 0 24 24" aria-hidden="true" className="h-5 w-5 shrink-0 fill-none stroke-current stroke-[1.8]"><path d="M4 7h3l1.5-2h7L17 7h3a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2Z" /><circle cx="12" cy="13" r="4" /></svg>
+            <span className="grow">Take Photo</span>
+            <svg viewBox="0 0 24 24" aria-hidden="true" className="h-4 w-4 shrink-0 fill-none stroke-slate-500 stroke-2"><path d="m9 5 7 7-7 7" strokeLinecap="round" strokeLinejoin="round" /></svg>
           </button>
-          <button type="button" disabled={busy} onClick={addManualRow} className="rounded-xl border border-slate-700 bg-slate-800 px-3 py-2 text-sm font-semibold text-slate-200 disabled:opacity-50">
-            Add Row Manually
+          <button type="button" disabled={busy} onClick={() => inputRef.current?.click()} className="flex min-h-11 w-full items-center gap-3 px-1 py-2.5 text-left text-[15px] font-medium text-blue-300 disabled:opacity-50">
+            <svg viewBox="0 0 24 24" aria-hidden="true" className="h-5 w-5 shrink-0 fill-none stroke-current stroke-[1.8]"><path d="M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7Z" /></svg>
+            <span className="grow">Choose File</span>
+            <svg viewBox="0 0 24 24" aria-hidden="true" className="h-4 w-4 shrink-0 fill-none stroke-slate-500 stroke-2"><path d="m9 5 7 7-7 7" strokeLinecap="round" strokeLinejoin="round" /></svg>
           </button>
-          {!!rows.length && (
-            <>
-              <button type="button" disabled={matching || busy} onClick={() => void matchAll()} className="rounded-xl border border-slate-700 bg-slate-800 px-3 py-2 text-sm font-semibold text-slate-200 disabled:opacity-50">
-                {matching ? 'Matching…' : 'Match All Statutes'}
-              </button>
-              <button type="button" disabled={busy || matching} onClick={discardQueue} className="rounded-xl border border-slate-700 bg-slate-800 px-3 py-2 text-sm font-semibold text-slate-200 disabled:opacity-50">
-                Discard Queue
-              </button>
-            </>
-          )}
+          <button type="button" disabled={busy} onClick={addManualRow} className="flex min-h-11 w-full items-center gap-3 px-1 py-2.5 text-left text-[15px] font-medium text-blue-300 disabled:opacity-50">
+            <svg viewBox="0 0 24 24" aria-hidden="true" className="h-5 w-5 shrink-0 fill-none stroke-current stroke-[1.8]"><circle cx="12" cy="12" r="9" /><path d="M12 8v8M8 12h8" strokeLinecap="round" /></svg>
+            <span className="grow">Add Entry Manually</span>
+            <svg viewBox="0 0 24 24" aria-hidden="true" className="h-4 w-4 shrink-0 fill-none stroke-slate-500 stroke-2"><path d="m9 5 7 7-7 7" strokeLinecap="round" strokeLinejoin="round" /></svg>
+          </button>
         </div>
+        {!!rows.length && (
+          <div className="mt-2 flex flex-wrap gap-2">
+            <button type="button" disabled={matching || busy} onClick={() => void matchAll()} className="rounded-xl border border-slate-700 bg-slate-800 px-3 py-2 text-sm font-semibold text-slate-200 disabled:opacity-50">
+              {matching ? 'Matching…' : 'Match All Statutes'}
+            </button>
+            <button type="button" disabled={busy || matching} onClick={discardQueue} className="rounded-xl border border-slate-700 bg-slate-800 px-3 py-2 text-sm font-semibold text-slate-200 disabled:opacity-50">
+              Discard Queue
+            </button>
+          </div>
+        )}
+        <input ref={photoInputRef} type="file" multiple accept="image/*" aria-label="Choose photos from photo library" className="hidden" onChange={(e) => void chooseFiles(e)} />
         <input
           ref={inputRef}
           type="file"
@@ -265,7 +274,11 @@ export function FineSchedulePanel({ onActiveChange }: { onActiveChange?: (fines:
           className="hidden"
           onChange={(e) => void chooseFiles(e)}
         />
-        <p className="mt-2 text-[11px] text-slate-500">Supported: CSV/TSV/TXT, Excel/ODS workbooks, PDFs, and photos/screenshots (PNG/JPEG/WebP). Choose existing photos from the device library, or tap Take Document Photo for an explicit native-camera capture. No live camera media stream is created and no camera is opened automatically. First OCR/PDF/Excel use needs the local parser assets available; no external CDN is contacted.</p>
+        <details className="mt-2 rounded-xl border border-slate-800 bg-slate-900/50 p-2 text-[11px] text-slate-400">
+          <summary className="cursor-pointer font-semibold text-slate-300">Supported files, photos &amp; privacy</summary>
+          <p className="mt-1.5 leading-snug">Choose existing photos or screenshots from your camera roll, or tap Take Photo to open your device camera only when you choose to. You can also import PDF, Excel/ODS, CSV/TSV/TXT and image files. OCR, PDF and spreadsheet parsing happen entirely on this device; no upload, live media stream, automatic camera access, external AI or paid service is used. Camera resources are released immediately after each photo. First OCR/PDF/Excel use needs the local parser assets available.</p>
+          <p className="mt-1.5 leading-snug">Nothing becomes active until every row is reviewed or rejected and you confirm activation. Supported fields: tiers, surcharges, mandatory appearances, court-cost exceptions/overrides, speed bands and local ordinances.</p>
+        </details>
         {(busy || progress) && <p role="status" className="mt-2 rounded-lg border border-blue-500/30 bg-blue-600/10 p-2 text-[12px] text-blue-200">{progress || 'Processing locally…'}</p>}
         {!!messages.length && (
           <ul className="mt-2 space-y-1 rounded-lg border border-slate-800 bg-slate-900/60 p-2 text-[11px] text-slate-400">
@@ -393,10 +406,10 @@ export function FineSchedulePanel({ onActiveChange }: { onActiveChange?: (fines:
 
       <section className="rounded-2xl border border-slate-800 bg-slate-900/60 p-3" aria-label="Active local fine schedule">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <h2 className="text-[15px] font-bold text-slate-100">Active local fine schedule</h2>
+          <h2 className="text-[15px] font-bold text-slate-100">Active Fine Schedule</h2>
           <span className="text-[11px] text-slate-400">{active.length} activated row(s)</span>
         </div>
-        <p className="mt-1 text-[11px] leading-snug text-slate-500">Stored only in this environment on this device. Activated rows enrich matching legal cards, citation-basket totals and speeding bands; flagged rows show acknowledged flags. Matching uses K.S.A. citation, local ordinance, or exact offense title.</p>
+        <p className="mt-1 text-[11px] leading-snug text-slate-500">Stored only on this device. Activated rows update matching legal cards, citation baskets, court costs and speeding fines. You can copy a row back to the review queue to edit or remove it.</p>
         {!!active.length && (
           <>
             <input aria-label="Search active fine schedule" value={activeQuery} onChange={(e) => setActiveQuery(e.target.value)} placeholder="Search active fine schedule" className={`${inputClass} mt-2`} />
@@ -421,7 +434,7 @@ export function FineSchedulePanel({ onActiveChange }: { onActiveChange?: (fines:
             <button type="button" onClick={clearActive} className={`${smallButton} mt-2`}>Clear Active Fine Schedule</button>
           </>
         )}
-        {!active.length && <p className="mt-2 rounded-lg border border-slate-800 bg-slate-900/70 p-2 text-[12px] text-slate-500">No active fine schedule yet. Import or add rows, review them, and activate.</p>}
+        {!active.length && <div className="mt-2 rounded-lg border border-slate-800 bg-slate-900/70 p-2 text-[12px] text-slate-500"><p className="font-semibold text-slate-300">No imported fine schedule</p><p className="mt-1">All document processing takes place on your device.</p></div>}
       </section>
     </div>
   )

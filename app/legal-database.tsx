@@ -56,6 +56,7 @@ function DatabaseIcon() {
 
 export function LegalDatabaseSettings({ prefs, onChange, onBack }: { prefs: LegalPreferences; onChange: (prefs: LegalPreferences) => void; onBack: () => void }) {
   const [tab, setTab] = useState<Tab>('chapters')
+  const [pendingPreset, setPendingPreset] = useState<EnforcementPresetId | null>(null)
   const [query, setQuery] = useState('')
   const [offlineKsa, setOfflineKsa] = useState<Set<string>>(new Set())
   const [offlineKar, setOfflineKar] = useState<Set<string>>(new Set())
@@ -105,6 +106,18 @@ export function LegalDatabaseSettings({ prefs, onChange, onBack }: { prefs: Lega
     if (!q) return LEGAL_AGENCIES
     return LEGAL_AGENCIES.filter((a) => `kar agency ${a.id} ${a.id} ${a.name}`.toLowerCase().includes(q))
   }, [query])
+
+  function requestPreset(id: EnforcementPresetId) {
+    // Switching from a customized profile overwrites its selections, so require confirmation.
+    if (prefs.preset === 'custom' && id !== 'custom') { setPendingPreset(id); return }
+    setPendingPreset(null)
+    onChange(prefsForPreset(id, prefs))
+  }
+
+  function resetToPreset() {
+    const target = prefs.preset === 'custom' ? prefs.basePreset : prefs.preset
+    if (target) onChange(prefsForPreset(target, prefs))
+  }
 
   function selectAll() {
     if (tab === 'chapters') onChange(prefsWithChapters(prefs, ALL_CHAPTER_IDS))
@@ -178,14 +191,14 @@ export function LegalDatabaseSettings({ prefs, onChange, onBack }: { prefs: Lega
       <section className="mb-4 rounded-[26px] border border-slate-700/80 bg-slate-900/80 p-4 shadow-xl">
         <div className="mb-2 flex items-baseline justify-between gap-2">
           <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-400">Enforcement profile (optional)</p>
-          <span className="text-[11px] text-slate-500">{ENFORCEMENT_PRESETS.find((p) => p.id === prefs.preset)?.label ?? 'Custom'}</span>
+          <span className="text-[11px] text-slate-500">{prefs.preset === 'custom' ? `Custom${prefs.basePreset ? ` · from ${ENFORCEMENT_PRESETS.find((p) => p.id === prefs.basePreset)?.label ?? ''}` : ''}` : (ENFORCEMENT_PRESETS.find((p) => p.id === prefs.preset)?.label ?? 'Custom')}</span>
         </div>
         <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1 [scrollbar-width:none]" role="group" aria-label="Enforcement profiles">
           {ENFORCEMENT_PRESETS.map((p) => (
             <button
               key={p.id}
               type="button"
-              onClick={() => onChange(prefsForPreset(p.id as EnforcementPresetId, prefs))}
+              onClick={() => requestPreset(p.id as EnforcementPresetId)}
               title={p.description}
               aria-pressed={prefs.preset === p.id}
               className={`shrink-0 rounded-full border px-3 py-1.5 text-[12px] font-semibold ${prefs.preset === p.id ? 'border-blue-500 bg-blue-600 text-white' : 'border-slate-700 bg-slate-800 text-slate-300'}`}
@@ -194,7 +207,16 @@ export function LegalDatabaseSettings({ prefs, onChange, onBack }: { prefs: Lega
             </button>
           ))}
         </div>
-        <p className="mt-2 text-[11px] leading-snug text-slate-500">Profiles are optional shortcuts that set the switches below; every chapter and agency remains individually customizable.</p>
+        {pendingPreset && (
+          <div className="mt-2 rounded-xl border border-amber-500/40 bg-amber-500/10 p-3 text-[12px] text-amber-100" role="alertdialog" aria-label="Confirm preset change">
+            <p>Replace your custom chapter and agency selections with <b>{ENFORCEMENT_PRESETS.find((p) => p.id === pendingPreset)?.label}</b>? This will overwrite your current custom choices.</p>
+            <div className="mt-2 flex flex-wrap gap-2">
+              <button type="button" onClick={() => { onChange(prefsForPreset(pendingPreset, prefs)); setPendingPreset(null) }} className="min-h-9 rounded-lg border border-amber-400/60 bg-amber-500/20 px-3 py-1.5 font-semibold text-white">Confirm Switch to {ENFORCEMENT_PRESETS.find((p) => p.id === pendingPreset)?.label}</button>
+              <button type="button" onClick={() => setPendingPreset(null)} className="min-h-9 rounded-lg border border-slate-600 bg-slate-800 px-3 py-1.5 font-semibold text-slate-200">Keep Custom</button>
+            </div>
+          </div>
+        )}
+        <p className="mt-2 text-[11px] leading-snug text-slate-500">Profiles are optional starting presets. Every available chapter and agency is always shown and every switch remains individually customizable. Modifying a preset marks it as Custom while retaining the original preset for reset.</p>
       </section>
 
       <section className="rounded-[26px] border border-slate-700/80 bg-slate-900/80 p-4 shadow-xl">
@@ -238,7 +260,8 @@ export function LegalDatabaseSettings({ prefs, onChange, onBack }: { prefs: Lega
           <div className="flex flex-wrap items-center gap-3 text-[13px] font-semibold text-blue-300">
             <button type="button" onClick={selectAll} className="min-h-8">Select All</button>
             <button type="button" onClick={clearAll} className="min-h-8">Clear All</button>
-            <button type="button" onClick={() => onChange(defaultLegalPreferences())} className="min-h-8 text-slate-300">Reset to Defaults</button>
+            <button type="button" disabled={!(prefs.preset === 'custom' ? prefs.basePreset : prefs.preset)} onClick={resetToPreset} className="min-h-8 text-slate-300 disabled:opacity-40">Reset to Preset</button>
+            <button type="button" onClick={() => { setPendingPreset(null); onChange(defaultLegalPreferences()) }} className="min-h-8 text-slate-300">Reset to Defaults</button>
           </div>
         </div>
 

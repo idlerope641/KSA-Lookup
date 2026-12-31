@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-31T13:07:28.194Z",
+ "generatedAt": "2026-12-31T14:22:06.063Z",
  "items": [
   {
    "id": "ref-kar-2026-12-31",
@@ -8,6 +8,8 @@
    "summary": "198 currently effective Kansas Administrative Regulations for the Department of Wildlife and Parks are available as legal references (not offenses). Verify current effective status on rules.ks.gov.",
    "sourceUrl": "https://rules.ks.gov/",
    "status": "reference",
+   "statusCode": "administrative",
+   "statusLabel": "Administrative Regulation",
    "severity": "info"
   },
   {
@@ -17,6 +19,8 @@
    "summary": "9989 effective and 8945 inactive official Kansas Administrative Regulations are searchable by citation, agency, title and full text under the K.A.R. filter. Verify current effective status on rules.ks.gov before enforcement.",
    "sourceUrl": "https://rules.ks.gov/",
    "status": "reference",
+   "statusCode": "administrative",
+   "statusLabel": "Administrative Regulation",
    "severity": "info"
   },
   {
@@ -26,6 +30,9 @@
    "summary": "Official Kansas Department of Wildlife and Parks documents (13 documents; kinds: boating, fishing, hunting, hunting-web, fishing-web, fishing-web, hunting-web, hunting-web, fishing-web, boating-web, notices-web, notices-web, notices-web) including regulation summaries, seasons, fees and current notices are searchable as legal references. Check ksoutdoors.gov for emergency closures and current notices before enforcement.",
    "sourceUrl": "https://ksoutdoors.gov/programs-services/law-enforcement/regulations-statutes",
    "status": "reference",
+   "statusCode": "kdwp",
+   "statusLabel": "KDWP Update",
+   "category": "kdwp",
    "severity": "info"
   },
   {
@@ -35,6 +42,9 @@
    "summary": "A metadata index of published Kansas Supreme Court and Court of Appeals decisions is available as legal references. The index does not summarize holdings; open the official opinion on kscourts.gov before relying on it.",
    "sourceUrl": "https://kscourts.gov/Cases-Decisions/Decisions",
    "status": "reference",
+   "statusCode": "case-law",
+   "statusLabel": "Case Law",
+   "category": "case-law",
    "severity": "info"
   },
   {

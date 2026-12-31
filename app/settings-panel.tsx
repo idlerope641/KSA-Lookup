@@ -1,0 +1,282 @@
+'use client'
+
+import { useEffect, useState } from 'react'
+import { CitationStorageSettings } from './citation-ui'
+import { DepartmentProfileSettings } from './department-settings'
+import { ShareAppSheet } from './share-app-sheet'
+import { FullKsaOfflineSettings } from './full-ksa'
+import { FullKarOfflineSettings } from './full-kar'
+import { legalPrefsSummary, presetDefinition, type LegalPreferences } from '../lib/legal-database'
+import { newsPrefsSummary, type NewsPreferences } from '../lib/news-preferences'
+import { getCachedKarAgencies, getCachedKsaChapters } from '../lib/offline-datasets'
+import type { ActiveFine } from '../lib/fine-schedule'
+import type { DepartmentProfile } from '../lib/departments'
+import type { CitationRecord } from '../lib/citations'
+
+type AppSettings = { theme: string; size: string; aliases: boolean; compact: boolean }
+
+function Icon({ kind }: { kind: 'book' | 'bell' | 'sun' | 'storage' | 'shield' | 'guide' | 'share' | 'info' }) {
+  const paths: Record<string, string> = {
+    book: 'M4 5.5A2.5 2.5 0 0 1 6.5 3H12v16H6.5A2.5 2.5 0 0 0 4 21.5v-16ZM20 5.5A2.5 2.5 0 0 0 17.5 3H12v16h5.5A2.5 2.5 0 0 1 20 21.5v-16Z',
+    bell: 'M6 9a6 6 0 1 1 12 0c0 5 2 6 2 6H4s2-1 2-6ZM10 19a2 2 0 0 0 4 0',
+    sun: 'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8ZM12 2v2M12 20v2M4.93 4.93l1.42 1.42M17.65 17.65l1.42 1.42M2 12h2M20 12h2M4.93 19.07l1.42-1.42M17.65 6.35l1.42-1.42',
+    storage: 'M4 7c0-1.7 3.6-3 8-3s8 1.3 8 3v10c0 1.7-3.6 3-8 3s-8-1.3-8-3V7ZM4 7c0 1.7 3.6 3 8 3s8-1.3 8-3M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3',
+    shield: 'M12 3 5 6v5c0 4.4 3 8.2 7 10 4-1.8 7-5.6 7-10V6l-7-3ZM9 12l2 2 4-4',
+    guide: 'M4 5.5A2.5 2.5 0 0 1 6.5 3H12v16H6.5A2.5 2.5 0 0 0 4 21.5v-16ZM20 5.5A2.5 2.5 0 0 0 17.5 3H12v16h5.5A2.5 2.5 0 0 1 20 21.5v-16Z',
+    share: 'M12 15V3M8 7l4-4 4 4M5 13v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5',
+    info: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18ZM12 10v6M12 7h.01',
+  }
+  return <svg viewBox="0 0 24 24" aria-hidden="true" className="h-6 w-6 shrink-0 fill-none stroke-blue-400 stroke-[1.7]"><path d={paths[kind]} strokeLinecap="round" strokeLinejoin="round" /></svg>
+}
+
+function Chevron({ open }: { open?: boolean }) {
+  return <svg viewBox="0 0 24 24" aria-hidden="true" className={`h-4 w-4 shrink-0 fill-none stroke-slate-500 stroke-2 transition-transform ${open ? 'rotate-90' : ''}`}><path d={open ? 'm9 5 7 7-7 7' : 'm9 5 7 7-7 7'} strokeLinecap="round" strokeLinejoin="round" /></svg>
+}
+
+function ToggleRow({ label, checked, onChange }: { label: string; checked: boolean; onChange: () => void }) {
+  return (
+    <button type="button" onClick={onChange} className="flex min-h-11 w-full items-center justify-between gap-3 py-2 text-left text-[14px] text-slate-200">
+      <span>{label}</span>
+      <span className={`relative h-[31px] w-[51px] shrink-0 rounded-full transition-colors ${checked ? 'bg-[#34c759]' : 'bg-slate-600'}`}>
+        <span className={`absolute top-[2px] h-[27px] w-[27px] rounded-full bg-white shadow transition-transform ${checked ? 'translate-x-[22px]' : 'translate-x-[2px]'}`} />
+      </span>
+    </button>
+  )
+}
+
+export function SettingsPanel({
+  settings,
+  setSettings,
+  department,
+  onDepartmentChange,
+  activeFines,
+  onActiveFinesChange,
+  initialDepartmentExpand,
+  onConsumedDepartmentExpand,
+  legalPrefs,
+  onOpenLegalDatabase,
+  newsPrefs,
+  onOpenNewsPreferences,
+  onOpenWelcome,
+  onBack,
+  favoritesCount,
+  onToggleFavoriteShortcut,
+  onResetAppearance,
+  citationRecordCount,
+  citationsLoaded,
+  citationStorageError,
+  lastExportAt,
+  persistState,
+  onCitationsImported,
+  onCitationsExported,
+  trackedStatutes,
+  offenseCount,
+  legalReferenceCount,
+  lastSyncedLabel,
+  lastSyncAt,
+  syncErrors,
+}: {
+  settings: AppSettings
+  setSettings: (updater: (value: AppSettings) => AppSettings) => void
+  department: DepartmentProfile | null
+  onDepartmentChange: (profile: DepartmentProfile | null) => void
+  activeFines: ActiveFine[]
+  onActiveFinesChange: (fines: ActiveFine[]) => void
+  initialDepartmentExpand?: 'name' | 'import' | null
+  onConsumedDepartmentExpand?: () => void
+  legalPrefs: LegalPreferences
+  onOpenLegalDatabase: () => void
+  newsPrefs: NewsPreferences
+  onOpenNewsPreferences: () => void
+  onOpenWelcome: () => void
+  onBack: () => void
+  favoritesCount: number
+  onToggleFavoriteShortcut: () => void
+  onResetAppearance: () => void
+  citationRecordCount: number
+  citationsLoaded: boolean
+  citationStorageError: boolean
+  lastExportAt: string
+  persistState: string
+  onCitationsImported: (rows: CitationRecord[]) => void
+  onCitationsExported: (iso: string) => void
+  trackedStatutes: number
+  offenseCount: number
+  legalReferenceCount: number
+  lastSyncedLabel: string
+  lastSyncAt: string
+  syncErrors: number
+}) {
+  const [open, setOpen] = useState({ appearance: false, offline: false, citation: false, about: false })
+  const [cached, setCached] = useState<{ ksa: number; kar: number } | null>(null)
+  const [shareOpen, setShareOpen] = useState(false)
+  const [version, setVersion] = useState('')
+
+  useEffect(() => {
+    let alive = true
+    fetch(new URL('./version.json', document.baseURI).href, { cache: 'no-cache' }).then((r) => (r.ok ? r.json() : null)).then((v) => { if (alive && v?.v) setVersion(String(v.v)) }).catch(() => {})
+    return () => { alive = false }
+  }, [])
+
+  useEffect(() => {
+    if (!open.offline) return
+    let alive = true
+    Promise.all([getCachedKsaChapters(), getCachedKarAgencies()]).then(([k, a]) => { if (alive) setCached({ ksa: k.size, kar: a.size }) }).catch(() => {})
+    return () => { alive = false }
+  }, [open.offline])
+
+  const summary = legalPrefsSummary(legalPrefs)
+  const presetLabel = legalPrefs.preset === 'custom'
+    ? `Custom${legalPrefs.basePreset ? ` (from ${presetDefinition(legalPrefs.basePreset)?.label ?? 'preset'})` : ''}`
+    : (presetDefinition(legalPrefs.preset)?.label ?? 'Custom')
+  const themeLabel = settings.theme === 'light' ? 'Light' : settings.theme === 'dark' ? 'Dark' : 'Auto'
+  const sizeLabel = settings.size === 'large' ? 'Large text' : 'Normal text'
+
+
+  return (
+    <div className="mx-auto min-h-dvh max-w-2xl px-4 pt-[calc(env(safe-area-inset-top)+14px)] pb-[calc(env(safe-area-inset-bottom)+28px)]" data-settings-redesign="open">
+      <header className="mb-4 flex items-center gap-3">
+        <button type="button" onClick={onBack} aria-label="Back" className="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-slate-700 bg-slate-900/70">
+          <svg viewBox="0 0 24 24" className="h-4 w-4 fill-none stroke-slate-300 stroke-2"><path d="M15 5l-7 7 7 7" strokeLinecap="round" strokeLinejoin="round" /></svg>
+        </button>
+        <h1 className="text-[22px] font-bold text-slate-50">Settings</h1>
+      </header>
+
+      <p className="mb-2 px-1 text-[12px] font-semibold uppercase tracking-wide text-slate-500">Configuration</p>
+      <div className="space-y-2.5">
+        <DepartmentProfileSettings
+          department={department}
+          onChange={onDepartmentChange}
+          activeFines={activeFines}
+          onActiveFinesChange={onActiveFinesChange}
+          initialExpand={initialDepartmentExpand}
+          onConsumedInitialExpand={onConsumedDepartmentExpand}
+        />
+
+        <div className="rounded-2xl border border-slate-800 bg-slate-900/70 divide-y divide-slate-800">
+          <button type="button" aria-label="Legal Database" onClick={onOpenLegalDatabase} className="flex min-h-[60px] w-full items-center gap-3 px-4 py-3 text-left">
+            <Icon kind="book" />
+            <span className="min-w-0 grow">
+              <span className="block text-[16px] font-semibold text-slate-100">Legal Database</span>
+              <span className="mt-0.5 block truncate text-[13px] text-slate-400">{presetLabel} · {summary.chapters}/{summary.totalChapters} chapters · {summary.agencies}/{summary.totalAgencies} agencies</span>
+            </span>
+            <Chevron />
+          </button>
+          <button type="button" aria-label="News Preferences" onClick={onOpenNewsPreferences} className="flex min-h-[60px] w-full items-center gap-3 px-4 py-3 text-left">
+            <Icon kind="bell" />
+            <span className="min-w-0 grow">
+              <span className="block text-[16px] font-semibold text-slate-100">News Preferences</span>
+              <span className="mt-0.5 block truncate text-[13px] text-slate-400">{newsPrefsSummary(newsPrefs)}</span>
+            </span>
+            <Chevron />
+          </button>
+
+          <div>
+            <button type="button" aria-label="Appearance" aria-expanded={open.appearance} onClick={() => setOpen((v) => ({ ...v, appearance: !v.appearance }))} className="flex min-h-[60px] w-full items-center gap-3 px-4 py-3 text-left">
+              <Icon kind="sun" />
+              <span className="min-w-0 grow">
+                <span className="block text-[16px] font-semibold text-slate-100">Appearance</span>
+                <span className="mt-0.5 block truncate text-[13px] text-slate-400">{themeLabel} · {sizeLabel}{settings.compact ? ' · Compact cards' : ''}</span>
+              </span>
+              <Chevron open={open.appearance} />
+            </button>
+            <div hidden={!open.appearance} className="border-t border-slate-800 bg-slate-900/40 px-4 pb-4">
+              <p className="mt-3 text-[11px] font-semibold uppercase tracking-wide text-slate-500">Theme</p>
+              <div className="mt-1 flex gap-2">
+                {(['system', 'light', 'dark'] as const).map((t) => (
+                  <button key={t} type="button" onClick={() => setSettings((v) => ({ ...v, theme: t }))} className={`min-h-10 flex-1 rounded-xl border py-2 text-sm font-semibold ${settings.theme === t ? 'border-blue-500 bg-blue-600 text-white' : 'border-slate-700 bg-slate-800 text-slate-300'}`}>{t === 'system' ? 'Auto' : t === 'light' ? 'Light' : 'Dark'}</button>
+                ))}
+              </div>
+              <p className="mt-3 text-[11px] font-semibold uppercase tracking-wide text-slate-500">Text size</p>
+              <div className="mt-1 flex gap-2">
+                {(['normal', 'large'] as const).map((sz) => (
+                  <button key={sz} type="button" onClick={() => setSettings((v) => ({ ...v, size: sz }))} className={`min-h-10 flex-1 rounded-xl border py-2 text-sm font-semibold ${settings.size === sz ? 'border-blue-500 bg-blue-600 text-white' : 'border-slate-700 bg-slate-800 text-slate-300'}`}>{sz === 'normal' ? 'Normal' : 'Large'}</button>
+                ))}
+              </div>
+              <div className="mt-2">
+                <ToggleRow label="Show street aliases on cards" checked={settings.aliases} onChange={() => setSettings((v) => ({ ...v, aliases: !v.aliases }))} />
+                <ToggleRow label="Compact cards, no element list" checked={settings.compact} onChange={() => setSettings((v) => ({ ...v, compact: !v.compact }))} />
+              </div>
+              <div className="mt-2 flex gap-2">
+                <button type="button" onClick={onToggleFavoriteShortcut} className="min-h-10 flex-1 rounded-xl border border-slate-700 bg-slate-800 px-3 py-2 text-[12px] font-semibold text-slate-100">{favoritesCount ? 'Clear favorites' : 'Star 8 common offenses'}</button>
+                <button type="button" onClick={onResetAppearance} className="min-h-10 flex-1 rounded-xl border border-slate-700 bg-slate-800 px-3 py-2 text-[12px] font-semibold text-slate-100">Reset settings</button>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <button type="button" aria-label="Offline Storage" aria-expanded={open.offline} onClick={() => setOpen((v) => ({ ...v, offline: !v.offline }))} className="flex min-h-[60px] w-full items-center gap-3 px-4 py-3 text-left">
+              <Icon kind="storage" />
+              <span className="min-w-0 grow">
+                <span className="block text-[16px] font-semibold text-slate-100">Offline Storage</span>
+                <span className="mt-0.5 block truncate text-[13px] text-slate-400">{cached ? `K.S.A. ${cached.ksa}/${summary.totalChapters} chapters · K.A.R. ${cached.kar}/${summary.totalAgencies} agencies cached` : 'Selective and complete offline databases'}</span>
+              </span>
+              <Chevron open={open.offline} />
+            </button>
+            <div hidden={!open.offline} className="border-t border-slate-800 bg-slate-900/40 px-3 pb-3">
+              <p className="mt-3 px-1 text-[12px] leading-snug text-slate-400">Use Legal Database to choose exactly which chapters and agencies to download for offline use, or download the complete database. Downloads are staged so interrupted downloads preserve existing data.</p>
+              <FullKsaOfflineSettings />
+              <FullKarOfflineSettings />
+            </div>
+          </div>
+
+          <div>
+            <button type="button" aria-label="Citation Backup" aria-expanded={open.citation} onClick={() => setOpen((v) => ({ ...v, citation: !v.citation }))} className="flex min-h-[60px] w-full items-center gap-3 px-4 py-3 text-left">
+              <Icon kind="shield" />
+              <span className="min-w-0 grow">
+                <span className="block text-[16px] font-semibold text-slate-100">Citation Backup</span>
+                <span className="mt-0.5 block truncate text-[13px] text-slate-400">{citationRecordCount} saved citation{citationRecordCount === 1 ? '' : 's'} · encrypted backup stays separate from department profiles</span>
+              </span>
+              <Chevron open={open.citation} />
+            </button>
+            <div hidden={!open.citation} className="border-t border-slate-800 bg-slate-900/40 px-3 pb-3">
+              <CitationStorageSettings recordCount={citationRecordCount} loaded={citationsLoaded} storageError={citationStorageError} lastExportAt={lastExportAt} persistState={persistState} onRecordsImported={onCitationsImported} onExported={onCitationsExported} />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <p className="mb-2 mt-5 px-1 text-[12px] font-semibold uppercase tracking-wide text-slate-500">About &amp; Support</p>
+      <div className="rounded-2xl border border-slate-800 bg-slate-900/70 divide-y divide-slate-800">
+        <button type="button" aria-label="Welcome Guide" onClick={onOpenWelcome} className="flex min-h-[60px] w-full items-center gap-3 px-4 py-3 text-left">
+          <Icon kind="guide" />
+          <span className="min-w-0 grow">
+            <span className="block text-[16px] font-semibold text-slate-100">Welcome Guide</span>
+            <span className="mt-0.5 block truncate text-[13px] text-slate-400">Review legal database, News, department setup and installation help</span>
+          </span>
+          <Chevron />
+        </button>
+        <div>
+          <button type="button" aria-label="Share App" onClick={() => setShareOpen(true)} className="flex min-h-[60px] w-full items-center gap-3 px-4 py-3 text-left">
+            <Icon kind="share" />
+            <span className="min-w-0 grow">
+              <span className="block text-[16px] font-semibold text-blue-300">Share App</span>
+              <span className="mt-0.5 block truncate text-[13px] text-slate-400">Invite another officer to use KSA Lookup.</span>
+            </span>
+            <Chevron />
+          </button>
+        </div>
+        <div>
+          <button type="button" aria-label="About KSA Lookup" aria-expanded={open.about} onClick={() => setOpen((v) => ({ ...v, about: !v.about }))} className="flex min-h-[60px] w-full items-center gap-3 px-4 py-3 text-left">
+            <Icon kind="info" />
+            <span className="min-w-0 grow">
+              <span className="block text-[16px] font-semibold text-slate-100">About KSA Lookup</span>
+              <span className="mt-0.5 block truncate text-[13px] text-slate-400">Coverage, legal reference disclaimer and sync status</span>
+            </span>
+            <Chevron open={open.about} />
+          </button>
+          <div hidden={!open.about} className="border-t border-slate-800 bg-slate-900/40 px-4 pb-4 pt-3 text-[12px] leading-snug text-slate-400">
+            <p><b className="text-slate-200">KSA Lookup</b>{version ? ` · build ${version}` : ''}</p>
+            <p className="mt-1">{trackedStatutes} tracked K.S.A. sections · {offenseCount} offense cards · {legalReferenceCount} legal references · full 45,014-page K.S.A. and 18,934-policy K.A.R. corpora available.</p>
+            <p className="mt-1">Last successful sync: {lastSyncAt ? lastSyncAt.slice(0, 16).replace('T', ' ') : lastSyncedLabel}{syncErrors ? ` · ${syncErrors} fetch error(s)` : ''}. If official sources are temporarily unavailable, the last verified data is preserved.</p>
+            <p className="mt-1">Legal information is a reference only and is not legal advice. Verify current official text and local policy before enforcement. No account, external AI inference, analytics, paid API or cloud sync is used.</p>
+            <p className="mt-1">Push notifications are deferred; in-app News badges/What&apos;s New work while using the app. Check ksrevisor.gov, rules.ks.gov, kscourts.gov and ksoutdoors.gov for current official information.</p>
+            {!cached && <button type="button" onClick={() => setOpen((v) => ({ ...v, offline: true }))} className="mt-2 text-[11px] font-semibold text-blue-300">Open Offline Storage</button>}
+          </div>
+        </div>
+      </div>
+      <p className="mt-4 px-1 text-[11px] leading-snug text-slate-500">Settings are stored locally on this device for this deployment environment. Existing citations, drafts, favorites and department data are preserved across upgrades.</p>
+      <ShareAppSheet open={shareOpen} onClose={() => setShareOpen(false)} department={department} activeFines={activeFines} />
+    </div>
+  )
+}

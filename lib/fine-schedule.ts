@@ -358,6 +358,50 @@ export function loadActiveFines(): ActiveFine[] {
   try { return parseActiveFines(localStorage.getItem(FINE_SCHEDULE_STORAGE_KEY)) } catch { return [] }
 }
 
+export type SharedFineScheduleResult = { ok: true; rows: ActiveFine[] } | { ok: false; error: string }
+
+/** Strictly validate fine-schedule rows embedded in a shared department profile. */
+export function parseSharedFineSchedule(raw: unknown, importedAt = new Date().toISOString()): SharedFineScheduleResult {
+  if (!Array.isArray(raw)) return { ok: false, error: 'Shared fine schedule must be a list.' }
+  if (raw.length > 5000) return { ok: false, error: 'Shared fine schedule is too large (maximum 5000 entries).' }
+  const moneyRe = /^\$\d[\d,]*(?:\.\d{1,2})?$/
+  const out: ActiveFine[] = []
+  const seen = new Set<string>()
+  for (let i = 0; i < raw.length; i++) {
+    const item = raw[i]
+    if (!item || typeof item !== 'object' || Array.isArray(item)) return { ok: false, error: `Fine schedule row ${i + 1} is malformed.` }
+    const o = item as Record<string, unknown>
+    const txt = (key: string, max: number) => (typeof o[key] === 'string' ? (o[key] as string).trim().slice(0, max) : '')
+    const statute = txt('statute', 120)
+    const ordinance = txt('ordinance', 120)
+    const offense = txt('offense', 300)
+    if (!statute && !ordinance && !offense) return { ok: false, error: `Fine schedule row ${i + 1} has no statute, ordinance or offense description.` }
+    const mustAppear = !!o.mustAppear
+    const noCourtCost = !!o.noCourtCost
+    let fine = txt('fine', 40)
+    if (mustAppear) fine = 'M/A'
+    if (fine && fine !== 'M/A' && !moneyRe.test(fine)) return { ok: false, error: `Fine schedule row ${i + 1} has an invalid fine amount.` }
+    if (!fine) return { ok: false, error: `Fine schedule row ${i + 1} is missing a fine amount or M/A.` }
+    let surcharge = txt('surcharge', 40)
+    if (surcharge && !moneyRe.test(surcharge) && !/^\d+(?:\.\d+)?%$/.test(surcharge)) return { ok: false, error: `Fine schedule row ${i + 1} has an invalid surcharge.` }
+    if (surcharge && (/^0(?:\.0+)?%$/.test(surcharge) || /^\$0(?:\.0+)?$/.test(surcharge))) surcharge = ''
+    let courtCost = noCourtCost ? '' : txt('courtCost', 40)
+    if (courtCost && !moneyRe.test(courtCost)) return { ok: false, error: `Fine schedule row ${i + 1} has an invalid court cost.` }
+    let id = txt('id', 120) || `shared-fine-${i + 1}`
+    if (seen.has(id)) id = `${id}-${i + 1}`
+    seen.add(id)
+    const sourceType = ['csv', 'excel', 'pdf', 'image', 'manual'].includes(String(o.sourceType)) ? String(o.sourceType) as FineRowSourceType : 'manual'
+    out.push({
+      id, statute, statuteTitle: txt('statuteTitle', 300), ordinance, tier: txt('tier', 80), offense, fine,
+      surcharge, courtCost, mustAppear, noCourtCost, speedBand: txt('speedBand', 60), notes: txt('notes', 500),
+      sourceName: txt('sourceName', 200), sourceType,
+      flaggedAtActivation: Array.isArray(o.flaggedAtActivation) ? o.flaggedAtActivation.slice(0, 20).map((x) => String(x).slice(0, 120)) : [],
+      activatedAt: txt('activatedAt', 40) || importedAt,
+    })
+  }
+  return { ok: true, rows: out }
+}
+
 export function saveActiveFines(fines: ActiveFine[]): void {
   localStorage.setItem(FINE_SCHEDULE_STORAGE_KEY, JSON.stringify({ schema: 1, environment: APP_ENV, updatedAt: new Date().toISOString(), fines }))
 }

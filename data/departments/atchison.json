@@ -8,18 +8,43 @@
   "courtCost": 80.5,
   "schoolZoneAdd": 10,
   "speedBands": [
-    { "band": "6–10 mph", "fine": "$40.00" },
-    { "band": "11–15 mph", "fine": "$55.00" },
-    { "band": "16–20 mph", "fine": "$75.00" },
-    { "band": "21–25 mph", "fine": "$100.00" },
-    { "band": "26–30 mph", "fine": "$125.00" },
-    { "band": "31–35 mph", "fine": "$350.00" },
-    { "band": "36–40 mph", "fine": "$400.00" },
-    { "band": "41 and over", "fine": "M/A" }
+    {
+      "band": "6–10 mph",
+      "fine": "$40.00"
+    },
+    {
+      "band": "11–15 mph",
+      "fine": "$55.00"
+    },
+    {
+      "band": "16–20 mph",
+      "fine": "$75.00"
+    },
+    {
+      "band": "21–25 mph",
+      "fine": "$100.00"
+    },
+    {
+      "band": "26–30 mph",
+      "fine": "$125.00"
+    },
+    {
+      "band": "31–35 mph",
+      "fine": "$350.00"
+    },
+    {
+      "band": "36–40 mph",
+      "fine": "$400.00"
+    },
+    {
+      "band": "41 and over",
+      "fine": "M/A"
+    }
   ],
   "ordinances": {
     "traffic": "Ord. 6667",
     "criminal": "Ord. 6666"
   },
-  "notes": "Default department profile bundled with KSA Lookup."
+  "notes": "Default department profile bundled with KSA Lookup.",
+  "revision": "2026-12-30"
 }

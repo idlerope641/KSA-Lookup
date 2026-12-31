@@ -40,11 +40,13 @@ export const ALL_AGENCY_IDS = LEGAL_AGENCIES.map((a) => a.id)
 
 export const LEGAL_PREFS_KEY = `ksa.legalprefs.${APP_ENV}`
 
-export type EnforcementPresetId = 'patrol' | 'sheriff' | 'kdwp' | 'abc' | 'highway-patrol' | 'criminal-investigator' | 'all' | 'custom'
+export type EnforcementPresetId = 'general' | 'patrol' | 'sheriff' | 'kdwp' | 'abc' | 'highway-patrol' | 'criminal-investigator' | 'all' | 'custom'
 
 export type LegalPreferences = {
   schema: 1
   preset: EnforcementPresetId
+  /** Original preset retained when manual changes make the current preset Custom. */
+  basePreset?: Exclude<EnforcementPresetId, 'custom'>
   chapters: string[]
   agencies: string[]
   updatedAt: string
@@ -62,6 +64,13 @@ export type EnforcementPreset = {
 // customized. Chapter numbers refer to verified titles in legal-database.json;
 // sets intentionally overlap and include common cross-references.
 const PRESET_DEFS: EnforcementPreset[] = [
+  {
+    id: 'general',
+    label: 'General Law Enforcement',
+    description: 'Recommended starting point for patrol officers and deputies: motor vehicles, criminal law/procedure, family and minors, wildlife, alcohol, protective proceedings, civil protection orders, public health and core regulatory agencies. Fully customizable.',
+    chapters: ['8', '20', '21', '22', '23', '32', '38', '39', '40', '41', '47', '59', '60', '65'],
+    agencies: ['10', '14', '22', '23', '37', '109', '115'],
+  },
   {
     id: 'patrol',
     label: 'Patrol Officer',
@@ -131,13 +140,13 @@ function canonicalAgencies(ids: Iterable<string>): string[] {
 }
 
 export function defaultLegalPreferences(): LegalPreferences {
-  return { schema: 1, preset: 'all', chapters: [...ALL_CHAPTER_IDS], agencies: [...ALL_AGENCY_IDS], updatedAt: '' }
+  return { ...legalPreferencesForPreset('general'), updatedAt: '' }
 }
 
 export function legalPreferencesForPreset(id: EnforcementPresetId): LegalPreferences {
-  if (id === 'custom') return defaultLegalPreferences()
+  if (id === 'custom') return { schema: 1, preset: 'custom', basePreset: 'general', chapters: [...ALL_CHAPTER_IDS], agencies: [...ALL_AGENCY_IDS], updatedAt: '' }
   const def = PRESET_DEFS.find((p) => p.id === id)
-  if (!def || !def.chapters || !def.agencies) return defaultLegalPreferences()
+  if (!def || !def.chapters || !def.agencies) return legalPreferencesForPreset('general')
   return {
     schema: 1,
     preset: id,
@@ -171,22 +180,41 @@ export function normalizeLegalPreferences(raw: unknown): LegalPreferences | null
   const agencies = canonicalAgencies(o.agencies.map(String))
   const requested = typeof o.preset === 'string' && PRESET_DEFS.some((p) => p.id === o.preset) ? (o.preset as EnforcementPresetId) : 'custom'
   const preset = inferPreset(chapters, agencies, requested)
+  const rawBase = typeof o.basePreset === 'string' && PRESET_DEFS.some((p) => p.id === o.basePreset && p.id !== 'custom') ? (o.basePreset as Exclude<EnforcementPresetId, 'custom'>) : undefined
+  const basePreset = preset === 'custom' ? (rawBase ?? (requested !== 'custom' ? (requested as Exclude<EnforcementPresetId, 'custom'>) : undefined)) : undefined
   return {
     schema: 1,
     preset,
+    ...(basePreset ? { basePreset } : {}),
     chapters,
     agencies,
     updatedAt: typeof o.updatedAt === 'string' ? o.updatedAt : '',
   }
 }
 
+const APP_LEGACY_KEYS = ['ksa.welcome.v1', 'ksa.settings', 'kslaw.favorites', 'ksa.citations.lastExport', 'ksa.news', 'ksa.news.seen', 'ksa.news.hidden']
+
+/** Existing users keep their previous all-laws behavior; genuinely new users receive General Law Enforcement. */
+export function isExistingAppUser(): boolean {
+  try {
+    if (APP_LEGACY_KEYS.some((k) => !!localStorage.getItem(k))) return true
+    if (localStorage.getItem(`ksa.department.${APP_ENV}`) || localStorage.getItem(`ksa.fines.${APP_ENV}`)) return true
+    return false
+  } catch { return false }
+}
+
 export function loadLegalPreferences(): LegalPreferences {
   try {
     const raw = localStorage.getItem(LEGAL_PREFS_KEY)
-    if (!raw) return defaultLegalPreferences()
-    const parsed = normalizeLegalPreferences(JSON.parse(raw))
-    // Preserve previous all-laws behavior if stored data is corrupt/unreadable.
-    return parsed ?? defaultLegalPreferences()
+    if (raw) {
+      const parsed = normalizeLegalPreferences(JSON.parse(raw))
+      if (parsed) return parsed
+    }
+    const initial = isExistingAppUser()
+      ? { schema: 1 as const, preset: 'all' as const, chapters: [...ALL_CHAPTER_IDS], agencies: [...ALL_AGENCY_IDS], updatedAt: '' }
+      : defaultLegalPreferences()
+    const saved = saveLegalPreferences(initial)
+    return saved
   } catch {
     return defaultLegalPreferences()
   }
@@ -206,17 +234,33 @@ export function presetDefinition(id: EnforcementPresetId): EnforcementPreset | u
 
 export function prefsWithChapters(prefs: LegalPreferences, chapters: string[]): LegalPreferences {
   const nextChapters = canonicalChapters(chapters)
-  return { ...prefs, chapters: nextChapters, preset: inferPreset(nextChapters, prefs.agencies, 'custom'), updatedAt: new Date().toISOString() }
+  return withInferredPreset(prefs, nextChapters, prefs.agencies)
 }
 
 export function prefsWithAgencies(prefs: LegalPreferences, agencies: string[]): LegalPreferences {
   const nextAgencies = canonicalAgencies(agencies)
-  return { ...prefs, agencies: nextAgencies, preset: inferPreset(prefs.chapters, nextAgencies, 'custom'), updatedAt: new Date().toISOString() }
+  return withInferredPreset(prefs, prefs.chapters, nextAgencies)
+}
+
+function withInferredPreset(prefs: LegalPreferences, chapters: string[], agencies: string[]): LegalPreferences {
+  const inferred = inferPreset(chapters, agencies, 'custom')
+  const priorBase = prefs.preset !== 'custom' ? prefs.preset : prefs.basePreset
+  const basePreset = inferred === 'custom' ? (priorBase ?? 'general') : undefined
+  return {
+    ...prefs,
+    chapters,
+    agencies,
+    preset: inferred,
+    ...(basePreset ? { basePreset } : {}),
+    updatedAt: new Date().toISOString(),
+  }
 }
 
 export function prefsForPreset(id: EnforcementPresetId, current?: LegalPreferences): LegalPreferences {
   if (id === 'custom') {
-    return current ? { ...current, preset: 'custom', updatedAt: new Date().toISOString() } : { ...defaultLegalPreferences(), preset: 'custom' }
+    if (!current) return legalPreferencesForPreset('custom')
+    const priorBase = current.preset !== 'custom' ? current.preset : current.basePreset
+    return { ...current, preset: 'custom', ...(priorBase ? { basePreset: priorBase } : {}), updatedAt: new Date().toISOString() }
   }
   return legalPreferencesForPreset(id)
 }

@@ -1,0 +1,25 @@
+{
+  "label": "general",
+  "preset": "general",
+  "chapters": 14,
+  "agencies": 7,
+  "timestamp": "2026-12-31T14:20:04.868Z",
+  "coldStartupMs": 219,
+  "ksaExactMs": 408,
+  "ksaFirstFulltextMs": 923,
+  "ksaSubsequentMs": 567,
+  "karExactMs": 410,
+  "karFirstFulltextMs": 1031,
+  "karSubsequentMs": 83,
+  "naturalSearchMs": 2040,
+  "perf": {
+    "heapMB": 70,
+    "usageMB": 39,
+    "quotaMB": 10279,
+    "caches": {
+      "kslaw-beta-v8": 27,
+      "ksa-full-beta-v1": 17,
+      "kar-full-beta-v1": 10
+    }
+  }
+}

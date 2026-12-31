@@ -4,9 +4,10 @@ import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { search, keyOf, offenses, offenseCards, legalReferences, suggestions } from '../lib/search'
 import { isLegalReference, caseLawReferences, legalReferenceCounts } from '../lib/references'
 import { referenceNews } from '../lib/reference-news'
+import { legislativeNewsItems, legislativeNewsMeta } from '../lib/legislative-news'
 import { FILTERS, type Filter, type FineTier, type Offense, type Tab } from '../lib/types'
 import { loadDepartmentProfile, type DepartmentProfile } from '../lib/departments'
-import { ago, codesFor, hide, hiddenIds, load as loadNews, markSeen, NEWS_FILTERS, newsCategory, seenIds, type NewsCategory, type NewsItem } from '../lib/news'
+import { ago, codesFor, dismiss, hiddenIds, isProposedStatus, isUpcoming, load as loadNews, markAllRead, markSeen, matchesLegalScope, matchesNewsView, newsSyncState, passesNewsPreferences, seenIds, statusLabel, NEWS_VIEW_FILTERS, type NewsItem, type NewsSyncState, type NewsViewFilter } from '../lib/news'
 import { legislativeItems, lastSyncedLabel, statuteFor, statutesByCode, sync } from '../lib/statutes'
 import { isFuture, isReached } from '../lib/dates'
 import {
@@ -21,13 +22,16 @@ import {
   type CitationRecord,
 } from '../lib/citations'
 import { enrichChargesText, enrichCitationRecordCharges } from '../lib/citation-statutes'
-import { CitationsPanel, CitationStorageSettings } from './citation-ui'
-import { DepartmentProfileSettings } from './department-settings'
-import { FineSchedulePanel } from './fine-schedule'
+import { CitationsPanel } from './citation-ui'
 import { LegalDatabaseSettings } from './legal-database'
-import { defaultLegalPreferences, filterSearchResultsByScope, legalPrefsSummary, loadLegalPreferences, prefsForPreset, saveLegalPreferences, type EnforcementPresetId, type LegalPreferences } from '../lib/legal-database'
-import { FullKsaOfflineSettings, FullKsaResults } from './full-ksa'
-import { FullKarOfflineSettings, FullKarResults } from './full-kar'
+import { NewsPreferencesSettings } from './news-preferences'
+import { SettingsPanel } from './settings-panel'
+import { DepartmentSetupDialog } from './department-setup-step'
+import { defaultLegalPreferences, filterSearchResultsByScope, isExistingAppUser, legalPrefsSummary, loadLegalPreferences, prefsForPreset, saveLegalPreferences, type EnforcementPresetId, type LegalPreferences } from '../lib/legal-database'
+import { loadNewsPreferences, saveNewsPreferences, newsPrefsSummary, type NewsPreferences } from '../lib/news-preferences'
+import { departmentPromptSeen, markDepartmentPromptSeen } from '../lib/departments'
+import { FullKsaResults } from './full-ksa'
+import { FullKarResults } from './full-kar'
 import { applyActiveFine, importedOffensesFromFines, importedSpeedBands, loadActiveFines, moneyValue, parseFineTiers, searchImportedOffenses, surchargeValue, type ActiveFine } from '../lib/fine-schedule'
 import { WelcomeDialog } from './welcome'
 import tenCodes from '../data/tencodes.json'
@@ -50,7 +54,11 @@ export default function Page() {
   const [department, setDepartment] = useState<DepartmentProfile | null>(null)
   const [activeFines, setActiveFines] = useState<ActiveFine[]>([])
   const [welcomeOpen, setWelcomeOpen] = useState(false)
-  const [screen, setScreen] = useState<'main' | 'settings' | 'database'>('main')
+  const [screen, setScreen] = useState<'main' | 'settings' | 'database' | 'news-prefs'>('main')
+  const [departmentLoaded, setDepartmentLoaded] = useState(false)
+  const [deptPromptOpen, setDeptPromptOpen] = useState(false)
+  const [departmentInitialExpand, setDepartmentInitialExpand] = useState<'name' | 'import' | null>(null)
+  const [newsPrefs, setNewsPrefs] = useState<NewsPreferences>(() => loadNewsPreferences())
   const [legalPrefs, setLegalPrefs] = useState<LegalPreferences>(() => defaultLegalPreferences())
   const [searchAllOverride, setSearchAllOverride] = useState(false)
   const [citations, setCitations] = useState<Offense[][]>([[]])
@@ -68,9 +76,11 @@ export default function Page() {
   const [notes, setNotes] = useState<{ id: string; title: string; items: string[] } | null>(null)
   const dialog = useRef<HTMLDialogElement>(null)
   const [news, setNews] = useState<NewsItem[]>([])
-  const [newsFilter, setNewsFilter] = useState<NewsCategory>('all')
+  const [newsFilter, setNewsFilter] = useState<NewsViewFilter>('all')
   const [lastSyncAt, setLastSyncAt] = useState('')
-  const [unread, setUnread] = useState(0)
+  const [seen, setSeen] = useState<string[]>([])
+  const [newsSync, setNewsSync] = useState<NewsSyncState>({})
+  const lastNewsCheckRef = useRef(0)
   const [swiped, setSwiped] = useState<{ id: string; dx: number } | null>(null)
   const drag = useRef<{ id: string; x: number; dx: number } | null>(null)
   const [q, setQ] = useState('')
@@ -219,13 +229,26 @@ export default function Page() {
   }, [])
 
   useEffect(() => {
-    setDepartment(loadDepartmentProfile())
+    // Determine legal default before department migration writes any markers.
+    const prefs = loadLegalPreferences()
+    const dep = loadDepartmentProfile()
+    setLegalPrefs(prefs)
+    setDepartment(dep)
+    setDepartmentLoaded(true)
     setActiveFines(loadActiveFines())
-    setLegalPrefs(loadLegalPreferences())
+    setNewsPrefs(loadNewsPreferences())
   }, [])
+
+  useEffect(() => {
+    if (!departmentLoaded || welcomeOpen || deptPromptOpen || screen !== 'main') return
+    if (!department && !departmentPromptSeen()) setDeptPromptOpen(true)
+  }, [departmentLoaded, department, welcomeOpen, deptPromptOpen, screen])
 
   const updateLegalPrefs = useCallback((next: LegalPreferences) => {
     setLegalPrefs(saveLegalPreferences(next))
+  }, [])
+  const updateNewsPrefs = useCallback((next: NewsPreferences) => {
+    setNewsPrefs(saveNewsPreferences(next))
   }, [])
 
   useEffect(() => {
@@ -305,30 +328,45 @@ export default function Page() {
   }, [])
 
   useEffect(() => {
+    let alive = true
     const pull = async () => {
       const fetched = await loadNews()
-      const merged = Array.from(new Map([...fetched, ...legislativeItems, ...referenceNews].map((i) => [i.id, i])).values())
-      const items = merged.filter((i) => !hiddenIds().includes(i.id))
+      if (!alive) return
+      const bundled = [...referenceNews, ...legislativeNewsItems, ...legislativeItems]
+      const merged = new Map<string, NewsItem>()
+      for (const item of [...bundled, ...fetched]) if (item?.id) merged.set(item.id, item)
+      const items = Array.from(merged.values())
+        .filter((i) => !hiddenIds().includes(i.id))
+        .sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0))
       setNews(items)
-      const seen = new Set(seenIds())
-      setUnread(items.filter((i) => !seen.has(i.id)).length)
+      setSeen(seenIds())
+      setNewsSync(newsSyncState())
+      lastNewsCheckRef.current = Date.now()
       try {
         const r = await fetch(`./last-sync.json?t=${Date.now()}`, { cache: 'no-store' })
         if (r.ok) {
           const doc = await r.json()
-          if (doc?.lastSuccessfulSyncAt) setLastSyncAt(doc.lastSuccessfulSyncAt)
+          if (doc?.lastSuccessfulSyncAt && alive) setLastSyncAt(doc.lastSuccessfulSyncAt)
         }
       } catch {
         /* offline: keep bundled value */
       }
     }
     void pull()
-    const t = window.setInterval(pull, 5 * 60 * 1000)
+    // Active-session check: at least daily while the app is in use, plus
+    // refresh on reconnect and a light periodic check during open sessions.
+    const t = window.setInterval(() => void pull(), 24 * 60 * 60 * 1000)
     const onLine = () => void pull()
+    const onVisible = () => {
+      if (!document.hidden && Date.now() - lastNewsCheckRef.current >= 24 * 60 * 60 * 1000) void pull()
+    }
     window.addEventListener('online', onLine)
+    document.addEventListener('visibilitychange', onVisible)
     return () => {
+      alive = false
       window.clearInterval(t)
       window.removeEventListener('online', onLine)
+      document.removeEventListener('visibilitychange', onVisible)
     }
   }, [])
 
@@ -352,13 +390,6 @@ export default function Page() {
     const t = window.setTimeout(() => setInstallDismissed(true), 9000)
     return () => window.clearTimeout(t)
   }, [installDismissed, standalone])
-
-  useEffect(() => {
-    if (tab === 'news' && news.length) {
-      markSeen(news.map((i) => i.id))
-      setUnread(0)
-    }
-  }, [tab, news])
 
   useEffect(() => {
     const root = document.documentElement
@@ -385,7 +416,47 @@ export default function Page() {
     })
   }, [q, news])
 
-  const visibleNews = useMemo(() => news.filter((n) => newsFilter === 'all' || newsCategory(n) === newsFilter), [news, newsFilter])
+  const preferenceNews = useMemo(() => news.filter((n) => passesNewsPreferences(n, newsPrefs)), [news, newsPrefs])
+
+  // My Legal Categories prioritizes News that touches enabled chapters and
+  // agencies; it never hides statewide updates. All News override still shows
+  // every category regardless of the preference toggles.
+  const sortedNews = useMemo(() => {
+    const chapters = new Set(legalPrefs.chapters)
+    const agencies = new Set(legalPrefs.agencies)
+    const rows = preferenceNews.map((item, index) => ({
+      item,
+      index,
+      relevant: newsPrefs.myLegalCategories && matchesLegalScope(item, chapters, agencies),
+    }))
+    if (newsPrefs.myLegalCategories) rows.sort((a, b) => Number(b.relevant) - Number(a.relevant) || a.index - b.index)
+    return rows
+  }, [preferenceNews, newsPrefs.myLegalCategories, legalPrefs.chapters, legalPrefs.agencies])
+
+  const visibleNews = useMemo(() => sortedNews.filter(({ item }) => matchesNewsView(item, newsFilter)), [sortedNews, newsFilter])
+  const upcomingNews = useMemo(() => sortedNews.filter(({ item }) => isUpcoming(item)).map(({ item }) => item), [sortedNews])
+  const upcomingIdSet = useMemo(() => new Set(upcomingNews.map((i) => i.id)), [upcomingNews])
+  const mainNewsRows = useMemo(() => (newsFilter === 'all' ? visibleNews.filter(({ item }) => !upcomingIdSet.has(item.id)) : visibleNews), [visibleNews, newsFilter, upcomingIdSet])
+  const unread = useMemo(() => {
+    const seenSet = new Set(seen)
+    return sortedNews.filter(({ item }) => !seenSet.has(item.id)).length
+  }, [sortedNews, seen])
+
+  function markItemRead(id: string) {
+    markSeen([id])
+    setSeen(seenIds())
+  }
+
+  function markEverythingRead() {
+    markAllRead(sortedNews.map(({ item }) => item.id))
+    setSeen(seenIds())
+  }
+
+  function dismissNewsItem(id: string) {
+    dismiss(id)
+    setNews((list) => list.filter((x) => x.id !== id))
+    setSwiped(null)
+  }
 
   const results = useMemo(
     () => (filter === 'Speeding' || filter === 'Full KSA' || filter === 'K.A.R.' ? [] : search(q, filter, favs)),
@@ -500,6 +571,16 @@ export default function Page() {
     if (openSettings) setScreen('settings')
   }
 
+  function finishDepartmentSetup(action: 'setup' | 'import' | 'later') {
+    try { localStorage.setItem('ksa.welcome.v1', '1') } catch {}
+    markDepartmentPromptSeen(action)
+    setWelcomeOpen(false)
+    setDeptPromptOpen(false)
+    if (action === 'later') { setScreen('main'); return }
+    setDepartmentInitialExpand(action === 'setup' ? 'name' : 'import')
+    setScreen('settings')
+  }
+
   function handleImported(rows: CitationRecord[]) {
     const next = rows.map((r) => enrichCitationRecordCharges(r))
     for (let i = 0; i < next.length; i++) {
@@ -509,6 +590,146 @@ export default function Page() {
     setCitationsLoaded(true)
     setCitationsStorageError(false)
     setSelectedCitationId(null)
+  }
+
+  function statusTone(n: NewsItem): string {
+    const code = String(n.statusCode ?? n.status ?? '')
+    if (code === 'currently-effective') return 'border-emerald-500/40 bg-emerald-500/10 text-emerald-200'
+    if (code === 'enacted-not-effective' || code === 'enacted-verify' || code === 'upcoming') return 'border-amber-500/40 bg-amber-500/10 text-amber-200'
+    if (code === 'proposed' || code === 'under-consideration' || code === 'passed-legislature' || code === 'awaiting-governor') return 'border-blue-500/40 bg-blue-500/10 text-blue-200'
+    if (code === 'vetoed' || code === 'failed' || code === 'repealed') return 'border-red-500/40 bg-red-500/10 text-red-200'
+    if (code === 'amended') return 'border-purple-500/40 bg-purple-500/10 text-purple-200'
+    return 'border-slate-600 bg-slate-800/70 text-slate-300'
+  }
+
+  function renderNewsCard(n: NewsItem, highlighted = false, relevant = false) {
+    const label = statusLabel(n)
+    const seenSet = new Set(seen)
+    const isRead = seenSet.has(n.id)
+    const proposed = isProposedStatus(n)
+    return (
+      <li key={n.id} className={`swipe-row${swiped?.id === n.id ? ' open' : ''}`} data-news-id={n.id} data-news-status={n.statusCode ?? n.status ?? ''}>
+        <button
+          className="swipe-del"
+          onClick={() => dismissNewsItem(n.id)}
+          aria-label="Dismiss update"
+        >
+          ✕
+        </button>
+        <article
+          className={`swipe-face rounded-2xl border p-3 ${highlighted ? 'border-amber-500/50 bg-amber-500/[0.06]' : isRead ? 'border-slate-800 bg-slate-900/70' : 'border-blue-500/40 bg-slate-900/80'}`}
+          style={{ transform: `translateX(${swiped?.id === n.id ? swiped.dx : 0}px)` }}
+          onPointerDown={(e) => {
+            drag.current = { id: n.id, x: e.clientX, dx: swiped?.id === n.id ? swiped.dx : 0 }
+          }}
+          onPointerMove={(e) => {
+            const d = drag.current
+            if (!d || d.id !== n.id) return
+            const dx = Math.min(0, Math.max(-96, d.dx + e.clientX - d.x))
+            if (Math.abs(dx) > 4) setSwiped({ id: n.id, dx })
+          }}
+          onPointerUp={() => {
+            const d = drag.current
+            drag.current = null
+            if (!d) return
+            const base = swiped?.id === n.id ? swiped.dx : 0
+            setSwiped(base < -48 ? { id: n.id, dx: -96 } : null)
+          }}
+        >
+          <div className="flex flex-wrap items-center gap-1.5">
+            {!isRead && <span className="inline-block h-2 w-2 rounded-full bg-blue-400" aria-label="Unread" />}
+            {label && <span className={`rounded-full border px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide ${statusTone(n)}`}>{label}</span>}
+            {highlighted && <span className="rounded-full border border-amber-500/40 bg-amber-500/10 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-amber-200">Upcoming</span>}
+            {relevant && !highlighted && <span className="rounded-full border border-blue-500/40 bg-blue-500/10 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-blue-200">My Legal Categories</span>}
+            {n.bill && <span className="rounded-full border border-slate-600 bg-slate-800/70 px-2 py-0.5 font-mono text-[10px] text-slate-300">{n.bill}</span>}
+          </div>
+          <p className="mt-1.5 text-[11px] text-slate-500">
+            {ago(n.date)} · {n.date}
+            {n.sourceName ? ` · ${n.sourceName}` : ''}
+          </p>
+          <h2 className="mt-0.5 text-[15px] font-bold leading-snug">{n.title}</h2>
+          <p className="mt-1 text-sm text-slate-300">{n.summary}</p>
+          {proposed && (
+            <p className="mt-2 rounded-lg border border-blue-500/40 bg-blue-500/10 px-2 py-1.5 text-[11px] font-semibold leading-snug text-blue-100">
+              Proposed or pending measure — not enforceable law. Do not enforce until enacted, effective and verified in the official source.
+            </p>
+          )}
+          {(n.effectiveDate || n.effective) && (
+            <p className="mt-2 text-[11px] leading-snug text-slate-400">
+              <b className="text-slate-300">Effective:</b> {n.effectiveDate ? `${n.effectiveDate} (explicit calendar date)` : n.effective}
+            </p>
+          )}
+          {n.lastAction && (
+            <p className="mt-1 text-[11px] leading-snug text-slate-500"><b>Last official action:</b> {n.lastAction}{n.lastActionAt ? ` (${n.lastActionAt})` : ''}</p>
+          )}
+          {n.amendment && (
+            <details className="mt-2 rounded-xl border border-purple-500/30 bg-purple-500/[0.06] p-2 text-[12px] text-slate-300" open>
+              <summary className="cursor-pointer font-semibold text-purple-200">Amendment diff: {n.amendment.fromVersion} → {n.amendment.toVersion}</summary>
+              {!!n.amendment.removed.length && (
+                <div className="mt-2">
+                  <p className="text-[10px] font-bold uppercase tracking-wide text-red-300">Removed / replaced</p>
+                  <ul className="mt-1 space-y-1">
+                    {n.amendment.removed.map((part, i) => <li key={i} className="rounded bg-red-500/10 px-2 py-1 text-red-100">− {part}</li>)}
+                  </ul>
+                </div>
+              )}
+              {!!n.amendment.added.length && (
+                <div className="mt-2">
+                  <p className="text-[10px] font-bold uppercase tracking-wide text-emerald-300">Added / new wording</p>
+                  <ul className="mt-1 space-y-1">
+                    {n.amendment.added.map((part, i) => <li key={i} className="rounded bg-emerald-500/10 px-2 py-1 text-emerald-100">+ {part}</li>)}
+                  </ul>
+                </div>
+              )}
+              {n.amendment.note && <p className="mt-2 text-[10px] leading-snug text-slate-500">{n.amendment.note}</p>}
+              <div className="mt-2 flex flex-wrap gap-2 text-[11px] font-semibold">
+                {n.amendment.fromUrl && <a href={n.amendment.fromUrl} target="_blank" rel="noopener noreferrer" className="text-blue-200 underline">Official introduced PDF ↗</a>}
+                {n.amendment.toUrl && <a href={n.amendment.toUrl} target="_blank" rel="noopener noreferrer" className="text-blue-200 underline">Official enrolled PDF ↗</a>}
+              </div>
+            </details>
+          )}
+          {n.repeal?.replacement && (
+            <p className="mt-2 rounded-lg border border-slate-700 bg-slate-800/60 px-2 py-1.5 text-[11px] text-slate-300"><b>Replacement:</b> {n.repeal.replacement}</p>
+          )}
+          {!!codesFor(n).length && (
+            <div className="mt-2 flex flex-wrap gap-1.5">
+              {codesFor(n).map((code) => (
+                <button
+                  key={code}
+                  onClick={() => {
+                    setTab('lookup')
+                    setQ(code)
+                  }}
+                  className="rounded-full border border-blue-500/50 bg-blue-600/20 px-2 py-0.5 font-mono text-[11px] text-blue-200"
+                >
+                  {code}
+                </button>
+              ))}
+            </div>
+          )}
+          <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
+            <div className="flex flex-wrap items-center gap-2">
+              {n.sourceUrl && (
+                <a
+                  href={n.sourceUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-[11px] font-semibold text-blue-200 underline"
+                >
+                  Official source ↗
+                </a>
+              )}
+              {n.verifiedAt && <span className="text-[10px] text-slate-500">Verified {n.verifiedAt.slice(0, 10)}</span>}
+            </div>
+            {!isRead ? (
+              <button type="button" onClick={() => markItemRead(n.id)} className="min-h-8 rounded-full border border-slate-600 bg-slate-800 px-3 py-1 text-[11px] font-semibold text-slate-100">Mark Read</button>
+            ) : (
+              <span className="text-[10px] font-semibold uppercase tracking-wide text-slate-500">Read</span>
+            )}
+          </div>
+        </article>
+      </li>
+    )
   }
 
   const activeSmart = smartContext && smartContext.key === smartContextKey ? smartContext : null
@@ -529,160 +750,48 @@ export default function Page() {
     return <LegalDatabaseSettings prefs={legalPrefs} onChange={updateLegalPrefs} onBack={() => setScreen('settings')} />
   }
 
+  if (screen === 'news-prefs') {
+    return <NewsPreferencesSettings prefs={newsPrefs} onChange={updateNewsPrefs} onBack={() => setScreen('settings')} />
+  }
+
   if (screen === 'settings') {
     return (
-      <div className="mx-auto min-h-dvh max-w-2xl px-4 pt-[calc(env(safe-area-inset-top)+14px)] pb-[calc(env(safe-area-inset-bottom)+20px)]">
-        <header className="mb-4 flex items-center gap-3">
-          <button onClick={() => setScreen('main')} aria-label="Back" className="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-slate-700 bg-slate-900/70">
-            <svg viewBox="0 0 24 24" className="h-4 w-4 fill-none stroke-slate-300 stroke-2">
-              <path d="M15 5l-7 7 7 7" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
-          </button>
-          <h1 className="text-lg font-bold">Settings</h1>
-        </header>
-        <button
-          type="button"
-          aria-label="Legal Database"
-          onClick={() => setScreen('database')}
-          className="mb-4 flex w-full items-center gap-3 rounded-2xl border border-slate-700 bg-slate-900/70 px-4 py-3 text-left"
-        >
-          <svg viewBox="0 0 24 24" aria-hidden="true" className="h-6 w-6 shrink-0 fill-none stroke-slate-200 stroke-[1.7]"><ellipse cx="12" cy="5.5" rx="7.5" ry="3" /><path d="M4.5 5.5v6c0 1.66 3.36 3 7.5 3s7.5-1.34 7.5-3v-6" /><path d="M4.5 11.5v6c0 1.66 3.36 3 7.5 3s7.5-1.34 7.5-3v-6" /></svg>
-          <span className="min-w-0 grow">
-            <span className="block text-[15px] font-semibold text-slate-100">Legal Database</span>
-            <span className="block text-[12px] text-slate-400">{legalSummary.chapters} of {legalSummary.totalChapters} K.S.A. chapters · {legalSummary.agencies} of {legalSummary.totalAgencies} K.A.R. agencies enabled</span>
-          </span>
-          <svg viewBox="0 0 24 24" aria-hidden="true" className="h-4 w-4 shrink-0 fill-none stroke-slate-500 stroke-2"><path d="m9 5 7 7-7 7" strokeLinecap="round" strokeLinejoin="round" /></svg>
-        </button>
-            <p className="mb-1 text-[11px] font-semibold uppercase tracking-wide text-slate-500">Theme</p>
-            <div className="mb-4 flex gap-2">
-              {(['system', 'light', 'dark'] as const).map((t) => (
-                <button
-                  key={t}
-                  onClick={() => setSettings((v) => ({ ...v, theme: t }))}
-                  className={`flex-1 rounded-xl border py-2 text-sm font-semibold ${settings.theme === t ? 'border-blue-500 bg-blue-600 text-white' : 'border-slate-700 bg-slate-800 text-slate-300'}`}
-                >
-                  {t === 'system' ? 'Auto' : t === 'light' ? 'Light' : 'Dark'}
-                </button>
-              ))}
-            </div>
-
-            <p className="mb-1 text-[11px] font-semibold uppercase tracking-wide text-slate-500">Text size</p>
-            <div className="mb-4 flex gap-2">
-              {(['normal', 'large'] as const).map((sz) => (
-                <button
-                  key={sz}
-                  onClick={() => setSettings((v) => ({ ...v, size: sz }))}
-                  className={`flex-1 rounded-xl border py-2 text-sm font-semibold ${settings.size === sz ? 'border-blue-500 bg-blue-600 text-white' : 'border-slate-700 bg-slate-800 text-slate-300'}`}
-                >
-                  {sz === 'normal' ? 'Normal' : 'Large'}
-                </button>
-              ))}
-            </div>
-
-            {([
-              ['aliases', 'Show street aliases on cards'],
-              ['compact', 'Compact cards, no element list'],
-            ] as const).map(([key, label]) => (
-              <button
-                key={key}
-                onClick={() => setSettings((v) => ({ ...v, [key]: !v[key] }))}
-                className="mb-2 flex w-full items-center justify-between rounded-xl border border-slate-700 bg-slate-800 px-3 py-3 text-sm"
-              >
-                <span>{label}</span>
-                <span className={`h-6 w-10 rounded-full p-0.5 ${settings[key] ? 'bg-blue-600' : 'bg-slate-600'}`}>
-                  <span className={`block h-5 w-5 rounded-full bg-white transition ${settings[key] ? 'translate-x-4' : ''}`} />
-                </span>
-              </button>
-            ))}
-
-            <button
-              onClick={async () => {
-                const url = location.href.replace(/[?#].*$/, '').replace(/[^/]*$/, '')
-                const data = { title: 'KSA Lookup', text: `Kansas law and ${department?.shortName ?? 'local'} sheet, offline`, url }
-                if (navigator.share) {
-                  try {
-                    await navigator.share(data)
-                  } catch {
-                    /* swipe away: nothing at all */
-                  }
-                  return
-                }
-                try {
-                  await navigator.clipboard.writeText(url)
-                } catch {
-                  /* silent fallback */
-                }
-              }}
-              className="mt-3 w-full rounded-xl border border-blue-500 bg-blue-600 py-3 text-sm font-semibold text-white"
-            >
-              Share this app
-            </button>
-
-            <div className="mt-2 flex gap-2">
-              <button
-                onClick={() => {
-                  const next = favs.length ? [] : Array.from(new Set(offenses.slice(0, 8).map(keyOf)))
-                  setFavs(next)
-                  localStorage.setItem(FAV_KEY, JSON.stringify(next))
-                }}
-                className="flex-1 rounded-xl border border-slate-700 bg-slate-800 py-2 text-sm text-slate-100"
-              >
-                {favs.length ? 'Clear favorites' : 'Star 8 common offenses'}
-              </button>
-              <button
-                onClick={() => setSettings({ theme: 'dark', size: 'normal', aliases: true, compact: false })}
-                className="flex-1 rounded-xl border border-slate-700 bg-slate-800 py-2 text-sm text-slate-100"
-              >
-                Reset settings
-              </button>
-            </div>
-
-            <p className="mt-4 text-[11px] font-semibold uppercase tracking-wide text-slate-500">Install</p>
-            <p className="mt-1 text-[12px] text-slate-400">
-              {standalone
-                ? 'Installed — opens full screen and works without signal.'
-                : 'In Safari: tap Share, then Add to Home Screen. Full screen, offline search.'}
-            </p>
-
-            <p className="mt-3 text-[11px] text-slate-500">
-              {offenseCards.length} offenses · {legalReferences.length} legal references · works offline · favorites: {favs.length}
-            </p>
-
-            <p className="mt-4 mb-1 text-[11px] font-semibold uppercase tracking-wide text-slate-500">Welcome</p>
-            <div className="rounded-2xl border border-slate-800 bg-slate-900/60 p-3">
-              <p className="text-[12px] text-slate-400">Review the quick welcome guide and legal-reference reminder.</p>
-              <button
-                type="button"
-                onClick={() => setWelcomeOpen(true)}
-                className="mt-2 w-full rounded-xl border border-slate-700 bg-slate-800 py-2 text-sm font-semibold text-slate-100"
-              >
-                Show Welcome
-              </button>
-            </div>
-
-            <DepartmentProfileSettings department={department} onChange={setDepartment} legalPrefs={legalPrefs} onLegalPrefsChange={updateLegalPrefs} />
-
-            <FullKsaOfflineSettings />
-
-            <FullKarOfflineSettings />
-
-            <CitationStorageSettings
-              recordCount={savedCitations.length}
-              loaded={citationsLoaded}
-              storageError={citationsStorageError}
-              lastExportAt={lastExportAt}
-              persistState={persistState}
-              onRecordsImported={handleImported}
-              onExported={handleExported}
-            />
-
-            <p className="mt-3 text-[11px] font-semibold uppercase tracking-wide text-slate-500">Legislative sync</p>
-            <p className="mt-1 text-[12px] text-slate-400">
-              {sync.tracked} K.S.A. sections tracked · last synced {lastSyncAt ? lastSyncAt.slice(0, 16).replace('T', ' ') : lastSyncedLabel()}
-              {sync.errors.length ? ` · ${sync.errors.length} fetch error(s)` : ''}
-            </p>
-        {welcomeOpen && <WelcomeDialog onDismiss={() => dismissWelcome(false)} onOpenSettings={() => dismissWelcome(true)} legalPrefs={legalPrefs} onSelectProfile={(id: EnforcementPresetId) => updateLegalPrefs(prefsForPreset(id, legalPrefs))} />}
-      </div>
+      <SettingsPanel
+        settings={settings}
+        setSettings={setSettings}
+        department={department}
+        onDepartmentChange={setDepartment}
+        activeFines={activeFines}
+        onActiveFinesChange={setActiveFines}
+        initialDepartmentExpand={departmentInitialExpand}
+        onConsumedDepartmentExpand={() => setDepartmentInitialExpand(null)}
+        legalPrefs={legalPrefs}
+        onOpenLegalDatabase={() => setScreen('database')}
+        newsPrefs={newsPrefs}
+        onOpenNewsPreferences={() => setScreen('news-prefs')}
+        onOpenWelcome={() => { setWelcomeOpen(true); setScreen('main') }}
+        onBack={() => setScreen('main')}
+        favoritesCount={favs.length}
+        onToggleFavoriteShortcut={() => {
+          const next = favs.length ? [] : Array.from(new Set(offenses.slice(0, 8).map(keyOf)))
+          setFavs(next)
+          try { localStorage.setItem(FAV_KEY, JSON.stringify(next)) } catch {}
+        }}
+        onResetAppearance={() => setSettings({ theme: 'dark', size: 'normal', aliases: true, compact: false })}
+        citationRecordCount={savedCitations.length}
+        citationsLoaded={citationsLoaded}
+        citationStorageError={citationsStorageError}
+        lastExportAt={lastExportAt}
+        persistState={persistState}
+        onCitationsImported={handleImported}
+        onCitationsExported={handleExported}
+        trackedStatutes={sync.tracked}
+        offenseCount={offenseCards.length}
+        legalReferenceCount={legalReferences.length}
+        lastSyncedLabel={lastSyncedLabel()}
+        lastSyncAt={lastSyncAt}
+        syncErrors={sync.errors.length}
+      />
     )
   }
 
@@ -703,13 +812,13 @@ export default function Page() {
       </header>
 
       <div className="mb-3 flex rounded-xl bg-slate-800/60 p-1">
-        {(['lookup', 'sheet', 'citation', 'fines', 'news'] as Tab[]).map((t) => (
+        {(['lookup', 'sheet', 'citation', 'news'] as Tab[]).map((t) => (
           <button
             key={t}
             onClick={() => setTab(t)}
             className={`flex-1 whitespace-nowrap rounded-lg px-1 py-2 text-[11px] font-semibold sm:text-sm ${tab === t ? 'bg-slate-700 text-white' : 'text-slate-400'}`}
           >
-            {t === 'lookup' ? 'Lookup' : t === 'sheet' ? 'Cheat sheet' : t === 'citation' ? 'Citations' : t === 'fines' ? 'Fines' : (
+            {t === 'lookup' ? 'Lookup' : t === 'sheet' ? 'Cheat sheet' : t === 'citation' ? 'Citations' : (
               <span className="inline-flex items-center gap-1">
                 News
                 {unread > 0 && <span className="grid h-4 min-w-4 place-items-center rounded-full bg-blue-600 px-1 text-[10px] text-white">{unread}</span>}
@@ -916,7 +1025,19 @@ export default function Page() {
       </div>
 
 
-      {welcomeOpen && <WelcomeDialog onDismiss={() => dismissWelcome(false)} onOpenSettings={() => dismissWelcome(true)} legalPrefs={legalPrefs} onSelectProfile={(id: EnforcementPresetId) => updateLegalPrefs(prefsForPreset(id, legalPrefs))} />}
+      {welcomeOpen && (
+        <WelcomeDialog
+          onDismiss={() => dismissWelcome(false)}
+          onOpenSettings={() => dismissWelcome(true)}
+          legalPrefs={legalPrefs}
+          onSelectPreset={(id: EnforcementPresetId) => updateLegalPrefs(prefsForPreset(id, legalPrefs))}
+          shouldOfferDepartment={!department && !departmentPromptSeen()}
+          onSetUpDepartment={() => finishDepartmentSetup('setup')}
+          onImportDepartment={() => finishDepartmentSetup('import')}
+          onSkipDepartment={() => finishDepartmentSetup('later')}
+        />
+      )}
+      {deptPromptOpen && <DepartmentSetupDialog onSetUp={() => finishDepartmentSetup('setup')} onImport={() => finishDepartmentSetup('import')} onSkip={() => finishDepartmentSetup('later')} />}
 
       {notes && !welcomeOpen && (
         <dialog
@@ -985,101 +1106,88 @@ export default function Page() {
         </div>
       )}
 
-      <div hidden={tab !== 'fines'}>
-        <FineSchedulePanel onActiveChange={setActiveFines} />
-      </div>
-
-      <div hidden={tab !== 'news'}>
-        {!!news.length && (
-          <div className="mb-3 flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none]" role="group" aria-label="News categories">
-            {NEWS_FILTERS.map((f) => (
+      <div hidden={tab !== 'news'} data-news-panel>
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+          <div className="flex min-w-0 flex-1 gap-2 overflow-x-auto pb-1 [scrollbar-width:none]" role="group" aria-label="News categories">
+            {NEWS_VIEW_FILTERS.map((f) => (
               <button
                 key={f.id}
                 type="button"
                 onClick={() => setNewsFilter(f.id)}
+                aria-pressed={newsFilter === f.id}
                 className={`shrink-0 rounded-full border px-3 py-1.5 text-xs font-semibold ${newsFilter === f.id ? 'border-blue-500 bg-blue-600 text-white' : 'border-slate-700 bg-slate-900 text-slate-300'}`}
               >
                 {f.label}
               </button>
             ))}
           </div>
+          <div className="flex shrink-0 items-center gap-2">
+            {unread > 0 && <span className="text-[11px] font-semibold text-blue-200">{unread} unread</span>}
+            <button type="button" onClick={markEverythingRead} disabled={!unread} className="min-h-8 rounded-full border border-slate-700 bg-slate-900 px-3 py-1 text-[11px] font-semibold text-slate-200 disabled:opacity-40">Mark All Read</button>
+          </div>
+        </div>
+
+        {newsPrefs.allNews && (
+          <p className="mb-2 rounded-xl border border-blue-500/40 bg-blue-600/10 px-3 py-2 text-[11px] leading-snug text-blue-100" data-news-all-override>
+            All News override is ON — showing every statewide category, including categories disabled in News Preferences.
+          </p>
         )}
-        {!visibleNews.length ? (
+        {!newsPrefs.allNews && !newsPrefs.allLegislativeNews && (
+          <p className="mb-2 rounded-xl border border-slate-700 bg-slate-900/60 px-3 py-2 text-[11px] leading-snug text-slate-400">
+            Legislative updates are hidden by News Preferences. Statewide items are preserved and return when All Legislative News or All News override is enabled in Settings → News Preferences.
+          </p>
+        )}
+        {newsSync.lastError && (
+          <p className="mb-2 rounded-xl border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-[11px] leading-snug text-amber-100" role="status" data-news-stale>
+            News source check failed ({newsSync.lastError}). Showing last verified items; nothing was discarded. {newsSync.lastSuccessAt ? `Last successful check: ${newsSync.lastSuccessAt.slice(0, 16).replace('T', ' ')} UTC.` : ''}
+          </p>
+        )}
+        {!!legislativeNewsMeta.errors?.length && (
+          <p className="mb-2 rounded-xl border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-[11px] leading-snug text-amber-100" role="status">
+            Some official sources were unavailable during the last update; earlier verified legislative items were preserved.
+          </p>
+        )}
+
+        {!news.length ? (
           <p className="rounded-xl border border-slate-800 bg-slate-900/60 p-4 text-sm text-slate-400">
-            {news.length ? 'No updates in this category.' : 'No law updates cached yet. They arrive when the phone has signal.'}
+            No law updates cached yet. Bundled verified updates appear offline; new checks run while the app is in use with a connection.
           </p>
         ) : (
-          <ul className="space-y-3">
-            {visibleNews.map((n) => (
-              <li key={n.id} className={`swipe-row${swiped?.id === n.id ? ' open' : ''}`}>
-                <button
-                  className="swipe-del"
-                  onClick={() => {
-                    hide(n.id)
-                    setNews((list) => list.filter((x) => x.id !== n.id))
-                    setSwiped(null)
-                  }}
-                  aria-label="Delete update"
-                >
-                  ✕
-                </button>
-                <article
-                  className="swipe-face rounded-2xl border border-slate-800 bg-slate-900/70 p-3"
-                  style={{ transform: `translateX(${swiped?.id === n.id ? swiped.dx : 0}px)` }}
-                  onPointerDown={(e) => {
-                    drag.current = { id: n.id, x: e.clientX, dx: swiped?.id === n.id ? swiped.dx : 0 }
-                  }}
-                  onPointerMove={(e) => {
-                    const d = drag.current
-                    if (!d || d.id !== n.id) return
-                    const dx = Math.min(0, Math.max(-96, d.dx + e.clientX - d.x))
-                    if (Math.abs(dx) > 4) setSwiped({ id: n.id, dx })
-                  }}
-                  onPointerUp={() => {
-                    const d = drag.current
-                    drag.current = null
-                    if (!d) return
-                    setSwiped((swiped?.id === n.id ? swiped.dx : 0) < -48 ? { id: n.id, dx: -96 } : null)
-                  }}
-                >
-                <p className="text-[11px] text-slate-500">
-                  {ago(n.date)} · {n.date}
-                </p>
-                <h2 className="text-[15px] font-bold leading-snug">{n.title}</h2>
-                <p className="mt-1 text-sm text-slate-300">{n.summary}</p>
-                <div className="mt-2 flex flex-wrap gap-1.5">
-                  {codesFor(n).map((code) => (
-                    <button
-                      key={code}
-                      onClick={() => {
-                        setTab('lookup')
-                        setQ(code)
-                      }}
-                      className="rounded-full border border-blue-500/50 bg-blue-600/20 px-2 py-0.5 font-mono text-[11px] text-blue-200"
-                    >
-                      {code}
-                    </button>
-                  ))}
+          <>
+            {newsFilter === 'all' && upcomingNews.length > 0 && (
+              <section className="mb-4" aria-label="Upcoming effective dates" data-news-upcoming>
+                <div className="mb-2 flex items-center justify-between gap-2">
+                  <h2 className="text-[12px] font-bold uppercase tracking-wide text-amber-300">Upcoming</h2>
+                  <span className="text-[11px] text-slate-500">{upcomingNews.length} item{upcomingNews.length === 1 ? '' : 's'} with explicit future dates</span>
                 </div>
-                {n.sourceUrl && (
-                  <a
-                    href={n.sourceUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="mt-2 inline-block text-[11px] font-semibold text-blue-200 underline"
-                  >
-                    Official source ↗
-                  </a>
-                )}
-                </article>
-              </li>
-            ))}
-          </ul>
+                <ul className="space-y-3">
+                  {upcomingNews.map((n) => renderNewsCard(n, true))}
+                </ul>
+              </section>
+            )}
+
+            {visibleNews.length === 0 ? (
+              <p className="rounded-xl border border-slate-800 bg-slate-900/60 p-4 text-sm text-slate-400">
+                No updates in this category with the current News Preferences. Statewide updates remain stored; enable All News override or adjust News Preferences in Settings.
+              </p>
+            ) : mainNewsRows.length === 0 ? (
+              <p className="rounded-xl border border-slate-800 bg-slate-900/60 p-4 text-sm text-slate-400">
+                All updates in this view are listed in the Upcoming section above.
+              </p>
+            ) : (
+              <>
+                {newsFilter === 'all' && <h2 className="mb-2 text-[12px] font-bold uppercase tracking-wide text-slate-400">Latest Updates</h2>}
+                <ul className="space-y-3">
+                  {mainNewsRows.map(({ item, relevant }) => renderNewsCard(item, false, relevant))}
+                </ul>
+              </>
+            )}
+          </>
         )}
-        <p className="mt-4 text-[11px] text-slate-500">
-          Checked against the sheet, not the statute book. Confirm before charging.
+        <p className="mt-4 text-[11px] leading-snug text-slate-500">
+          In-app News checks run while the app is active (at least daily, on reconnect and on return to the app). Background push notifications are not implemented. Proposed or pending bills are never treated as enforceable law. Open the official source and verify current text before enforcement.
           <br />
-          Statute text synced from ksrevisor.gov · last {lastSyncAt ? lastSyncAt.slice(0, 16).replace('T', ' ') : lastSyncedLabel()}.
+          Legislative source: Kansas Legislature official API ({legislativeNewsMeta.biennium ?? 'current biennium'}; bundled {legislativeNewsMeta.generatedAt ? legislativeNewsMeta.generatedAt.slice(0, 10) : 'unknown'}). Statute text synced from ksrevisor.gov · last {lastSyncAt ? lastSyncAt.slice(0, 16).replace('T', ' ') : lastSyncedLabel()}.
         </p>
       </div>
 

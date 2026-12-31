@@ -1,22 +1,25 @@
 {
-  "label": "Patrol Officer",
-  "timestamp": "2026-12-31T13:40:22.877Z",
-  "coldStartupMs": 256,
-  "ksaExactMs": 408,
-  "ksaFirstFulltextMs": 926,
-  "ksaSubsequentMs": 578,
-  "karExactMs": 408,
-  "karFirstFulltextMs": 1033,
-  "karSubsequentMs": 83,
+  "label": "patrol",
+  "preset": "patrol",
+  "chapters": 11,
+  "agencies": 5,
+  "timestamp": "2026-12-31T14:20:42.353Z",
+  "coldStartupMs": 221,
+  "ksaExactMs": 409,
+  "ksaFirstFulltextMs": 923,
+  "ksaSubsequentMs": 562,
+  "karExactMs": 407,
+  "karFirstFulltextMs": 1031,
+  "karSubsequentMs": 85,
+  "naturalSearchMs": 1886,
   "perf": {
-    "heapMB": 48,
-    "usageMB": 38,
-    "quotaMB": 10278,
+    "heapMB": 71,
+    "usageMB": 39,
+    "quotaMB": 10279,
     "caches": {
-      "kslaw-prod-v8": 27,
-      "ksa-full-production-v1": 14,
-      "kar-full-production-v1": 8
+      "kslaw-beta-v8": 27,
+      "ksa-full-beta-v1": 14,
+      "kar-full-beta-v1": 8
     }
-  },
-  "notes": ""
+  }
 }

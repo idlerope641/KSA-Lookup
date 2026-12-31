@@ -1,22 +1,25 @@
 {
   "label": "all",
-  "timestamp": "2026-12-31T13:36:30.546Z",
-  "coldStartupMs": 217,
-  "ksaExactMs": 629,
-  "ksaFirstFulltextMs": 1450,
-  "ksaSubsequentMs": 566,
+  "preset": "all",
+  "chapters": 89,
+  "agencies": 117,
+  "timestamp": "2026-12-31T14:20:53.321Z",
+  "coldStartupMs": 228,
+  "ksaExactMs": 410,
+  "ksaFirstFulltextMs": 1443,
+  "ksaSubsequentMs": 572,
   "karExactMs": 411,
-  "karFirstFulltextMs": 2033,
-  "karSubsequentMs": 88,
+  "karFirstFulltextMs": 2054,
+  "karSubsequentMs": 84,
+  "naturalSearchMs": 1901,
   "perf": {
-    "heapMB": 56,
+    "heapMB": 87,
     "usageMB": 56,
     "quotaMB": 10296,
     "caches": {
-      "kslaw-prod-v7": 27,
-      "ksa-full-production-v1": 91,
-      "kar-full-production-v1": 119
+      "kslaw-beta-v8": 27,
+      "ksa-full-beta-v1": 91,
+      "kar-full-beta-v1": 119
     }
-  },
-  "notes": ""
+  }
 }

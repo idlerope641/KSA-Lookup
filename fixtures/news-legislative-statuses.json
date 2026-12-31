@@ -1,0 +1,120 @@
+{
+  "today": "2026-12-31",
+  "note": "Controlled fixtures shaped like official Kansas Legislature /api/v1/bill_status records. Real API examples are bundled in data/legislative-news.json.",
+  "cases": [
+    {
+      "name": "Proposed—Not Law",
+      "expected": "proposed",
+      "record": {
+        "BILLNO": "HB9001",
+        "SHORTTITLE": "Example bill that has only been introduced.",
+        "STATUS": "Introduced",
+        "measure_state": "introduced",
+        "EFFECTIVEDATE": "This act shall take effect and be in force from and after its publication in the statute book.",
+        "HISTORY": [{ "chamber": "House", "occurred_datetime": "2027-01-12T10:00:00", "status": "Received and Introduced" }]
+      }
+    },
+    {
+      "name": "Under Consideration",
+      "expected": "under-consideration",
+      "record": {
+        "BILLNO": "HB9002",
+        "SHORTTITLE": "Example bill passed by one chamber.",
+        "STATUS": "In Process",
+        "measure_state": "introduced",
+        "EFFECTIVEDATE": "This act shall take effect and be in force from and after its publication in the statute book.",
+        "HISTORY": [
+          { "chamber": "House", "occurred_datetime": "2027-02-01T10:00:00", "status": "Final Action - Passed; Yea 90, Nay 30" },
+          { "chamber": "House", "occurred_datetime": "2027-01-20T10:00:00", "status": "Committee hearing" }
+        ]
+      }
+    },
+    {
+      "name": "Passed Legislature",
+      "expected": "passed-legislature",
+      "record": {
+        "BILLNO": "SB9003",
+        "SHORTTITLE": "Example bill passed by both chambers.",
+        "STATUS": "Passed Both Chambers",
+        "measure_state": "introduced",
+        "EFFECTIVEDATE": "This act shall take effect and be in force from and after its publication in the statute book.",
+        "HISTORY": [
+          { "chamber": "House", "occurred_datetime": "2027-03-02T10:00:00", "status": "Final Action - Passed; Yea 80, Nay 40" },
+          { "chamber": "Senate", "occurred_datetime": "2027-02-15T10:00:00", "status": "Final Action - Passed; Yea 30, Nay 10" }
+        ]
+      }
+    },
+    {
+      "name": "Awaiting Governor",
+      "expected": "awaiting-governor",
+      "record": {
+        "BILLNO": "HB9004",
+        "SHORTTITLE": "Example enrolled bill awaiting gubernatorial action.",
+        "STATUS": "Enrolled",
+        "measure_state": "enrolled",
+        "EFFECTIVEDATE": "This act shall take effect and be in force from and after its publication in the statute book.",
+        "HISTORY": [{ "chamber": "House", "occurred_datetime": "2027-04-01T10:00:00", "status": "Enrolled and presented to Governor on Thursday, April 1, 2027" }]
+      }
+    },
+    {
+      "name": "Enacted—Not Yet Effective",
+      "expected": "enacted-not-effective",
+      "record": {
+        "BILLNO": "HB9005",
+        "SHORTTITLE": "Example enacted bill with a future explicit date.",
+        "STATUS": "Approved by Governor",
+        "measure_state": "enacted",
+        "EFFECTIVEDATE": "This act shall take effect and be in force from and after July 1, 2027, and its publication in the statute book.",
+        "HISTORY": [{ "chamber": "House", "occurred_datetime": "2027-04-10T10:00:00", "status": "Approved by Governor on Saturday, April 10, 2027" }]
+      }
+    },
+    {
+      "name": "Currently Effective",
+      "expected": "currently-effective",
+      "record": {
+        "BILLNO": "SB9006",
+        "SHORTTITLE": "Example enacted bill with a past explicit date.",
+        "STATUS": "Approved by Governor",
+        "measure_state": "enacted",
+        "EFFECTIVEDATE": "This act shall take effect and be in force from and after January 1, 2026, and its publication in the statute book.",
+        "HISTORY": [{ "chamber": "Senate", "occurred_datetime": "2025-04-10T10:00:00", "status": "Approved by Governor on Thursday, April 10, 2025" }]
+      }
+    },
+    {
+      "name": "Enacted—Effective Date Pending Verification",
+      "expected": "enacted-verify",
+      "record": {
+        "BILLNO": "SB9007",
+        "SHORTTITLE": "Example enacted bill with publication-triggered effective wording only.",
+        "STATUS": "Approved by Governor",
+        "measure_state": "enacted",
+        "EFFECTIVEDATE": "This act shall take effect and be in force from and after its publication in the statute book.",
+        "HISTORY": [{ "chamber": "Senate", "occurred_datetime": "2026-04-10T10:00:00", "status": "Approved by Governor on Friday, April 10, 2026" }]
+      }
+    },
+    {
+      "name": "Vetoed",
+      "expected": "vetoed",
+      "record": {
+        "BILLNO": "HB9008",
+        "SHORTTITLE": "Example vetoed bill.",
+        "STATUS": "Vetoed",
+        "measure_state": "dead",
+        "EFFECTIVEDATE": "",
+        "HISTORY": [{ "chamber": "House", "occurred_datetime": "2026-04-20T10:00:00", "status": "Vetoed by Governor" }]
+      }
+    },
+    {
+      "name": "Failed / Withdrawn",
+      "expected": "failed",
+      "record": {
+        "BILLNO": "SB9009",
+        "SHORTTITLE": "Example bill that died in committee.",
+        "STATUS": "Dead / Failed",
+        "measure_state": "dead",
+        "EFFECTIVEDATE": "",
+        "HISTORY": [{ "chamber": "Senate", "occurred_datetime": "2026-05-01T10:00:00", "status": "Died in Committee" }]
+      }
+    }
+  ]
+}
