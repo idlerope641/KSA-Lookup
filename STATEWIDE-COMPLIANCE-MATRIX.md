@@ -218,3 +218,11 @@ Production: not modified by this cycle. Remote `main` is currently `f85e506246f0
 | P2 | Startup/tab/theme/background/network/Supabase efficiency | **Completed and measured in emulation/live** | Lazy tab mount (DOM 3,013→113); deferred idle News pull + visibility interval cleanup + single-flight + offline skip; admin RPC cache 5 min; entitlement token reuse; interactive input 3,579→953 ms live; 3–6 s post-load requests 7→0; heap 48→45 MB, 0 growth across cycles; tabs 16.6–54 ms. |
 | P3 | Memory/storage/R2/SW/data preservation | **Verified** | No new caches/storage writes; no R2 release/app data changes; calendar 64/64, department import 26/26, offline lookup passed, lookup-modes/toggle/mobile-share passed; security audit OK. |
 | P4 | Update stale tests; regressions | **Completed** | statewide-v2, visual-audit, version-auto updated to CopHub branding/colors/version and pass; calendar-cloud stale article assertion corrected; smart:test/test:news pass. Physical iPhone battery/background measurement outstanding (checklist in `COPHUB-OPTIMIZATION.md`). |
+
+
+## Q. Permanent administrator account and MFA — 2026-12-31 UTC
+
+| # | Requirement | Status | Evidence |
+|---|---|---|---|
+| Q1 | Create admin@cophub.app auth account, app_admins privilege, permanent complimentary Pro, MFA enforcement, Admin tab only for authorized admins, RLS/RPC verification, no frontend credentials/tampering | **Completed and live-verified** | Auth user confirmed; `app_admins` + complimentary indefinite membership; migration `202612310002_admin_mfa_required.sql` enforces AAL2 in `is_admin()`; live AAL1 false/403 and Admin tab hidden; live AAL2 true/200 and Admin tab/dashboard + AAL2 Account status; anonymous RLS/RPC denials; temporary test factor deleted. Build `4a8ea98a6669` live; instructions in `COPHUB-ADMIN-SETUP.md`. |
+| Q2 | Verify authentication email delivery; report default-provider limitation before adding a service | **Request accepted; inbox delivery requires owner confirmation; limitation reported** | Supabase OTP request for admin@cophub.app returned HTTP 200; default Free provider disallows custom templates (400) and limits 2 emails/hour; no paid SMTP/service added. Owner to confirm receipt of sign-in link. |

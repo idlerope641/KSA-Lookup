@@ -306,6 +306,70 @@ function getStoredTokenForTest(): string | null {
 }
 
 /** Server-verified admin check. Returns false on any error or when cloud is unconfigured. */
+export function getSessionAal(session: CloudSession | null | undefined): 'aal1' | 'aal2' {
+  if (!session?.access_token) return 'aal1'
+  try {
+    const part = session.access_token.split('.')[1]
+    if (!part) return 'aal1'
+    const b64 = part.replace(/-/g, '+').replace(/_/g, '/') + '='.repeat((4 - (part.length % 4)) % 4)
+    const payload = JSON.parse(atob(b64)) as { aal?: string }
+    return payload.aal === 'aal2' ? 'aal2' : 'aal1'
+  } catch {
+    return 'aal1'
+  }
+}
+
+export type MfaFactor = { id: string; friendly_name?: string | null; factor_type?: string; status?: string }
+
+export async function listMfaFactors(session: CloudSession): Promise<MfaFactor[]> {
+  const res = await supabaseFetch('/auth/v1/factors', { token: session.access_token })
+  if (!res.ok) return []
+  const data = await res.json().catch(() => null) as unknown
+  if (Array.isArray(data)) return data as MfaFactor[]
+  const obj = data as { totp?: MfaFactor[]; all?: MfaFactor[] } | null
+  if (obj && Array.isArray(obj.all)) return obj.all
+  if (obj && Array.isArray(obj.totp)) return obj.totp
+  return []
+}
+
+export async function enrollTotp(session: CloudSession, friendlyName = 'CopHub Admin'): Promise<{ factorId: string; qrCode: string; secret: string; uri?: string }> {
+  const res = await supabaseFetch('/auth/v1/factors', {
+    method: 'POST',
+    token: session.access_token,
+    body: JSON.stringify({ factor_type: 'totp', friendly_name: friendlyName }),
+  })
+  if (!res.ok) throw new Error(await readError(res))
+  const data = await res.json() as { id?: string; totp?: { qr_code?: string; secret?: string; uri?: string } }
+  if (!data.id || !data.totp?.secret) throw new Error('Authenticator enrollment response was invalid.')
+  return { factorId: data.id, qrCode: data.totp.qr_code || '', secret: data.totp.secret, uri: data.totp.uri }
+}
+
+export async function challengeMfa(session: CloudSession, factorId: string): Promise<string> {
+  const res = await supabaseFetch(`/auth/v1/factors/${encodeURIComponent(factorId)}/challenge`, {
+    method: 'POST',
+    token: session.access_token,
+    body: '{}',
+  })
+  if (!res.ok) throw new Error(await readError(res))
+  const data = await res.json() as { id?: string }
+  if (!data.id) throw new Error('Authenticator challenge response was invalid.')
+  return data.id
+}
+
+export async function verifyMfaCode(session: CloudSession, factorId: string, challengeId: string, code: string): Promise<CloudSession> {
+  const res = await supabaseFetch(`/auth/v1/factors/${encodeURIComponent(factorId)}/verify`, {
+    method: 'POST',
+    token: session.access_token,
+    body: JSON.stringify({ challenge_id: challengeId, code: code.trim() }),
+  })
+  if (!res.ok) throw new Error(await readError(res))
+  const data = await res.json().catch(() => null)
+  const next = normalizeSession(data)
+  if (!next) throw new Error('Authenticator verification did not return a valid session.')
+  saveSession(next)
+  return next
+}
+
 export async function checkIsAdmin(sessionOverride?: CloudSession | null): Promise<boolean> {
   if (!isCloudConfigured()) return false
   const session = sessionOverride === undefined ? await getValidSession().catch(() => null) : sessionOverride

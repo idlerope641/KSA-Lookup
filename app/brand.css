@@ -138,3 +138,6 @@ html, body { background: var(--bg-app); }
 .brand-legal-note { margin: 6px 0 0; color: var(--text-tertiary); font-size: 11px; line-height: 1.4; }
 
 .admin-warning { margin: 0; padding: 9px 11px; border: 1px solid var(--warning-border); border-radius: 11px; background: var(--warning-bg); color: var(--warning-text); font-size: 12px; line-height: 1.45; }
+
+.account-mfa-qr { display: block; margin: 0 auto; max-width: 100%; height: auto; padding: 8px; border-radius: 12px; background: #ffffff; }
+.account-mfa-secret { display: inline-block; padding: 2px 6px; border-radius: 6px; background: var(--field-bg); color: var(--text-primary); font-size: 11px; word-break: break-all; user-select: all; }

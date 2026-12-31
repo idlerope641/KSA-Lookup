@@ -2,11 +2,15 @@
 
 import { useEffect, useState, type FormEvent } from 'react'
 import {
+  challengeMfa,
   consumeAuthRedirectFromUrl,
   effectiveMembershipTier,
+  enrollTotp,
   getMyMembership,
+  getSessionAal,
   getValidSession,
   isCloudConfigured,
+  listMfaFactors,
   loadStoredSession,
   redeemInvitation,
   refreshEntitlementToken,
@@ -14,8 +18,10 @@ import {
   signOutCloud,
   verifyCachedEntitlement,
   verifyEmailSignInCode,
+  verifyMfaCode,
   type CloudSession,
   type MembershipRow,
+  type MfaFactor,
 } from '../lib/cloud'
 import { effectiveTierFromClaims, entitlementLabel, isPremiumTier, type EntitlementClaims, type EntitlementTier } from '../lib/entitlement'
 
@@ -59,7 +65,74 @@ export function AccountAccessSection() {
   const [busy, setBusy] = useState('')
   const [error, setError] = useState('')
   const [status, setStatus] = useState('')
+  const [mfaAal, setMfaAal] = useState<'aal1' | 'aal2'>('aal1')
+  const [mfaFactors, setMfaFactors] = useState<MfaFactor[]>([])
+  const [mfaEnroll, setMfaEnroll] = useState<{ factorId: string; qrCode: string; secret: string } | null>(null)
+  const [mfaChallengeId, setMfaChallengeId] = useState('')
+  const [mfaCode, setMfaCode] = useState('')
+  const [mfaBusy, setMfaBusy] = useState('')
+  const [mfaError, setMfaError] = useState('')
+  const [mfaStatus, setMfaStatus] = useState('')
 
+  useEffect(() => {
+    let alive = true
+    if (!configured || !session) {
+      setMfaAal('aal1'); setMfaFactors([]); setMfaEnroll(null)
+      return
+    }
+    setMfaAal(getSessionAal(session))
+    void listMfaFactors(session).then((factors) => {
+      if (alive) setMfaFactors(factors.filter((f) => !f.factor_type || f.factor_type === 'totp'))
+    }).catch(() => {})
+    return () => { alive = false }
+  }, [configured, session?.access_token])
+
+  async function startMfaEnrollment() {
+    if (!session || mfaBusy) return
+    setMfaError(''); setMfaStatus(''); setMfaBusy('enroll')
+    try {
+      const enrollment = await enrollTotp(session, 'CopHub Admin')
+      const challengeId = await challengeMfa(session, enrollment.factorId)
+      setMfaEnroll({ factorId: enrollment.factorId, qrCode: enrollment.qrCode, secret: enrollment.secret })
+      setMfaChallengeId(challengeId); setMfaCode(''); setMfaStatus('Scan the QR code or enter the secret in your authenticator app, then enter the 6-digit code.')
+    } catch (err) {
+      setMfaError((err as Error)?.message || 'Could not start authenticator enrollment.')
+    } finally { setMfaBusy('') }
+  }
+
+  async function submitMfaEnrollment(e: FormEvent) {
+    e.preventDefault()
+    if (!session || !mfaEnroll || mfaBusy) return
+    if (!mfaCode.trim()) { setMfaError('Enter the 6-digit code from your authenticator app.'); return }
+    setMfaError(''); setMfaStatus(''); setMfaBusy('verify-enroll')
+    try {
+      const challengeId = mfaChallengeId || await challengeMfa(session, mfaEnroll.factorId)
+      const next = await verifyMfaCode(session, mfaEnroll.factorId, challengeId, mfaCode)
+      setSession(next); setMfaAal(getSessionAal(next)); setMfaEnroll(null); setMfaChallengeId(''); setMfaCode('')
+      setMfaStatus('Two-factor authentication enabled. Administrator access now requires verified MFA (AAL2).')
+      try { window.dispatchEvent(new CustomEvent('ksa-auth-changed')) } catch {}
+    } catch (err) {
+      setMfaError((err as Error)?.message || 'Could not verify authenticator code.')
+    } finally { setMfaBusy('') }
+  }
+
+  async function submitExistingMfa(e: FormEvent) {
+    e.preventDefault()
+    if (!session || mfaBusy) return
+    const factor = mfaFactors.find((f) => f.status === 'verified' && (!f.factor_type || f.factor_type === 'totp'))
+    if (!factor) { setMfaError('No verified authenticator factor found. Set up an authenticator app first.'); return }
+    if (!mfaCode.trim()) { setMfaError('Enter the 6-digit code from your authenticator app.'); return }
+    setMfaError(''); setMfaStatus(''); setMfaBusy('verify-existing')
+    try {
+      const challengeId = await challengeMfa(session, factor.id)
+      const next = await verifyMfaCode(session, factor.id, challengeId, mfaCode)
+      setSession(next); setMfaAal(getSessionAal(next)); setMfaCode('')
+      setMfaStatus('Authenticator verified for this session (AAL2).')
+      try { window.dispatchEvent(new CustomEvent('ksa-auth-changed')) } catch {}
+    } catch (err) {
+      setMfaError((err as Error)?.message || 'Could not verify authenticator code.')
+    } finally { setMfaBusy('') }
+  }
   useEffect(() => {
     setInviteToken(readInviteTokenFromLocation())
   }, [])
@@ -163,6 +236,7 @@ export function AccountAccessSection() {
     await signOutCloud()
     setSession(null); setMembership(null); setClaims(null); setOfflineState('none'); setBusy('')
     setCodeSent(false); setCode(''); setError('')
+    setMfaAal('aal1'); setMfaFactors([]); setMfaEnroll(null); setMfaChallengeId(''); setMfaCode(''); setMfaError(''); setMfaStatus('')
     setStatus('Signed out on this device. Local citations, appointments and preferences were kept.')
     try { window.dispatchEvent(new CustomEvent('ksa-auth-changed')) } catch {}
   }
@@ -224,6 +298,38 @@ export function AccountAccessSection() {
             <div><span>Offline entitlement</span><b>{offlineState === 'verified' ? `Signed token valid until ${claims ? fmt(new Date(claims.exp * 1000).toISOString()) : 'expiry'}` : offlineState === 'expired' ? 'Signed token expired — reconnect to refresh' : offlineState === 'invalid' ? 'Signed token could not be verified' : 'No cached signed token'}</b></div>
           </div>
           <p className="account-note">Offline premium access requires a valid signed entitlement token. Remote revocation and extensions take effect when this device reconnects and refreshes; fully offline client features cannot be made completely tamper-proof. Existing citations and court appointments always remain accessible.</p>
+          <div className="account-card" data-mfa-section>
+            <p className="account-card-title">Two-factor authentication (MFA)</p>
+            <p className="account-note">
+              Optional for officers; <b>required for administrator access</b>. Administrator features are server-restricted to verified MFA sessions.
+            </p>
+            {mfaAal === 'aal2' ? (
+              <p className="account-status" data-mfa-verified>Authenticator verified for this session (AAL2).</p>
+            ) : mfaEnroll ? (
+              <form onSubmit={(e) => void submitMfaEnrollment(e)} className="account-form">
+                <p className="account-note">Scan this QR code with your authenticator app (or enter the setup secret), then enter the current 6-digit code.</p>
+                {mfaEnroll.qrCode && <img src={mfaEnroll.qrCode} alt="Authenticator QR code" className="account-mfa-qr" width={180} height={180} />}
+                <p className="account-note">Setup secret: <code className="account-mfa-secret">{mfaEnroll.secret}</code></p>
+                <label className="account-label" htmlFor="mfa-enroll-code">Authenticator code</label>
+                <input id="mfa-enroll-code" inputMode="numeric" autoComplete="one-time-code" value={mfaCode} onChange={(e) => setMfaCode(e.target.value)} className="account-input" placeholder="6-digit code" required />
+                <div className="flex gap-2">
+                  <button type="submit" disabled={!!mfaBusy} className="account-primary-btn">{mfaBusy === 'verify-enroll' ? 'Verifying...' : 'Verify & enable MFA'}</button>
+                  <button type="button" onClick={() => { setMfaEnroll(null); setMfaCode(''); setMfaError(''); setMfaStatus('') }} className="account-secondary-btn">Cancel</button>
+                </div>
+              </form>
+            ) : mfaFactors.some((f) => f.status === 'verified') ? (
+              <form onSubmit={(e) => void submitExistingMfa(e)} className="account-form">
+                <p className="account-note">Enter the current 6-digit code from your authenticator app to elevate this session for administrator access.</p>
+                <label className="account-label" htmlFor="mfa-existing-code">Authenticator code</label>
+                <input id="mfa-existing-code" inputMode="numeric" autoComplete="one-time-code" value={mfaCode} onChange={(e) => setMfaCode(e.target.value)} className="account-input" placeholder="6-digit code" required />
+                <button type="submit" disabled={!!mfaBusy} className="account-primary-btn">{mfaBusy === 'verify-existing' ? 'Verifying...' : 'Verify authenticator code'}</button>
+              </form>
+            ) : (
+              <button type="button" disabled={!!mfaBusy} onClick={() => void startMfaEnrollment()} className="account-secondary-btn">{mfaBusy === 'enroll' ? 'Preparing authenticator...' : 'Set up authenticator app'}</button>
+            )}
+            {mfaError && <p role="alert" className="account-error">{mfaError}</p>}
+            {mfaStatus && <p role="status" className="account-status">{mfaStatus}</p>}
+          </div>
           <button type="button" disabled={!!busy} onClick={() => void signOut()} className="account-secondary-btn">{busy === 'signout' ? 'Signing out…' : 'Sign out on this device'}</button>
         </div>
       )}
