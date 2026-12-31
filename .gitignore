@@ -8,3 +8,5 @@ data/discovery-cache.json
 public/ksa-full/
 
 public/kar-full/
+
+data/sync-attempts.json

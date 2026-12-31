@@ -70,7 +70,7 @@ async function fetchRecord(rec) {
         chapter: rec.c,
         title: cls.caption,
         indexTitle: rec.t || '',
-        text: parsed.text,
+        text: parsed.text || (active ? '' : 'Repealed (see official history)'),
         history: parsed.history || '',
         repealed: !active,
         status: cls.status,
@@ -109,9 +109,26 @@ const chapters = [...new Set(sections.map((s) => s.c))].sort((a, b) => Number.pa
 const started = Date.now()
 const inactiveResults = []
 
+// The official KSA chapter index occasionally contains duplicate links (for
+// example two entries for a repealed section). Deduplicate by section code
+// within each chapter so records are never duplicated, while retaining the
+// official indexed count and a duplicate-entry audit count in coverage.
+function dedupeByCode(records) {
+  const seen = new Set()
+  const out = []
+  for (const r of records) {
+    if (seen.has(r.code)) continue
+    seen.add(r.code)
+    out.push(r)
+  }
+  return out
+}
+
 for (const ch of chapters) {
-  const activeRecs = sections.filter((s) => s.c === ch && s.s === 'a')
-  const inactiveRecs = sections.filter((s) => s.c === ch && s.s !== 'a')
+  const rawActiveRecs = sections.filter((s) => s.c === ch && s.s === 'a')
+  const rawInactiveRecs = sections.filter((s) => s.c === ch && s.s !== 'a')
+  const activeRecs = dedupeByCode(rawActiveRecs)
+  const inactiveRecs = dedupeByCode(rawInactiveRecs)
   const file = path.join(OUT, `ch${ch}.json.gz`)
   const inventoryHash = createHash('sha256').update([...activeRecs, ...inactiveRecs].map((r) => `${r.code}|${r.s}|${r.u}|${r.t ?? ''}`).sort().join('\n')).digest('hex').slice(0, 16)
   if (!FORCE && checkpoint.chapters[ch]?.status === 'done' && checkpoint.chapters[ch]?.inventoryHash === inventoryHash && existsSync(file)) {
@@ -208,14 +225,21 @@ for (const ch of chapters) {
   if (existsSync(file)) {
     try { records = JSON.parse(requireGunzip(file)).records ?? [] } catch {}
   }
+  const rawActive = sections.filter((s) => s.c === ch && s.s === 'a')
+  const uniqueActive = dedupeByCode(rawActive)
+  const rawInactive = sections.filter((s) => s.c === ch && s.s !== 'a')
+  const uniqueInactive = dedupeByCode(rawInactive)
   coverageChapters[ch] = {
-    activeIndex: sections.filter((s) => s.c === ch && s.s === 'a').length,
+    activeIndex: rawActive.length,
+    uniqueActiveIndex: uniqueActive.length,
+    duplicateIndexEntries: rawActive.length - uniqueActive.length,
     fetched: records.length,
     active: records.filter((r) => r.status === 'active').length,
     repealed: records.filter((r) => r.status === 'repealed').length,
     failed: records.filter((r) => r.error).length,
-    inactiveXmlOnly: sections.filter((s) => s.c === ch && s.s !== 'a').length,
-    inactiveVerified: st?.inactiveVerified ? st.inactiveCount : null,
+    inactiveXmlOnly: rawInactive.length,
+    duplicateInactiveEntries: rawInactive.length - uniqueInactive.length,
+    inactiveVerified: st?.inactiveVerified ? (st.inactiveCount ?? 0) + (rawInactive.length - uniqueInactive.length) : null,
     inactiveUnexpectedActive: st?.inactiveUnexpectedActive ?? [],
     bytes: existsSync(file) ? (await import('node:fs')).statSync(file).size : 0,
   }
@@ -229,10 +253,10 @@ function requireGunzip(file) {
 import { gunzipSync } from 'node:zlib'
 
 const totals = Object.values(coverageChapters).reduce((acc, c) => {
-  acc.activeIndex += c.activeIndex; acc.fetched += c.fetched; acc.active += c.active; acc.repealed += c.repealed; acc.failed += c.failed
+  acc.activeIndex += c.activeIndex; acc.uniqueActiveIndex += c.uniqueActiveIndex; acc.duplicateIndexEntries += c.duplicateIndexEntries; acc.fetched += c.fetched; acc.active += c.active; acc.repealed += c.repealed; acc.failed += c.failed
   acc.inactiveXmlOnly += c.inactiveXmlOnly; acc.inactiveVerified += c.inactiveVerified ?? 0; acc.inactiveUnexpectedActive += c.inactiveUnexpectedActive.length; acc.bytes += c.bytes
   return acc
-}, { activeIndex: 0, fetched: 0, active: 0, repealed: 0, failed: 0, inactiveXmlOnly: 0, inactiveVerified: 0, inactiveUnexpectedActive: 0, bytes: 0 })
+}, { activeIndex: 0, uniqueActiveIndex: 0, duplicateIndexEntries: 0, fetched: 0, active: 0, repealed: 0, failed: 0, inactiveXmlOnly: 0, inactiveVerified: 0, inactiveUnexpectedActive: 0, bytes: 0 })
 const coverage = {
   generatedAt: new Date().toISOString(),
   source: { xml: 'https://www.ksrevisor.gov/statutes/ksa_sec_lookup.xml', chapterIndexPattern: 'https://www.ksrevisor.gov/statutes/ksa_ch{chapter}.html' },
@@ -241,10 +265,11 @@ const coverage = {
     activeIndexRecords: sections.filter((s) => s.s === 'a').length,
     xmlOnlyInactivePages: sections.filter((s) => s.s !== 'a').length,
     verifiedActive: totals.active,
-    verifiedActiveXmlOnly: totals.active - (sections.filter((s) => s.s === 'a').length - totals.repealed),
+    verifiedActiveXmlOnly: (() => { const inactiveCodes = new Set(sections.filter((s) => s.s !== 'a').map((s) => s.code)); let xmlOnlyActive = 0; for (const ch of chapters) { const file = path.join(OUT, `ch${ch}.json.gz`); if (!existsSync(file)) continue; try { for (const r of JSON.parse(requireGunzip(file)).records ?? []) if (r.status === 'active' && inactiveCodes.has(r.code)) xmlOnlyActive++ } catch {} } return xmlOnlyActive })(),
     verifiedRepealedInActiveIndex: totals.repealed,
     unverifiedActiveIndex: totals.failed,
-    fullyCoveredChapters: chapters.filter((ch) => coverageChapters[ch].fetched >= coverageChapters[ch].activeIndex && coverageChapters[ch].failed === 0 && coverageChapters[ch].activeIndex > 0).length,
+    duplicateIndexEntries: totals.duplicateIndexEntries,
+    fullyCoveredChapters: chapters.filter((ch) => coverageChapters[ch].fetched >= coverageChapters[ch].uniqueActiveIndex && coverageChapters[ch].failed === 0 && coverageChapters[ch].activeIndex > 0).length,
     totalChapters: chapters.length,
     compiledSizeBytes: totals.bytes,
     elapsedMs: Date.now() - started,

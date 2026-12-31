@@ -19,6 +19,7 @@ export async function fetchWithTimeout(url, { timeoutMs = 15000, retries = 1, ty
       })
       if (!res.ok) {
         lastErr = new Error(`HTTP ${res.status}`)
+        lastErr.status = res.status
       } else {
         return type === 'bytes' ? new Uint8Array(await res.arrayBuffer()) : await res.text()
       }
@@ -27,7 +28,12 @@ export async function fetchWithTimeout(url, { timeoutMs = 15000, retries = 1, ty
     } finally {
       clearTimeout(timer)
     }
-    if (attempt < retries) await new Promise((r) => setTimeout(r, 600 * (attempt + 1)))
+    if (attempt < retries) {
+      // Exponential backoff with jitter; rate-limit/blocked responses wait longer.
+      const status = Number(lastErr?.status)
+      const base = status === 429 || status === 403 || status === 405 ? 1800 : 700
+      await new Promise((r) => setTimeout(r, Math.round(base * 2 ** attempt + Math.random() * 350)))
+    }
   }
   throw lastErr ?? new Error(`failed to fetch ${url}`)
 }

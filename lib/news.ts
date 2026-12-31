@@ -63,6 +63,24 @@ export type NewsItem = {
   repeal?: NewsRepeal
   sourceHistory?: string[]
   versions?: Array<{ version: string; amendedStatus?: string; document?: string }>
+  regulation?: {
+    type?: string
+    agency?: string
+    citations?: string[]
+    hearingDate?: string
+    effectiveDate?: string
+    registerCitation?: string
+    issue?: string
+    issueDate?: string
+    proposed?: boolean
+    enforceable?: boolean
+  }
+  freshness?: {
+    fetchedAt?: string
+    contentUpdatedAt?: string
+    stale?: boolean
+    note?: string
+  }
   /** Present on generated fixtures/reference snapshots; never invented in UI. */
   stale?: boolean
 }
@@ -84,7 +102,7 @@ export const NEWS_VIEW_FILTERS: Array<{ id: NewsViewFilter; label: string }> = [
 export function matchesNewsView(item: NewsItem, view: NewsViewFilter): boolean {
   if (view === 'all') return true
   const code = String(item.statusCode ?? item.status ?? '')
-  if (view === 'proposed') return code === 'proposed' || code === 'vetoed' || code === 'failed'
+  if (view === 'proposed') return code === 'proposed' || code === 'vetoed' || code === 'failed' || (!!item.proposed && (code === 'administrative' || item.regulation?.type === 'proposed' || item.regulation?.type === 'hearing'))
   if (view === 'pending') return ['under-consideration', 'passed-legislature', 'awaiting-governor'].includes(code)
   if (view === 'enacted') return ['currently-effective', 'enacted-not-effective', 'enacted-verify'].includes(code)
   if (view === 'upcoming') return code === 'upcoming' || code === 'enacted-not-effective' || isUpcoming(item)

@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState, type ChangeEvent } from 'react'
 import { FineSchedulePanel } from './fine-schedule'
+import { ToggleSwitch } from './toggle-switch'
 import {
   DEFAULT_DEPARTMENT,
   clearDepartmentProfile,
@@ -424,9 +425,7 @@ export function DepartmentProfileSettings({
                               <p className="text-[14px] font-semibold text-slate-100">Password protection</p>
                               <p className="mt-0.5 text-[11px] leading-snug text-slate-400">Optional. Recipients need this password to import the file. It protects only the exported file and is not an app login password. A forgotten export password cannot be recovered.</p>
                             </div>
-                            <button type="button" role="switch" aria-checked={passwordEnabled} aria-label="Password protection" onClick={() => { setPasswordEnabled((v) => !v); setSharePassword(''); setSharePasswordConfirm('') }} className={`relative mt-1 h-[31px] w-[51px] shrink-0 rounded-full transition-colors ${passwordEnabled ? 'bg-[#34c759]' : 'bg-slate-600'}`}>
-                              <span className={`absolute top-[2px] h-[27px] w-[27px] rounded-full bg-white shadow transition-transform ${passwordEnabled ? 'translate-x-[22px]' : 'translate-x-[2px]'}`} />
-                            </button>
+                            <ToggleSwitch checked={passwordEnabled} onChange={() => { setPasswordEnabled((v) => !v); setSharePassword(''); setSharePasswordConfirm('') }} label="Password protection" className="mt-1" />
                           </div>
                           {passwordEnabled && (
                             <div className="mt-2 grid gap-2 sm:grid-cols-2">

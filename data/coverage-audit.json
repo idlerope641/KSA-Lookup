@@ -1,0 +1,109 @@
+{
+ "schema": 1,
+ "generatedAt": "2026-12-31T16:01:03.447Z",
+ "ok": true,
+ "note": "Inventory-level integrity audit that scans every compressed KSA chapter and KAR agency file for duplicates, missing fields, count reconciliation, classification/enforceability invariants, and official-source metadata.",
+ "issues": [],
+ "summary": {
+  "ksa": {
+   "chaptersScanned": 89,
+   "files": 89,
+   "records": 45013,
+   "active": 30981,
+   "repealed": 14032,
+   "uniqueCodes": 45013,
+   "duplicateCodes": 0,
+   "chapterMismatch": 0,
+   "badRecords": 0,
+   "emptyActiveText": 0
+  },
+  "kar": {
+   "agenciesIndexed": 117,
+   "agencyFiles": 117,
+   "records": 18934,
+   "effective": 9989,
+   "inactive": 8945,
+   "uniqueCitations": 18934,
+   "duplicateCitationsWithinAgency": 0,
+   "duplicateCitationsAcrossAgencies": 0,
+   "badRecords": 0,
+   "agencyMismatch": 0,
+   "missingFiles": [],
+   "extraFiles": [],
+   "legalDbAgencies": 117
+  },
+  "legalDatabase": {
+   "chapters": 89,
+   "agencies": 117,
+   "duplicateChapters": 0,
+   "badChapterMetadata": 0
+  },
+  "references": {
+   "total": 1610,
+   "duplicateIds": 0,
+   "kar": 198,
+   "kdwp": 560,
+   "caseLaw": 70,
+   "federal": 782
+  },
+  "kdwp": {
+   "documents": 19,
+   "pdf": 3,
+   "web": 16,
+   "stalePreserved": 0,
+   "withFreshnessNote": 19,
+   "officialHost": true
+  },
+  "federal": {
+   "sources": 28,
+   "usc": 0,
+   "cfr": 9,
+   "allOfficialHosts": true
+  },
+  "caseLaw": {
+   "cases": 70,
+   "officialMetadata": 34,
+   "mirrorAdded": 36,
+   "uniqueIds": 70,
+   "withExcerpt": 70,
+   "withHistoryWarning": 70,
+   "officialSourceStatus": 403
+  },
+  "karMonitor": {
+   "documents": 162,
+   "byType": {
+    "proposed": 3,
+    "index": 54,
+    "permanent": 48,
+    "temporary": 15,
+    "hearing": 42
+   },
+   "complete": true,
+   "sourceOk": {
+    "sosProposed": true,
+    "ksRegister": true
+   },
+   "proposedMarkedEnforceable": 0,
+   "futureMarkedEnforceable": 0
+  },
+  "legislative": {
+   "items": 25,
+   "byStatus": {
+    "failed": 6,
+    "amended": 1,
+    "enacted-verify": 7,
+    "under-consideration": 2,
+    "vetoed": 4,
+    "enacted-not-effective": 1,
+    "proposed": 3,
+    "currently-effective": 1
+   },
+   "errors": 0
+  },
+  "ksaTracked": {
+   "tracked": 512,
+   "futureEffectiveDateMetadata": 0,
+   "repealedHistoryPreserved": 10
+  }
+ }
+}

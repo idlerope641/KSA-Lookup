@@ -1,9 +1,10 @@
 {
- "generatedAt": "2026-12-31T03:19:28.150Z",
+ "generatedAt": "2026-12-31T15:34:03.685Z",
  "counts": {
-  "documents": 13,
-  "characters": 833822,
-  "webPages": 10,
+  "documents": 19,
+  "characters": 914711,
+  "webPages": 16,
+  "preservedWebPages": 0,
   "pdfDocuments": 3
  },
  "documents": [
@@ -35,81 +36,129 @@
    "id": "kdwp-web-regulations",
    "kind": "hunting-web",
    "title": "KDWP Regulations & Statutes",
-   "bytes": 112133,
+   "bytes": 112132,
    "textLength": 10320,
-   "hash": "37cb72abf249a1838424ead43842920f149e14af44861abec8e036ab1f4aa8b1"
+   "hash": "7d3ca005f8dae1d0e7d05de4ce3e06f328d3f0f99f6f30074fe143709fba7511"
   },
   {
    "id": "kdwp-web-fishing-regs",
    "kind": "fishing-web",
    "title": "KDWP Fishing Regulations",
-   "bytes": 155217,
+   "bytes": 155216,
    "textLength": 36776,
-   "hash": "a4cb271b7b31ecb89b2aad10f0cd6098f3ce273a3b0b3899efd20fa37a1bf700"
+   "hash": "1919d42f9281f37ebc94c0ca1452afb601b643dd01469db03aa84f37eb7b5a2e"
   },
   {
    "id": "kdwp-web-when-fish",
    "kind": "fishing-web",
    "title": "KDWP Fishing Seasons — When to Fish",
-   "bytes": 90624,
+   "bytes": 90623,
    "textLength": 1142,
-   "hash": "4d87e09e79ac2b65c5fa19f36535f1e61b9e51469a36e2e3e8007955595dacf8"
+   "hash": "f64c5b89a17703891dab7ee31b1e07384fccb3665c6c1bdfade8fd333b976344"
   },
   {
    "id": "kdwp-web-when-hunt",
    "kind": "hunting-web",
    "title": "KDWP Hunting & Furharvesting Seasons — When to Hunt",
-   "bytes": 211644,
+   "bytes": 211643,
    "textLength": 18448,
-   "hash": "9fe847c3d19de0fae3e6de21c0e2101ec0964a4f42b1825a34639145afcca261"
+   "hash": "02d489e4bc6fca0d9b6cfe0f01bf286d170053263e0259b2486581f03565820e"
   },
   {
    "id": "kdwp-web-hunting-licenses",
    "kind": "hunting-web",
    "title": "KDWP Hunting & Furharvester Licenses, Permits & Fees",
-   "bytes": 135039,
+   "bytes": 135038,
    "textLength": 20218,
-   "hash": "13eca88fbcc8475a22b38a224beacef0f82185c6e3b2fa839d5c583a44b87de4"
+   "hash": "642a675d8488cddb2a2fd5dafb115037c7035b161b2f6732bf6ca11f19389d36"
   },
   {
    "id": "kdwp-web-fishing-licenses",
    "kind": "fishing-web",
    "title": "KDWP Fishing Licenses & Permit Fees",
-   "bytes": 107356,
+   "bytes": 107355,
    "textLength": 7645,
-   "hash": "e9a93009a664544a92d806359f62644669978258299bd0a84dd3b122a082ebd3"
+   "hash": "ad5aa98cbff0edb9989f795a81e69e2581f8abb57546adce5277a0fb2d640816"
   },
   {
    "id": "kdwp-web-boating-equipment",
    "kind": "boating-web",
    "title": "KDWP Required Boating Equipment",
-   "bytes": 99400,
+   "bytes": 99399,
    "textLength": 3356,
-   "hash": "173c897f312c4cc4a03c78dbb63b442582e941456e50624ca8be725438e54b5e"
+   "hash": "a97c667af7bb9780265341b5fae8d312e3c7719996913dd6d515dd1f29874de3"
   },
   {
    "id": "kdwp-web-fall-2026-faq",
    "kind": "notices-web",
    "title": "KDWP Frequently Asked Questions About Fall 2026 Regulation Changes",
-   "bytes": 109754,
+   "bytes": 109753,
    "textLength": 14880,
-   "hash": "db3fd73846cee6e533cdb0e4a550ff49964ff0993fc0963dd7e6030f48799346"
+   "hash": "517c5ffc1a631b7a3b56ce91e4af3fd48a60cd5dafc62505ea4829397cbdda41"
   },
   {
    "id": "kdwp-web-newsroom",
    "kind": "notices-web",
    "title": "KDWP Newsroom - Official Notices",
-   "bytes": 112545,
+   "bytes": 112544,
    "textLength": 2846,
-   "hash": "a69c6b49a849af1bbdd26cdebea861bb2bfd273c66a05e654d31106cb331d277"
+   "hash": "d63110a7b7d7416b7ed59d30e4cfdb8281358e6d0d988ca2775609516cd40aca"
   },
   {
    "id": "kdwp-web-waterfowl-reports",
    "kind": "notices-web",
    "title": "KDWP Waterfowl Reports - Seasonal Conditions and Area Closures",
-   "bytes": 232456,
+   "bytes": 232455,
    "textLength": 37384,
-   "hash": "63d6111beba3692e84e2fb904532e5806a422a0daac92bfe21335638c8ee75ee"
+   "hash": "ccb791340e922250588aaafc1a6e65e63d83a13716816984766b69645372b7e1"
+  },
+  {
+   "id": "kdwp-web-fishing-forecast",
+   "kind": "fishing-web",
+   "title": "KDWP Fishing Forecast by Species",
+   "bytes": 93935,
+   "textLength": 3928,
+   "hash": "06b71909b8645b903d0ce47ea0a9d0c5cfe5a1dc74d3b2b08aec26f64fba9e6e"
+  },
+  {
+   "id": "kdwp-web-fishing-reports",
+   "kind": "fishing-web",
+   "title": "KDWP Fishing Reports by Reservoir",
+   "bytes": 199418,
+   "textLength": 48491,
+   "hash": "9fc1936efa16d933e7d8d1a459b47f5deaf0060c250899f6f032ccd74d6075dd"
+  },
+  {
+   "id": "kdwp-web-boating",
+   "kind": "boating-web",
+   "title": "KDWP Boating in Kansas",
+   "bytes": 94341,
+   "textLength": 1720,
+   "hash": "340435035701435e3fdc905fb72f7bdd8029eaedda14fe91a47b2b281f578fcf"
+  },
+  {
+   "id": "kdwp-web-where-hunt",
+   "kind": "hunting-web",
+   "title": "KDWP Where to Hunt — Wildlife Areas",
+   "bytes": 118608,
+   "textLength": 5632,
+   "hash": "26f67b6dc7ee730558b381395b962e0a9ae5329af9ad1e256dd434dc8bbeac67"
+  },
+  {
+   "id": "kdwp-web-wildlife-areas",
+   "kind": "hunting-web",
+   "title": "KDWP Wildlife Areas Directory",
+   "bytes": 251357,
+   "textLength": 4055,
+   "hash": "307012449fbb4f28b4fccd69d7fa3f5dabc257da57bd856b4f7f5ca26002de4c"
+  },
+  {
+   "id": "kdwp-web-special-licenses",
+   "kind": "hunting-web",
+   "title": "KDWP Special Licenses and Permits",
+   "bytes": 137754,
+   "textLength": 17063,
+   "hash": "a713fbaf45fa1121b8f1f34f36922da0338fe8e107aedbb87be29090a11cb43b"
   }
  ],
  "failures": 0,
@@ -117,6 +166,6 @@
   "name": "Kansas Department of Wildlife and Parks Regulations Summaries",
   "publisher": "Kansas Department of Wildlife and Parks",
   "url": "https://ksoutdoors.gov/programs-services/law-enforcement/regulations-statutes",
-  "note": "Official KDWP regulation summaries and current web pages (seasons, licenses, restrictions); legal references, not offenses. Check ksoutdoors.gov for emergency notices before enforcement."
+  "note": "Official KDWP regulation summaries and current web pages (seasons, licenses, restrictions, forecasts, reports); legal references, not offenses. Seasonal pages can change; the Kansas Migratory Bird Reports page returned HTTP 403 to automation and is not included. Always verify current notices, area closures and WMA restrictions on ksoutdoors.gov before enforcement."
  }
 }

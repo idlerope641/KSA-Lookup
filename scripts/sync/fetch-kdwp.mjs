@@ -58,6 +58,7 @@ async function main() {
     const hash = createHash('sha256').update(bytes).digest('hex')
     const text = (await extractPdfText(bytes)).replace(/\r/g, '').trim()
     if (text.length < 5000) throw new Error(`extracted text too short for ${doc.title} (${text.length})`)
+    const fetchedAt = new Date().toISOString()
     output.push({
       id: `kdwp-${doc.kind}`,
       kind: doc.kind,
@@ -69,7 +70,9 @@ async function main() {
       bytes: bytes.length,
       textLength: text.length,
       text,
-      fetchedAt: new Date().toISOString(),
+      fetchedAt,
+      contentUpdatedAt: null,
+      freshnessNote: `Official KDWP regulation summary PDF snapshot fetched ${fetchedAt.slice(0, 10)}; seasons, limits and emergency closures can change—verify ksoutdoors.gov before enforcement.`,
     })
   }
 

@@ -1,5 +1,6 @@
 'use client'
 
+import { ToggleSwitch } from './toggle-switch'
 import { useEffect, useMemo, useState } from 'react'
 import {
   ALL_AGENCY_IDS,
@@ -28,21 +29,6 @@ import {
 } from '../lib/offline-datasets'
 
 type Tab = 'chapters' | 'agencies'
-
-function IosSwitch({ checked, onChange, label }: { checked: boolean; onChange: () => void; label: string }) {
-  return (
-    <button
-      type="button"
-      role="switch"
-      aria-checked={checked}
-      aria-label={label}
-      onClick={onChange}
-      className={`relative h-[31px] w-[51px] shrink-0 rounded-full transition-colors ${checked ? 'bg-[#34c759]' : 'bg-slate-600'}`}
-    >
-      <span className={`absolute top-[2px] h-[27px] w-[27px] rounded-full bg-white shadow transition-transform ${checked ? 'translate-x-[22px]' : 'translate-x-[2px]'}`} />
-    </button>
-  )
-}
 
 function DatabaseIcon() {
   return (
@@ -107,35 +93,59 @@ export function LegalDatabaseSettings({ prefs, onChange, onBack }: { prefs: Lega
     return LEGAL_AGENCIES.filter((a) => `kar agency ${a.id} ${a.id} ${a.name}`.toLowerCase().includes(q))
   }, [query])
 
+  // Natural numerical order handles alphanumeric ids such as 22a and 26a
+  // correctly (22 < 22a < 23).
+  const naturalId = useMemo(() => new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' }), [])
+  const groupedChapters = useMemo(() => {
+    const enabled = filteredChapters.filter((c) => enabledChapters.has(c.id)).sort((a, b) => naturalId.compare(a.id, b.id))
+    const disabled = filteredChapters.filter((c) => !enabledChapters.has(c.id)).sort((a, b) => naturalId.compare(a.id, b.id))
+    return { enabled, disabled }
+  }, [filteredChapters, enabledChapters, naturalId])
+  const groupedAgencies = useMemo(() => {
+    const enabled = filteredAgencies.filter((a) => enabledAgencies.has(a.id)).sort((a, b) => naturalId.compare(a.id, b.id))
+    const disabled = filteredAgencies.filter((a) => !enabledAgencies.has(a.id)).sort((a, b) => naturalId.compare(a.id, b.id))
+    return { enabled, disabled }
+  }, [filteredAgencies, enabledAgencies, naturalId])
+
+  // Preserve the viewport position when a toggle or preset moves rows between
+  // the Enabled and Disabled groups, avoiding disruptive screen jumping.
+  function applyPrefs(next: LegalPreferences) {
+    const y = typeof window !== 'undefined' ? window.scrollY : 0
+    onChange(next)
+    if (typeof window !== 'undefined') {
+      window.requestAnimationFrame(() => window.requestAnimationFrame(() => window.scrollTo(0, y)))
+    }
+  }
+
   function requestPreset(id: EnforcementPresetId) {
     // Switching from a customized profile overwrites its selections, so require confirmation.
     if (prefs.preset === 'custom' && id !== 'custom') { setPendingPreset(id); return }
     setPendingPreset(null)
-    onChange(prefsForPreset(id, prefs))
+    applyPrefs(prefsForPreset(id, prefs))
   }
 
   function resetToPreset() {
     const target = prefs.preset === 'custom' ? prefs.basePreset : prefs.preset
-    if (target) onChange(prefsForPreset(target, prefs))
+    if (target) applyPrefs(prefsForPreset(target, prefs))
   }
 
   function selectAll() {
-    if (tab === 'chapters') onChange(prefsWithChapters(prefs, ALL_CHAPTER_IDS))
-    else onChange(prefsWithAgencies(prefs, ALL_AGENCY_IDS))
+    if (tab === 'chapters') applyPrefs(prefsWithChapters(prefs, ALL_CHAPTER_IDS))
+    else applyPrefs(prefsWithAgencies(prefs, ALL_AGENCY_IDS))
   }
   function clearAll() {
-    if (tab === 'chapters') onChange(prefsWithChapters(prefs, []))
-    else onChange(prefsWithAgencies(prefs, []))
+    if (tab === 'chapters') applyPrefs(prefsWithChapters(prefs, []))
+    else applyPrefs(prefsWithAgencies(prefs, []))
   }
   function toggleChapter(id: string) {
     const next = new Set(enabledChapters)
     if (next.has(id)) next.delete(id); else next.add(id)
-    onChange(prefsWithChapters(prefs, [...next]))
+    applyPrefs(prefsWithChapters(prefs, [...next]))
   }
   function toggleAgency(id: string) {
     const next = new Set(enabledAgencies)
     if (next.has(id)) next.delete(id); else next.add(id)
-    onChange(prefsWithAgencies(prefs, [...next]))
+    applyPrefs(prefsWithAgencies(prefs, [...next]))
   }
 
   async function runDownload(selection: 'enabled' | 'all') {
@@ -211,7 +221,7 @@ export function LegalDatabaseSettings({ prefs, onChange, onBack }: { prefs: Lega
           <div className="mt-2 rounded-xl border border-amber-500/40 bg-amber-500/10 p-3 text-[12px] text-amber-100" role="alertdialog" aria-label="Confirm preset change">
             <p>Replace your custom chapter and agency selections with <b>{ENFORCEMENT_PRESETS.find((p) => p.id === pendingPreset)?.label}</b>? This will overwrite your current custom choices.</p>
             <div className="mt-2 flex flex-wrap gap-2">
-              <button type="button" onClick={() => { onChange(prefsForPreset(pendingPreset, prefs)); setPendingPreset(null) }} className="min-h-9 rounded-lg border border-amber-400/60 bg-amber-500/20 px-3 py-1.5 font-semibold text-white">Confirm Switch to {ENFORCEMENT_PRESETS.find((p) => p.id === pendingPreset)?.label}</button>
+              <button type="button" onClick={() => { applyPrefs(prefsForPreset(pendingPreset, prefs)); setPendingPreset(null) }} className="min-h-9 rounded-lg border border-amber-400/60 bg-amber-500/20 px-3 py-1.5 font-semibold text-white">Confirm Switch to {ENFORCEMENT_PRESETS.find((p) => p.id === pendingPreset)?.label}</button>
               <button type="button" onClick={() => setPendingPreset(null)} className="min-h-9 rounded-lg border border-slate-600 bg-slate-800 px-3 py-1.5 font-semibold text-slate-200">Keep Custom</button>
             </div>
           </div>
@@ -220,25 +230,9 @@ export function LegalDatabaseSettings({ prefs, onChange, onBack }: { prefs: Lega
       </section>
 
       <section className="rounded-[26px] border border-slate-700/80 bg-slate-900/80 p-4 shadow-xl">
-        <div className="flex rounded-2xl bg-slate-800 p-1" role="tablist" aria-label="Legal database sections">
-          <button
-            type="button"
-            role="tab"
-            aria-selected={tab === 'chapters'}
-            onClick={() => { setTab('chapters'); setStatus(''); setError('') }}
-            className={`flex-1 rounded-xl px-3 py-2 text-[14px] font-semibold transition ${tab === 'chapters' ? 'bg-slate-600/90 text-white shadow' : 'text-slate-400'}`}
-          >
-            Kansas Statutes
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={tab === 'agencies'}
-            onClick={() => { setTab('agencies'); setStatus(''); setError('') }}
-            className={`flex-1 rounded-xl px-3 py-2 text-[14px] font-semibold transition ${tab === 'agencies' ? 'bg-slate-600/90 text-white shadow' : 'text-slate-400'}`}
-          >
-            Administrative Regulations
-          </button>
+        <div className="segmented-control legal-db-tabs" role="tablist" aria-label="Legal database sections">
+          <button type="button" role="tab" aria-selected={tab === 'chapters'} onClick={() => { setTab('chapters'); setStatus(''); setError('') }} className="segment-button">Kansas Statutes</button>
+          <button type="button" role="tab" aria-selected={tab === 'agencies'} onClick={() => { setTab('agencies'); setStatus(''); setError('') }} className="segment-button">Administrative Regulations</button>
         </div>
 
         <label className="mt-4 block">
@@ -261,46 +255,94 @@ export function LegalDatabaseSettings({ prefs, onChange, onBack }: { prefs: Lega
             <button type="button" onClick={selectAll} className="min-h-8">Select All</button>
             <button type="button" onClick={clearAll} className="min-h-8">Clear All</button>
             <button type="button" disabled={!(prefs.preset === 'custom' ? prefs.basePreset : prefs.preset)} onClick={resetToPreset} className="min-h-8 text-slate-300 disabled:opacity-40">Reset to Preset</button>
-            <button type="button" onClick={() => { setPendingPreset(null); onChange(defaultLegalPreferences()) }} className="min-h-8 text-slate-300">Reset to Defaults</button>
+            <button type="button" onClick={() => { setPendingPreset(null); applyPrefs(defaultLegalPreferences()) }} className="min-h-8 text-slate-300">Reset to Defaults</button>
           </div>
         </div>
 
         {tab === 'chapters' ? (
-          <ul className="mt-3 divide-y divide-slate-800/90" aria-label="Kansas Statutes chapters">
-            {filteredChapters.map((c) => {
-              const on = enabledChapters.has(c.id)
-              const offline = offlineKsa.has(c.id)
-              return (
-                <li key={c.id} data-chapter-id={c.id} className="flex items-center gap-3 py-3.5">
-                  <div className="min-w-0 grow">
-                    <p className="text-[16px] font-semibold leading-snug text-slate-50">K.S.A. Chapter {c.id}</p>
-                    <p className="mt-0.5 text-[14px] leading-snug text-slate-400">{c.title}</p>
-                    <p className="mt-0.5 text-[11px] text-slate-500">{c.active.toLocaleString()} active · {c.repealed.toLocaleString()} repealed · {c.sections.toLocaleString()} official records{offline ? ' · offline ✓' : ''}</p>
-                  </div>
-                  <IosSwitch checked={on} onChange={() => toggleChapter(c.id)} label={`K.S.A. Chapter ${c.id} enabled`} />
-                </li>
-              )
-            })}
-            {!filteredChapters.length && <li className="py-6 text-center text-sm text-slate-500">No chapters match “{query}”.</li>}
-          </ul>
+          <div className="mt-4 space-y-5" data-legal-groups="chapters">
+            {(!query.trim() || groupedChapters.enabled.length > 0) && (
+              <section aria-label="Enabled Chapters" data-group="enabled-chapters">
+                <h3 className="mb-1 text-[13px] font-semibold uppercase tracking-wide text-slate-400">Enabled Chapters ({groupedChapters.enabled.length})</h3>
+                {groupedChapters.enabled.length ? (
+                  <ul className="divide-y divide-slate-800/90" aria-label="Enabled Kansas Statutes chapters">
+                    {groupedChapters.enabled.map((c) => (
+                      <li key={c.id} data-chapter-id={c.id} className="flex items-center gap-3 py-3.5">
+                        <div className="min-w-0 grow">
+                          <p className="text-[16px] font-semibold leading-snug text-slate-50">K.S.A. Chapter {c.id}</p>
+                          <p className="mt-0.5 text-[14px] leading-snug text-slate-400">{c.title}</p>
+                          <p className="mt-0.5 text-[11px] text-slate-500">{c.active.toLocaleString()} active · {c.repealed.toLocaleString()} repealed · {c.sections.toLocaleString()} official records{offlineKsa.has(c.id) ? ' · offline ✓' : ''}</p>
+                        </div>
+                        <ToggleSwitch checked onChange={() => toggleChapter(c.id)} label={`K.S.A. Chapter ${c.id} enabled`} />
+                      </li>
+                    ))}
+                  </ul>
+                ) : <p className="py-2 text-[13px] text-slate-500">No chapters are enabled.</p>}
+              </section>
+            )}
+            {(!query.trim() || groupedChapters.disabled.length > 0) && (
+              <section aria-label="Disabled Chapters" data-group="disabled-chapters">
+                <h3 className="mb-1 text-[13px] font-semibold uppercase tracking-wide text-slate-400">Disabled Chapters ({groupedChapters.disabled.length})</h3>
+                {groupedChapters.disabled.length ? (
+                  <ul className="divide-y divide-slate-800/90" aria-label="Disabled Kansas Statutes chapters">
+                    {groupedChapters.disabled.map((c) => (
+                      <li key={c.id} data-chapter-id={c.id} className="flex items-center gap-3 py-3.5">
+                        <div className="min-w-0 grow">
+                          <p className="text-[16px] font-semibold leading-snug text-slate-50">K.S.A. Chapter {c.id}</p>
+                          <p className="mt-0.5 text-[14px] leading-snug text-slate-400">{c.title}</p>
+                          <p className="mt-0.5 text-[11px] text-slate-500">{c.active.toLocaleString()} active · {c.repealed.toLocaleString()} repealed · {c.sections.toLocaleString()} official records{offlineKsa.has(c.id) ? ' · offline ✓' : ''}</p>
+                        </div>
+                        <ToggleSwitch checked={false} onChange={() => toggleChapter(c.id)} label={`K.S.A. Chapter ${c.id} enabled`} />
+                      </li>
+                    ))}
+                  </ul>
+                ) : <p className="py-2 text-[13px] text-slate-500">Every chapter is enabled.</p>}
+              </section>
+            )}
+            {!filteredChapters.length && <p className="py-6 text-center text-sm text-slate-500">No chapters match “{query}”.</p>}
+          </div>
         ) : (
-          <ul className="mt-3 divide-y divide-slate-800/90" aria-label="Administrative Regulations agencies">
-            {filteredAgencies.map((a) => {
-              const on = enabledAgencies.has(a.id)
-              const offline = offlineKar.has(a.id)
-              return (
-                <li key={a.id} data-agency-id={a.id} className="flex items-center gap-3 py-3.5">
-                  <div className="min-w-0 grow">
-                    <p className="text-[16px] font-semibold leading-snug text-slate-50">K.A.R. Agency {a.id}</p>
-                    <p className="mt-0.5 text-[14px] leading-snug text-slate-400">{a.name}</p>
-                    <p className="mt-0.5 text-[11px] text-slate-500">{a.policies.toLocaleString()} policies · {a.effective.toLocaleString()} effective · {a.inactive.toLocaleString()} inactive{offline ? ' · offline ✓' : ''}</p>
-                  </div>
-                  <IosSwitch checked={on} onChange={() => toggleAgency(a.id)} label={`K.A.R. Agency ${a.id} enabled`} />
-                </li>
-              )
-            })}
-            {!filteredAgencies.length && <li className="py-6 text-center text-sm text-slate-500">No agencies match “{query}”.</li>}
-          </ul>
+          <div className="mt-4 space-y-5" data-legal-groups="agencies">
+            {(!query.trim() || groupedAgencies.enabled.length > 0) && (
+              <section aria-label="Enabled Agencies" data-group="enabled-agencies">
+                <h3 className="mb-1 text-[13px] font-semibold uppercase tracking-wide text-slate-400">Enabled Agencies ({groupedAgencies.enabled.length})</h3>
+                {groupedAgencies.enabled.length ? (
+                  <ul className="divide-y divide-slate-800/90" aria-label="Enabled Administrative Regulations agencies">
+                    {groupedAgencies.enabled.map((a) => (
+                      <li key={a.id} data-agency-id={a.id} className="flex items-center gap-3 py-3.5">
+                        <div className="min-w-0 grow">
+                          <p className="text-[16px] font-semibold leading-snug text-slate-50">K.A.R. Agency {a.id}</p>
+                          <p className="mt-0.5 text-[14px] leading-snug text-slate-400">{a.name}</p>
+                          <p className="mt-0.5 text-[11px] text-slate-500">{a.policies.toLocaleString()} policies · {a.effective.toLocaleString()} effective · {a.inactive.toLocaleString()} inactive{offlineKar.has(a.id) ? ' · offline ✓' : ''}</p>
+                        </div>
+                        <ToggleSwitch checked onChange={() => toggleAgency(a.id)} label={`K.A.R. Agency ${a.id} enabled`} />
+                      </li>
+                    ))}
+                  </ul>
+                ) : <p className="py-2 text-[13px] text-slate-500">No agencies are enabled.</p>}
+              </section>
+            )}
+            {(!query.trim() || groupedAgencies.disabled.length > 0) && (
+              <section aria-label="Disabled Agencies" data-group="disabled-agencies">
+                <h3 className="mb-1 text-[13px] font-semibold uppercase tracking-wide text-slate-400">Disabled Agencies ({groupedAgencies.disabled.length})</h3>
+                {groupedAgencies.disabled.length ? (
+                  <ul className="divide-y divide-slate-800/90" aria-label="Disabled Administrative Regulations agencies">
+                    {groupedAgencies.disabled.map((a) => (
+                      <li key={a.id} data-agency-id={a.id} className="flex items-center gap-3 py-3.5">
+                        <div className="min-w-0 grow">
+                          <p className="text-[16px] font-semibold leading-snug text-slate-50">K.A.R. Agency {a.id}</p>
+                          <p className="mt-0.5 text-[14px] leading-snug text-slate-400">{a.name}</p>
+                          <p className="mt-0.5 text-[11px] text-slate-500">{a.policies.toLocaleString()} policies · {a.effective.toLocaleString()} effective · {a.inactive.toLocaleString()} inactive{offlineKar.has(a.id) ? ' · offline ✓' : ''}</p>
+                        </div>
+                        <ToggleSwitch checked={false} onChange={() => toggleAgency(a.id)} label={`K.A.R. Agency ${a.id} enabled`} />
+                      </li>
+                    ))}
+                  </ul>
+                ) : <p className="py-2 text-[13px] text-slate-500">Every agency is enabled.</p>}
+              </section>
+            )}
+            {!filteredAgencies.length && <p className="py-6 text-center text-sm text-slate-500">No agencies match “{query}”.</p>}
+          </div>
         )}
       </section>
 

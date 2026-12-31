@@ -16,8 +16,12 @@ const load = (p) => {
 
 const status = load('../../data/sync-status.json')
 const disc = load('../../data/discovery-status.json')
+// Never use the report-generation time as a successful legal sync time.
+// data/sync-status.json is only updated after a successful tracked KSA sync.
+const lastSuccess = typeof status.lastSyncedAt === 'string' && /^\d{4}-\d{2}-\d{2}T/.test(status.lastSyncedAt) ? status.lastSyncedAt : null
 const doc = {
-  lastSuccessfulSyncAt: new Date().toISOString(),
+  lastSuccessfulSyncAt: lastSuccess,
+  statusGeneratedAt: new Date().toISOString(),
   tracked: status.tracked ?? 0,
   fetched: status.fetched ?? 0,
   amended: (status.amended ?? []).length,
@@ -25,6 +29,7 @@ const doc = {
   discovered: (disc.imported ?? []).length,
   contentChanged: status.contentChanged ?? false,
   years: disc.years ?? [],
+  reportNote: 'statusGeneratedAt is report generation time; lastSuccessfulSyncAt is the last verified KSA sync.',
 }
 const text = JSON.stringify(doc, null, 1) + '\n'
 

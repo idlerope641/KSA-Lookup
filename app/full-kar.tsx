@@ -55,7 +55,7 @@ function KarCard({ r }: { r: KarResult }) {
   )
 }
 
-export function FullKarResults({ query, only = false, onSearchAll, enabledAgencies, searchAllOverride = false }: { query: string; only?: boolean; onSearchAll?: () => void; enabledAgencies?: string[]; searchAllOverride?: boolean }) {
+export function FullKarResults({ query, only = false, onSearchAll, enabledAgencies, searchAllOverride = false, hideSearchAll = false }: { query: string; only?: boolean; onSearchAll?: () => void; enabledAgencies?: string[]; searchAllOverride?: boolean; hideSearchAll?: boolean }) {
   const [results, setResults] = useState<KarResult[]>([])
   const [counts, setCounts] = useState<KarCounts | null>(null)
   const [progress, setProgress] = useState<{ loaded: number; total: number } | null>(null)
@@ -136,7 +136,7 @@ export function FullKarResults({ query, only = false, onSearchAll, enabledAgenci
             {counts ? `${counts.policies ?? 0} official policies across ${counts.agencies ?? 0} agencies (${counts.effective ?? 0} effective, ${counts.inactive ?? 0} inactive).` : 'Loading the official K.A.R. index…'}
           </p>
           <p className="mt-1 text-[12px] leading-snug">
-            {searchAllOverride ? 'Search All Kansas Laws override is ON: all 117 agencies are searched.' : enabledKey ? `Searching your enabled K.A.R. agencies (${enabledKey.length} of 117). Exact citations always resolve from the global citation index.` : 'All 117 agencies are enabled.'}
+            {searchAllOverride ? 'All Laws mode is ON: all 117 agencies are searched.' : enabledKey ? `Searching your enabled K.A.R. agencies (${enabledKey.length} of 117). Exact citations always resolve from the global citation index.` : 'All 117 agencies are enabled.'}
           </p>
           <p className="mt-1 text-[12px] leading-snug">Search by citation (for example <span className="font-mono text-blue-200">K.A.R. 115-25-9</span>), policy title, agency, or full text. Regulations are legal references, not offenses.</p>
         </div>
@@ -153,19 +153,19 @@ export function FullKarResults({ query, only = false, onSearchAll, enabledAgenci
           {counts ? `${counts.effective ?? 0} effective · ${counts.inactive ?? 0} inactive · ${counts.agencies ?? 0} agencies` : 'Official K.A.R. corpus'}
         </span>
       </div>
-      {!searchAllOverride && enabledKey && (
+      {!only && !searchAllOverride && enabledKey && (
         <div className="mb-2 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-blue-500/30 bg-blue-600/10 p-2 text-[11px] text-blue-200" role="status">
           <span>Search restricted to your enabled K.A.R. agencies. Exact citations still resolve globally.</span>
-          {onSearchAll && <button type="button" onClick={onSearchAll} className="rounded-full border border-blue-400/60 bg-blue-600/30 px-2.5 py-1 text-[11px] font-semibold text-white">Search All Kansas Laws</button>}
+          {onSearchAll && !hideSearchAll && <button type="button" onClick={onSearchAll} className="rounded-full border border-blue-400/60 bg-blue-600/30 px-2.5 py-1 text-[11px] font-semibold text-white">Search All Kansas Laws</button>}
         </div>
       )}
-      {searchAllOverride && (
-        <div className="mb-2 rounded-xl border border-amber-500/40 bg-amber-500/10 p-2 text-[11px] text-amber-200" role="status">Search All Kansas Laws override is ON — searching all 117 agencies and ignoring your Legal Database preferences for this search.</div>
+      {!only && searchAllOverride && (
+        <div className="mb-2 rounded-xl border border-amber-500/40 bg-amber-500/10 p-2 text-[11px] text-amber-200" role="status">All Laws mode is ON - searching all 117 agencies for this search. Your saved Legal Database profile is unchanged.</div>
       )}
-      {!searchAllOverride && restriction?.restricted && (
+      {!only && !searchAllOverride && restriction?.restricted && (
         <div className="mb-2 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-500/40 bg-amber-500/10 p-2 text-[11px] text-amber-200" role="status">
           <span>Results restricted to {restriction?.searchedAgencies ?? 0} of {restriction?.totalAgencies ?? 117} enabled K.A.R. agencies.</span>
-          {onSearchAll && <button type="button" onClick={onSearchAll} className="rounded-full border border-amber-400/60 bg-amber-500/20 px-2.5 py-1 text-[11px] font-semibold text-white">Search All Kansas Laws</button>}
+          {onSearchAll && !hideSearchAll && <button type="button" onClick={onSearchAll} className="rounded-full border border-amber-400/60 bg-amber-500/20 px-2.5 py-1 text-[11px] font-semibold text-white">Search All Kansas Laws</button>}
         </div>
       )}
       {status === 'loading' && <p className="rounded-xl border border-slate-800 bg-slate-900/60 p-3 text-sm text-slate-400">Loading enabled K.A.R. agencies…</p>}
@@ -174,7 +174,7 @@ export function FullKarResults({ query, only = false, onSearchAll, enabledAgenci
       {status === 'ready' && !results.length && !message && (restriction?.restricted ? (
         <div className="rounded-xl border border-slate-800 bg-slate-900/60 p-3 text-sm text-slate-400">
           <p>No matches in your enabled K.A.R. agencies. Disabled agencies were not loaded or scanned.</p>
-          {onSearchAll && <button type="button" onClick={onSearchAll} className="mt-2 rounded-xl border border-blue-500/50 bg-blue-600/20 px-3 py-1.5 text-xs font-semibold text-blue-200">Search All Kansas Laws</button>}
+          {onSearchAll && !hideSearchAll && <button type="button" onClick={onSearchAll} className="mt-2 rounded-xl border border-blue-500/50 bg-blue-600/20 px-3 py-1.5 text-xs font-semibold text-blue-200">Search All Kansas Laws</button>}
         </div>
       ) : (
         <p className="rounded-xl border border-slate-800 bg-slate-900/60 p-3 text-sm text-slate-400">No matching official K.A.R. policy found.</p>

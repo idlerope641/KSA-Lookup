@@ -17,7 +17,17 @@ import { execFileSync } from 'node:child_process'
 const h = createHash('sha256').update(readFileSync('docs/index.html'))
 for (const f of readdirSync('docs/_next/static/chunks').sort()) h.update(f)
 const v = h.digest('hex').slice(0, 12)
-writeFileSync('docs/version.json', JSON.stringify({ v }))
+const appMeta = JSON.parse(readFileSync('app-version.json', 'utf8'))
+const indexHtml = readFileSync('docs/index.html', 'utf8')
+const beta = /\/KSA-Lookup-Beta\//.test(indexHtml) || process.env.NEXT_PUBLIC_APP_ENV === 'beta' || process.env.NEXT_PUBLIC_BASE_PATH === '/KSA-Lookup-Beta'
+writeFileSync('docs/version.json', JSON.stringify({
+  v,
+  appName: appMeta.name,
+  appVersion: appMeta.version,
+  releaseDate: appMeta.releaseDate,
+  beta,
+  builtAt: new Date().toISOString(),
+}, null, 2) + '\n')
 
 function git(args) {
   try {
@@ -126,7 +136,8 @@ if (!items.length) items = ['KSA Lookup received the latest updates and improvem
 
 const whatsnew = {
   id: v,
-  title: 'KSA Lookup',
+  title: `${appMeta.name} ${appMeta.version}${beta ? ' Beta' : ''}`,
+  version: appMeta.version,
   items,
 }
 writeFileSync('docs/whatsnew.json', JSON.stringify(whatsnew, null, 2) + '\n')

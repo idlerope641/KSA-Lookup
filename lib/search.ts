@@ -179,7 +179,9 @@ export function search(q: string, filter: string, favorites: string[]): Offense[
         }
   }
 
-  return filter === 'All' || !searchPool.length ? merged : merged.filter((o) => searchPool.includes(o))
+  // Category/favorites filters must never fall back to the entire offense pool
+  // (the fuzzy fallback is only intended for All/search-reference pools).
+  return filter === 'All' ? merged : merged.filter((o) => searchPool.includes(o))
 }
 
 export function suggestions(q: string, limit = 3): Offense[] {

@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react'
 import { CitationStorageSettings } from './citation-ui'
 import { DepartmentProfileSettings } from './department-settings'
 import { ShareAppSheet } from './share-app-sheet'
+import { ToggleSwitch } from './toggle-switch'
 import { FullKsaOfflineSettings } from './full-ksa'
 import { FullKarOfflineSettings } from './full-kar'
 import { legalPrefsSummary, presetDefinition, type LegalPreferences } from '../lib/legal-database'
@@ -12,6 +13,8 @@ import { getCachedKarAgencies, getCachedKsaChapters } from '../lib/offline-datas
 import type { ActiveFine } from '../lib/fine-schedule'
 import type { DepartmentProfile } from '../lib/departments'
 import type { CitationRecord } from '../lib/citations'
+import { APP_META, formatUpdateDate, isBetaDeployment, type RuntimeBuildInfo } from '../lib/app-version'
+import { BUNDLED_SOURCE_STATUS, buildStatusRows, type SourceStatusFile } from '../lib/source-status'
 
 type AppSettings = { theme: string; size: string; aliases: boolean; compact: boolean }
 
@@ -35,15 +38,12 @@ function Chevron({ open }: { open?: boolean }) {
 
 function ToggleRow({ label, checked, onChange }: { label: string; checked: boolean; onChange: () => void }) {
   return (
-    <button type="button" onClick={onChange} className="flex min-h-11 w-full items-center justify-between gap-3 py-2 text-left text-[14px] text-slate-200">
-      <span>{label}</span>
-      <span className={`relative h-[31px] w-[51px] shrink-0 rounded-full transition-colors ${checked ? 'bg-[#34c759]' : 'bg-slate-600'}`}>
-        <span className={`absolute top-[2px] h-[27px] w-[27px] rounded-full bg-white shadow transition-transform ${checked ? 'translate-x-[22px]' : 'translate-x-[2px]'}`} />
-      </span>
-    </button>
+    <div className="flex min-h-11 w-full items-center justify-between gap-3 px-4 py-1.5">
+      <button type="button" onClick={onChange} className="min-w-0 grow text-left text-[14px] text-slate-200">{label}</button>
+      <ToggleSwitch checked={checked} onChange={onChange} label={label} />
+    </div>
   )
 }
-
 export function SettingsPanel({
   settings,
   setSettings,
@@ -75,6 +75,7 @@ export function SettingsPanel({
   lastSyncedLabel,
   lastSyncAt,
   syncErrors,
+  syncWarnings,
 }: {
   settings: AppSettings
   setSettings: (updater: (value: AppSettings) => AppSettings) => void
@@ -106,17 +107,26 @@ export function SettingsPanel({
   lastSyncedLabel: string
   lastSyncAt: string
   syncErrors: number
+  syncWarnings?: string[]
 }) {
   const [open, setOpen] = useState({ appearance: false, offline: false, citation: false, about: false })
   const [cached, setCached] = useState<{ ksa: number; kar: number } | null>(null)
   const [shareOpen, setShareOpen] = useState(false)
-  const [version, setVersion] = useState('')
+  const [buildInfo, setBuildInfo] = useState<RuntimeBuildInfo | null>(null)
+  const [sourceStatus, setSourceStatus] = useState<SourceStatusFile>(BUNDLED_SOURCE_STATUS)
 
   useEffect(() => {
     let alive = true
-    fetch(new URL('./version.json', document.baseURI).href, { cache: 'no-cache' }).then((r) => (r.ok ? r.json() : null)).then((v) => { if (alive && v?.v) setVersion(String(v.v)) }).catch(() => {})
+    fetch(new URL('./version.json', document.baseURI).href, { cache: 'no-cache' }).then((r) => (r.ok ? r.json() : null)).then((v) => { if (alive && v) setBuildInfo(v as RuntimeBuildInfo) }).catch(() => {})
     return () => { alive = false }
   }, [])
+
+  useEffect(() => {
+    if (!open.about) return
+    let alive = true
+    fetch(new URL('./source-status.json', document.baseURI).href + `?t=${Date.now()}`, { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)).then((v) => { if (alive && v?.sources) setSourceStatus(v as SourceStatusFile) }).catch(() => {})
+    return () => { alive = false }
+  }, [open.about])
 
   useEffect(() => {
     if (!open.offline) return
@@ -180,26 +190,49 @@ export function SettingsPanel({
               </span>
               <Chevron open={open.appearance} />
             </button>
-            <div hidden={!open.appearance} className="border-t border-slate-800 bg-slate-900/40 px-4 pb-4">
-              <p className="mt-3 text-[11px] font-semibold uppercase tracking-wide text-slate-500">Theme</p>
-              <div className="mt-1 flex gap-2">
+            <div hidden={!open.appearance} className="settings-expanded appearance-expanded" data-appearance-panel>
+              <p className="settings-section-label">Theme</p>
+              <div className="segmented-control" role="radiogroup" aria-label="Theme">
                 {(['system', 'light', 'dark'] as const).map((t) => (
-                  <button key={t} type="button" onClick={() => setSettings((v) => ({ ...v, theme: t }))} className={`min-h-10 flex-1 rounded-xl border py-2 text-sm font-semibold ${settings.theme === t ? 'border-blue-500 bg-blue-600 text-white' : 'border-slate-700 bg-slate-800 text-slate-300'}`}>{t === 'system' ? 'Auto' : t === 'light' ? 'Light' : 'Dark'}</button>
+                  <button
+                    key={t}
+                    type="button"
+                    role="radio"
+                    aria-checked={settings.theme === t}
+                    onClick={() => setSettings((v) => ({ ...v, theme: t }))}
+                    className="segment-button"
+                  >
+                    {t === 'system' ? 'Auto' : t === 'light' ? 'Light' : 'Dark'}
+                  </button>
                 ))}
               </div>
-              <p className="mt-3 text-[11px] font-semibold uppercase tracking-wide text-slate-500">Text size</p>
-              <div className="mt-1 flex gap-2">
+              <p className="settings-section-label mt-4">Text Size</p>
+              <div className="segmented-control" role="radiogroup" aria-label="Text size">
                 {(['normal', 'large'] as const).map((sz) => (
-                  <button key={sz} type="button" onClick={() => setSettings((v) => ({ ...v, size: sz }))} className={`min-h-10 flex-1 rounded-xl border py-2 text-sm font-semibold ${settings.size === sz ? 'border-blue-500 bg-blue-600 text-white' : 'border-slate-700 bg-slate-800 text-slate-300'}`}>{sz === 'normal' ? 'Normal' : 'Large'}</button>
+                  <button
+                    key={sz}
+                    type="button"
+                    role="radio"
+                    aria-checked={settings.size === sz}
+                    onClick={() => setSettings((v) => ({ ...v, size: sz }))}
+                    className="segment-button"
+                  >
+                    {sz === 'normal' ? 'Normal' : 'Large'}
+                  </button>
                 ))}
               </div>
-              <div className="mt-2">
-                <ToggleRow label="Show street aliases on cards" checked={settings.aliases} onChange={() => setSettings((v) => ({ ...v, aliases: !v.aliases }))} />
-                <ToggleRow label="Compact cards, no element list" checked={settings.compact} onChange={() => setSettings((v) => ({ ...v, compact: !v.compact }))} />
+              <div className="settings-inset-card mt-4 divide-y">
+                <ToggleRow label="Show Street Aliases" checked={settings.aliases} onChange={() => setSettings((v) => ({ ...v, aliases: !v.aliases }))} />
+                <ToggleRow label="Compact Cards" checked={settings.compact} onChange={() => setSettings((v) => ({ ...v, compact: !v.compact }))} />
               </div>
-              <div className="mt-2 flex gap-2">
-                <button type="button" onClick={onToggleFavoriteShortcut} className="min-h-10 flex-1 rounded-xl border border-slate-700 bg-slate-800 px-3 py-2 text-[12px] font-semibold text-slate-100">{favoritesCount ? 'Clear favorites' : 'Star 8 common offenses'}</button>
-                <button type="button" onClick={onResetAppearance} className="min-h-10 flex-1 rounded-xl border border-slate-700 bg-slate-800 px-3 py-2 text-[12px] font-semibold text-slate-100">Reset settings</button>
+              <div className="settings-inset-card mt-3 overflow-hidden divide-y">
+                <button type="button" onClick={onToggleFavoriteShortcut} className="settings-action-row">
+                  <span>{favoritesCount ? 'Clear Starred Offenses' : 'Star 8 Common Offenses'}</span>
+                  <Chevron />
+                </button>
+                <button type="button" onClick={onResetAppearance} className="settings-action-row destructive">
+                  <span>Reset Appearance Settings</span>
+                </button>
               </div>
             </div>
           </div>
@@ -213,7 +246,7 @@ export function SettingsPanel({
               </span>
               <Chevron open={open.offline} />
             </button>
-            <div hidden={!open.offline} className="border-t border-slate-800 bg-slate-900/40 px-3 pb-3">
+            <div hidden={!open.offline} className="settings-expanded-white settings-pad-sm">
               <p className="mt-3 px-1 text-[12px] leading-snug text-slate-400">Use Legal Database to choose exactly which chapters and agencies to download for offline use, or download the complete database. Downloads are staged so interrupted downloads preserve existing data.</p>
               <FullKsaOfflineSettings />
               <FullKarOfflineSettings />
@@ -229,7 +262,7 @@ export function SettingsPanel({
               </span>
               <Chevron open={open.citation} />
             </button>
-            <div hidden={!open.citation} className="border-t border-slate-800 bg-slate-900/40 px-3 pb-3">
+            <div hidden={!open.citation} className="settings-expanded-white settings-pad-sm">
               <CitationStorageSettings recordCount={citationRecordCount} loaded={citationsLoaded} storageError={citationStorageError} lastExportAt={lastExportAt} persistState={persistState} onRecordsImported={onCitationsImported} onExported={onCitationsExported} />
             </div>
           </div>
@@ -265,13 +298,73 @@ export function SettingsPanel({
             </span>
             <Chevron open={open.about} />
           </button>
-          <div hidden={!open.about} className="border-t border-slate-800 bg-slate-900/40 px-4 pb-4 pt-3 text-[12px] leading-snug text-slate-400">
-            <p><b className="text-slate-200">KSA Lookup</b>{version ? ` · build ${version}` : ''}</p>
-            <p className="mt-1">{trackedStatutes} tracked K.S.A. sections · {offenseCount} offense cards · {legalReferenceCount} legal references · full 45,014-page K.S.A. and 18,934-policy K.A.R. corpora available.</p>
-            <p className="mt-1">Last successful sync: {lastSyncAt ? lastSyncAt.slice(0, 16).replace('T', ' ') : lastSyncedLabel}{syncErrors ? ` · ${syncErrors} fetch error(s)` : ''}. If official sources are temporarily unavailable, the last verified data is preserved.</p>
-            <p className="mt-1">Legal information is a reference only and is not legal advice. Verify current official text and local policy before enforcement. No account, external AI inference, analytics, paid API or cloud sync is used.</p>
-            <p className="mt-1">Push notifications are deferred; in-app News badges/What&apos;s New work while using the app. Check ksrevisor.gov, rules.ks.gov, kscourts.gov and ksoutdoors.gov for current official information.</p>
-            {!cached && <button type="button" onClick={() => setOpen((v) => ({ ...v, offline: true }))} className="mt-2 text-[11px] font-semibold text-blue-300">Open Offline Storage</button>}
+          <div hidden={!open.about} className="settings-expanded-white settings-pad-sm about-panel" data-about-panel>
+            <div className="about-hero">
+              <div className="about-mark" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H12v16H6.5A2.5 2.5 0 0 0 4 21.5v-16ZM20 5.5A2.5 2.5 0 0 0 17.5 3H12v16h5.5A2.5 2.5 0 0 1 20 21.5v-16Z" strokeLinecap="round" strokeLinejoin="round" /></svg>
+              </div>
+              <div className="min-w-0">
+                <p className="about-app-name">{buildInfo?.appName || APP_META.name}</p>
+                <p className="about-version-line"><span className="about-version">Version {buildInfo?.appVersion || APP_META.version}</span>{isBetaDeployment(buildInfo) && <span className="about-beta-badge">Beta</span>}</p>
+                <p className="about-build-line">Build <span className="font-mono">{buildInfo?.v || 'unavailable offline'}</span> · Updated {formatUpdateDate(buildInfo?.builtAt || APP_META.releaseDate)}</p>
+              </div>
+            </div>
+
+            <details className="about-details" open>
+              <summary>What&apos;s New</summary>
+              <div className="about-details-body">
+                {APP_META.releases.map((release) => (
+                  <section key={release.version} className="about-release">
+                    <p className="about-release-head"><b>{release.title}</b><span>Version {release.version} · {release.date}</span></p>
+                    <ul>
+                      {release.items.map((item) => <li key={item}>{item}</li>)}
+                    </ul>
+                  </section>
+                ))}
+                <p className="about-note">KSA Lookup {APP_META.version}. Routine legal-database synchronization updates build and source timestamps without incrementing the application version.</p>
+              </div>
+            </details>
+
+            <details className="about-details">
+              <summary>Legal Database Status</summary>
+              <div className="about-details-body">
+                {buildStatusRows(sourceStatus).map((row) => (
+                  <div key={row.id} className="about-status-row" data-status-source={row.id}>
+                    <div className="about-status-head">
+                      <p><b>{row.label}</b><span>{row.kind}</span></p>
+                      <span className={`about-status-pill ${row.ok ? 'ok' : 'warn'}`}>{row.ok ? (row.kind === 'Verified snapshot' ? 'Snapshot verified' : 'Current') : 'Source issue — prior data kept'}</span>
+                    </div>
+                    <p className="about-status-detail">{row.detail}</p>
+                    <p className="about-status-summary">{row.ok ? row.note : `Last successful sync: ${formatUpdateDate(row.lastSuccessAt)} — ${row.note}`}</p>
+                  </div>
+                ))}
+                <p className="about-note">Actively synchronized sources refresh during validated legal sync runs; verified snapshots are labeled with their last verified date and freshness limits. Failed refreshes never replace valid data or appear as successful updates. Last statute sync: {formatUpdateDate(lastSyncAt || null)}{syncErrors ? ` · ${syncErrors} fetch error(s)` : ''}.</p>
+                {!!syncWarnings?.length && <p className="about-warning">Source warning: {syncWarnings.slice(0, 2).join(' · ')}</p>}
+              </div>
+            </details>
+
+            <details className="about-details">
+              <summary>Legal Reference Disclaimer</summary>
+              <div className="about-details-body about-copy">
+                <p>KSA Lookup is a legal reference tool for Kansas law enforcement, not legal advice. Verify the current official statute, regulation, court decision and local policy before enforcement or citation.</p>
+                <p>{trackedStatutes} tracked K.S.A. sections · {offenseCount} offense cards · {legalReferenceCount} legal references · full 45,013 unique official K.S.A. records (45,014 inventory entries, including one duplicate index link) and 18,934-policy K.A.R. corpora available. Proposed legislation and future-effective provisions are labeled and are never treated as currently enforceable law.</p>
+                <p>Official sources: <a href="https://www.ksrevisor.gov/statutes/" target="_blank" rel="noopener noreferrer">ksrevisor.gov</a>, <a href="https://rules.ks.gov/" target="_blank" rel="noopener noreferrer">rules.ks.gov</a>, <a href="https://www.kslegislature.gov/" target="_blank" rel="noopener noreferrer">kslegislature.gov</a>, <a href="https://www.kscourts.gov/Cases-Decisions/Decisions" target="_blank" rel="noopener noreferrer">kscourts.gov</a> and <a href="https://ksoutdoors.gov/programs-services/law-enforcement/regulations-statutes" target="_blank" rel="noopener noreferrer">ksoutdoors.gov</a>.</p>
+              </div>
+            </details>
+
+            <details className="about-details">
+              <summary>Privacy and Data Storage</summary>
+              <div className="about-details-body about-copy">
+                <p>Citations, drafts, favorites, saved Legal Database preferences, department profiles, fine schedules and News read/dismissed state stay on this device. No account, analytics, advertising, external AI inference, paid API, cloud sync or central department database is used.</p>
+                <p>Fine-schedule photo OCR, PDF, Excel and CSV parsing run locally. Encrypted backups use your password and cannot be recovered if forgotten. Existing data is preserved across upgrades, with separate local storage for Beta and production.</p>
+                <p>Background push notifications are intentionally excluded — KSA Lookup does not request notification permission or run push servers. Legislative updates, News badges and unread indicators are available while using the application; News checks on open, periodically during active sessions and on manual Refresh News. Legal sources can be temporarily unavailable; prior verified data is kept and marked stale.</p>
+              </div>
+            </details>
+
+            <button type="button" onClick={() => setOpen((v) => ({ ...v, offline: true }))} className="settings-action-row about-offline-action">
+              <span>Open Offline Storage</span>
+              <span aria-hidden="true">›</span>
+            </button>
           </div>
         </div>
       </div>

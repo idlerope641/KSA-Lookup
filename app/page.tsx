@@ -5,7 +5,7 @@ import { search, keyOf, offenses, offenseCards, legalReferences, suggestions } f
 import { isLegalReference, caseLawReferences, legalReferenceCounts } from '../lib/references'
 import { referenceNews } from '../lib/reference-news'
 import { legislativeNewsItems, legislativeNewsMeta } from '../lib/legislative-news'
-import { FILTERS, type Filter, type FineTier, type Offense, type Tab } from '../lib/types'
+import { type Filter, type FineTier, type Offense, type Tab } from '../lib/types'
 import { loadDepartmentProfile, type DepartmentProfile } from '../lib/departments'
 import { ago, codesFor, dismiss, hiddenIds, isProposedStatus, isUpcoming, load as loadNews, markAllRead, markSeen, matchesLegalScope, matchesNewsView, newsSyncState, passesNewsPreferences, seenIds, statusLabel, NEWS_VIEW_FILTERS, type NewsItem, type NewsSyncState, type NewsViewFilter } from '../lib/news'
 import { legislativeItems, lastSyncedLabel, statuteFor, statutesByCode, sync } from '../lib/statutes'
@@ -27,7 +27,7 @@ import { LegalDatabaseSettings } from './legal-database'
 import { NewsPreferencesSettings } from './news-preferences'
 import { SettingsPanel } from './settings-panel'
 import { DepartmentSetupDialog } from './department-setup-step'
-import { defaultLegalPreferences, filterSearchResultsByScope, isExistingAppUser, legalPrefsSummary, loadLegalPreferences, prefsForPreset, saveLegalPreferences, type EnforcementPresetId, type LegalPreferences } from '../lib/legal-database'
+import { defaultLegalPreferences, filterSearchResultsByScope, isExistingAppUser, legalPrefsSummary, loadLegalPreferences, prefsForPreset, presetDefinition, saveLegalPreferences, type EnforcementPresetId, type LegalPreferences } from '../lib/legal-database'
 import { loadNewsPreferences, saveNewsPreferences, newsPrefsSummary, type NewsPreferences } from '../lib/news-preferences'
 import { departmentPromptSeen, markDepartmentPromptSeen } from '../lib/departments'
 import { FullKsaResults } from './full-ksa'
@@ -60,7 +60,8 @@ export default function Page() {
   const [departmentInitialExpand, setDepartmentInitialExpand] = useState<'name' | 'import' | null>(null)
   const [newsPrefs, setNewsPrefs] = useState<NewsPreferences>(() => loadNewsPreferences())
   const [legalPrefs, setLegalPrefs] = useState<LegalPreferences>(() => defaultLegalPreferences())
-  const [searchAllOverride, setSearchAllOverride] = useState(false)
+  const [searchMode, setSearchMode] = useState<'profile' | 'all'>('profile')
+  const searchAllOverride = searchMode === 'all'
   const [citations, setCitations] = useState<Offense[][]>([[]])
   const [savedCitations, setSavedCitations] = useState<CitationRecord[]>([])
   const [citationsLoaded, setCitationsLoaded] = useState(false)
@@ -80,13 +81,18 @@ export default function Page() {
   const [lastSyncAt, setLastSyncAt] = useState('')
   const [seen, setSeen] = useState<string[]>([])
   const [newsSync, setNewsSync] = useState<NewsSyncState>({})
+  const [lastNewsCheckedAt, setLastNewsCheckedAt] = useState('')
+  const [newsRefreshing, setNewsRefreshing] = useState(false)
+  const [syncWarnings, setSyncWarnings] = useState<string[]>([])
   const lastNewsCheckRef = useRef(0)
+  const newsPullRef = useRef<(() => Promise<void>) | null>(null)
   const [swiped, setSwiped] = useState<{ id: string; dx: number } | null>(null)
   const drag = useRef<{ id: string; x: number; dx: number } | null>(null)
   const [q, setQ] = useState('')
   const [filter, setFilter] = useState<Filter>('All')
   const [favs, setFavs] = useState<string[]>([])
   const openFullKsa = useCallback(() => setFilter('Full KSA'), [])
+  const openFullKar = useCallback(() => setFilter('K.A.R.'), [])
   const inputRef = useRef<HTMLInputElement>(null)
 
   // Smart Lookup: the conventional search above renders instantly; a local
@@ -110,6 +116,9 @@ export default function Page() {
   const legalScopeSignature = searchAllOverride ? 'all' : `${legalPrefs.chapters.join(',')}|${legalPrefs.agencies.join(',')}`
   const smartContextKey = `${q}\u0000${filter}\u0000${favs.join('\u0001')}\u0000${legalScopeSignature}`
   const legalSummary = legalPrefsSummary(legalPrefs)
+  const activeProfileLabel = legalPrefs.preset === 'custom'
+    ? `Custom${legalPrefs.basePreset ? ` (from ${presetDefinition(legalPrefs.basePreset)?.label ?? 'preset'})` : ''}`
+    : (presetDefinition(legalPrefs.preset)?.label ?? 'Custom')
 
   useEffect(() => {
     if (typeof Worker === 'undefined') return
@@ -179,7 +188,7 @@ export default function Page() {
   useEffect(() => {
     const w = workerRef.current
     const term = q.trim()
-    if (!w || !smartReady || !term || filter === 'Speeding' || filter === 'Full KSA' || filter === 'K.A.R.') {
+    if (!w || !smartReady || !term || filter === 'Speeding' || filter === 'Full KSA' || filter === 'K.A.R.' || filter === 'Favorites') {
       reqIdRef.current++
       if (smartContext !== null) setSmartContext(null)
       return
@@ -342,28 +351,33 @@ export default function Page() {
       setSeen(seenIds())
       setNewsSync(newsSyncState())
       lastNewsCheckRef.current = Date.now()
+      setLastNewsCheckedAt(new Date().toISOString())
       try {
         const r = await fetch(`./last-sync.json?t=${Date.now()}`, { cache: 'no-store' })
         if (r.ok) {
           const doc = await r.json()
           if (doc?.lastSuccessfulSyncAt && alive) setLastSyncAt(doc.lastSuccessfulSyncAt)
+          if (alive) setSyncWarnings(Array.isArray(doc?.sourceWarnings) ? doc.sourceWarnings : [])
         }
       } catch {
         /* offline: keep bundled value */
       }
     }
+    newsPullRef.current = pull
     void pull()
     // Active-session check: at least daily while the app is in use, plus
     // refresh on reconnect and a light periodic check during open sessions.
-    const t = window.setInterval(() => void pull(), 24 * 60 * 60 * 1000)
+    const NEWS_REFRESH_MS = 15 * 60 * 1000
+    const t = window.setInterval(() => void pull(), NEWS_REFRESH_MS)
     const onLine = () => void pull()
     const onVisible = () => {
-      if (!document.hidden && Date.now() - lastNewsCheckRef.current >= 24 * 60 * 60 * 1000) void pull()
+      if (!document.hidden && Date.now() - lastNewsCheckRef.current >= 15 * 60 * 1000) void pull()
     }
     window.addEventListener('online', onLine)
     document.addEventListener('visibilitychange', onVisible)
     return () => {
       alive = false
+      newsPullRef.current = null
       window.clearInterval(t)
       window.removeEventListener('online', onLine)
       document.removeEventListener('visibilitychange', onVisible)
@@ -393,13 +407,28 @@ export default function Page() {
 
   useEffect(() => {
     const root = document.documentElement
-    const dark =
-      settings.theme === 'dark' ||
-      (settings.theme === 'system' && matchMedia('(prefers-color-scheme: dark)').matches)
-    root.dataset.theme = dark ? 'dark' : 'light'
-    root.dataset.size = settings.size
-    localStorage.setItem('ksa.settings', JSON.stringify(settings))
+    const media = window.matchMedia('(prefers-color-scheme: dark)')
+    const applyTheme = () => {
+      const dark = settings.theme === 'dark' || (settings.theme === 'system' && media.matches)
+      root.dataset.theme = dark ? 'dark' : 'light'
+      root.dataset.size = settings.size
+      root.style.backgroundColor = dark ? '#0b0f16' : '#f2f2f7'
+    }
+    applyTheme()
+    try { localStorage.setItem('ksa.settings', JSON.stringify(settings)) } catch {}
+    // Auto follows live system appearance changes while the app is open.
+    if (settings.theme === 'system' && typeof media.addEventListener === 'function') {
+      media.addEventListener('change', applyTheme)
+      return () => media.removeEventListener('change', applyTheme)
+    }
+    return undefined
   }, [settings])
+
+  async function refreshNewsNow() {
+    if (newsRefreshing) return
+    setNewsRefreshing(true)
+    try { await newsPullRef.current?.() } finally { setNewsRefreshing(false) }
+  }
 
   const toggleFav = (k: string) => {
     const next = favs.includes(k) ? favs.filter((x) => x !== k) : [...favs, k]
@@ -458,15 +487,32 @@ export default function Page() {
     setSwiped(null)
   }
 
-  const results = useMemo(
-    () => (filter === 'Speeding' || filter === 'Full KSA' || filter === 'K.A.R.' ? [] : search(q, filter, favs)),
-    [q, filter, favs],
-  )
-
   const charged = citations.some((c) => c.length)
   const inBasketEverywhere = (o: Offense) => citations.some((g) => g.some((b) => keyOf(b) === keyOf(o)))
   const importedOffenseCards = useMemo(() => importedOffensesFromFines(activeFines), [activeFines])
-  const favoriteOffenses = useMemo(() => [...offenses.filter((o) => favs.includes(keyOf(o))), ...importedOffenseCards.filter((o) => favs.includes(keyOf(o)))], [favs, importedOffenseCards])
+  // Favorites match both the base offense key and the department-enriched card
+  // key, so saved favorites remain visible even when an imported fine schedule
+  // supplies a local ordinance override.
+  const favoriteOffenses = useMemo(() => {
+    const matchesFavorite = (o: Offense) => favs.includes(keyOf(o)) || favs.includes(keyOf(applyActiveFine(o, activeFines)))
+    const base = offenses.filter(matchesFavorite)
+    const baseKeys = new Set(base.map(keyOf))
+    return [...base, ...importedOffenseCards.filter((o) => matchesFavorite(o) && !baseKeys.has(keyOf(o)))]
+  }, [favs, activeFines, importedOffenseCards])
+  const results = useMemo(() => {
+    if (filter === 'Speeding' || filter === 'Full KSA' || filter === 'K.A.R.') return []
+    if (filter === 'Favorites') {
+      const words = q.trim().toLowerCase().split(/\s+/).filter(Boolean)
+      if (!words.length) return favoriteOffenses
+      return favoriteOffenses.filter((o) => {
+        const hay = `${o.ksa_code ?? ''} ${o.title} ${o.city_ordinance ?? ''} ${o.city_section ?? ''}`.toLowerCase()
+        return words.every((w) => hay.includes(w))
+      })
+    }
+    // Empty Lookup opens to a clean prompt instead of a default list.
+    if (!q.trim() && filter === 'All') return []
+    return search(q, filter, favs)
+  }, [q, filter, favs, favoriteOffenses])
   const activeTemplateGroup =
     saveGroup !== null && (citations[saveGroup]?.length ?? 0) > 0
       ? saveGroup
@@ -638,7 +684,7 @@ export default function Page() {
         >
           <div className="flex flex-wrap items-center gap-1.5">
             {!isRead && <span className="inline-block h-2 w-2 rounded-full bg-blue-400" aria-label="Unread" />}
-            {label && <span className={`rounded-full border px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide ${statusTone(n)}`}>{label}</span>}
+            {label && !(highlighted && /upcoming/i.test(label)) && <span className={`rounded-full border px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide ${statusTone(n)}`}>{label}</span>}
             {highlighted && <span className="rounded-full border border-amber-500/40 bg-amber-500/10 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-amber-200">Upcoming</span>}
             {relevant && !highlighted && <span className="rounded-full border border-blue-500/40 bg-blue-500/10 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-blue-200">My Legal Categories</span>}
             {n.bill && <span className="rounded-full border border-slate-600 bg-slate-800/70 px-2 py-0.5 font-mono text-[10px] text-slate-300">{n.bill}</span>}
@@ -661,6 +707,19 @@ export default function Page() {
           )}
           {n.lastAction && (
             <p className="mt-1 text-[11px] leading-snug text-slate-500"><b>Last official action:</b> {n.lastAction}{n.lastActionAt ? ` (${n.lastActionAt})` : ''}</p>
+          )}
+          {n.regulation && (
+            <div className="mt-2 rounded-xl border border-slate-800 bg-slate-900/50 p-2 text-[11px] leading-snug text-slate-400">
+              {n.regulation.agency && <p><b className="text-slate-300">Agency:</b> {n.regulation.agency}</p>}
+              {!!n.regulation.citations?.length && <p className="mt-0.5"><b className="text-slate-300">K.A.R.:</b> {n.regulation.citations.slice(0, 12).join(', ')}{n.regulation.citations.length > 12 ? ' …' : ''}</p>}
+              {n.regulation.hearingDate && <p className="mt-0.5"><b className="text-slate-300">Public hearing:</b> {n.regulation.hearingDate} — proposed, not in effect</p>}
+              {n.regulation.registerCitation && <p className="mt-0.5"><b className="text-slate-300">Source:</b> {n.regulation.registerCitation}</p>}
+            </div>
+          )}
+          {n.freshness && (
+            <p className="mt-2 rounded-lg border border-amber-500/40 bg-amber-500/10 px-2 py-1.5 text-[11px] leading-snug text-amber-100">
+              <b>Official snapshot, not a confirmed live closure feed.</b> Page updated: {n.freshness.contentUpdatedAt || 'not published'}; snapshot fetched: {n.freshness.fetchedAt ? n.freshness.fetchedAt.slice(0, 10) : 'unknown'}. {n.freshness.stale ? 'Last refresh failed; verify the official page before relying on this information.' : 'Verify current seasons, emergency closures and area restrictions on ksoutdoors.gov before enforcement.'}
+            </p>
           )}
           {n.amendment && (
             <details className="mt-2 rounded-xl border border-purple-500/30 bg-purple-500/[0.06] p-2 text-[12px] text-slate-300" open>
@@ -735,13 +794,23 @@ export default function Page() {
   const activeSmart = smartContext && smartContext.key === smartContextKey ? smartContext : null
   const shown = activeSmart ? activeSmart.results : results
   const exactCitationQuery = /^(?:k\.?\s*s\.?\s*a\.?\s*)?\d{1,3}[a-z]?\s*[-\u2010-\u2015]\s*\d[\d,]*(?:[a-z]?)(?:\s*\([a-z0-9]+\))*\s*\.?$/i.test(q.trim()) || /^(?:k\.?\s*a\.?\s*r\.?\s*)?\d+-\d+[a-z]?-\d+[a-z]?\s*\.?$/i.test(q.trim())
-  const scopedShown = useMemo(() => filterSearchResultsByScope(shown, legalPrefs, searchAllOverride || exactCitationQuery), [shown, legalPrefs, searchAllOverride, exactCitationQuery])
+  const scopedShown = useMemo(() => filterSearchResultsByScope(shown, legalPrefs, searchAllOverride || exactCitationQuery || filter === 'Favorites'), [shown, legalPrefs, searchAllOverride, exactCitationQuery, filter])
   const displayShown = useMemo(() => {
     const enriched = scopedShown.map((o) => (o.reference_type ? o : applyActiveFine(o, activeFines)))
-    const extra = searchImportedOffenses(importedOffenseCards, q, filter)
+    const importedPool = filter === 'Favorites'
+      ? []
+      : (!q.trim() && filter === 'All' ? [] : searchImportedOffenses(importedOffenseCards, q, filter))
     const seen = new Set(enriched.map((o) => keyOf(o)))
-    return [...enriched, ...extra.filter((o) => !seen.has(keyOf(o)))]
-  }, [scopedShown, activeFines, importedOffenseCards, q, filter])
+    return [...enriched, ...importedPool.filter((o) => !seen.has(keyOf(o)))]
+  }, [scopedShown, activeFines, importedOffenseCards, q, filter, favs])
+  const exactOutsideProfile = useMemo(() => {
+    if (!exactCitationQuery || searchAllOverride || filter !== 'All' || !displayShown.length) return []
+    return displayShown.filter((o) => filterSearchResultsByScope([o], legalPrefs, false).length === 0)
+  }, [exactCitationQuery, searchAllOverride, filter, displayShown, legalPrefs])
+  const exactKarMatch = q.trim().match(/^(?:k\.?\s*a\.?\s*r\.?\s*)?(\d{1,3})-\d{1,3}[a-z]?-\d{1,4}[a-z]?\.?$/i)
+  const exactKarAgency = exactKarMatch ? String(Number(exactKarMatch[1])) : ''
+  const exactKarQuery = !!exactKarMatch
+  const exactKarOutsideProfile = exactKarQuery && filter === 'All' && !searchAllOverride && !legalPrefs.agencies.includes(exactKarAgency)
   const looksLikeCitation = /^\s*(?:k\.?s\.?a\.?\s*)?\d+\s*[-–—]\s*\d[\d,]*(?:\s*\([a-z0-9]+\))*\s*$/i.test(q)
   const showRelevanceLabel = !!q.trim() && displayShown.length > 0 && (activeSmart ? activeSmart.natural : !looksLikeCitation)
   const nearest = useMemo(() => (displayShown.length ? [] : suggestions(q)), [q, displayShown.length])
@@ -791,6 +860,7 @@ export default function Page() {
         lastSyncedLabel={lastSyncedLabel()}
         lastSyncAt={lastSyncAt}
         syncErrors={sync.errors.length}
+        syncWarnings={syncWarnings}
       />
     )
   }
@@ -798,9 +868,7 @@ export default function Page() {
   return (
     <div className={`mx-auto flex min-h-dvh max-w-2xl flex-col px-4 pt-[calc(env(safe-area-inset-top)+14px)] ${charged ? "pb-[calc(env(safe-area-inset-bottom)+330px)]" : "pb-[calc(env(safe-area-inset-bottom)+16px)]"}`}>
       <header className="mb-3 flex items-center justify-between gap-2 pr-1">
-        <p className="min-w-0 truncate text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-400">
-          KSA Lookup
-        </p>
+        <h1 className="min-w-0 truncate text-[24px] font-bold leading-tight tracking-tight text-slate-50">KSA Lookup</h1>
         <div className="flex items-center gap-2">
           <button onClick={() => setScreen('settings')} aria-label="Settings" className="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-slate-700 bg-slate-900/70">
             <svg viewBox="0 0 24 24" className="h-4 w-4 fill-none stroke-slate-300 stroke-[1.7]">
@@ -811,24 +879,26 @@ export default function Page() {
         </div>
       </header>
 
-      <div className="mb-3 flex rounded-xl bg-slate-800/60 p-1">
+      <nav className="nav-tabs" aria-label="Main navigation">
         {(['lookup', 'sheet', 'citation', 'news'] as Tab[]).map((t) => (
           <button
             key={t}
+            type="button"
+            aria-pressed={tab === t}
             onClick={() => setTab(t)}
-            className={`flex-1 whitespace-nowrap rounded-lg px-1 py-2 text-[11px] font-semibold sm:text-sm ${tab === t ? 'bg-slate-700 text-white' : 'text-slate-400'}`}
+            className="nav-tab"
           >
             {t === 'lookup' ? 'Lookup' : t === 'sheet' ? 'Cheat sheet' : t === 'citation' ? 'Citations' : (
-              <span className="inline-flex items-center gap-1">
-                News
-                {unread > 0 && <span className="grid h-4 min-w-4 place-items-center rounded-full bg-blue-600 px-1 text-[10px] text-white">{unread}</span>}
-              </span>
+              <>
+                <span>News</span>
+                {unread > 0 && <span className="nav-badge" aria-label={`${unread} unread`}>{unread > 99 ? '99+' : unread}</span>}
+              </>
             )}
           </button>
         ))}
-      </div>
+      </nav>
 
-      <div hidden={tab !== 'lookup'}>
+      <div hidden={tab !== 'lookup'} data-lookup-panel>
         <>
           <div className="mb-3 flex items-center gap-2 rounded-2xl border border-slate-700 bg-slate-900/80 px-3">
             <svg viewBox="0 0 24 24" className="h-5 w-5 shrink-0 fill-none stroke-slate-400 stroke-2">
@@ -839,7 +909,7 @@ export default function Page() {
               ref={inputRef}
               value={q}
               onChange={(e) => setQ(e.target.value)}
-              placeholder="Search statutes, keywords or describe a situation."
+              placeholder="Search statutes, keywords or situations"
               className="h-12 grow bg-transparent text-[16px] outline-none placeholder:text-slate-500"
               enterKeyHint="search"
               onFocus={() => {
@@ -873,48 +943,63 @@ export default function Page() {
             )}
           </div>
 
-          <div className="-mx-4 mb-3 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none]">
-            {FILTERS.map((f) => (
-              <button
-                key={f}
-                onClick={() => setFilter(f)}
-                className={`shrink-0 rounded-full border px-3 py-1.5 text-xs font-semibold ${
-                  filter === f
-                    ? 'border-blue-500 bg-blue-600 text-white'
-                    : 'border-slate-700 bg-slate-900 text-slate-300'
-                }`}
-              >
-                {f}
+          <div data-lookup-mode-control className="mb-3">
+            <div className="segmented-control" role="radiogroup" aria-label="Search coverage mode">
+              <button type="button" role="radio" aria-checked={searchMode === 'profile'} onClick={() => setSearchMode('profile')} className="segment-button">My Profile</button>
+              <button type="button" role="radio" aria-checked={searchMode === 'all'} onClick={() => setSearchMode('all')} className="segment-button">All Laws</button>
+            </div>
+            <div className="lookup-coverage" data-search-scope-banner data-search-mode={searchMode}>
+              <svg viewBox="0 0 24 24" aria-hidden="true" className="lookup-coverage-icon"><ellipse cx="12" cy="5.5" rx="7.5" ry="3" /><path d="M4.5 5.5v6c0 1.66 3.36 3 7.5 3s7.5-1.34 7.5-3v-6M4.5 11.5v6c0 1.66 3.36 3 7.5 3s7.5-1.34 7.5-3v-6" /></svg>
+              <div className="min-w-0 grow">
+                <p className="lookup-coverage-title">{searchMode === 'all' ? 'All Kansas Laws' : activeProfileLabel}</p>
+                <p className="lookup-coverage-summary">{searchMode === 'all' ? `${legalSummary.totalChapters} chapters · ${legalSummary.totalAgencies} regulatory agencies` : `${legalSummary.chapters} chapters · ${legalSummary.agencies} regulatory agencies`}</p>
+              </div>
+            </div>
+            {searchMode === 'all' && <p className="lookup-mode-note">All Laws applies to this search only. Your saved Legal Database profile is unchanged.</p>}
+            <div className="lookup-shortcuts" aria-label="Lookup shortcuts">
+              <button type="button" aria-pressed={filter === 'Favorites'} onClick={() => setFilter(filter === 'Favorites' ? 'All' : 'Favorites')} className="lookup-shortcut">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3.6 2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8L3.5 9.8l5.9-.9L12 3.6Z" strokeLinecap="round" strokeLinejoin="round" /></svg>
+                <span>Favorites</span>
               </button>
-            ))}
-          </div>
-
-          {(legalSummary.restricted || searchAllOverride) && (
-            <div className="mb-3 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-blue-500/40 bg-blue-600/10 p-2.5 text-[12px] text-blue-100" data-search-scope-banner>
-              <span>
-                {searchAllOverride
-                  ? 'Search All Kansas Laws is ON — ignoring Legal Database preferences for this search.'
-                  : `Search restricted by Legal Database preferences: ${legalSummary.chapters} of ${legalSummary.totalChapters} K.S.A. chapters and ${legalSummary.agencies} of ${legalSummary.totalAgencies} K.A.R. agencies enabled.`}
-              </span>
-              <button
-                type="button"
-                aria-pressed={searchAllOverride}
-                onClick={() => setSearchAllOverride((v) => !v)}
-                className={`min-h-9 rounded-full border px-3 py-1.5 text-[12px] font-semibold ${searchAllOverride ? 'border-amber-400/60 bg-amber-500/20 text-amber-100' : 'border-blue-400/60 bg-blue-600 text-white'}`}
-              >
-                {searchAllOverride ? 'Use Enabled Laws Only' : 'Search All Kansas Laws'}
+              <button type="button" aria-pressed={filter === 'Speeding'} onClick={() => setFilter(filter === 'Speeding' ? 'All' : 'Speeding')} className="lookup-shortcut">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.2 17.5a8.5 8.5 0 1 1 15.6 0M12 13.2l3.7-3.8M7.2 17.5h9.6" strokeLinecap="round" strokeLinejoin="round" /></svg>
+                <span>Speeding</span>
               </button>
             </div>
-          )}
+          </div>
 
           {filter === 'Speeding' ? (
             <Speeding department={department} activeFines={activeFines} />
           ) : filter === 'Full KSA' ? (
-            <FullKsaResults query={q} only enabledChapters={legalPrefs.chapters} searchAllOverride={searchAllOverride} onSearchAll={() => setSearchAllOverride(true)} />
+            <>
+              <button type="button" onClick={() => setFilter('All')} className="mb-2 text-[13px] font-semibold text-blue-300">‹ Back to Lookup results</button>
+              <FullKsaResults query={q} only enabledChapters={legalPrefs.chapters} searchAllOverride={searchAllOverride} hideSearchAll />
+            </>
           ) : filter === 'K.A.R.' ? (
-            <FullKarResults query={q} only enabledAgencies={legalPrefs.agencies} searchAllOverride={searchAllOverride} onSearchAll={() => setSearchAllOverride(true)} />
+            <>
+              <button type="button" onClick={() => setFilter('All')} className="mb-2 text-[13px] font-semibold text-blue-300">‹ Back to Lookup results</button>
+              <FullKarResults query={q} only enabledAgencies={legalPrefs.agencies} searchAllOverride={searchAllOverride} hideSearchAll />
+            </>
           ) : (
             <>
+            {exactOutsideProfile.length > 0 && (
+              <p className="lookup-exact-outside mb-2" role="status" data-exact-outside-profile>
+                Exact citation outside My Profile coverage. Exact statute and regulation citations always remain searchable; your saved Legal Database profile is unchanged.
+              </p>
+            )}
+            {exactKarOutsideProfile && (
+              <p className="lookup-exact-outside mb-2" role="status" data-exact-outside-profile>
+                Exact K.A.R. citation outside My Profile coverage (agency {exactKarAgency} is disabled). Exact citations always remain searchable; your saved Legal Database profile is unchanged.
+              </p>
+            )}
+            {exactKarQuery && (
+              <div className="mb-3" data-exact-kar-result>
+                <FullKarResults query={q} only enabledAgencies={legalPrefs.agencies} searchAllOverride={searchAllOverride} onSearchAll={() => setSearchMode('all')} hideSearchAll />
+              </div>
+            )}
+            {filter === 'Favorites' && (
+              <p className="mb-2 text-[12px] font-semibold uppercase tracking-wide text-slate-400">Favorites ({displayShown.length})</p>
+            )}
             {q.trim() && (
               <div className="mb-2">
                 {showRelevanceLabel && (
@@ -955,7 +1040,16 @@ export default function Page() {
                   />
                 ),
               )}
-              {!displayShown.length && (
+              {!displayShown.length && (!q.trim() && filter === 'All' ? (
+                <li className="lookup-empty-state">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7" /><path d="m16 16 5 5" strokeLinecap="round" /></svg>
+                  <span>Search to find applicable laws.</span>
+                </li>
+              ) : filter === 'Favorites' && !q.trim() ? (
+                <li className="rounded-xl border border-slate-800 bg-slate-900/60 p-4 text-sm text-slate-400">
+                  No favorites yet. Tap the star on any offense card to save it here.
+                </li>
+              ) : (
                 <li className="rounded-xl border border-slate-800 bg-slate-900/60 p-4 text-sm text-slate-400">
                   {activeSmart ? (
                     <>
@@ -982,16 +1076,17 @@ export default function Page() {
                     </>
                   )}
                 </li>
-              )}
+              ))}
             </ul>
             {q.trim().length >= 2 && (
-              <div className="mt-4 border-t border-slate-800 pt-3">
-                <button
-                  type="button"
-                  onClick={openFullKsa}
-                  className="w-full rounded-xl border border-blue-500/40 bg-blue-600/10 px-3 py-2.5 text-left text-[12px] font-semibold text-blue-200"
-                >
-                  Search all 30,981 official Kansas Statutes for “{q.trim().slice(0, 80)}” →
+              <div className="lookup-full-actions">
+                <button type="button" onClick={openFullKsa}>
+                  <span>Search all official Kansas Statutes for “{q.trim().slice(0, 60)}”</span>
+                  <span aria-hidden="true">›</span>
+                </button>
+                <button type="button" onClick={openFullKar}>
+                  <span>Search all K.A.R. agencies for “{q.trim().slice(0, 60)}”</span>
+                  <span aria-hidden="true">›</span>
                 </button>
               </div>
             )}
@@ -1107,23 +1202,24 @@ export default function Page() {
       )}
 
       <div hidden={tab !== 'news'} data-news-panel>
-        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-          <div className="flex min-w-0 flex-1 gap-2 overflow-x-auto pb-1 [scrollbar-width:none]" role="group" aria-label="News categories">
-            {NEWS_VIEW_FILTERS.map((f) => (
-              <button
-                key={f.id}
-                type="button"
-                onClick={() => setNewsFilter(f.id)}
-                aria-pressed={newsFilter === f.id}
-                className={`shrink-0 rounded-full border px-3 py-1.5 text-xs font-semibold ${newsFilter === f.id ? 'border-blue-500 bg-blue-600 text-white' : 'border-slate-700 bg-slate-900 text-slate-300'}`}
-              >
-                {f.label}
-              </button>
-            ))}
-          </div>
+        <div className="news-filter-row mb-2 flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none]" role="group" aria-label="News categories">
+          {NEWS_VIEW_FILTERS.map((f) => (
+            <button
+              key={f.id}
+              type="button"
+              onClick={() => setNewsFilter(f.id)}
+              aria-pressed={newsFilter === f.id}
+              className={`shrink-0 rounded-full border px-3 py-1.5 text-xs font-semibold ${newsFilter === f.id ? 'border-blue-500 bg-blue-600 text-white' : 'border-slate-700 bg-slate-900 text-slate-300'}`}
+            >
+              {f.label}
+            </button>
+          ))}
+        </div>
+        <div className="news-toolbar mb-2 flex flex-wrap items-center justify-between gap-2">
+          <span className="text-[12px] font-semibold text-slate-400">{unread > 0 ? `${unread} unread` : 'All updates read'}</span>
           <div className="flex shrink-0 items-center gap-2">
-            {unread > 0 && <span className="text-[11px] font-semibold text-blue-200">{unread} unread</span>}
             <button type="button" onClick={markEverythingRead} disabled={!unread} className="min-h-8 rounded-full border border-slate-700 bg-slate-900 px-3 py-1 text-[11px] font-semibold text-slate-200 disabled:opacity-40">Mark All Read</button>
+            <button type="button" onClick={() => void refreshNewsNow()} disabled={newsRefreshing} className="min-h-8 rounded-full border border-blue-500/50 bg-blue-600/10 px-3 py-1 text-[11px] font-semibold text-blue-200 disabled:opacity-50">{newsRefreshing ? 'Refreshing…' : 'Refresh News'}</button>
           </div>
         </div>
 
@@ -1145,6 +1241,11 @@ export default function Page() {
         {!!legislativeNewsMeta.errors?.length && (
           <p className="mb-2 rounded-xl border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-[11px] leading-snug text-amber-100" role="status">
             Some official sources were unavailable during the last update; earlier verified legislative items were preserved.
+          </p>
+        )}
+        {!!(newsSync.sourceFailures?.length || syncWarnings.length) && (
+          <p className="mb-2 rounded-xl border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-[11px] leading-snug text-amber-100" role="status" data-news-source-warnings>
+            Source notice: {[...(newsSync.sourceFailures ?? []), ...syncWarnings].slice(0, 2).join(' · ')}. Previously verified items are preserved and labeled; verify official sources.
           </p>
         )}
 
@@ -1185,7 +1286,7 @@ export default function Page() {
           </>
         )}
         <p className="mt-4 text-[11px] leading-snug text-slate-500">
-          In-app News checks run while the app is active (at least daily, on reconnect and on return to the app). Background push notifications are not implemented. Proposed or pending bills are never treated as enforceable law. Open the official source and verify current text before enforcement.
+          In-app News checks run when the app opens, every 15 minutes during active sessions, on reconnect and on return to the app. Manual Refresh News is available above. Background push notifications are intentionally excluded. Last successful News check: {newsSync.lastSuccessAt ? newsSync.lastSuccessAt.slice(0, 16).replace('T', ' ') + ' UTC' : (lastNewsCheckedAt ? lastNewsCheckedAt.slice(0, 16).replace('T', ' ') + ' UTC (bundled/offline check)' : 'bundled verified data')}. Proposed or pending bills/regulations are never treated as enforceable law. Open the official source and verify current text before enforcement.
           <br />
           Legislative source: Kansas Legislature official API ({legislativeNewsMeta.biennium ?? 'current biennium'}; bundled {legislativeNewsMeta.generatedAt ? legislativeNewsMeta.generatedAt.slice(0, 10) : 'unknown'}). Statute text synced from ksrevisor.gov · last {lastSyncAt ? lastSyncAt.slice(0, 16).replace('T', ' ') : lastSyncedLabel()}.
         </p>
@@ -1720,7 +1821,7 @@ function CheatSheet({ department, activeFines }: { department: DepartmentProfile
           <li>{legalReferenceCounts.federalSections ?? 0} federal U.S. Code/C.F.R. references ({legalReferenceCounts.federal ?? 0} searchable excerpts)</li>
         </ul>
         <p className="mt-2 text-[12px] text-slate-400">
-          Search them under the K.A.R., KDWP, Case Law and Federal filters. They are legal references, not offenses; verify the official text before enforcement.
+          Search them with My Profile or All Laws, or use the full K.S.A. or K.A.R. search actions after entering a query. They are legal references, not offenses; verify the official text before enforcement.
         </p>
       </details>
       <details className="rounded-2xl border border-slate-800 bg-slate-900/70 p-4">

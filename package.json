@@ -1,6 +1,6 @@
 {
   "name": "ks-law",
-  "version": "0.1.0",
+  "version": "2.0.0",
   "private": true,
   "scripts": {
     "dev": "next dev",
@@ -26,6 +26,10 @@
     "sync:refindex": "node scripts/sync/build-references.mjs",
     "sync:news": "node scripts/sync/fetch-legislative-news.mjs && node scripts/sync/build-news.mjs",
     "sync:legislative-news": "node scripts/sync/fetch-legislative-news.mjs",
+    "sync:kar-monitor": "node scripts/sync/fetch-kar-monitor.mjs",
+    "sync:caselaw": "node scripts/sync/fetch-case-law.mjs",
+    "sync:source-status": "node scripts/sync/build-source-status.mjs",
+    "audit:coverage": "node scripts/sync/audit-legal-coverage.mjs",
     "security:audit": "node scripts/audit-security.mjs",
     "sync:federal": "node scripts/sync/fetch-federal.mjs",
     "sync:ksafull": "node scripts/sync/fetch-ksa-full.mjs",

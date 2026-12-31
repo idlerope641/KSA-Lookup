@@ -537,8 +537,12 @@ export function applyActiveFine(offense: Offense, active: ActiveFine[]): Offense
   const group = fineRowsForOffense(offense, active)
   if (!group.length) return offense
   const { tiers, primary } = optionsFromGroup(group)
+  const importedOrdinance = parseOrdinance(sortedByTier(group)[0]?.ordinance || '')
   return {
     ...offense,
+    // An imported local schedule row with a verified local ordinance takes
+    // precedence over a default sheet ordinance for that state statute.
+    ...(importedOrdinance.city_ordinance ? { city_ordinance: importedOrdinance.city_ordinance, city_section: importedOrdinance.city_section || offense.city_section } : {}),
     fine: primary.fine || offense.fine,
     fine_tiers: tiers,
     surcharge: primary.surcharge,

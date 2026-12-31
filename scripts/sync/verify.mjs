@@ -94,16 +94,44 @@ else {
   if (kdwp.counts?.documents !== docs.length) warn('kdwp.json document count mismatch')
 }
 
+// Official KAR monitoring (SOS proposed notices + Kansas Register).
+const karMonitor = (() => { try { return load('../../data/kar-monitor.json') } catch { return null } })()
+if (!karMonitor) warn('missing data/kar-monitor.json')
+else {
+  const docs = karMonitor.documents ?? []
+  if (!docs.length) warn('kar-monitor.json has no documents')
+  if (new Set(docs.map((d) => d.id)).size !== docs.length) warn('duplicate document ids in kar-monitor.json')
+  const badDocs = docs.filter((d) => !d.id || !d.type || !d.url || !/^https:\/\/(sos\.ks\.gov|rules\.ks\.gov)\//.test(d.url) || !d.statusLabel)
+  if (badDocs.length) warn(`kar-monitor entries missing source/status metadata: ${badDocs.length}`)
+  const badProposed = docs.filter((d) => (d.type === 'proposed' || d.type === 'hearing') && (d.enforceable === true || d.proposed !== true))
+  if (badProposed.length) warn(`proposed/hearing KAR documents incorrectly marked enforceable: ${badProposed.length}`)
+  const futureLeak = docs.filter((d) => d.effectiveDate && d.effectiveDate > karMonitor.today && d.enforceable === true && d.type !== 'index')
+  if (futureLeak.length) warn(`future-effective KAR documents marked enforceable: ${futureLeak.length}`)
+  if (karMonitor.counts?.documents !== docs.length) warn('kar-monitor.json document count mismatch')
+  if (!karMonitor.sources?.sosProposed || !karMonitor.sources?.ksRegister) warn('kar-monitor.json missing per-source status metadata')
+  for (const [key, src] of Object.entries(karMonitor.sources ?? {})) {
+    if (src && src.ok === false && src.lastSuccessAt === undefined) warn(`kar-monitor source ${key} has no lastSuccessAt metadata`)
+  }
+}
+
 // Case law metadata index.
 const caseLaw = (() => { try { return load('../../data/case-law.json') } catch { return null } })()
 if (!caseLaw) warn('missing data/case-law.json')
 else {
   const cases = caseLaw.cases ?? []
   if (!cases.length) warn('case-law.json has no cases')
-  if (new Set(cases.map((c) => c.docket)).size !== cases.length) warn('duplicate docket numbers in case-law.json')
-  const badCases = cases.filter((c) => !c.docket || !c.title || !c.court || c.status !== 'Published' || !c.sourceUrl)
+  if (new Set(cases.map((c) => c.id)).size !== cases.length) warn('duplicate case ids in case-law.json')
+  const dockets = cases.map((c) => c.docket).filter(Boolean)
+  if (new Set(dockets).size !== dockets.length) warn('duplicate docket numbers in case-law.json')
+  const badCases = cases.filter((c) => !c.id || !c.title || !c.court || c.status !== 'Published' || !c.sourceUrl)
   if (badCases.length) warn(`case-law entries missing metadata: ${badCases.length}`)
+  const missingSummary = cases.filter((c) => c.sourceKind === 'courtlistener-feed' && !c.summaryExcerpt)
+  if (missingSummary.length) warn(`mirror case-law entries missing official excerpt: ${missingSummary.length}`)
+  const badHistory = cases.filter((c) => c.sourceKind === 'courtlistener-feed' && !/Subsequent history/i.test(c.historyNote ?? ''))
+  if (badHistory.length) warn(`mirror case-law entries missing subsequent-history warning: ${badHistory.length}`)
   if (caseLaw.counts?.cases !== cases.length) warn('case-law.json counts do not match records')
+  if (caseLaw.counts?.supreme !== cases.filter((c) => c.court === 'Supreme Court').length) warn('case-law supreme count mismatch')
+  if (caseLaw.counts?.appeals !== cases.filter((c) => c.court === 'Court of Appeals').length) warn('case-law appeals count mismatch')
 }
 
 // Legal-reference search dataset.
@@ -212,6 +240,30 @@ else {
   if (ksaFull && ch.length !== (ksaFull.counts?.totalChapters ?? -1)) warn('legal-database chapter count does not match full KSA coverage')
   if (karFull && ag.length !== (karFull.counts?.agenciesListed ?? -1)) warn('legal-database agency count does not match full KAR coverage')
 }
+// Per-source synchronization metadata and honest last-success timestamps.
+const sourceStatus = (() => { try { return load('../../data/source-status.json') } catch { return null } })()
+if (!sourceStatus) warn('missing data/source-status.json')
+else {
+  const srcs = sourceStatus.sources ?? {}
+  const required = ['ksaTracked', 'ksaFull', 'karFull', 'karAgency115', 'karMonitorSosProposed', 'karMonitorRegister', 'kdwp', 'federal', 'legislativeNews', 'caseLaw', 'references', 'legalDatabaseMeta']
+  const missing = required.filter((k) => !srcs[k])
+  if (missing.length) warn(`source-status missing sources: ${missing.join(', ')}`)
+  for (const [id, src] of Object.entries(srcs)) {
+    if (!src || typeof src !== 'object') { warn(`source-status invalid entry ${id}`); continue }
+    if (src.lastSuccessAt && Number.isNaN(Date.parse(src.lastSuccessAt))) warn(`source-status ${id} has invalid lastSuccessAt`)
+    if (src.lastAttemptAt && Number.isNaN(Date.parse(src.lastAttemptAt))) warn(`source-status ${id} has invalid lastAttemptAt`)
+    if (src.ok === false && src.lastSuccessAt === null) { /* first-ever failure is allowed to be explicit null */ }
+  }
+  if (sourceStatus.overall?.sourcesTotal !== Object.keys(srcs).length) warn('source-status overall source count mismatch')
+  const lastSync = (() => { try { return load('../../data/last-sync.json') } catch { return null } })()
+  if (!lastSync) warn('missing data/last-sync.json')
+  else {
+    const expected = srcs.ksaTracked?.lastSuccessAt ?? null
+    if (lastSync.lastSuccessfulSyncAt !== expected) warn(`last-sync timestamp ${lastSync.lastSuccessfulSyncAt} does not match KSA tracked lastSuccessAt ${expected}`)
+    if (lastSync.statusGeneratedAt && Number.isNaN(Date.parse(lastSync.statusGeneratedAt))) warn('last-sync statusGeneratedAt invalid')
+  }
+}
+
 for (const [file, list] of [['offenses.json', offenses], ['discovered.json', discovered], ['state-laws.json', stateLaws]]) {
   const bad = list.filter((o) => !o.title || !Array.isArray(o.elements) || o.elements.length === 0 || !['I', 'M', 'M/F', 'F', '?'].includes(o.offense_type) || (!o.state_law && !o.fine) || o.reference_type)
   if (bad.length) warn(`${file} has ${bad.length} record(s) missing title/elements/classification/fine or mislabeled as references`)

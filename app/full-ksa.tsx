@@ -47,7 +47,7 @@ function FullCard({ r }: { r: FullResult }) {
   )
 }
 
-export function FullKsaResults({ query, only = false, exactOnly = false, onSearchAll, enabledChapters, searchAllOverride = false }: { query: string; only?: boolean; exactOnly?: boolean; onSearchAll?: () => void; enabledChapters?: string[]; searchAllOverride?: boolean }) {
+export function FullKsaResults({ query, only = false, exactOnly = false, onSearchAll, enabledChapters, searchAllOverride = false, hideSearchAll = false }: { query: string; only?: boolean; exactOnly?: boolean; onSearchAll?: () => void; enabledChapters?: string[]; searchAllOverride?: boolean; hideSearchAll?: boolean }) {
   const [results, setResults] = useState<FullResult[]>([])
   const [counts, setCounts] = useState<FullCounts | null>(null)
   const [progress, setProgress] = useState<{ loaded: number; total: number } | null>(null)
@@ -128,7 +128,7 @@ export function FullKsaResults({ query, only = false, exactOnly = false, onSearc
             {counts ? `${counts.active ?? 0} active and ${counts.repealed ?? 0} repealed/inactive sections across 89 chapters.` : 'Loading the official K.S.A. index…'}
           </p>
           <p className="mt-1 text-[12px] leading-snug">
-            {searchAllOverride ? 'Search All Kansas Laws override is ON: all 89 chapters are searched.' : enabledKey ? `Searching your enabled Legal Database chapters (${enabledKey.length} of 89). Exact citations always resolve from the global citation index.` : 'All 89 chapters are enabled.'}
+            {searchAllOverride ? 'All Laws mode is ON: all 89 chapters are searched.' : enabledKey ? `Searching your enabled Legal Database chapters (${enabledKey.length} of 89). Exact citations always resolve from the global citation index.` : 'All 89 chapters are enabled.'}
           </p>
           <p className="mt-1 text-[12px] leading-snug">Search by exact citation (for example <span className="font-mono text-blue-200">K.S.A. 21-5801</span>), title/caption, keywords, or full statute text. Repealed sections resolve by exact citation and are clearly labeled inactive.</p>
         </div>
@@ -145,19 +145,19 @@ export function FullKsaResults({ query, only = false, exactOnly = false, onSearc
           {counts ? `${counts.active ?? 0} active · ${counts.repealed ?? 0} repealed` : 'Official corpus'}
         </span>
       </div>
-      {!searchAllOverride && enabledKey && (
+      {!only && !searchAllOverride && enabledKey && (
         <div className="mb-2 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-blue-500/30 bg-blue-600/10 p-2 text-[11px] text-blue-200" role="status">
           <span>Search restricted to your enabled K.S.A. chapters. Exact citations still resolve globally.</span>
-          {onSearchAll && <button type="button" onClick={onSearchAll} className="rounded-full border border-blue-400/60 bg-blue-600/30 px-2.5 py-1 text-[11px] font-semibold text-white">Search All Kansas Laws</button>}
+          {onSearchAll && !hideSearchAll && <button type="button" onClick={onSearchAll} className="rounded-full border border-blue-400/60 bg-blue-600/30 px-2.5 py-1 text-[11px] font-semibold text-white">Search All Kansas Laws</button>}
         </div>
       )}
-      {searchAllOverride && (
-        <div className="mb-2 rounded-xl border border-amber-500/40 bg-amber-500/10 p-2 text-[11px] text-amber-200" role="status">Search All Kansas Laws override is ON — searching all 89 chapters and ignoring your Legal Database preferences for this search.</div>
+      {!only && searchAllOverride && (
+        <div className="mb-2 rounded-xl border border-amber-500/40 bg-amber-500/10 p-2 text-[11px] text-amber-200" role="status">All Laws mode is ON — searching all 89 chapters and ignoring your Legal Database preferences for this search.</div>
       )}
       {restrictedNotice && (
         <div className="mb-2 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-500/40 bg-amber-500/10 p-2 text-[11px] text-amber-200" role="status">
           <span>Results restricted to {restriction?.searchedChapters ?? 0} of {restriction?.totalChapters ?? 89} enabled K.S.A. chapters.</span>
-          {onSearchAll && <button type="button" onClick={onSearchAll} className="rounded-full border border-amber-400/60 bg-amber-500/20 px-2.5 py-1 text-[11px] font-semibold text-white">Search All Kansas Laws</button>}
+          {onSearchAll && !hideSearchAll && <button type="button" onClick={onSearchAll} className="rounded-full border border-amber-400/60 bg-amber-500/20 px-2.5 py-1 text-[11px] font-semibold text-white">Search All Kansas Laws</button>}
         </div>
       )}
       {status === 'loading' && <p className="rounded-xl border border-slate-800 bg-slate-900/60 p-3 text-sm text-slate-400">Loading full KSA search…</p>}
@@ -165,13 +165,13 @@ export function FullKsaResults({ query, only = false, exactOnly = false, onSearc
       {progress && <p className="mb-2 text-[11px] text-slate-500">Loading enabled compressed chapter data {progress.loaded}/{progress.total}…</p>}
       {status === 'ready' && !results.length && !message && (exactOnly ? (
         <div className="rounded-xl border border-slate-800 bg-slate-900/60 p-3 text-sm text-slate-400">
-          <p>No exact K.S.A. citation match. To search all 30,981 official active statutes by title, keyword, or full text, switch to the Full KSA filter.</p>
-          {onSearchAll && <button type="button" onClick={onSearchAll} className="mt-2 rounded-xl border border-blue-500/50 bg-blue-600/20 px-3 py-1.5 text-xs font-semibold text-blue-200">Search all Kansas Statutes for “{term}”</button>}
+          <p>No exact K.S.A. citation match. To search all 30,981 official active statutes by title, keyword, or full text, use the Search all official Kansas Statutes action below a Lookup query.</p>
+          {onSearchAll && !hideSearchAll && <button type="button" onClick={onSearchAll} className="mt-2 rounded-xl border border-blue-500/50 bg-blue-600/20 px-3 py-1.5 text-xs font-semibold text-blue-200">Search all Kansas Statutes for “{term}”</button>}
         </div>
       ) : restriction?.restricted ? (
         <div className="rounded-xl border border-slate-800 bg-slate-900/60 p-3 text-sm text-slate-400">
           <p>No matches in your enabled K.S.A. chapters. Disabled chapters were not loaded or scanned.</p>
-          {onSearchAll && <button type="button" onClick={onSearchAll} className="mt-2 rounded-xl border border-blue-500/50 bg-blue-600/20 px-3 py-1.5 text-xs font-semibold text-blue-200">Search All Kansas Laws</button>}
+          {onSearchAll && !hideSearchAll && <button type="button" onClick={onSearchAll} className="mt-2 rounded-xl border border-blue-500/50 bg-blue-600/20 px-3 py-1.5 text-xs font-semibold text-blue-200">Search All Kansas Laws</button>}
         </div>
       ) : (
         <p className="rounded-xl border border-slate-800 bg-slate-900/60 p-3 text-sm text-slate-400">No full-text matches in the official KSA corpus.</p>

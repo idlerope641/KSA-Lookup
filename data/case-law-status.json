@@ -1,0 +1,43 @@
+{
+ "schema": 1,
+ "lastAttemptAt": "2026-12-31T15:10:27.492Z",
+ "lastSuccessAt": "2026-12-31T15:10:27.492Z",
+ "status": "ok",
+ "officialSource": {
+  "ok": false,
+  "status": 403,
+  "checkedAt": "2026-12-31T15:10:27.608Z",
+  "url": "https://kscourts.gov/Cases-Decisions/Decisions"
+ },
+ "mirrorSource": {
+  "name": "CourtListener Published opinion search feed",
+  "url": "https://www.courtlistener.com/feed/search/",
+  "ok": true,
+  "requests": 18,
+  "errors": [],
+  "queries": [
+   "",
+   "search and seizure",
+   "traffic stop",
+   "probable cause",
+   "reasonable suspicion",
+   "criminal",
+   "law enforcement",
+   "arrest",
+   "evidence"
+  ],
+  "courts": [
+   "kan",
+   "kanctapp"
+  ]
+ },
+ "counts": {
+  "cases": 70,
+  "supreme": 40,
+  "appeals": 30,
+  "lawEnforcementRelevant": 55,
+  "officialMetadataRecords": 34,
+  "mirrorAdded": 36,
+  "updatedThisRun": 35
+ }
+}

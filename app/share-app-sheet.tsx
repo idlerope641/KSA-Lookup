@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import { createDepartmentShareFile } from '../lib/department-backup'
+import { ToggleSwitch } from './toggle-switch'
 import { saveBackupFile } from '../lib/citations-backup'
 import type { DepartmentProfile } from '../lib/departments'
 import type { ActiveFine } from '../lib/fine-schedule'
@@ -214,16 +215,7 @@ export function ShareAppSheet({
                 <p className="text-[14px] font-semibold text-slate-100">Password protection</p>
                 <p className="mt-0.5 text-[12px] leading-snug text-slate-400">Off by default. Optional password protects only the exported file; it is not an app login and cannot be recovered if forgotten.</p>
               </div>
-              <button
-                type="button"
-                role="switch"
-                aria-checked={passwordEnabled}
-                aria-label="Combined share password protection"
-                onClick={() => { setPasswordEnabled((v) => !v); setPassword(''); setPasswordConfirm(''); setError('') }}
-                className={`relative mt-1 h-[31px] w-[51px] shrink-0 rounded-full transition-colors ${passwordEnabled ? 'bg-[#34c759]' : 'bg-slate-600'}`}
-              >
-                <span className={`absolute top-[2px] h-[27px] w-[27px] rounded-full bg-white shadow transition-transform ${passwordEnabled ? 'translate-x-[22px]' : 'translate-x-[2px]'}`} />
-              </button>
+              <ToggleSwitch checked={passwordEnabled} onChange={() => { setPasswordEnabled((v) => !v); setPassword(''); setPasswordConfirm(''); setError('') }} label="Combined share password protection" className="mt-1" />
             </div>
 
             {passwordEnabled && (
