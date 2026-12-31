@@ -22,6 +22,7 @@ import {
 import { enrichChargesText, enrichCitationRecordCharges } from '../lib/citation-statutes'
 import { CitationsPanel, CitationStorageSettings } from './citation-ui'
 import { DepartmentProfileSettings } from './department-settings'
+import { WelcomeDialog } from './welcome'
 import tenCodes from '../data/tencodes.json'
 import phonetic from '../data/phonetic.json'
 import searchMeta from '../data/search-meta.json'
@@ -39,6 +40,7 @@ export default function Page() {
   const [tab, setTab] = useState<Tab>('lookup')
   const [settings, setSettings] = useState({ theme: 'dark', size: 'normal', aliases: true, compact: false })
   const [department, setDepartment] = useState<DepartmentProfile>(DEFAULT_DEPARTMENT)
+  const [welcomeOpen, setWelcomeOpen] = useState(false)
   const [screen, setScreen] = useState<'main' | 'settings'>('main')
   const [citations, setCitations] = useState<Offense[][]>([[]])
   const [savedCitations, setSavedCitations] = useState<CitationRecord[]>([])
@@ -203,6 +205,12 @@ export default function Page() {
 
   useEffect(() => {
     setDepartment(loadDepartmentProfile())
+  }, [])
+
+  useEffect(() => {
+    try {
+      if (!localStorage.getItem('ksa.welcome.v1')) setWelcomeOpen(true)
+    } catch {}
   }, [])
 
   // Ask the browser to keep citation storage persistent where supported.
@@ -443,6 +451,14 @@ export default function Page() {
     } catch {}
   }
 
+  function dismissWelcome(openSettings = false) {
+    try {
+      localStorage.setItem('ksa.welcome.v1', '1')
+    } catch {}
+    setWelcomeOpen(false)
+    if (openSettings) setScreen('settings')
+  }
+
   function handleImported(rows: CitationRecord[]) {
     const next = rows.map((r) => enrichCitationRecordCharges(r))
     for (let i = 0; i < next.length; i++) {
@@ -566,6 +582,18 @@ export default function Page() {
               {offenseCards.length} offenses · {legalReferences.length} legal references · works offline · favorites: {favs.length}
             </p>
 
+            <p className="mt-4 mb-1 text-[11px] font-semibold uppercase tracking-wide text-slate-500">Welcome</p>
+            <div className="rounded-2xl border border-slate-800 bg-slate-900/60 p-3">
+              <p className="text-[12px] text-slate-400">Review the quick welcome guide and legal-reference reminder.</p>
+              <button
+                type="button"
+                onClick={() => setWelcomeOpen(true)}
+                className="mt-2 w-full rounded-xl border border-slate-700 bg-slate-800 py-2 text-sm font-semibold text-slate-100"
+              >
+                Show Welcome
+              </button>
+            </div>
+
             <DepartmentProfileSettings department={department} onChange={setDepartment} />
 
             <CitationStorageSettings
@@ -583,6 +611,7 @@ export default function Page() {
               {sync.tracked} K.S.A. sections tracked · last synced {lastSyncAt ? lastSyncAt.slice(0, 16).replace('T', ' ') : lastSyncedLabel()}
               {sync.errors.length ? ` · ${sync.errors.length} fetch error(s)` : ''}
             </p>
+        {welcomeOpen && <WelcomeDialog onDismiss={() => dismissWelcome(false)} onOpenSettings={() => dismissWelcome(true)} />}
       </div>
     )
   }
@@ -784,7 +813,9 @@ export default function Page() {
       </div>
 
 
-      {notes && (
+      {welcomeOpen && <WelcomeDialog onDismiss={() => dismissWelcome(false)} onOpenSettings={() => dismissWelcome(true)} />}
+
+      {notes && !welcomeOpen && (
         <dialog
           ref={(el) => {
             // Mounted only while there is something to show, so a closed

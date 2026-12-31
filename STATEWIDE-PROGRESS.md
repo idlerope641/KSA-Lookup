@@ -46,8 +46,12 @@ Development: statewide-expansion
 - Removed hardcoded Atchison court cost/speeding/ordinance values from active UI: Speeding calculator, Cheat sheet, lookup cards and citation-basket totals now use the active department profile.
 - Browser probe passed export/import/persistence/invalid-rejection/reset checks and profile-driven Speeding/Cheat sheet behavior.
 
+## Phase 7 — completed
+- Added `app/welcome.tsx` first-launch welcome dialog covering official law search, legal-reference labeling, department profiles, and private/offline storage.
+- Added first-run gating (`ksa.welcome.v1`), suppresses What’s New while welcome is open, provides “Get Started” and “Department Settings” actions, and adds “Show Welcome” in Settings for reopening.
+- Browser probe passed first-launch display, settings handoff, persistence after reload, reopen from Settings, and dismissal.
+
 ## Remaining phases
-7. Welcome — pending.
 8. News, cheat sheets, case law — pending.
 9. Push feasibility — pending.
 10. Offline, security, migration — pending.
