@@ -2,7 +2,7 @@
 // sync steps, before the build and deploy. Exits non-zero when anything is
 // incomplete, duplicated, or would shrink the tracked set — so the workflow
 // halts and the previous production build stays in place.
-import { readFileSync, existsSync } from 'node:fs'
+import { readFileSync, existsSync, readdirSync, statSync } from 'node:fs'
 
 const load = (p) => JSON.parse(readFileSync(new URL(p, import.meta.url)))
 const sections = load('../../data/sections.json')
@@ -137,6 +137,62 @@ else {
   if (federal.counts?.sections !== items.length) warn('federal.json counts do not match records')
 }
 
+// Full official KSA corpus (all active-index pages + XML-only inactive pages).
+const ksaFull = (() => { try { return load('../../data/ksa-full/coverage.json') } catch { return null } })()
+if (!ksaFull) warn('missing data/ksa-full/coverage.json')
+else {
+  const c = ksaFull.counts ?? {}
+  if (c.activeIndexRecords !== inventory?.counts?.activeIndexed) warn(`full KSA active-index count ${c.activeIndexRecords} != inventory ${inventory?.counts?.activeIndexed}`)
+  if (c.xmlOnlyInactivePages !== inventory?.counts?.inactiveXmlOnly) warn(`full KSA XML-only page count ${c.xmlOnlyInactivePages} != inventory ${inventory?.counts?.inactiveXmlOnly}`)
+  if (c.fetched !== (c.active ?? 0) + (c.repealed ?? 0)) warn('full KSA fetched count does not equal active + repealed')
+  if (c.failed !== 0 || (c.unverifiedActiveIndex ?? 0) !== 0) warn(`full KSA has unverified/failed active-index records: ${c.failed ?? '?'}/${c.unverifiedActiveIndex ?? '?'}`)
+  if (c.inactiveVerified !== c.inactiveXmlOnly) warn(`full KSA inactive pages not all independently verified: ${c.inactiveVerified}/${c.inactiveXmlOnly}`)
+  if ((c.inactiveUnexpectedActive ?? 0) !== 0) warn(`full KSA inactive pages unexpectedly active and unresolved: ${c.inactiveUnexpectedActive}`)
+  if (c.fullyCoveredChapters !== c.totalChapters || !c.totalChapters) warn(`full KSA chapters incomplete: ${c.fullyCoveredChapters}/${c.totalChapters}`)
+  if ((c.active ?? 0) < 30000 || (c.repealed ?? 0) < 14000) warn('full KSA verified active/repealed counts look incomplete')
+  if ((c.verifiedActive ?? -1) !== c.active || (c.verifiedRepealedInActiveIndex ?? -1) !== c.repealed) warn('full KSA verified status totals do not reconcile')
+  const cp = (() => { try { return load('../../data/ksa-full/checkpoint.json') } catch { return null } })()
+  if (!cp) warn('missing data/ksa-full/checkpoint.json')
+  else {
+    if (Object.keys(cp.failures ?? {}).length) warn(`full KSA checkpoint has ${Object.keys(cp.failures).length} recorded failures`)
+    const done = Object.values(cp.chapters ?? {}).filter((x) => x.status === 'done' && x.inventoryHash)
+    if (done.length !== (c.totalChapters ?? 0)) warn(`full KSA checkpoint done chapters ${done.length} != ${c.totalChapters}`)
+  }
+  const dir = new URL('../../data/ksa-full/', import.meta.url)
+  const files = existsSync(dir) ? readdirSync(dir).filter((f) => /^ch.*\.json\.gz$/.test(f)) : []
+  if (files.length !== c.totalChapters) warn(`full KSA chapter dataset files ${files.length} != ${c.totalChapters}`)
+  const diskBytes = files.reduce((n, f) => n + statSync(new URL(f, dir)).size, 0)
+  if (diskBytes !== c.bytes) warn(`full KSA dataset bytes ${diskBytes} != coverage ${c.bytes}`)
+}
+
+// All-agency K.A.R. corpus (Secretary of State public policy library).
+const karFull = (() => { try { return load('../../data/kar-full/coverage.json') } catch { return null } })()
+if (!karFull) warn('missing data/kar-full/coverage.json')
+else {
+  const c = karFull.counts ?? {}
+  if (!c.agenciesListed || c.agenciesComplete !== c.agenciesListed) warn(`all-agency KAR incomplete: ${c.agenciesComplete}/${c.agenciesListed}`)
+  if ((c.agenciesListed ?? 0) < 117) warn(`all-agency KAR has only ${c.agenciesListed} agencies`)
+  if ((c.policies ?? 0) < 18000) warn(`all-agency KAR has only ${c.policies} policies`)
+  if (c.policiesListed !== c.policies) warn(`all-agency KAR policies ${c.policies} != listed ${c.policiesListed}`)
+  if (c.failed !== 0 || Object.keys(karFull.failures ?? {}).length) warn(`all-agency KAR has ${c.failed ?? '?'} policy failures`)
+  if (c.effective + c.inactive !== c.policies) warn('all-agency KAR effective/inactive totals do not add up')
+  const statusSum = Object.values(c.statuses ?? {}).reduce((n, v) => n + v, 0)
+  if (statusSum !== c.policies) warn('all-agency KAR status breakdown does not match policies')
+  if ((c.effective ?? 0) < 1 || (c.inactive ?? 0) < 1) warn('all-agency KAR is missing effective or inactive classified policies')
+  const cp = (() => { try { return load('../../data/kar-full/checkpoint.json') } catch { return null } })()
+  if (!cp) warn('missing data/kar-full/checkpoint.json')
+  else {
+    if (Object.keys(cp.failures ?? {}).length) warn(`all-agency KAR checkpoint has ${Object.keys(cp.failures).length} recorded failures`)
+    const done = Object.values(cp.agencies ?? {}).filter((x) => x.status === 'done' && x.policyMetasSignature)
+    if (done.length !== c.agenciesListed) warn(`all-agency KAR checkpoint done agencies ${done.length} != ${c.agenciesListed}`)
+  }
+  const dir = new URL('../../data/kar-full/', import.meta.url)
+  const files = existsSync(dir) ? readdirSync(dir).filter((f) => /^agency-.*\.json\.gz$/.test(f)) : []
+  if (files.length !== c.agenciesListed) warn(`all-agency KAR agency files ${files.length} != ${c.agenciesListed}`)
+  const diskBytes = files.reduce((n, f) => n + statSync(new URL(f, dir)).size, 0)
+  if (diskBytes !== c.bytes) warn(`all-agency KAR dataset bytes ${diskBytes} != coverage ${c.bytes}`)
+}
+
 // Accidental-removal guard: the tracked set must never shrink.
 const unresolvedCount = (quarantine.unresolved ?? []).length
 if (Object.keys(statutes).length < Object.keys(sections).length - unresolvedCount) {
@@ -147,4 +203,4 @@ if (fail) {
   console.log('VERIFY FAILED — skipping build/deploy')
   process.exit(1)
 }
-console.log(`VERIFY OK - ${Object.keys(statutes).length} statutes, ${codes.length} tracked, ${unresolvedCount} unresolved, ${discCodes.length} discovered, ${stateLawCodes.length} statewide reference statutes, ${kar?.policies?.length ?? 0} KAR policies, ${kdwp?.documents?.length ?? 0} KDWP documents, ${references?.references?.length ?? 0} legal references, KSA inventory reconciled`)
+console.log(`VERIFY OK - ${Object.keys(statutes).length} statutes, ${codes.length} tracked, ${unresolvedCount} unresolved, ${discCodes.length} discovered, ${stateLawCodes.length} statewide reference statutes, ${kar?.policies?.length ?? 0} KAR policies, ${kdwp?.documents?.length ?? 0} KDWP documents, ${references?.references?.length ?? 0} legal references, KSA inventory reconciled, full KSA ${ksaFull?.counts?.active ?? 0} active/${ksaFull?.counts?.repealed ?? 0} repealed, all-agency KAR ${karFull?.counts?.policies ?? 0} policies/${karFull?.counts?.agenciesListed ?? 0} agencies`)

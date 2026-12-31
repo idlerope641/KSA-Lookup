@@ -11,6 +11,7 @@ const dateOf = (iso, fallback) => String(iso ?? '').slice(0, 10) || fallback
 
 function main() {
   const kar = read('data/kar.json', null)
+  const karFull = read('data/kar-full/coverage.json', null)
   const kdwp = read('data/kdwp.json', null)
   const caseLaw = read('data/case-law.json', null)
   const refs = read('data/references.json', null)
@@ -28,13 +29,24 @@ function main() {
       severity: 'info',
     })
   }
+  if (karFull?.counts) {
+    items.push({
+      id: `ref-kar-full-${now}`,
+      date: now,
+      title: `All-agency K.A.R. corpus available: ${karFull.counts.policies} policies across ${karFull.counts.agenciesListed} agencies`,
+      summary: `${karFull.counts.effective} effective and ${karFull.counts.inactive} inactive official Kansas Administrative Regulations are searchable by citation, agency, title and full text under the K.A.R. filter. Verify current effective status on rules.ks.gov before enforcement.`,
+      sourceUrl: 'https://rules.ks.gov/',
+      status: 'reference',
+      severity: 'info',
+    })
+  }
   if (kdwp?.counts) {
     const titles = (kdwp.documents ?? []).map((d) => d.kind).join(', ')
     items.push({
       id: `ref-kdwp-${dateOf(kdwp.generatedAt, now)}`,
       date: dateOf(kdwp.generatedAt, now),
       title: 'KDWP hunting, fishing and boating regulation summaries available',
-      summary: `Official Kansas Department of Wildlife and Parks regulation summaries (${titles}) are searchable as legal references. Check season dates and current notices before enforcement.`,
+      summary: `Official Kansas Department of Wildlife and Parks documents (${(kdwp.documents ?? []).length} documents; kinds: ${titles}) including regulation summaries, seasons, fees and current notices are searchable as legal references. Check ksoutdoors.gov for emergency closures and current notices before enforcement.`,
       sourceUrl: 'https://ksoutdoors.gov/programs-services/law-enforcement/regulations-statutes',
       status: 'reference',
       severity: 'info',

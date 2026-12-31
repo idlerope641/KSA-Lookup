@@ -1,9 +1,9 @@
 {
- "generatedAt": "2026-12-31T02:55:56.179Z",
+ "generatedAt": "2026-12-31T03:19:28.150Z",
  "counts": {
-  "documents": 10,
-  "characters": 778712,
-  "webPages": 7,
+  "documents": 13,
+  "characters": 833822,
+  "webPages": 10,
   "pdfDocuments": 3
  },
  "documents": [
@@ -37,7 +37,7 @@
    "title": "KDWP Regulations & Statutes",
    "bytes": 112133,
    "textLength": 10320,
-   "hash": "9396afc0882611ec66aabe3248237e7805be0074b7329b799cc76877be11a9f9"
+   "hash": "37cb72abf249a1838424ead43842920f149e14af44861abec8e036ab1f4aa8b1"
   },
   {
    "id": "kdwp-web-fishing-regs",
@@ -45,7 +45,7 @@
    "title": "KDWP Fishing Regulations",
    "bytes": 155217,
    "textLength": 36776,
-   "hash": "305458d2773399b47ea9c509f007577b711f0d01038b63750d9fbfb5977c0cee"
+   "hash": "a4cb271b7b31ecb89b2aad10f0cd6098f3ce273a3b0b3899efd20fa37a1bf700"
   },
   {
    "id": "kdwp-web-when-fish",
@@ -53,7 +53,7 @@
    "title": "KDWP Fishing Seasons — When to Fish",
    "bytes": 90624,
    "textLength": 1142,
-   "hash": "9422c7528c2f0dfeea9e7744a4195c604cf2afcabada2c5de24d15e250718152"
+   "hash": "4d87e09e79ac2b65c5fa19f36535f1e61b9e51469a36e2e3e8007955595dacf8"
   },
   {
    "id": "kdwp-web-when-hunt",
@@ -61,7 +61,7 @@
    "title": "KDWP Hunting & Furharvesting Seasons — When to Hunt",
    "bytes": 211644,
    "textLength": 18448,
-   "hash": "b325ff54834110c62e193a229451dbbdc6f3dbaa451dbee073a8f4916e38a681"
+   "hash": "9fe847c3d19de0fae3e6de21c0e2101ec0964a4f42b1825a34639145afcca261"
   },
   {
    "id": "kdwp-web-hunting-licenses",
@@ -69,7 +69,7 @@
    "title": "KDWP Hunting & Furharvester Licenses, Permits & Fees",
    "bytes": 135039,
    "textLength": 20218,
-   "hash": "593cda1c6182a01b140b40ddbffb0412cc80eb861f501b1008dd5133a94a32e1"
+   "hash": "13eca88fbcc8475a22b38a224beacef0f82185c6e3b2fa839d5c583a44b87de4"
   },
   {
    "id": "kdwp-web-fishing-licenses",
@@ -77,7 +77,7 @@
    "title": "KDWP Fishing Licenses & Permit Fees",
    "bytes": 107356,
    "textLength": 7645,
-   "hash": "9908e66d85cd65df98aa7017b38eed596ca6107650cc126e7504e3a50d67f50d"
+   "hash": "e9a93009a664544a92d806359f62644669978258299bd0a84dd3b122a082ebd3"
   },
   {
    "id": "kdwp-web-boating-equipment",
@@ -85,7 +85,31 @@
    "title": "KDWP Required Boating Equipment",
    "bytes": 99400,
    "textLength": 3356,
-   "hash": "1b0321d348f6cd8a6016019e376aa521d00b5517427a02cd4e8fbc8de0cac38f"
+   "hash": "173c897f312c4cc4a03c78dbb63b442582e941456e50624ca8be725438e54b5e"
+  },
+  {
+   "id": "kdwp-web-fall-2026-faq",
+   "kind": "notices-web",
+   "title": "KDWP Frequently Asked Questions About Fall 2026 Regulation Changes",
+   "bytes": 109754,
+   "textLength": 14880,
+   "hash": "db3fd73846cee6e533cdb0e4a550ff49964ff0993fc0963dd7e6030f48799346"
+  },
+  {
+   "id": "kdwp-web-newsroom",
+   "kind": "notices-web",
+   "title": "KDWP Newsroom - Official Notices",
+   "bytes": 112545,
+   "textLength": 2846,
+   "hash": "a69c6b49a849af1bbdd26cdebea861bb2bfd273c66a05e654d31106cb331d277"
+  },
+  {
+   "id": "kdwp-web-waterfowl-reports",
+   "kind": "notices-web",
+   "title": "KDWP Waterfowl Reports - Seasonal Conditions and Area Closures",
+   "bytes": 232456,
+   "textLength": 37384,
+   "hash": "63d6111beba3692e84e2fb904532e5806a422a0daac92bfe21335638c8ee75ee"
   }
  ],
  "failures": 0,

@@ -102,6 +102,8 @@ export function parseDepartmentProfile(raw: unknown): ProfileParseResult {
   return { ok: true, profile }
 }
 
+const DEPARTMENT_MIGRATION_KEY = `ksa.department.migration.${APP_ENV}`
+
 export function loadDepartmentProfile(): DepartmentProfile | null {
   try {
     const raw = localStorage.getItem(DEPARTMENT_STORAGE_KEY)
@@ -109,13 +111,17 @@ export function loadDepartmentProfile(): DepartmentProfile | null {
       const parsed = parseDepartmentProfile(JSON.parse(raw))
       return parsed.ok ? parsed.profile : null
     }
-    // Preserve existing Atchison users on upgrade: they already have saved app
-    // settings/favorites/export metadata, while a brand-new user does not.
+    // Decide migration once, the first time this browser runs the optional-profile
+    // version. Without this marker, a brand-new user who later saves settings or
+    // favorites would be mistaken for a legacy Atchison user on the next reload.
+    if (localStorage.getItem(DEPARTMENT_MIGRATION_KEY)) return null
     const legacy = !!(localStorage.getItem('ksa.settings') || localStorage.getItem('kslaw.favorites') || localStorage.getItem('ksa.citations.lastExport'))
     if (legacy) {
       saveDepartmentProfile(DEFAULT_DEPARTMENT)
+      localStorage.setItem(DEPARTMENT_MIGRATION_KEY, 'legacy-atchison')
       return DEFAULT_DEPARTMENT
     }
+    localStorage.setItem(DEPARTMENT_MIGRATION_KEY, 'new-no-profile')
     return null
   } catch {
     return null

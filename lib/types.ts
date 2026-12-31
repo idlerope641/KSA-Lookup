@@ -30,9 +30,9 @@ export type Offense = {
   reference_fetched_at?: string
 }
 
-export type Tab = 'lookup' | 'sheet' | 'citation' | 'news'
+export type Tab = 'lookup' | 'sheet' | 'citation' | 'fines' | 'news'
 
-export const FILTERS = ['All', 'Traffic', 'Criminal', 'City Ordinances', 'K.A.R.', 'KDWP', 'Case Law', 'Federal', 'Favorites', 'Speeding'] as const
+export const FILTERS = ['All', 'Full KSA', 'Traffic', 'Criminal', 'City Ordinances', 'K.A.R.', 'KDWP', 'Case Law', 'Federal', 'Favorites', 'Speeding'] as const
 export type Filter = (typeof FILTERS)[number]
 
 export const SPEEDING: { band: string; fine: string }[] = [

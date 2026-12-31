@@ -1,6 +1,6 @@
 'use client'
 
-import { memo, useEffect, useMemo, useRef, useState } from 'react'
+import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { search, keyOf, offenses, offenseCards, legalReferences, suggestions } from '../lib/search'
 import { isLegalReference, caseLawReferences, legalReferenceCounts } from '../lib/references'
 import { referenceNews } from '../lib/reference-news'
@@ -23,10 +23,14 @@ import {
 import { enrichChargesText, enrichCitationRecordCharges } from '../lib/citation-statutes'
 import { CitationsPanel, CitationStorageSettings } from './citation-ui'
 import { DepartmentProfileSettings } from './department-settings'
+import { FineSchedulePanel } from './fine-schedule'
+import { FullKsaOfflineSettings, FullKsaResults } from './full-ksa'
+import { FullKarOfflineSettings, FullKarResults } from './full-kar'
 import { WelcomeDialog } from './welcome'
 import tenCodes from '../data/tencodes.json'
 import phonetic from '../data/phonetic.json'
 import searchMeta from '../data/search-meta.json'
+import karFullCoverage from '../data/kar-full/coverage.json'
 
 const FAV_KEY = 'kslaw.favorites'
 const TYPE_LABEL: Record<string, { text: string; cls: string }> = {
@@ -65,6 +69,7 @@ export default function Page() {
   const [q, setQ] = useState('')
   const [filter, setFilter] = useState<Filter>('All')
   const [favs, setFavs] = useState<string[]>([])
+  const openFullKsa = useCallback(() => setFilter('Full KSA'), [])
   const inputRef = useRef<HTMLInputElement>(null)
 
   // Smart Lookup: the conventional search above renders instantly; a local
@@ -155,7 +160,7 @@ export default function Page() {
   useEffect(() => {
     const w = workerRef.current
     const term = q.trim()
-    if (!w || !smartReady || !term || filter === 'Speeding') {
+    if (!w || !smartReady || !term || filter === 'Speeding' || filter === 'Full KSA' || filter === 'K.A.R.') {
       reqIdRef.current++
       if (smartContext !== null) setSmartContext(null)
       return
@@ -366,7 +371,7 @@ export default function Page() {
   }, [q, news])
 
   const results = useMemo(
-    () => (filter === 'Speeding' ? [] : search(q, filter, favs)),
+    () => (filter === 'Speeding' || filter === 'Full KSA' || filter === 'K.A.R.' ? [] : search(q, filter, favs)),
     [q, filter, favs],
   )
 
@@ -597,6 +602,10 @@ export default function Page() {
 
             <DepartmentProfileSettings department={department} onChange={setDepartment} />
 
+            <FullKsaOfflineSettings />
+
+            <FullKarOfflineSettings />
+
             <CitationStorageSettings
               recordCount={savedCitations.length}
               loaded={citationsLoaded}
@@ -634,13 +643,13 @@ export default function Page() {
       </header>
 
       <div className="mb-3 flex rounded-xl bg-slate-800/60 p-1">
-        {(['lookup', 'sheet', 'citation', 'news'] as Tab[]).map((t) => (
+        {(['lookup', 'sheet', 'citation', 'fines', 'news'] as Tab[]).map((t) => (
           <button
             key={t}
             onClick={() => setTab(t)}
-            className={`flex-1 rounded-lg py-2 text-[13px] font-semibold sm:text-sm ${tab === t ? 'bg-slate-700 text-white' : 'text-slate-400'}`}
+            className={`flex-1 whitespace-nowrap rounded-lg px-1 py-2 text-[11px] font-semibold sm:text-sm ${tab === t ? 'bg-slate-700 text-white' : 'text-slate-400'}`}
           >
-            {t === 'lookup' ? 'Lookup' : t === 'sheet' ? 'Cheat sheet' : t === 'citation' ? 'Citations' : (
+            {t === 'lookup' ? 'Lookup' : t === 'sheet' ? 'Cheat sheet' : t === 'citation' ? 'Citations' : t === 'fines' ? 'Fines' : (
               <span className="inline-flex items-center gap-1">
                 News
                 {unread > 0 && <span className="grid h-4 min-w-4 place-items-center rounded-full bg-blue-600 px-1 text-[10px] text-white">{unread}</span>}
@@ -713,6 +722,10 @@ export default function Page() {
 
           {filter === 'Speeding' ? (
             <Speeding department={department} />
+          ) : filter === 'Full KSA' ? (
+            <FullKsaResults query={q} only />
+          ) : filter === 'K.A.R.' ? (
+            <FullKarResults query={q} only />
           ) : (
             <>
             {q.trim() && (
@@ -784,6 +797,17 @@ export default function Page() {
                 </li>
               )}
             </ul>
+            {q.trim().length >= 2 && (
+              <div className="mt-4 border-t border-slate-800 pt-3">
+                <button
+                  type="button"
+                  onClick={openFullKsa}
+                  className="w-full rounded-xl border border-blue-500/40 bg-blue-600/10 px-3 py-2.5 text-left text-[12px] font-semibold text-blue-200"
+                >
+                  Search all 30,981 official Kansas Statutes for “{q.trim().slice(0, 80)}” →
+                </button>
+              </div>
+            )}
             </>
           )}
         </>
@@ -882,6 +906,10 @@ export default function Page() {
           </button>
         </div>
       )}
+
+      <div hidden={tab !== 'fines'}>
+        <FineSchedulePanel />
+      </div>
 
       <div hidden={tab !== 'news'}>
         {!news.length ? (
@@ -1379,23 +1407,24 @@ function Speeding({ department }: { department: DepartmentProfile | null }) {
 }
 
 function CheatSheet({ department }: { department: DepartmentProfile | null }) {
-  if (!department) return (
-    <div className="rounded-2xl border border-amber-500/40 bg-amber-500/10 p-4 text-sm text-amber-200">
-      <p className="font-semibold">No department profile configured.</p>
-      <p className="mt-1">Open Settings → Department profile to choose Atchison PD or import an encrypted department backup.</p>
-    </div>
-  )
-  const ordinanceBits = [
-    department.ordinances.traffic ? `${department.ordinances.traffic} — traffic` : '',
-    department.ordinances.criminal ? `${department.ordinances.criminal} — criminal` : '',
-  ].filter(Boolean)
+  const ordinanceBits = department ? [
+    department.ordinances.traffic ? `${department.ordinances.traffic} - traffic` : '',
+    department.ordinances.criminal ? `${department.ordinances.criminal} - criminal` : '',
+  ].filter(Boolean) : []
   return (
     <div className="space-y-3">
-      <div className="rounded-2xl border border-slate-800 bg-slate-900/70 p-4">
-        <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">{department.shortName || department.name}</p>
-        <p className="mt-1 text-2xl font-bold">${department.courtCost.toFixed(2)}</p>
-        <p className="text-sm text-slate-400">Court cost applied to every fine for this profile.</p>
-      </div>
+      {department ? (
+        <div className="rounded-2xl border border-slate-800 bg-slate-900/70 p-4">
+          <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">{department.shortName || department.name}</p>
+          <p className="mt-1 text-2xl font-bold">${department.courtCost.toFixed(2)}</p>
+          <p className="text-sm text-slate-400">Court cost applied to every fine for this profile.</p>
+        </div>
+      ) : (
+        <div className="rounded-2xl border border-amber-500/40 bg-amber-500/10 p-4 text-sm text-amber-200">
+          <p className="font-semibold">No department profile configured.</p>
+          <p className="mt-1">Court cost, speeding bands and local ordinances are not defaulted. Open Settings → Department profile to choose Atchison PD or import an encrypted department backup. General lookup, 10-codes, phonetic alphabet and legal references remain available.</p>
+        </div>
+      )}
       <details className="rounded-2xl border border-slate-800 bg-slate-900/70 p-4">
         <summary className="cursor-pointer list-none">
           <span className="text-[16px] font-semibold uppercase tracking-wide text-slate-500">Common 10-codes</span>
@@ -1426,7 +1455,7 @@ function CheatSheet({ department }: { department: DepartmentProfile | null }) {
       </details>
       <div className="rounded-2xl border border-slate-800 bg-slate-900/70 p-4 text-sm text-slate-300">
         <p className="font-semibold">Ordinances in force</p>
-        <p className="mt-1 text-slate-400">{ordinanceBits.length ? ordinanceBits.join('. ') + '.' : 'No ordinances configured for this profile.'}</p>
+        <p className="mt-1 text-slate-400">{department ? (ordinanceBits.length ? ordinanceBits.join('. ') + '.' : 'No ordinances configured for this profile.') : 'No department profile configured; choose or import one in Settings to show local ordinances.'}</p>
         <p className="mt-2 text-slate-400">
           Mandatory appearance offenses (M/A) cannot be fined on the spot; the speeding table and the
           calculator under the Speeding pill cover the bands.
@@ -1439,6 +1468,7 @@ function CheatSheet({ department }: { department: DepartmentProfile | null }) {
         </summary>
         <ul className="mt-3 space-y-1.5 text-sm text-slate-300">
           <li>{legalReferenceCounts.karEffective} effective K.A.R. Agency 115 regulations</li>
+          <li>{karFullCoverage.counts.policies} official K.A.R. policies across {karFullCoverage.counts.agenciesListed} agencies ({karFullCoverage.counts.effective} effective, {karFullCoverage.counts.inactive} inactive)</li>
           <li>{legalReferenceCounts.kdwpDocuments} official KDWP regulation summaries ({legalReferenceCounts.kdwpChunks} searchable excerpts)</li>
           <li>{legalReferenceCounts.caseLaw} published Kansas appellate decisions in the case-law index</li>
           <li>{legalReferenceCounts.federalSections ?? 0} federal U.S. Code/C.F.R. references ({legalReferenceCounts.federal ?? 0} searchable excerpts)</li>

@@ -1,13 +1,13 @@
 {
- "generatedAt": "2026-12-31T02:56:45.795Z",
+ "generatedAt": "2026-12-31T03:25:50.962Z",
  "counts": {
-  "total": 1403,
+  "total": 1529,
   "karEffective": 198,
-  "kdwpChunks": 484,
-  "kdwpDocuments": 10,
+  "kdwpChunks": 515,
+  "kdwpDocuments": 13,
   "caseLaw": 34,
-  "federal": 687,
-  "federalSections": 18
+  "federal": 782,
+  "federalSections": 28
  },
  "sources": {
   "kar": {
@@ -28,11 +28,11 @@
    }
   },
   "kdwp": {
-   "generatedAt": "2026-12-31T02:55:56.179Z",
+   "generatedAt": "2026-12-31T03:19:28.150Z",
    "counts": {
-    "documents": 10,
-    "characters": 778712,
-    "webPages": 7,
+    "documents": 13,
+    "characters": 833822,
+    "webPages": 10,
     "pdfDocuments": 3
    },
    "source": {
@@ -57,11 +57,11 @@
    }
   },
   "federal": {
-   "generatedAt": "2026-12-31T02:56:24.843Z",
+   "generatedAt": "2026-12-31T03:25:49.316Z",
    "counts": {
-    "sections": 18,
-    "usc": 12,
-    "cfr": 6
+    "sections": 28,
+    "usc": 19,
+    "cfr": 9
    },
    "source": {
     "name": "Federal legal references — U.S. Code and C.F.R.",

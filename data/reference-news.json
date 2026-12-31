@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-31T02:56:56.195Z",
+ "generatedAt": "2026-12-31T03:25:51.034Z",
  "items": [
   {
    "id": "ref-kar-2026-12-31",
@@ -11,10 +11,19 @@
    "severity": "info"
   },
   {
+   "id": "ref-kar-full-2026-12-31",
+   "date": "2026-12-31",
+   "title": "All-agency K.A.R. corpus available: 18934 policies across 117 agencies",
+   "summary": "9989 effective and 8945 inactive official Kansas Administrative Regulations are searchable by citation, agency, title and full text under the K.A.R. filter. Verify current effective status on rules.ks.gov before enforcement.",
+   "sourceUrl": "https://rules.ks.gov/",
+   "status": "reference",
+   "severity": "info"
+  },
+  {
    "id": "ref-kdwp-2026-12-31",
    "date": "2026-12-31",
    "title": "KDWP hunting, fishing and boating regulation summaries available",
-   "summary": "Official Kansas Department of Wildlife and Parks regulation summaries (boating, fishing, hunting, hunting-web, fishing-web, fishing-web, hunting-web, hunting-web, fishing-web, boating-web) are searchable as legal references. Check season dates and current notices before enforcement.",
+   "summary": "Official Kansas Department of Wildlife and Parks documents (13 documents; kinds: boating, fishing, hunting, hunting-web, fishing-web, fishing-web, hunting-web, hunting-web, fishing-web, boating-web, notices-web, notices-web, notices-web) including regulation summaries, seasons, fees and current notices are searchable as legal references. Check ksoutdoors.gov for emergency closures and current notices before enforcement.",
    "sourceUrl": "https://ksoutdoors.gov/programs-services/law-enforcement/regulations-statutes",
    "status": "reference",
    "severity": "info"
@@ -31,8 +40,8 @@
   {
    "id": "ref-index-2026-12-31",
    "date": "2026-12-31",
-   "title": "Legal reference index updated: 1403 references",
-   "summary": "198 effective KAR policies, 484 KDWP regulation excerpts and 34 published case metadata entries are searchable under the K.A.R., KDWP, Case Law and Federal filters. These are references, not offense cards.",
+   "title": "Legal reference index updated: 1529 references",
+   "summary": "198 effective KAR policies, 515 KDWP regulation excerpts and 34 published case metadata entries are searchable under the K.A.R., KDWP, Case Law and Federal filters. These are references, not offense cards.",
    "sourceUrl": "https://rules.ks.gov/",
    "status": "reference",
    "severity": "info"

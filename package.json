@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "prebuild": "node scripts/smart/build-index.mjs",
+    "prebuild": "node scripts/smart/build-index.mjs && node scripts/sync/build-ksa-client.mjs && node scripts/sync/build-kar-client.mjs",
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
@@ -25,13 +25,19 @@
     "sync:refindex": "node scripts/sync/build-references.mjs",
     "sync:news": "node scripts/sync/build-news.mjs",
     "security:audit": "node scripts/audit-security.mjs",
-    "sync:federal": "node scripts/sync/fetch-federal.mjs"
+    "sync:federal": "node scripts/sync/fetch-federal.mjs",
+    "sync:ksafull": "node scripts/sync/fetch-ksa-full.mjs",
+    "sync:karfull": "node scripts/sync/fetch-kar-full.mjs",
+    "sync:clients": "node scripts/sync/build-ksa-client.mjs && node scripts/sync/build-kar-client.mjs"
   },
   "dependencies": {
+    "@tesseract.js-data/eng": "^1.0.0",
     "fuse.js": "^7.5.0",
     "next": "16.5.3",
     "react": "19.3.1",
-    "react-dom": "19.3.1"
+    "react-dom": "19.3.1",
+    "tesseract.js": "^7.0.0",
+    "xlsx": "^0.18.5"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4.3.5",

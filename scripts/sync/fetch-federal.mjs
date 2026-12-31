@@ -17,6 +17,13 @@ const usc = [
  ['42-1983','42 U.S.C. § 1983','Civil action for deprivation of rights','title42-chap21-subchapI-sec1983'],
  ['8-1324','8 U.S.C. § 1324','Bringing in and harboring certain aliens','title8-chap12-subchapII-partVIII-sec1324'],
  ['8-1325','8 U.S.C. § 1325','Improper entry by alien','title8-chap12-subchapII-partVIII-sec1325'],
+ ['18-241','18 U.S.C. § 241','Conspiracy against rights','title18-partI-chap13-sec241'],
+ ['18-245','18 U.S.C. § 245','Federally protected activities','title18-partI-chap13-sec245'],
+ ['18-371','18 U.S.C. § 371','Conspiracy to commit offense or to defraud United States','title18-partI-chap19-sec371'],
+ ['18-1028','18 U.S.C. § 1028','Fraud and related activity in connection with identification documents','title18-partI-chap47-sec1028'],
+ ['18-1201','18 U.S.C. § 1201','Kidnapping','title18-partI-chap55-sec1201'],
+ ['18-2314','18 U.S.C. § 2314','Transportation of stolen goods, securities, moneys, fraudulent State tax stamps, or articles used in counterfeiting','title18-partI-chap113-sec2314'],
+ ['42-1985','42 U.S.C. § 1985','Civil action for deprivation of rights — conspiracy','title42-chap21-subchapI-sec1985'],
 ]
 const cfr = [
  ['cfr-50-20','50 C.F.R. Part 20','Migratory Bird Hunting','50','20'],
@@ -25,6 +32,9 @@ const cfr = [
  ['cfr-33-83','33 C.F.R. Part 83','Navigation Rules','33','83'],
  ['cfr-49-383','49 C.F.R. Part 383','Commercial Driver\'s License Standards; Requirements and Penalties','49','383'],
  ['cfr-49-40','49 C.F.R. Part 40','Procedures for Transportation Workplace Drug and Alcohol Testing Programs','49','40'],
+ ['cfr-28-20','28 C.F.R. Part 20','Criminal Justice Information Systems','28','20'],
+ ['cfr-28-23','28 C.F.R. Part 23','Criminal Intelligence Systems Operating Policies','28','23'],
+ ['cfr-33-175','33 C.F.R. Part 175','Equipment Requirements (Recreational Boats)','33','175'],
 ]
 const items = []
 for (const [id, citation, title, path] of usc) {
