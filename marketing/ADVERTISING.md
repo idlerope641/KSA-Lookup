@@ -6,7 +6,7 @@
 - `marketing/assets/cophub-social-card.png` — 1200×630 web/OG/Twitter sharing image (also at `public/icons/cophub-social-card.png`).
 - `marketing/assets/cophub-512.png` — square shield app icon (512×512) for profile images.
 - `marketing/assets/cophub-emblem.svg` — approved standalone shield emblem.
-- Actual app screenshots in `marketing/assets/`: lookup-dark.png, lookup-results-dark.png, settings-dark.png, account-signed-out-light.png, citations.png, court-calendar.png, news.png (1920×? mobile 2x captures). Use only these real captures, not AI mockups.
+- Actual app screenshots in `marketing/assets/`: paired Light/Dark 540px WebP captures (390×844 @2x from the live beta app) for lookup, search-results, department, account, citations, court-calendar, news and fine-schedule (`<screen>-light.webp` / `<screen>-dark.webp`). Use only these real captures, not AI mockups or recolored screenshots.
 
 ## Recommended social asset derivatives (to generate from the above real assets when needed)
 - Profile image: 1024×1024 square — navy background with approved shield emblem (use `public/icons/cophub-1024.png`).

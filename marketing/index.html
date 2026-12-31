@@ -30,8 +30,29 @@ section{padding:62px 0}section.alt{background:var(--surface)}.kicker{font-size:1
 .note{font-size:12.5px;color:var(--muted);margin-top:14px}.faq details{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:9px}.faq summary{font-weight:650;cursor:pointer}.faq p{color:var(--muted);font-size:14.5px;margin:9px 0 0}
 footer{background:var(--navy);color:#c9d6e7;padding:38px 0 30px;font-size:13px}footer a{color:#8fc2ff}footer .cols{display:flex;flex-wrap:wrap;justify-content:space-between;gap:24px}footer p{margin:6px 0}.legal-links{display:flex;flex-wrap:wrap;gap:14px;margin-top:8px}.disclaimer{font-size:11.5px;color:#93a6bd;margin-top:20px;border-top:1px solid rgba(255,255,255,.12);padding-top:14px}
 #beta-form{display:none;margin-top:20px;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:18px;max-width:560px}#beta-form label{display:block;font-size:12px;font-weight:700;margin:10px 0 4px}#beta-form input,#beta-form select,#beta-form textarea{width:100%;min-height:42px;border:1px solid #c7c7cc;border-radius:10px;padding:8px 10px;font:inherit;background:#fff;color:#1c1c1e}#beta-form button{margin-top:14px;border:0;cursor:pointer}
+
+.shots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px 22px;margin-top:18px;align-items:start}
+.shot{background:transparent;border:0;border-radius:0;overflow:visible;margin:0}
+.shot-btn{display:block;width:100%;padding:0;border:0;background:transparent;cursor:zoom-in;text-align:left;color:inherit;font:inherit}
+.shot-frame{background:#0a0a0c;border:6px solid #222327;border-radius:30px;overflow:hidden;box-shadow:0 12px 28px rgba(0,0,0,.16);padding:0}
+.shot-frame picture,.shot-frame img{display:block;width:100%;height:auto}
+.shot-frame img{aspect-ratio:390/844;object-fit:contain;background:#0a0a0c}
+.shot figcaption{padding:11px 4px 0;font-size:13.5px;font-weight:600;color:var(--ink);text-align:center;line-height:1.3}
+.phone img{width:100%;height:auto;aspect-ratio:390/844;object-fit:contain;background:#0a0a0c}
+.phone picture{display:block}
+.lightbox{position:fixed;inset:0;z-index:100;background:rgba(0,0,0,.82);display:flex;align-items:center;justify-content:center;padding:18px}
+.lightbox[hidden]{display:none}
+.lb-inner{position:relative;max-width:min(94vw,460px);max-height:92dvh;display:flex;flex-direction:column;align-items:center;gap:10px}
+.lb-inner picture{display:block}
+.lb-inner img{display:block;width:auto;max-width:100%;max-height:80dvh;height:auto;object-fit:contain;border-radius:22px;border:6px solid #222327;background:#0a0a0c}
+.lb-close{position:absolute;top:-8px;right:-8px;width:36px;height:36px;border-radius:50%;border:1px solid rgba(255,255,255,.3);background:#1c1c1e;color:#fff;font-size:22px;line-height:1;cursor:pointer}
+#lb-caption{color:#f5f5f7;font-size:14px;font-weight:600;text-align:center;margin:0}
+@media(max-width:1024px){.shots{grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 18px}}
+@media(max-width:620px){.shots{grid-template-columns:1fr;gap:22px;max-width:340px;margin-left:auto;margin-right:auto}.shot-frame{border-width:7px;border-radius:34px}.shot figcaption{font-size:14px}}
 @media(prefers-color-scheme:dark){:root{--bg:#0b0b0f;--surface:#1c1c1e;--ink:#f5f5f7;--muted:#a1a1a6;--line:rgba(255,255,255,.12);--blue:#0a84ff;--gold:#e7b648}header.site{background:rgba(11,11,15,.9)}nav.links a{color:#d1d1d6}.alt .card{background:#2c2c2e}.icon{background:rgba(10,132,255,.16)}#beta-form input,#beta-form select,#beta-form textarea{background:#2c2c2e;color:#f5f5f7;border-color:rgba(255,255,255,.18)}.yes{color:#7ee2a8}}
 @media(max-width:860px){.hero-grid{grid-template-columns:1fr}.device{order:-1}.phone{max-width:230px}.g4,.shots{grid-template-columns:repeat(2,1fr)}.g3,.pricing{grid-template-columns:1fr}.g2{grid-template-columns:1fr}nav.links{display:none}.hero{padding:40px 0 38px}section{padding:46px 0}.table{font-size:12.5px}.table th,.table td{padding:9px 7px}}
+@media(max-width:620px){.shots{grid-template-columns:1fr!important;gap:22px;max-width:340px;margin-left:auto;margin-right:auto}}
+html{scroll-padding-top:78px}
 </style>
 </head>
 <body>
@@ -47,7 +68,7 @@ footer{background:var(--navy);color:#c9d6e7;padding:38px 0 30px;font-size:13px}f
     <div class="buttons"><a class="btn primary" id="hero-primary" href="#access">Request Beta Access</a><a class="btn secondary" href="#features">Explore Features</a></div>
     <div class="meta"><span><i class="dot"></i>Kansas available</span><span>iPhone &amp; Android installable web app</span><span>Offline legal lookup</span></div>
   </div>
-  <div class="device"><div class="phone"><div class="bar"></div><picture><source media="(prefers-color-scheme: dark)" srcset="assets/lookup-dark.webp"><img src="assets/lookup-light.webp" width="540" height="919" alt="CopHub Lookup screen in the selected appearance"></picture></div></div>
+  <div class="device"><div class="phone"><div class="bar"></div><picture><source media="(prefers-color-scheme: dark)" srcset="assets/lookup-dark.webp"><img src="assets/lookup-light.webp" width="540" height="1169" alt="CopHub Lookup screen in the selected appearance"></picture></div></div>
 </div></section>
 
 <section id="features"><div class="wrap">
@@ -70,14 +91,14 @@ footer{background:var(--navy);color:#c9d6e7;padding:38px 0 30px;font-size:13px}f
   <p class="kicker">See it in action</p><h2>Built for quick glances and confident decisions.</h2>
   <p class="sub">Actual screens from the approved CopHub application. Demonstration screens contain no real citizen or officer data.</p>
   <div class="shots">
-    <figure class="shot"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/lookup-dark.webp"><img loading="lazy" src="assets/lookup-light.webp" width="540" height="919" alt="CopHub Lookup home screen"></picture><figcaption>Lookup home screen</figcaption></figure>
-    <figure class="shot"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/lookup-results-dark.webp"><img loading="lazy" src="assets/lookup-results-light.webp" width="540" height="919" alt="CopHub Kansas statute search results"></picture><figcaption>Kansas statute search results</figcaption></figure>
-    <figure class="shot"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/settings-dark.webp"><img loading="lazy" src="assets/settings-light.webp" width="540" height="919" alt="CopHub Settings screen with grouped configuration"></picture><figcaption>Settings screen with grouped configuration</figcaption></figure>
-    <figure class="shot"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/account-dark.webp"><img loading="lazy" src="assets/account-light.webp" width="540" height="919" alt="CopHub Account and Access screen"></picture><figcaption>Account and Access screen</figcaption></figure>
-    <figure class="shot"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/citations-dark.webp"><img loading="lazy" src="assets/citations-light.webp" width="540" height="919" alt="CopHub Citations and Court Calendar tools"></picture><figcaption>Citations and Court Calendar tools</figcaption></figure>
-    <figure class="shot"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/calendar-dark.webp"><img loading="lazy" src="assets/calendar-light.webp" width="540" height="919" alt="CopHub Court Calendar month view"></picture><figcaption>Court Calendar month view</figcaption></figure>
-    <figure class="shot"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/news-dark.webp"><img loading="lazy" src="assets/news-light.webp" width="540" height="919" alt="CopHub legislative News updates"></picture><figcaption>legislative News updates</figcaption></figure>
-    <figure class="shot"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/department-dark.webp"><img loading="lazy" src="assets/department-light.webp" width="540" height="919" alt="CopHub Department Profile configuration"></picture><figcaption>Department Profile configuration</figcaption></figure>
+    <figure class="shot"><button type="button" class="shot-btn" data-shot="lookup" data-caption="Statute Lookup" aria-label="View larger: Statute Lookup"><span class="shot-frame"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/lookup-dark.webp"><img loading="lazy" src="assets/lookup-light.webp" width="540" height="1169" alt="Kansas statute search and Lookup home screen"></picture></span></button><figcaption>Statute Lookup</figcaption></figure>
+    <figure class="shot"><button type="button" class="shot-btn" data-shot="search-results" data-caption="Search Results" aria-label="View larger: Search Results"><span class="shot-frame"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/search-results-dark.webp"><img loading="lazy" src="assets/search-results-light.webp" width="540" height="1169" alt="CopHub statute search results"></picture></span></button><figcaption>Search Results</figcaption></figure>
+    <figure class="shot"><button type="button" class="shot-btn" data-shot="department" data-caption="Department Configuration" aria-label="View larger: Department Configuration"><span class="shot-frame"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/department-dark.webp"><img loading="lazy" src="assets/department-light.webp" width="540" height="1169" alt="CopHub Department Profile configuration"></picture></span></button><figcaption>Department Configuration</figcaption></figure>
+    <figure class="shot"><button type="button" class="shot-btn" data-shot="account" data-caption="Account & Membership" aria-label="View larger: Account & Membership"><span class="shot-frame"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/account-dark.webp"><img loading="lazy" src="assets/account-light.webp" width="540" height="1169" alt="CopHub Account and Access membership screen"></picture></span></button><figcaption>Account & Membership</figcaption></figure>
+    <figure class="shot"><button type="button" class="shot-btn" data-shot="citations" data-caption="Citations" aria-label="View larger: Citations"><span class="shot-frame"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/citations-dark.webp"><img loading="lazy" src="assets/citations-light.webp" width="540" height="1169" alt="CopHub Citations tools"></picture></span></button><figcaption>Citations</figcaption></figure>
+    <figure class="shot"><button type="button" class="shot-btn" data-shot="court-calendar" data-caption="Court Calendar" aria-label="View larger: Court Calendar"><span class="shot-frame"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/court-calendar-dark.webp"><img loading="lazy" src="assets/court-calendar-light.webp" width="540" height="1169" alt="CopHub Court Calendar month view"></picture></span></button><figcaption>Court Calendar</figcaption></figure>
+    <figure class="shot"><button type="button" class="shot-btn" data-shot="news" data-caption="Legislative News" aria-label="View larger: Legislative News"><span class="shot-frame"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/news-dark.webp"><img loading="lazy" src="assets/news-light.webp" width="540" height="1169" alt="CopHub legislative News updates"></picture></span></button><figcaption>Legislative News</figcaption></figure>
+    <figure class="shot"><button type="button" class="shot-btn" data-shot="fine-schedule" data-caption="Fine Schedule Integration" aria-label="View larger: Fine Schedule Integration"><span class="shot-frame"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/fine-schedule-dark.webp"><img loading="lazy" src="assets/fine-schedule-light.webp" width="540" height="1169" alt="CopHub fine schedule configuration"></picture></span></button><figcaption>Fine Schedule Integration</figcaption></figure>
   </div>
   <p class="note">Installable web app for iPhone (Safari → Share → Add to Home Screen) and Android (Chrome → Install app / Add to Home screen). Not available in the Apple App Store or Google Play.</p>
 </div></section>
@@ -176,6 +197,7 @@ footer{background:var(--navy);color:#c9d6e7;padding:38px 0 30px;font-size:13px}f
   </form>
 </div></section>
 </main>
+<div class="lightbox" id="lightbox" hidden role="dialog" aria-modal="true" aria-label="Screenshot preview"><div class="lb-inner"><button type="button" class="lb-close" id="lb-close" aria-label="Close screenshot preview">×</button><div id="lb-media"></div><p id="lb-caption"></p></div></div>
 <footer id="support"><div class="wrap">
   <div class="cols"><div><a class="brand" style="color:#fff" href="#top"><img src="assets/cophub-emblem.svg" alt="" width="28" height="31"><span>Cop<span style="color:#e7b648">Hub</span></span><sup>™</sup></a><p>Your One-Stop Shop for Law Enforcement.</p><p class="note" style="color:#93a6bd">Kansas availability only. More states planned.</p></div>
   <div><strong>Product</strong><p><a href="#features">Features</a> · <a href="#coverage">Legal Coverage</a> · <a href="#pricing">Pricing</a> · <a href="#faq">FAQ</a></p></div>
@@ -203,6 +225,14 @@ footer{background:var(--navy);color:#c9d6e7;padding:38px 0 30px;font-size:13px}f
     var il=document.getElementById('install-lead'); if(il) il.innerHTML='CopHub is a <b>Progressive Web App (PWA)</b> that installs directly from your browser — no Apple App Store or Google Play download is required. Install CopHub from <a href="'+SITE.productionAppUrl+'">app.cophub.app</a>. <b>cophub.app is the CopHub marketing website</b>, not the installable application.';
     var inote=document.getElementById('install-note'); if(inote) inote.textContent='CopHub is live. Open app.cophub.app to install and sign in.';
     document.querySelectorAll('[data-install-app]').forEach(function(el){ el.innerHTML='<a href="'+SITE.productionAppUrl+'">app.cophub.app</a>'; });
+  }
+
+  var lb=document.getElementById('lightbox'), lbm=document.getElementById('lb-media'), lbc=document.getElementById('lb-caption'), lbx=document.getElementById('lb-close');
+  function closeLb(){ if(lb) lb.hidden=true; if(lbm) lbm.innerHTML=''; }
+  if(lb && !lb.dataset.bound){ lb.dataset.bound='1';
+    document.querySelectorAll('.shot-btn').forEach(function(btn){ btn.addEventListener('click', function(){ var base=btn.getAttribute('data-shot'), cap=btn.getAttribute('data-caption')||''; lbm.innerHTML='<picture><source media="(prefers-color-scheme: dark)" srcset="assets/'+base+'-dark.webp"><img src="assets/'+base+'-light.webp" width="540" height="1169" alt="'+cap+'"></picture>'; lbc.textContent=cap; lb.hidden=false; lbx.focus(); }); });
+    lbx.addEventListener('click', closeLb); lb.addEventListener('click', function(e){ if(e.target===lb) closeLb(); });
+    document.addEventListener('keydown', function(e){ if(e.key==='Escape' && !lb.hidden) closeLb(); });
   }
 })();
 </script>
