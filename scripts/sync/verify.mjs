@@ -94,6 +94,18 @@ else {
   if (kdwp.counts?.documents !== docs.length) warn('kdwp.json document count mismatch')
 }
 
+// Case law metadata index.
+const caseLaw = (() => { try { return load('../../data/case-law.json') } catch { return null } })()
+if (!caseLaw) warn('missing data/case-law.json')
+else {
+  const cases = caseLaw.cases ?? []
+  if (!cases.length) warn('case-law.json has no cases')
+  if (new Set(cases.map((c) => c.docket)).size !== cases.length) warn('duplicate docket numbers in case-law.json')
+  const badCases = cases.filter((c) => !c.docket || !c.title || !c.court || c.status !== 'Published' || !c.sourceUrl)
+  if (badCases.length) warn(`case-law entries missing metadata: ${badCases.length}`)
+  if (caseLaw.counts?.cases !== cases.length) warn('case-law.json counts do not match records')
+}
+
 // Legal-reference search dataset.
 const references = (() => { try { return load('../../data/references.json') } catch { return null } })()
 if (!references) warn('missing data/references.json')
@@ -106,8 +118,11 @@ else {
   const expectedKar = (kar?.policies ?? []).filter((p) => p.effectiveStatus === 'EFFECTIVE').length
   const refKar = refs.filter((r) => r.reference_type === 'kar').length
   const refKdwp = refs.filter((r) => r.reference_type === 'kdwp').length
+  const refCases = refs.filter((r) => r.reference_type === 'case_law').length
+  const expectedCases = (caseLaw?.cases ?? []).length
+  if (refCases !== expectedCases) warn(`references case-law count ${refCases} != case-law cases ${expectedCases}`)
   if (refKar !== expectedKar) warn(`references KAR count ${refKar} != effective KAR policies ${expectedKar}`)
-  if (references.counts?.total !== refs.length || references.counts?.karEffective !== refKar || references.counts?.kdwpChunks !== refKdwp) warn('references.json counts do not match records')
+  if (references.counts?.total !== refs.length || references.counts?.karEffective !== refKar || references.counts?.kdwpChunks !== refKdwp || references.counts?.caseLaw !== refCases) warn('references.json counts do not match records')
 }
 
 // Accidental-removal guard: the tracked set must never shrink.

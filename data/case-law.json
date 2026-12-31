@@ -1,0 +1,357 @@
+{
+ "schema": 1,
+ "generatedAt": "2026-12-30T00:00:00.000Z",
+ "source": {
+  "name": "Kansas Judicial Branch — Published Decisions",
+  "publisher": "Kansas Judicial Branch",
+  "url": "https://kscourts.gov/Cases-Decisions/Decisions",
+  "note": "Metadata snapshot of published Kansas Supreme Court and Court of Appeals decisions from the official Decisions page. This index does not summarize holdings; open the official opinion before relying on it. The official site blocks automated Node sync (Cloudflare), so metadata refresh is manual/browser-assisted."
+ },
+ "counts": {
+  "cases": 34,
+  "supreme": 17,
+  "appeals": 17
+ },
+ "cases": [
+  {
+   "id": "128738",
+   "date": "2026-12-24",
+   "docket": "128738",
+   "title": "Sammons v. University of Kansas Hospital Authority",
+   "court": "Court of Appeals",
+   "status": "Published",
+   "sourceUrl": "https://kscourts.gov/Cases-Decisions/Decisions",
+   "pdfUrl": "https://kscourts.gov/documents/pdf/caseDecisions/60ee4055-c705-4418-8f8d-178ad74d7eeb_128738.pdf"
+  },
+  {
+   "id": "128942",
+   "date": "2026-12-18",
+   "docket": "128942",
+   "title": "State v. Ewing",
+   "court": "Supreme Court",
+   "status": "Published",
+   "sourceUrl": "https://kscourts.gov/Cases-Decisions/Decisions",
+   "pdfUrl": "https://kscourts.gov/documents/pdf/caseDecisions/73aaa3cf-7846-434e-ba6a-90b38c39f477_128942.pdf"
+  },
+  {
+   "id": "129665",
+   "date": "2026-12-18",
+   "docket": "129665",
+   "title": "State v. Bradford",
+   "court": "Supreme Court",
+   "status": "Published",
+   "sourceUrl": "https://kscourts.gov/Cases-Decisions/Decisions",
+   "pdfUrl": "https://kscourts.gov/documents/pdf/caseDecisions/01faa332-84dd-4083-9126-f2a839af931b_129665.pdf"
+  },
+  {
+   "id": "128947",
+   "date": "2026-12-18",
+   "docket": "128947",
+   "title": "Gibson v. State",
+   "court": "Court of Appeals",
+   "status": "Published",
+   "sourceUrl": "https://kscourts.gov/Cases-Decisions/Decisions",
+   "pdfUrl": "https://kscourts.gov/documents/pdf/caseDecisions/d8628262-0f51-4a99-91e9-ff2e92bbde6e_128947.pdf"
+  },
+  {
+   "id": "129688",
+   "date": "2026-12-18",
+   "docket": "129688",
+   "title": "Lawson v. Dunseth",
+   "court": "Court of Appeals",
+   "status": "Published",
+   "sourceUrl": "https://kscourts.gov/Cases-Decisions/Decisions",
+   "pdfUrl": "https://kscourts.gov/documents/pdf/caseDecisions/6ecb7f2d-f5ab-4042-bdc5-3a1d107c7468_129688.pdf"
+  },
+  {
+   "id": "125523",
+   "date": "2026-12-11",
+   "docket": "125523",
+   "title": "State v. Mason",
+   "court": "Supreme Court",
+   "status": "Published",
+   "sourceUrl": "https://kscourts.gov/Cases-Decisions/Decisions",
+   "pdfUrl": "https://kscourts.gov/documents/pdf/caseDecisions/50f38dbb-0791-452f-ab49-4c8f2ae199f8_125523.pdf"
+  },
+  {
+   "id": "129073",
+   "date": "2026-12-11",
+   "docket": "129073",
+   "title": "State v. Belair",
+   "court": "Supreme Court",
+   "status": "Published",
+   "sourceUrl": "https://kscourts.gov/Cases-Decisions/Decisions",
+   "pdfUrl": "https://kscourts.gov/documents/pdf/caseDecisions/d7903785-c0e9-412e-85b5-c74d62510d53_129073.pdf"
+  },
+  {
+   "id": "130374",
+   "date": "2026-12-11",
+   "docket": "130374",
+   "title": "In re Battitori",
+   "court": "Supreme Court",
+   "status": "Published",
+   "sourceUrl": "https://kscourts.gov/Cases-Decisions/Decisions",
+   "pdfUrl": "https://kscourts.gov/documents/pdf/caseDecisions/535b8c9d-0afb-4fb4-b94d-ad6a3b8a34cb_130374.pdf"
+  },
+  {
+   "id": "128764",
+   "date": "2026-12-11",
+   "docket": "128764",
+   "title": "State v. Smith",
+   "court": "Court of Appeals",
+   "status": "Published",
+   "sourceUrl": "https://kscourts.gov/Cases-Decisions/Decisions",
+   "pdfUrl": "https://kscourts.gov/documents/pdf/caseDecisions/ace84b42-0c3c-4801-9438-5508e4d1e5e1_128764.pdf"
+  },
+  {
+   "id": "128705",
+   "date": "2026-12-04",
+   "docket": "128705",
+   "title": "Wichman v. Bank of the Flint Hills",
+   "court": "Court of Appeals",
+   "status": "Published",
+   "sourceUrl": "https://kscourts.gov/Cases-Decisions/Decisions",
+   "pdfUrl": "https://kscourts.gov/documents/pdf/caseDecisions/e2417c45-69ad-45ef-980c-de6bf4e818ad_128705.pdf"
+  },
+  {
+   "id": "13166",
+   "date": "2026-12-02",
+   "docket": "13166",
+   "title": "In re Roe",
+   "court": "Supreme Court",
+   "status": "Published",
+   "sourceUrl": "https://kscourts.gov/Cases-Decisions/Decisions",
+   "pdfUrl": "https://kscourts.gov/documents/pdf/caseDecisions/6315b10f-a699-4933-b19d-aea79e3cbdf4_13166.pdf"
+  },
+  {
+   "id": "128535",
+   "date": "2026-11-25",
+   "docket": "128535",
+   "title": "In re K.G.",
+   "court": "Supreme Court",
+   "status": "Published",
+   "sourceUrl": "https://kscourts.gov/Cases-Decisions/Decisions",
+   "pdfUrl": "https://kscourts.gov/documents/pdf/caseDecisions/1b22c5cc-442a-46ae-9f1f-ad737ebd1c1c_128535.pdf"
+  },
+  {
+   "id": "128644",
+   "date": "2026-11-25",
+   "docket": "128644",
+   "title": "Whitney v. University of Kansas Health System",
+   "court": "Court of Appeals",
+   "status": "Published",
+   "sourceUrl": "https://kscourts.gov/Cases-Decisions/Decisions",
+   "pdfUrl": "https://kscourts.gov/documents/pdf/caseDecisions/0e211cee-17d9-40d7-91ac-251ca1539a34_128644.pdf"
+  },
+  {
+   "id": "129890",
+   "date": "2026-11-25",
+   "docket": "129890",
+   "title": "K.P. v. U.S.D. 394",
+   "court": "Court of Appeals",
+   "status": "Published",
+   "sourceUrl": "https://kscourts.gov/Cases-Decisions/Decisions",
+   "pdfUrl": "https://kscourts.gov/documents/pdf/caseDecisions/4ce90eb0-dbf3-4857-a1e7-e16ead691929_129890.pdf"
+  },
+  {
+   "id": "129295",
+   "date": "2026-11-20",
+   "docket": "129295",
+   "title": "State v. Anderson-Honeycutt",
+   "court": "Supreme Court",
+   "status": "Published",
+   "sourceUrl": "https://kscourts.gov/Cases-Decisions/Decisions",
+   "pdfUrl": "https://kscourts.gov/documents/pdf/caseDecisions/b62baf60-5fca-494c-92a8-8a47a08e0d94_129295.pdf"
+  },
+  {
+   "id": "122638",
+   "date": "2026-11-20",
+   "docket": "122638",
+   "title": "In re Fuller",
+   "court": "Supreme Court",
+   "status": "Published",
+   "sourceUrl": "https://kscourts.gov/Cases-Decisions/Decisions",
+   "pdfUrl": "https://kscourts.gov/documents/pdf/caseDecisions/554c9a0d-d174-47f8-b8e4-d33738f04fa1_122638.pdf"
+  },
+  {
+   "id": "128614",
+   "date": "2026-11-20",
+   "docket": "128614",
+   "title": "State v. White",
+   "court": "Court of Appeals",
+   "status": "Published",
+   "sourceUrl": "https://kscourts.gov/Cases-Decisions/Decisions",
+   "pdfUrl": "https://kscourts.gov/documents/pdf/caseDecisions/00bc2b0c-1cf2-4a4c-a3c3-12e7b07af761_128614.pdf"
+  },
+  {
+   "id": "129117",
+   "date": "2026-11-20",
+   "docket": "129117",
+   "title": "Iseman v. Coffey County Board of Zoning Appeals",
+   "court": "Court of Appeals",
+   "status": "Published",
+   "sourceUrl": "https://kscourts.gov/Cases-Decisions/Decisions",
+   "pdfUrl": "https://kscourts.gov/documents/pdf/caseDecisions/92a78eee-5ab9-4ad7-a9e6-89d219e417ee_129117.pdf"
+  },
+  {
+   "id": "129581",
+   "date": "2026-11-20",
+   "docket": "129581",
+   "title": "Lingle v. Subaru of Wichita",
+   "court": "Court of Appeals",
+   "status": "Published",
+   "sourceUrl": "https://kscourts.gov/Cases-Decisions/Decisions",
+   "pdfUrl": "https://kscourts.gov/documents/pdf/caseDecisions/28d7c640-853e-44e1-8b55-f8ebac3e18a0_129581.pdf"
+  },
+  {
+   "id": "128647",
+   "date": "2026-11-13",
+   "docket": "128647",
+   "title": "In re J.N.N.",
+   "court": "Supreme Court",
+   "status": "Published",
+   "sourceUrl": "https://kscourts.gov/Cases-Decisions/Decisions",
+   "pdfUrl": "https://kscourts.gov/documents/pdf/caseDecisions/6b6855fc-94ee-490f-9a81-2c3cb8195fcd_128647.pdf"
+  },
+  {
+   "id": "128722",
+   "date": "2026-11-13",
+   "docket": "128722",
+   "title": "State v. Alberty",
+   "court": "Court of Appeals",
+   "status": "Published",
+   "sourceUrl": "https://kscourts.gov/Cases-Decisions/Decisions",
+   "pdfUrl": "https://kscourts.gov/documents/pdf/caseDecisions/672d0876-ce2a-4118-bc1d-abd07189eca9_128722.pdf"
+  },
+  {
+   "id": "126968",
+   "date": "2026-11-06",
+   "docket": "126968",
+   "title": "State v. Mildfelt",
+   "court": "Supreme Court",
+   "status": "Published",
+   "sourceUrl": "https://kscourts.gov/Cases-Decisions/Decisions",
+   "pdfUrl": "https://kscourts.gov/documents/pdf/caseDecisions/70ddca77-b73e-469b-a12a-64f9d2ba2bde_126968.pdf"
+  },
+  {
+   "id": "128206",
+   "date": "2026-11-06",
+   "docket": "128206",
+   "title": "State v. Finley",
+   "court": "Supreme Court",
+   "status": "Published",
+   "sourceUrl": "https://kscourts.gov/Cases-Decisions/Decisions",
+   "pdfUrl": "https://kscourts.gov/documents/pdf/caseDecisions/cefc540a-ce02-4f5f-9190-40db57ea6aa2_128206.pdf"
+  },
+  {
+   "id": "129400",
+   "date": "2026-11-06",
+   "docket": "129400",
+   "title": "State v. Byers",
+   "court": "Supreme Court",
+   "status": "Published",
+   "sourceUrl": "https://kscourts.gov/Cases-Decisions/Decisions",
+   "pdfUrl": "https://kscourts.gov/documents/pdf/caseDecisions/bb3e46fc-a404-4342-a7d6-ccb9d006625a_129400.pdf"
+  },
+  {
+   "id": "129524",
+   "date": "2026-11-06",
+   "docket": "129524",
+   "title": "State v. Rhodes",
+   "court": "Supreme Court",
+   "status": "Published",
+   "sourceUrl": "https://kscourts.gov/Cases-Decisions/Decisions",
+   "pdfUrl": "https://kscourts.gov/documents/pdf/caseDecisions/a492ef22-5e60-4611-bf7c-f7c54a3f397f_129524.pdf"
+  },
+  {
+   "id": "125815",
+   "date": "2026-11-06",
+   "docket": "125815",
+   "title": "State v. Garcia-Castillo",
+   "court": "Court of Appeals",
+   "status": "Published",
+   "sourceUrl": "https://kscourts.gov/Cases-Decisions/Decisions",
+   "pdfUrl": "https://kscourts.gov/documents/pdf/caseDecisions/fe42f580-f3ea-49a6-8bf8-2bf4a2c4394e_125815%20.pdf"
+  },
+  {
+   "id": "128660",
+   "date": "2026-11-06",
+   "docket": "128660",
+   "title": "State v. Socha",
+   "court": "Court of Appeals",
+   "status": "Published",
+   "sourceUrl": "https://kscourts.gov/Cases-Decisions/Decisions",
+   "pdfUrl": "https://kscourts.gov/documents/pdf/caseDecisions/3d71593a-5060-485e-9f43-10e7d9bbbab0_128660.pdf"
+  },
+  {
+   "id": "129724",
+   "date": "2026-11-06",
+   "docket": "129724",
+   "title": "Ottawa U.S.D. 290 v. DLR Group",
+   "court": "Court of Appeals",
+   "status": "Published",
+   "sourceUrl": "https://kscourts.gov/Cases-Decisions/Decisions",
+   "pdfUrl": "https://kscourts.gov/documents/pdf/caseDecisions/38ea1b97-011f-476c-a56e-1a37460a1dc6_129724.pdf"
+  },
+  {
+   "id": "127796",
+   "date": "2026-10-30",
+   "docket": "127796",
+   "title": "State v. Goines",
+   "court": "Supreme Court",
+   "status": "Published",
+   "sourceUrl": "https://kscourts.gov/Cases-Decisions/Decisions",
+   "pdfUrl": "https://kscourts.gov/documents/pdf/caseDecisions/c2b9bb57-7fef-4fcf-84bb-cb7316233c57_127796.pdf"
+  },
+  {
+   "id": "128618",
+   "date": "2026-10-23",
+   "docket": "128618",
+   "title": "Suarez-Cirino v. Menard, Inc.",
+   "court": "Court of Appeals",
+   "status": "Published",
+   "sourceUrl": "https://kscourts.gov/Cases-Decisions/Decisions",
+   "pdfUrl": "https://kscourts.gov/documents/pdf/caseDecisions/909159c7-dc23-4099-b113-ea29bdca8026_128618.pdf"
+  },
+  {
+   "id": "127197",
+   "date": "2026-10-20",
+   "docket": "127197",
+   "title": "In re Samsel",
+   "court": "Supreme Court",
+   "status": "Published",
+   "sourceUrl": "https://kscourts.gov/Cases-Decisions/Decisions",
+   "pdfUrl": "https://kscourts.gov/documents/pdf/caseDecisions/86ef52aa-1498-444e-bacc-d0b6fb935e81_127197.pdf"
+  },
+  {
+   "id": "126841",
+   "date": "2026-10-16",
+   "docket": "126841",
+   "title": "State v. Riggins",
+   "court": "Supreme Court",
+   "status": "Published",
+   "sourceUrl": "https://kscourts.gov/Cases-Decisions/Decisions",
+   "pdfUrl": "https://kscourts.gov/documents/pdf/caseDecisions/4647f7b0-d0fc-4688-b88f-0f08a24ac7a1_126841.pdf"
+  },
+  {
+   "id": "129134",
+   "date": "2026-10-09",
+   "docket": "129134",
+   "title": "State v. Channel",
+   "court": "Court of Appeals",
+   "status": "Published",
+   "sourceUrl": "https://kscourts.gov/Cases-Decisions/Decisions",
+   "pdfUrl": "https://kscourts.gov/documents/pdf/caseDecisions/44f00d6e-f472-419b-b43f-468d3de88a20_129134%20.pdf"
+  },
+  {
+   "id": "128345",
+   "date": "2026-10-02",
+   "docket": "128345",
+   "title": "Betts v. Keenan",
+   "court": "Court of Appeals",
+   "status": "Published",
+   "sourceUrl": "https://kscourts.gov/Cases-Decisions/Decisions",
+   "pdfUrl": "https://kscourts.gov/documents/pdf/caseDecisions/3c50c3da-e826-4e56-bb79-5995ab803e0e_128345.pdf"
+  }
+ ]
+}

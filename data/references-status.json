@@ -1,10 +1,11 @@
 {
- "generatedAt": "2026-12-31T02:29:57.642Z",
+ "generatedAt": "2026-12-31T02:41:54.368Z",
  "counts": {
-  "total": 626,
+  "total": 660,
   "karEffective": 198,
   "kdwpChunks": 428,
-  "kdwpDocuments": 3
+  "kdwpDocuments": 3,
+  "caseLaw": 34
  },
  "sources": {
   "kar": {
@@ -35,6 +36,20 @@
     "publisher": "Kansas Department of Wildlife and Parks",
     "url": "https://ksoutdoors.gov/programs-services/law-enforcement/regulations-statutes",
     "note": "Official KDWP regulation summaries are legal references, not offenses. Check season dates and current notices before enforcement."
+   }
+  },
+  "caseLaw": {
+   "generatedAt": "2026-12-30T00:00:00.000Z",
+   "counts": {
+    "cases": 34,
+    "supreme": 17,
+    "appeals": 17
+   },
+   "source": {
+    "name": "Kansas Judicial Branch — Published Decisions",
+    "publisher": "Kansas Judicial Branch",
+    "url": "https://kscourts.gov/Cases-Decisions/Decisions",
+    "note": "Metadata snapshot of published Kansas Supreme Court and Court of Appeals decisions from the official Decisions page. This index does not summarize holdings; open the official opinion before relying on it. The official site blocks automated Node sync (Cloudflare), so metadata refresh is manual/browser-assisted."
    }
   }
  }

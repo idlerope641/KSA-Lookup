@@ -1,0 +1,70 @@
+// Generate the legal-reference News items bundled with the app from the
+// verified KAR, KDWP and Kansas appellate case-law metadata files.
+import { readFileSync, writeFileSync } from 'node:fs'
+import { fileURLToPath } from 'node:url'
+import path from 'node:path'
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
+const P = (...parts) => path.join(ROOT, ...parts)
+const read = (rel, fallback) => { try { return JSON.parse(readFileSync(P(rel), 'utf8')) } catch { return fallback } }
+const dateOf = (iso, fallback) => String(iso ?? '').slice(0, 10) || fallback
+
+function main() {
+  const kar = read('data/kar.json', null)
+  const kdwp = read('data/kdwp.json', null)
+  const caseLaw = read('data/case-law.json', null)
+  const refs = read('data/references.json', null)
+  const now = new Date().toISOString().slice(0, 10)
+  const items = []
+
+  if (kar?.counts) {
+    items.push({
+      id: `ref-kar-${dateOf(kar.generatedAt, now)}`,
+      date: dateOf(kar.generatedAt, now),
+      title: `KAR Agency 115 regulations available: ${kar.counts.policies} policies`,
+      summary: `${kar.counts.effective} currently effective Kansas Administrative Regulations for the Department of Wildlife and Parks are available as legal references (not offenses). Verify current effective status on rules.ks.gov.`,
+      sourceUrl: 'https://rules.ks.gov/',
+      status: 'reference',
+      severity: 'info',
+    })
+  }
+  if (kdwp?.counts) {
+    const titles = (kdwp.documents ?? []).map((d) => d.kind).join(', ')
+    items.push({
+      id: `ref-kdwp-${dateOf(kdwp.generatedAt, now)}`,
+      date: dateOf(kdwp.generatedAt, now),
+      title: 'KDWP hunting, fishing and boating regulation summaries available',
+      summary: `Official Kansas Department of Wildlife and Parks regulation summaries (${titles}) are searchable as legal references. Check season dates and current notices before enforcement.`,
+      sourceUrl: 'https://ksoutdoors.gov/programs-services/law-enforcement/regulations-statutes',
+      status: 'reference',
+      severity: 'info',
+    })
+  }
+  if (caseLaw?.counts) {
+    items.push({
+      id: `ref-caselaw-${dateOf(caseLaw.generatedAt, now)}`,
+      date: dateOf(caseLaw.generatedAt, now),
+      title: `Published Kansas appellate decisions index added (${caseLaw.counts.cases} decisions)`,
+      summary: `A metadata index of published Kansas Supreme Court and Court of Appeals decisions is available as legal references. The index does not summarize holdings; open the official opinion on kscourts.gov before relying on it.`,
+      sourceUrl: caseLaw.source?.url ?? 'https://kscourts.gov/Cases-Decisions/Decisions',
+      status: 'reference',
+      severity: 'info',
+    })
+  }
+  if (refs?.counts) {
+    items.push({
+      id: `ref-index-${dateOf(refs.generatedAt, now)}`,
+      date: dateOf(refs.generatedAt, now),
+      title: `Legal reference index updated: ${refs.counts.total} references`,
+      summary: `${refs.counts.karEffective} effective KAR policies, ${refs.counts.kdwpChunks} KDWP regulation excerpts and ${refs.counts.caseLaw ?? 0} published case metadata entries are searchable under the Legal References filter. These are references, not offense cards.`,
+      sourceUrl: 'https://rules.ks.gov/',
+      status: 'reference',
+      severity: 'info',
+    })
+  }
+  const doc = { generatedAt: new Date().toISOString(), items }
+  writeFileSync(P('data/reference-news.json'), JSON.stringify(doc, null, 1) + '\n')
+  console.log(`reference news: ${items.length} items`)
+}
+
+main()

@@ -17,7 +17,7 @@ export type Offense = {
   offense_type: 'I' | 'M' | 'M/F' | 'F' | '?'
   elements: string[]
   quick_notes: string
-  reference_type?: 'kar' | 'kdwp'
+  reference_type?: 'kar' | 'kdwp' | 'case_law'
   reference_id?: string
   reference_citation?: string
   reference_authority?: string

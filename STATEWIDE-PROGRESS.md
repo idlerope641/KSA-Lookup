@@ -51,8 +51,14 @@ Development: statewide-expansion
 - Added first-run gating (`ksa.welcome.v1`), suppresses What’s New while welcome is open, provides “Get Started” and “Department Settings” actions, and adds “Show Welcome” in Settings for reopening.
 - Browser probe passed first-launch display, settings handoff, persistence after reload, reopen from Settings, and dismissal.
 
+## Phase 8 — completed
+- **Case law:** added `data/case-law.json` with 34 published Kansas Supreme Court/Court of Appeals decision metadata records (17 Supreme Court, 17 Court of Appeals) from the official Kansas Judicial Branch Decisions page; each links to the official decision PDF/source. No holdings are summarized; metadata only. Integrated into Legal References filter/search (including docket-number exact lookup) and reference cards.
+- **News:** added `scripts/sync/build-news.mjs` and `data/reference-news.json` / `lib/reference-news.ts` generating KAR, KDWP, case-law and reference-index update items; merged into the News tab offline; News cards now link to official sources.
+- **Cheat sheets:** added collapsible **Legal reference quick guide** and **Published case law index** cards with counts and official links.
+- Browser probe passed case-law search by name/docket, Legal References filter, Cheat sheet guides and reference News items.
+- Documented limitation: `kscourts.gov` blocks automated Node sync via Cloudflare, so case-law metadata is a verified snapshot; full opinions are not stored or summarized.
+
 ## Remaining phases
-8. News, cheat sheets, case law — pending.
 9. Push feasibility — pending.
 10. Offline, security, migration — pending.
 11. Regression and beta deployment — pending.

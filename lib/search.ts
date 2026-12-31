@@ -124,6 +124,13 @@ export function search(q: string, filter: string, favorites: string[]): Offense[
     if (exact.length) return exact
   }
 
+  // Published case-law docket fast path: "128942" / "No. 128942".
+  const caseNo = term.match(/^(?:no\.?\s*)?(\d{4,6})\s*\.?$/i)
+  if (caseNo) {
+    const exactCase = searchPool.filter((o) => o.reference_type === 'case_law' && o.reference_id === `case:${caseNo[1]}`)
+    if (exactCase.length) return exactCase
+  }
+
   // Administrative regulation citation fast path: "115-25-9" / "K.A.R. 115-25-9".
   const kar = term.match(/^(?:k\.?\s*a\.?\s*r\.?\s*)?(115-\d+[a-z]?-\d+[a-z]?)\s*\.?$/i)
   if (kar) {

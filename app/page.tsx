@@ -2,7 +2,8 @@
 
 import { memo, useEffect, useMemo, useRef, useState } from 'react'
 import { search, keyOf, offenses, offenseCards, legalReferences, suggestions } from '../lib/search'
-import { isLegalReference } from '../lib/references'
+import { isLegalReference, caseLawReferences, legalReferenceCounts } from '../lib/references'
+import { referenceNews } from '../lib/reference-news'
 import { FILTERS, type Filter, type Offense, type Tab } from '../lib/types'
 import { DEFAULT_DEPARTMENT, loadDepartmentProfile, type DepartmentProfile } from '../lib/departments'
 import { ago, codesFor, hide, hiddenIds, load as loadNews, markSeen, seenIds, type NewsItem } from '../lib/news'
@@ -286,7 +287,7 @@ export default function Page() {
   useEffect(() => {
     const pull = async () => {
       const fetched = await loadNews()
-      const merged = Array.from(new Map([...fetched, ...legislativeItems].map((i) => [i.id, i])).values())
+      const merged = Array.from(new Map([...fetched, ...legislativeItems, ...referenceNews].map((i) => [i.id, i])).values())
       const items = merged.filter((i) => !hiddenIds().includes(i.id))
       setNews(items)
       const seen = new Set(seenIds())
@@ -940,6 +941,16 @@ export default function Page() {
                     </button>
                   ))}
                 </div>
+                {n.sourceUrl && (
+                  <a
+                    href={n.sourceUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="mt-2 inline-block text-[11px] font-semibold text-blue-200 underline"
+                  >
+                    Official source ↗
+                  </a>
+                )}
                 </article>
               </li>
             ))}
@@ -1064,17 +1075,18 @@ function referencePreview(o: Offense): string {
 
 const ReferenceCard = memo(function ReferenceCard({ o, fav, onFav, showAliases, compact }: { o: Offense; fav: boolean; onFav: () => void; showAliases: boolean; compact: boolean }) {
   const isKar = o.reference_type === 'kar'
-  const sourceLabel = isKar ? 'rules.ks.gov' : 'ksoutdoors.gov'
+  const isCase = o.reference_type === 'case_law'
+  const sourceLabel = isKar ? 'rules.ks.gov' : isCase ? 'kscourts.gov' : 'ksoutdoors.gov'
   return (
     <li className="rounded-2xl border border-blue-500/40 bg-slate-900/70 p-3" data-reference-type={o.reference_type ?? 'reference'}>
       <div className="mb-2 flex items-start gap-2">
         <div className="flex grow flex-wrap gap-1.5">
           <span className="inline-flex items-center gap-1 rounded-full border border-blue-500/50 bg-blue-600/20 px-2 py-0.5 text-[11px] text-blue-200">
-            <span className="text-[9px] font-semibold uppercase tracking-wide opacity-70">{isKar ? 'K.A.R.' : 'KDWP'}</span>
-            <span className="font-mono font-semibold">{isKar ? (o.reference_id ?? '').replace(/^kar:/, '') : 'Regulations'}</span>
+            <span className="text-[9px] font-semibold uppercase tracking-wide opacity-70">{isKar ? 'K.A.R.' : isCase ? 'CASE LAW' : 'KDWP'}</span>
+            <span className="font-mono font-semibold">{isKar ? (o.reference_id ?? '').replace(/^kar:/, '') : isCase ? (o.reference_id ?? '').replace(/^case:/, '') : 'Regulations'}</span>
           </span>
           <span className="rounded-full border border-slate-600 bg-slate-800 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-slate-300">
-            {isKar ? 'Administrative regulation' : 'Regulation summary'}
+            {isKar ? 'Administrative regulation' : isCase ? 'Case law index' : 'Regulation summary'}
           </span>
           <span className="rounded-full border border-amber-500/40 bg-amber-500/10 px-2 py-0.5 text-[10px] font-semibold text-amber-300">
             Reference only · not an offense
@@ -1094,7 +1106,7 @@ const ReferenceCard = memo(function ReferenceCard({ o, fav, onFav, showAliases, 
       )}
       <details className="mt-2 rounded-xl border border-slate-800 bg-slate-900/60 p-2">
         <summary className="cursor-pointer text-[11px] font-semibold uppercase tracking-wide text-slate-500">
-          {isKar ? 'View regulation text · open official source' : 'View regulation excerpt · open official source'}
+          {isKar ? 'View regulation text · open official source' : isCase ? 'View case reference · open official decision' : 'View regulation excerpt · open official source'}
         </summary>
         <p className="mt-1.5 max-h-64 overflow-y-auto whitespace-pre-wrap text-xs leading-relaxed text-slate-400">{o.reference_text}</p>
         <a
@@ -1405,6 +1417,39 @@ function CheatSheet({ department }: { department: DepartmentProfile }) {
           calculator under the Speeding pill cover the bands.
         </p>
       </div>
+      <details className="rounded-2xl border border-slate-800 bg-slate-900/70 p-4">
+        <summary className="cursor-pointer list-none">
+          <span className="text-[16px] font-semibold uppercase tracking-wide text-slate-500">Legal reference quick guide</span>
+          <span className="float-right text-[13px] text-slate-500">{legalReferenceCounts.total} references ▾</span>
+        </summary>
+        <ul className="mt-3 space-y-1.5 text-sm text-slate-300">
+          <li>{legalReferenceCounts.karEffective} effective K.A.R. Agency 115 regulations</li>
+          <li>{legalReferenceCounts.kdwpDocuments} official KDWP regulation summaries ({legalReferenceCounts.kdwpChunks} searchable excerpts)</li>
+          <li>{legalReferenceCounts.caseLaw} published Kansas appellate decisions in the case-law index</li>
+        </ul>
+        <p className="mt-2 text-[12px] text-slate-400">
+          Search them under the Legal References filter. They are legal references, not offenses; verify the official text before enforcement.
+        </p>
+      </details>
+      <details className="rounded-2xl border border-slate-800 bg-slate-900/70 p-4">
+        <summary className="cursor-pointer list-none">
+          <span className="text-[16px] font-semibold uppercase tracking-wide text-slate-500">Published case law index</span>
+          <span className="float-right text-[13px] text-slate-500">{caseLawReferences.length} decisions ▾</span>
+        </summary>
+        <ul className="mt-3 space-y-2 text-sm text-slate-300">
+          {caseLawReferences.map((c) => (
+            <li key={c.reference_id} className="border-b border-slate-800/60 pb-1.5 last:border-0">
+              <a href={c.reference_url} target="_blank" rel="noopener noreferrer" className="font-semibold text-blue-200 underline">
+                {c.title}
+              </a>
+              <p className="text-[11px] text-slate-500">{c.reference_citation} · Published</p>
+            </li>
+          ))}
+        </ul>
+        <p className="mt-2 text-[12px] text-slate-400">
+          Metadata index only; open the official opinion on kscourts.gov before relying on a holding.
+        </p>
+      </details>
     </div>
   )
 }

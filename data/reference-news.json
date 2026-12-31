@@ -1,0 +1,41 @@
+{
+ "generatedAt": "2026-12-31T02:42:20.523Z",
+ "items": [
+  {
+   "id": "ref-kar-2026-12-31",
+   "date": "2026-12-31",
+   "title": "KAR Agency 115 regulations available: 220 policies",
+   "summary": "198 currently effective Kansas Administrative Regulations for the Department of Wildlife and Parks are available as legal references (not offenses). Verify current effective status on rules.ks.gov.",
+   "sourceUrl": "https://rules.ks.gov/",
+   "status": "reference",
+   "severity": "info"
+  },
+  {
+   "id": "ref-kdwp-2026-12-31",
+   "date": "2026-12-31",
+   "title": "KDWP hunting, fishing and boating regulation summaries available",
+   "summary": "Official Kansas Department of Wildlife and Parks regulation summaries (boating, fishing, hunting) are searchable as legal references. Check season dates and current notices before enforcement.",
+   "sourceUrl": "https://ksoutdoors.gov/programs-services/law-enforcement/regulations-statutes",
+   "status": "reference",
+   "severity": "info"
+  },
+  {
+   "id": "ref-caselaw-2026-12-30",
+   "date": "2026-12-30",
+   "title": "Published Kansas appellate decisions index added (34 decisions)",
+   "summary": "A metadata index of published Kansas Supreme Court and Court of Appeals decisions is available as legal references. The index does not summarize holdings; open the official opinion on kscourts.gov before relying on it.",
+   "sourceUrl": "https://kscourts.gov/Cases-Decisions/Decisions",
+   "status": "reference",
+   "severity": "info"
+  },
+  {
+   "id": "ref-index-2026-12-31",
+   "date": "2026-12-31",
+   "title": "Legal reference index updated: 660 references",
+   "summary": "198 effective KAR policies, 428 KDWP regulation excerpts and 34 published case metadata entries are searchable under the Legal References filter. These are references, not offense cards.",
+   "sourceUrl": "https://rules.ks.gov/",
+   "status": "reference",
+   "severity": "info"
+  }
+ ]
+}

@@ -58,6 +58,7 @@ function headingFor(chunk, fallback) {
 function main() {
   const kar = read('data/kar.json', null)
   const kdwp = read('data/kdwp.json', null)
+  const caseLaw = read('data/case-law.json', null)
   if (!kar?.policies?.length) throw new Error('data/kar.json is missing or empty; run sync:kar first')
   if (!kdwp?.documents?.length) throw new Error('data/kdwp.json is missing or empty; run sync:kdwp first')
 
@@ -152,18 +153,52 @@ function main() {
     })
   }
 
+  // Case law metadata index (published Kansas appellate decisions). No holding
+  // is summarized; each entry points to the official decision page/PDF.
+  let caseCount = 0
+  for (const c of caseLaw?.cases ?? []) {
+    if (!c.docket || !c.title) continue
+    references.push({
+      reference_type: 'case_law',
+      reference_id: `case:${c.docket}`,
+      reference_citation: `No. ${c.docket} · ${c.court} · ${c.date}`,
+      reference_authority: `Kansas ${c.court} · Published`,
+      reference_heading: c.date,
+      reference_status: c.status,
+      reference_url: c.pdfUrl || c.sourceUrl,
+      reference_source_page: c.sourceUrl,
+      reference_text: `${c.title}\nNo. ${c.docket}\n${c.court} · ${c.status} · Released ${c.date}\n\nOfficial published decision metadata from the Kansas Judicial Branch. This index does not summarize the holding. Open the official opinion before relying on it.`,
+      reference_hash: '',
+      reference_fetched_at: caseLaw.generatedAt || '',
+      title: c.title,
+      aliases: [c.docket, `No. ${c.docket}`, c.court, 'Kansas case law', 'published decision', c.date],
+      category: 'Legal Reference',
+      sub_category: `Case law · Kansas ${c.court}`,
+      fine: 'Reference only',
+      court_cost: '',
+      no_court_cost: true,
+      state_law: false,
+      offense_type: '?',
+      elements: [],
+      quick_notes: `No. ${c.docket} · Kansas ${c.court} · Published ${c.date} · Official decision metadata (reference only).`,
+    })
+    caseCount++
+  }
+
   const dataset = {
     schema: 1,
     generatedAt: new Date().toISOString(),
     sources: {
       kar: { generatedAt: kar.generatedAt, counts: kar.counts, source: kar.source },
       kdwp: { generatedAt: kdwp.generatedAt, counts: kdwp.counts, source: kdwp.source },
+      caseLaw: caseLaw ? { generatedAt: caseLaw.generatedAt, counts: caseLaw.counts, source: caseLaw.source } : null,
     },
     counts: {
       total: references.length,
       karEffective: references.filter((r) => r.reference_type === 'kar').length,
       kdwpChunks,
       kdwpDocuments: kdwp.documents.length,
+      caseLaw: caseCount,
     },
     references,
   }
@@ -174,7 +209,7 @@ function main() {
     counts: dataset.counts,
     sources: dataset.sources,
   }, null, 1) + '\n')
-  console.log(`legal references: ${dataset.counts.total} (${dataset.counts.karEffective} KAR effective, ${kdwpChunks} KDWP chunks from ${kdwp.documents.length} documents)`)
+  console.log(`legal references: ${dataset.counts.total} (${dataset.counts.karEffective} KAR effective, ${kdwpChunks} KDWP chunks from ${kdwp.documents.length} documents, ${caseCount} case law)`)
 }
 
 try { main() } catch (err) { console.error('reference index build failed:', err?.message ?? err); process.exit(1) }

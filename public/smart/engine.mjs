@@ -16,7 +16,7 @@ const CONCEPT_WEIGHT = 2.6
 const EXACT_SCORE = 1e6
 const DEFAULT_MIN_COVERAGE = 0.55
 const DEFAULT_MIN_SCORE = 5.5
-const REFERENCE_INTENT_PATTERN = /\b(?:hunt(?:ing)?|fish(?:ing)?|boating?|wildlife|deer|turkey|elk|antelope|quail|pheasant|prairie chicken|rabbit|squirrel|furbear\w*|furharvest\w*|trapping|season|bag limit|creel|possession limit|license|permit|k\.?\s*a\.?\s*r|kar|regulation|administrative|kdwp|kansas department of wildlife)\b/i
+const REFERENCE_INTENT_PATTERN = /\b(?:hunt(?:ing)?|fish(?:ing)?|boating?|wildlife|deer|turkey|elk|antelope|quail|pheasant|prairie chicken|rabbit|squirrel|furbear\w*|furharvest\w*|trapping|season|bag limit|creel|possession limit|license|permit|k\.?\s*a\.?\s*r|kar|regulation|administrative|kdwp|kansas department of wildlife|case law|supreme court|court of appeals|published opinion|opinion|docket|appellant|appellee|reporter|state v)\b/i
 
 // ---------- text normalisation ------------------------------------------------
 
@@ -707,6 +707,21 @@ function runSearch(rawQuery, opts, engine, ctx) {
     return { query: raw, mode: 'empty', natural: false, exactCitation: false, results: [], noRelevant: false, totalConsidered: 0 }
   }
 
+  // Published case-law docket number exact lookup.
+  const caseNo = trimmed.match(/^(?:no\.?\s*)?(\d{4,6})\s*\.?$/i)
+  if (caseNo) {
+    const wantedId = `case:${caseNo[1]}`
+    const exactPool = poolPredicate(filter, favorites, favoritesSet)
+    const exactCases = docs.filter((d) => d.doc.referenceType === 'case_law' && String(d.doc.referenceId ?? '').toLowerCase() === wantedId && exactPool(d))
+    if (exactCases.length) {
+      return {
+        query: raw, mode: 'exact', natural: false, exactCitation: true,
+        results: exactCases.map((d) => ({ id: d.id, code: '', title: d.doc.title, docIndex: d.index, score: EXACT_SCORE, lexicalScore: 0, exact: true, matchedSubsections: [], futureEffective: false, effectiveDate: null, repealed: false })),
+        noRelevant: false, totalConsidered: exactCases.length, unknownCitation: false,
+      }
+    }
+  }
+
   // Administrative regulation exact citation must run before KSA citation
   // parsing, because a K.A.R. number also looks like a dashed numeral.
   const karCite = trimmed.match(/^(?:k\.?\s*a\.?\s*r\.?\s*)?(115-\d+[a-z]?-\d+[a-z]?)\s*\.?$/i)
@@ -754,7 +769,7 @@ function runSearch(rawQuery, opts, engine, ctx) {
 
   const citations = extractCitations(trimmed)
   const resolved = resolveCitationCandidates(citations, codeMap, docs)
-  const referenceIntent = REFERENCE_INTENT_PATTERN.test(trimmed) || /\b115-\d+[a-z]?-\d+[a-z]?\b/.test(trimmed)
+  const referenceIntent = REFERENCE_INTENT_PATTERN.test(trimmed) || /\b115-\d+[a-z]?-\d+[a-z]?\b/.test(trimmed) || /\b\d{5,6}\b/.test(trimmed)
   const q = buildQuery(trimmed, engine)
   const hasLexical = q.groups.length > 0
   const hasConcepts = q.conceptGroups.length > 0
