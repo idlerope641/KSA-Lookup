@@ -45,3 +45,11 @@ Production: untouched (`KSA-Lookup` `main` remains `44acbe66451068c43d10552b37dd
 - Fine-schedule probes: CSV/PDF/XLSX all checks passed; local image OCR **3/3** checks passed at 94% confidence; all parser assets local.
 - Department migration/encryption probe: **7/7** passed.
 - WebKit iPhone full-corpus mobile performance probe: all checks passed (metrics recorded above).
+
+## Deployment record and live verification
+
+- Beta deployed from isolated `KSA-Lookup-Beta` repo commit **297872b**; live Beta version confirmed **2503b545fcb4** at https://idlerope641.github.io/KSA-Lookup-Beta/.
+- Live Beta regression: **51/51** Chromium and **54/54** WebKit iPhone.
+- Live Beta final smoke: **12/12** checks passed — version, Full KSA corpus counts, exact `75-2125`, full-KSA title/full-text search, all-agency KAR summary, exact `K.A.R. 68-1-1b`, KAR full-text search, CSV fine-schedule import/statute match, activation gating, local activation, no external resources, no page errors.
+- Implementation commit on development branch: **4d01987**.
+- Production untouched: remote `KSA-Lookup` `main` remains **44acbe66451068c43d10552b37dd0119ecb37f27**; live production version remains **0722b393b1cd**.

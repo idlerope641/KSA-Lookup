@@ -1,4 +1,61 @@
-# Statewide expansion progress
+﻿# Statewide expansion progress
+
+Baseline: 2026-12-30
+Production SHA: 44acbe66451068c43d10552b37dd0119ecb37f27
+Beta SHA at first audit: 11087eec2e9c1874dbb83e385431c318d50f8e13
+Rollback: rollback/statewide-baseline-2026-12-30
+Development: statewide-expansion
+
+## Final corpus expansion and compliance revision (2026-12-30/31 UTC)
+
+**Status: substantial corpus and feature work completed; not every legal-data requirement is exhaustive.** See `STATEWIDE-COMPLIANCE-MATRIX.md` for the requirement-by-requirement status. The literal original 24-section prompt was not available in the repo/context, so the matrix maps the explicit preserved requirements and phase headings without inventing missing sections.
+
+### Coverage and implementation added
+- **Complete official K.S.A. corpus:** `scripts/sync/fetch-ksa-full.mjs` fetched and re-parsed **45,014** official Revisor pages across all **89** chapters: **45,009** chapter-index records plus all **2,725** XML-only pages. Independent page-level classification found **30,981 active** (including **5** XML-only sections verified active and merged) and **14,033 repealed/inactive** chapter-index records. **0** failures, **0** unverified active-index records, **2,725/2,725** XML-only pages independently verified. Client dataset `public/ksa-full/` is **16.01 MB** compressed with **52,800,006** active text characters. Exact citations (including trailing-letter and comma citations), titles, keywords and full text are searchable via `lib/ksa-full/worker.mjs` and `app/full-ksa.tsx`. Exact citations resolve from compact metadata; full-corpus search only loads when the user opens Full KSA (the All tab shows an explicit action instead of auto-downloading 16 MB).
+- **All-agency K.A.R. corpus:** `scripts/sync/fetch-kar-full.mjs` crawled all **117** published agencies from rules.ks.gov: **18,934** policies (**9,989 effective**, **8,945 ineffective**), **0** failures, **26,833,532** characters, **8.43 MB** agency gzip data. Client dataset `public/kar-full/` is **9.08 MB** compressed. Citation, agency, title and full-text search plus offline download are integrated through `lib/kar-full/worker.mjs` and `app/full-kar.tsx`. Incremental metadata updates run on each sync; full wording refresh is forced weekly or with `--force`.
+- **Fine-schedule import and review:** added **Fines** tab (`app/fine-schedule.tsx`, `lib/fine-import.ts`, `lib/fine-schedule.ts`) with local-only parsers for CSV/TSV/TXT, XLSX/XLS/ODS, PDF and photos (local Tesseract OCR), manual row editing/adding/removal, per-row matching against the official K.S.A. metadata, uncertainty flags, mandatory per-row review/rejection, final source-review confirmation, and environment-scoped local activation. No camera, upload, CDN, or external inference is used. Vendor assets are shipped under `public/vendor/{pdf,xlsx,tesseract}` and explicitly allowlisted by the security audit.
+- **Optional/encrypted department profiles:** new users start with **no department profile or Atchison defaults**; a one-time migration marker prevents new users from later being migrated when they save settings/favorites, while legacy Atchison users are migrated once. Encrypted AES-GCM/PBKDF2 export/import, wrong-password/corruption rejection, explicit Atchison selection and profile removal persistence are verified. General Cheat sheet content (10-codes, phonetic alphabet, legal-reference guide, case-law index) remains visible without a department profile.
+- **Categories:** generic Legal References filter replaced with **K.A.R.**, **KDWP**, **Case Law** and **Federal**, plus **Full KSA** and **Fines** surfaces.
+- **KDWP snapshot:** **13** official documents, **833,822** characters, **515** searchable excerpts: 3 official summary PDFs + 10 current web pages including seasonal rules, licenses/fees, required boating equipment, fall 2026 FAQ, Newsroom notices and waterfowl reports with area conditions/closures.
+- **Federal references:** **28** official sources (**19** U.S. Code sections from govinfo.gov + **9** C.F.R. parts from ecfr.gov), **782** searchable excerpts. Case law remains **34** verified metadata records with official kscourts.gov links; Cloudflare blocks automated Node sync, so refresh is manual/browser-assisted.
+- **Legal-reference index / Smart index:** **1,529** legal references, **2,084** Smart index docs, **512** verified tracked statutes.
+- **Automation and gates:** workflow now runs full KSA sync, full KAR sync, client builds, tracked syncs, reference/news builds, extended verify and security audit. Full-KSA sync detects chapter inventory changes by hash; full-KAR sync compares policy metadata and does a weekly full wording refresh. `sync:verify` now gates full KSA and all-agency KAR counts, files, bytes, statuses and checkpoints.
+- **Offline/storage/mobile:** full KSA and KAR datasets have explicit download/remove controls, chapter/agency counts, compressed-size and device-usage estimates; caches are environment-scoped. A WebKit cache-replacement issue was fixed by recreating the dataset cache before full downloads. WebKit iPhone 390px metrics: first full-KSA full-text search **~2.3 s**, KAR exact **~0.5 s**, KAR first full-text **~1.0 s**, full KSA download **~3.8 s**, full KAR download **~4.9 s**, total device cache **~66 MB** (1,000 MB test quota), no horizontal overflow, offline exact citations for both corpora passed.
+
+### Final verification results (executed)
+- `npx tsc --noEmit`: passed.
+- Builds: production-path build and isolated `NEXT_PUBLIC_BASE_PATH=/KSA-Lookup-Beta` build passed; prebuild generated Smart index **2,084** docs and both full-corpus client datasets.
+- `node scripts/sync/verify.mjs`: **OK** — 512 tracked statutes, 512 tracked, 5 unresolved, 14 discovered, 385 statewide reference statutes, 220 KAR Agency 115 policies, 13 KDWP documents, 1,529 legal references, KSA inventory reconciled, full KSA **30,981 active / 14,033 repealed**, all-agency KAR **18,934 policies / 117 agencies**.
+- `node scripts/audit-security.mjs`: **OK** — 2,084 Smart docs, 512 statutes, 1,529 legal references, 269 built files scanned; no camera/mic/AI/analytics code, no external parser endpoints, no unapproved model assets, environment isolation intact.
+- Smart Lookup: **226/226**; synthetic/date: **12/12**.
+- Local Beta build regression (legacy Atchison-user harness): **51/51** Chromium; **54/54** WebKit iPhone.
+- Citation redesign: **74/74** Chromium; **74/74** WebKit iPhone.
+- Auto-statute: **10/10** Chromium; **10/10** WebKit iPhone.
+- Expansion suite: **27/27** Chromium; **27/27** WebKit iPhone.
+- Full KSA probe: 12 checks passed (exact citations, XML-only active section, no auto 16 MB load in All, title/body search, 89/89 offline download, offline full-text/exact, storage, no CDN).
+- Full KAR probe: 12 checks passed (all-agency summary, exact citations 115-25-9/68-1-1b/5-1-1, revoked 115-2-7 inactive label, full-text, 117/117 offline download, offline exact/full-text, no CDN).
+- Fine-schedule probes: CSV/PDF/XLSX all checks passed; local image OCR **3/3** checks passed at **94%** confidence; parser assets local.
+- Department migration/encryption probe: **7/7** passed.
+- WebKit iPhone full-corpus mobile performance probe: all checks passed (metrics above).
+
+### Beta deployment (isolated)
+- Beta repo: `KSA-Lookup-Beta` commit **297872b** (`Deploy full KSA/KAR corpus, fine-schedule import and compliance revision to beta`).
+- Live Beta version: **2503b545fcb4** at https://idlerope641.github.io/KSA-Lookup-Beta/.
+- Live Beta checks passed: version; regression **51/51** Chromium and **54/54** WebKit iPhone; live final smoke **12/12** (Full KSA counts/exact/full-text, KAR all-agency exact/full-text, fine-schedule CSV import/match/review gate/activation, no external resources, no page errors).
+- Development branch commit with implementation: **4d01987**.
+- Production untouched: remote `main` remains **44acbe66451068c43d10552b37dd0119ecb37f27**; live production version remains **0722b393b1cd**.
+
+### Remaining limitations / not claimed complete
+- **KDWP live emergency closures/notices are a snapshot, not real-time/exhaustive:** 13 official documents include notices and waterfowl reports, but dynamic alerts/location closures must be verified on ksoutdoors.gov; some KDWP routes returned HTTP 403 to automated fetch.
+- **Case law is metadata-only** (34 decisions), not full opinions/holdings; kscourts.gov Cloudflare blocks automated refresh.
+- **Federal coverage is a selected set** (28 sources / 782 excerpts), not all federal law.
+- **Scheduled GitHub Actions workflow was not dispatched** because it could update production; all workflow commands were executed locally and passed.
+- **Push notifications remain deferred** (see `STATEWIDE-PUSH-FEASIBILITY.md`); in-app News/What’s New are retained.
+- Original literal 24-section prompt unavailable; matrix covers all recoverable explicit requirements and phase headings.
+
+---
+
+## Earlier phase record (preserved from previous revision; superseded where noted above)
 
 Baseline: 2026-12-30
 Production SHA: 44acbe66451068c43d10552b37dd0119ecb37f27
