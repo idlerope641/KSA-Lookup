@@ -276,6 +276,36 @@ export async function verifyPastedSignInLink(input: string): Promise<{ session?:
   }
 }
 
+export async function createDeviceLinkCode(sessionOverride?: CloudSession | null): Promise<{ code: string; expiresAt: string; expiresInSec: number }> {
+  const session = sessionOverride === undefined ? await getValidSession() : sessionOverride
+  if (!session) throw new Error('Sign in is required.')
+  const res = await supabaseFetch('/functions/v1/device-link', { method: 'POST', token: session.access_token, body: JSON.stringify({ action: 'create' }) })
+  if (!res.ok) throw new Error(await readError(res))
+  const data = await res.json().catch(() => null) as { code?: string; expiresAt?: string; expiresInSec?: number } | null
+  if (!data?.code || !data?.expiresAt) throw new Error('Could not create a linking code.')
+  return { code: data.code, expiresAt: data.expiresAt, expiresInSec: Number(data.expiresInSec) || 600 }
+}
+
+export async function redeemDeviceLinkCode(code: string): Promise<{ session?: CloudSession; error?: string }> {
+  if (!code.trim()) return { error: 'Enter the linking code shown on your signed-in device.' }
+  try {
+    const res = await supabaseFetch('/functions/v1/device-link', { method: 'POST', body: JSON.stringify({ action: 'redeem', code: code.trim() }) })
+    if (!res.ok) return { error: await readError(res) }
+    const data = await res.json().catch(() => null) as { token_hash?: string; type?: string } | null
+    if (!data?.token_hash) return { error: 'Linking response was invalid.' }
+    const v = await supabaseFetch('/auth/v1/verify', { method: 'POST', body: JSON.stringify({ type: data.type === 'email' ? 'email' : 'magiclink', token_hash: data.token_hash }) })
+    if (!v.ok) return { error: await readError(v) }
+    const session = normalizeSession(await v.json())
+    if (!session) return { error: 'Sign-in response was invalid.' }
+    saveSession(session)
+    await refreshEntitlementToken(session).catch(() => null)
+    try { window.dispatchEvent(new CustomEvent('ksa-auth-changed')) } catch {}
+    return { session }
+  } catch (err) {
+    return { error: (err as Error)?.message || 'Could not verify the linking code.' }
+  }
+}
+
 export async function signOutCloud(): Promise<void> {
   const session = loadStoredSession()
   if (session && isCloudConfigured()) {

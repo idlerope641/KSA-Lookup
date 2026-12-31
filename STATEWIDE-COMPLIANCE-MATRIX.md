@@ -264,3 +264,10 @@ Production: not modified by this cycle. Remote `main` is currently `f85e506246f0
 | # | Issue | Status | Evidence |
 |---|---|---|---|
 | V1 | Magic link signed in Safari but not Home Screen web app | **Fixed and live-verified** | iOS separates Home Screen app storage from Safari. Build `93b8672ba8d7` adds collapsed "Paste the sign-in link" section; pasted email link verified in-app via `POST /auth/v1/verify` (`token_hash`), session stored, Admin tab + dashboard load. Live test 11/11 PASS; local OTP UX 10/10; owner Safari session untouched. |
+
+
+## W. One-time device linking code — 2026-12-31 UTC
+
+| # | Request | Status | Evidence |
+|---|---|---|---|
+| W1 | Sign in Home Screen app without Safari session sharing or email/copy steps | **Completed and live-verified** | Table `device_link_codes` + Edge Function `device-link`; build `3958b9dff3db`. Safari-like context generates code; Home-Screen-like context redeems → AAL1 admin session → Admin tab + dashboard. API 7/7; live two-context 12/12; invalid/reused codes rejected; test sessions local-only signed out; owner's Safari session untouched; no email sent, no added cost. |

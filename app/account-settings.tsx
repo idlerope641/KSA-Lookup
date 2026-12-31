@@ -12,6 +12,8 @@ import {
   isCloudConfigured,
   listMfaFactors,
   loadStoredSession,
+  createDeviceLinkCode,
+  redeemDeviceLinkCode,
   redeemInvitation,
   refreshEntitlementToken,
   sendEmailSignInCode,
@@ -65,6 +67,8 @@ export function AccountAccessSection() {
   const [code, setCode] = useState('')
   const [codeSent, setCodeSent] = useState(false)
   const [pastedLink, setPastedLink] = useState('')
+  const [linkCode, setLinkCode] = useState<{ code: string; expiresAt: string } | null>(null)
+  const [redeemCode, setRedeemCode] = useState('')
   const [cooldownUntil, setCooldownUntil] = useState(0)
   const [cooldownNow, setCooldownNow] = useState(() => Date.now())
   const [inviteToken, setInviteToken] = useState('')
@@ -258,6 +262,28 @@ export function AccountAccessSection() {
     try { window.dispatchEvent(new CustomEvent('ksa-auth-changed')) } catch {}
   }
 
+  async function makeDeviceLinkCode() {
+    if (!session || busy) return
+    setError(''); setStatus(''); setBusy('link-code')
+    try {
+      const created = await createDeviceLinkCode(session)
+      setLinkCode({ code: created.code, expiresAt: created.expiresAt })
+    } catch (err) {
+      setError((err as Error)?.message || 'Could not create a linking code.')
+    } finally { setBusy('') }
+  }
+
+  async function verifyLinkCode(e: FormEvent) {
+    e.preventDefault()
+    if (busy) return
+    setError(''); setStatus(''); setBusy('redeem-code')
+    const res = await redeemDeviceLinkCode(redeemCode)
+    setBusy('')
+    if (!res.session) { setError(res.error || 'Could not verify the linking code.'); return }
+    setSession(res.session); setRedeemCode(''); setCodeSent(false); setCode(''); setStatus('Signed in.')
+    try { window.dispatchEvent(new CustomEvent('ksa-auth-changed')) } catch {}
+  }
+
   async function verifyPastedLink(e: FormEvent) {
     e.preventDefault()
     setError(''); setStatus(''); setBusy('paste')
@@ -291,6 +317,7 @@ export function AccountAccessSection() {
     await signOutCloud()
     setSession(null); setMembership(null); setClaims(null); setOfflineState('none'); setBusy('')
     setCodeSent(false); setCode(''); setError('')
+    setLinkCode(null); setRedeemCode(''); setPastedLink('')
     setMfaAal('aal1'); setMfaFactors([]); setMfaEnroll(null); setMfaChallengeId(''); setMfaCode(''); setMfaError(''); setMfaStatus('')
     setStatus('Signed out on this device. Local citations, appointments and preferences were kept.')
     try { window.dispatchEvent(new CustomEvent('ksa-auth-changed')) } catch {}
@@ -344,6 +371,15 @@ export function AccountAccessSection() {
               </div>
             </form>
           )}
+          <details className="mt-3" data-redeem-link-section>
+            <summary className="account-note" style={{ cursor: 'pointer' }}>Sign in with a linking code from your signed-in device</summary>
+            <form onSubmit={(e) => void verifyLinkCode(e)} className="account-form">
+              <p className="account-note">On Safari (or another device where you are signed in): open <b>Settings → Account &amp; Access → Sign in on the Home Screen app</b> and tap <b>Get one-time code</b>. Type that code here. No email is sent and the code works once for 10 minutes.</p>
+              <label className="account-label" htmlFor="account-link-code">Linking code</label>
+              <input id="account-link-code" value={redeemCode} onChange={(e) => setRedeemCode(e.target.value)} className="account-input" placeholder="XXXX-XXXX" autoCapitalize="characters" autoComplete="off" required />
+              <button type="submit" disabled={!!busy} className="account-secondary-btn">{busy === 'redeem-code' ? 'Verifying…' : 'Verify linking code'}</button>
+            </form>
+          </details>
           <details className="mt-3" data-paste-link-section>
             <summary className="account-note" style={{ cursor: 'pointer' }}>Using the Home Screen app? Paste the sign-in link</summary>
             <form onSubmit={(e) => void verifyPastedLink(e)} className="account-form">
@@ -364,6 +400,19 @@ export function AccountAccessSection() {
             <div><span>Offline entitlement</span><b>{offlineState === 'verified' ? `Signed token valid until ${claims ? fmt(new Date(claims.exp * 1000).toISOString()) : 'expiry'}` : offlineState === 'expired' ? 'Signed token expired — reconnect to refresh' : offlineState === 'invalid' ? 'Signed token could not be verified' : 'No cached signed token'}</b></div>
           </div>
           <p className="account-note">Offline premium access requires a valid signed entitlement token. Remote revocation and extensions take effect when this device reconnects and refreshes; fully offline client features cannot be made completely tamper-proof. Existing citations and court appointments always remain accessible.</p>
+          <details className="account-card" data-device-link-section>
+            <summary className="account-card-title" style={{ cursor: 'pointer' }}>Sign in on the Home Screen app</summary>
+            <p className="account-note">Get a one-time code here, then in the Home Screen app open <b>Settings → Account &amp; Access → Sign in with a linking code</b> and enter it there. No email is sent; the code works once for 10 minutes.</p>
+            {linkCode ? (
+              <div data-device-link-code>
+                <p className="account-status" style={{ fontSize: 26, letterSpacing: 2, fontWeight: 700 }}>{linkCode.code}</p>
+                <p className="account-note">Valid for 10 minutes. Enter it in the other app once.</p>
+                <button type="button" onClick={() => setLinkCode(null)} className="account-secondary-btn">Done</button>
+              </div>
+            ) : (
+              <button type="button" disabled={!!busy} onClick={() => void makeDeviceLinkCode()} className="account-primary-btn">{busy === 'link-code' ? 'Creating code…' : 'Get one-time code'}</button>
+            )}
+          </details>
           <details className="account-card" data-mfa-section>
             <summary className="account-card-title" style={{ cursor: 'pointer' }}>Optional: two-factor authentication (MFA)</summary>
             <p className="account-note">

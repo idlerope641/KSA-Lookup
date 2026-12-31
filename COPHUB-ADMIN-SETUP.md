@@ -3,7 +3,7 @@
 **Administrator email:** admin@cophub.app  
 **Supabase project:** CopHub (`mdbwcekjixwappvlyxau`) — Free plan, us-east-2  
 **Auth user id:** `899e667a-4c06-413c-84ef-cb877bacde15` (email confirmed)  
-**Live beta build:** `93b8672ba8d7` (built `2026-12-31T20:10:42.246Z`; Home Screen app paste-link sign-in) at https://beta.cophub.app and https://cophub-beta.pages.dev (simple admin flow introduced in `1e1d216dd85c`; local-only sign-out fix in `987ecaefcc1b`)  
+**Live beta build:** `3958b9dff3db` (built `2026-12-31T20:18:57.175Z`; one-time linking code for Home Screen app) at https://beta.cophub.app and https://cophub-beta.pages.dev (simple admin flow introduced in `1e1d216dd85c`; local-only sign-out fix in `987ecaefcc1b`)  
 **Source:** current `statewide-expansion` HEAD after this cycle (see git log; prior commits `4738b2e`, `63a33ce`)  
 **Email investigation log evidence:** `COPHUB-AUTH-EMAIL-INVESTIGATION.md`
 

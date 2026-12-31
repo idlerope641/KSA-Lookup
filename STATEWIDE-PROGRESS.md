@@ -585,3 +585,10 @@ No production merge or deployment without explicit approval. No claim of complet
 
 - **Issue:** magic link signed in Safari at 20:08 UTC but not the existing iPhone Home Screen web app. Cause: iOS separates Home Screen web-app storage/session from Safari; email links open in Safari.
 - **Fix deployed build `93b8672ba8d7`** (built 2026-12-31T20:10:42.246Z): collapsed "Using the Home Screen app? Paste the sign-in link" section in Account & Access; `verifyPastedSignInLink()` parses the email verify link's one-time token and completes `POST /auth/v1/verify` (`token_hash`) inside the app, storing the session there. Invalid/reused links show friendly errors. Live PWA-like test 11/11 PASS; local OTP UX 10/10. Owner's Safari session from 20:08:41 UTC remains active (not touched). No new costs.
+
+
+## One-time device linking code for Home Screen app (2026-12-31 UTC)
+
+- **Issue:** iPhone Safari and Home Screen web app have separate sessions; user wanted the Home Screen app signed in without email/paste-link steps.
+- **Added:** migration `202612310004_device_link_codes.sql` (`device_link_codes` table, RLS/service-role only) + Edge Function `device-link` (`create` authenticated → 8-char code, SHA-256 stored, 10-min TTL, single active code/user; `redeem` atomic consume → Admin generate_link token_hash → client `/auth/v1/verify`). UI: "Sign in on the Home Screen app" → **Get one-time code** in signed-in Account & Access; "Sign in with a linking code from your signed-in device" in signed-out Account & Access. No email sent; no new costs.
+- **Deployed build `3958b9dff3db`** (built 2026-12-31T20:18:57.175Z) at beta.cophub.app. Verified: Edge Function API 7/7; live two-context Playwright flow 12/12 (code → session → Admin tab/dashboard; invalid/reused rejected; test sessions signed out locally; owner's 20:08:41 Safari session untouched); OTP UX 10/10; live simple-admin flow 13/13.

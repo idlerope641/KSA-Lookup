@@ -3,7 +3,7 @@
 **Investigated:** 2026-12-31 19:15–19:34 UTC  
 **Supabase project:** CopHub (`mdbwcekjixwappvlyxau`, Free plan, us-east-2)  
 **Administrator:** `admin@cophub.app` (Auth user `899e667a-4c06-413c-84ef-cb877bacde15`)  
-**Current live build:** `93b8672ba8d7` (built `2026-12-31T20:10:42.246Z`; Home Screen app paste-link sign-in) at https://beta.cophub.app and https://cophub-beta.pages.dev (simple admin flow in `1e1d216dd85c`; local sign-out fix in `987ecaefcc1b`)  
+**Current live build:** `3958b9dff3db` (built `2026-12-31T20:18:57.175Z`; one-time linking code for Home Screen app) at https://beta.cophub.app and https://cophub-beta.pages.dev (simple admin flow in `1e1d216dd85c`; local sign-out fix in `987ecaefcc1b`)  
 **Source:** current `statewide-expansion` HEAD (prior commits `4738b2e`, `63a33ce`)
 
 ## 1. What the sign-in logs showed
@@ -46,7 +46,17 @@ The magic link worked in Safari at 2:08 PM (active session remains in Safari). I
 
 **Added in build `93b8672ba8d7`:** in the signed-out Account & Access card, a collapsed **"Using the Home Screen app? Paste the sign-in link"** section lets the Home Screen app complete sign-in from the email link itself: request a link in the Home Screen app, long-press **Sign in** in the email → **Copy Link** (do not open it), paste into the field, tap **Verify pasted link**. The app extracts the one-time token, calls Supabase `POST /auth/v1/verify` with `token_hash` from inside the app, stores the session locally, and the Admin tab appears. Reused/expired/invalid links show clear errors. Live test in a fresh PWA-like context **11/11 PASS** (invalid paste error, valid paste → session → CopHub Admin dashboard, local-only sign-out; the owner's Safari session from 20:08:41 UTC was untouched).
 
-## 2. Current behavior (deployed build `93b8672ba8d7`)
+## 1e. One-time linking code for the Home Screen app (build `3958b9dff3db`)
+
+Because iOS keeps Safari and the Home Screen web app in separate storage, signing in on Safari does not sign in the Home Screen app. To make that one-time step simpler than email/paste-link:
+
+- **Backend:** migration `202612310004_device_link_codes.sql` adds `public.device_link_codes` (RLS enabled, no public policies, service-role only). New Supabase Edge Function `device-link` (deployed, `verify_jwt: false`; CORS locked to beta origin) has two actions:
+  - `create` — requires a valid user access token; issues one 8-character code (32-char unambiguous alphabet, formatted `XXXX-XXXX`), stored as SHA-256 hash, valid **10 minutes**, single active code per user.
+  - `redeem` — unauthenticated with anon/publishable key; atomically consumes an unused/unexpired code, then uses the service role to call Auth Admin `generate_link` for that user and returns only the one-time `hashed_token`. The app verifies it via `POST /auth/v1/verify` to store a session in the Home Screen app. No email is sent; no service-role key reaches the browser.
+- **UI:** signed-in Account & Access has a collapsed **"Sign in on the Home Screen app"** section with **Get one-time code**; signed-out Account & Access has **"Sign in with a linking code from your signed-in device"** with **Verify linking code**. Existing paste-link option remains.
+- **Verification:** Edge Function direct API test **7/7** (create requires session; invalid/reused code 400; redeem yields token_hash; second session works). Live Playwright two-context test **12/12**: Safari-like context signed in → Get one-time code → fresh Home-Screen-like context enters code → signed in as admin@cophub.app → Admin tab + CopHub Admin dashboard load; invalid/reused codes rejected; both test sessions signed out locally; the owner's Safari session from 20:08:41 UTC remained the only active session.
+
+## 2. Current behavior (deployed build `3958b9dff3db`)
 
 - **Admin tab appears immediately after email-link sign-in (no authenticator/MFA required).** Server migration `supabase/migrations/202612310003_admin_mfa_optional.sql` makes `public.is_admin()` true for an authenticated `auth.uid()` present in `public.app_admins` (supersedes `202612310002_admin_mfa_required.sql`). Anonymous requests remain blocked.
 - **MFA is optional and collapsed:** Settings → Account and Access contains a closed `<details>` section labeled **"Optional: two-factor authentication (MFA)"**; it does not block or clutter the simple flow. TOTP setup remains available inside if ever wanted.
