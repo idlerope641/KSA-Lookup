@@ -244,7 +244,7 @@ export function AccountAccessSection() {
     }
     startOtpCooldown(60)
     setCodeSent(true)
-    setStatus('Sign-in link sent. Check Inbox and Spam for "Your sign-in link" from noreply@mail.app.supabase.io. Open the link once on this device; links are single-use and expire after about 1 hour, and you will return signed in automatically. If a code was included, enter it below. The free email service allows 2 sign-in emails per hour for the whole app. Account sign-in is optional and never required for legal lookup.')
+    setStatus('Sign-in email sent. Check Inbox and Spam for "Your CopHub sign-in code" from CopHub (no-reply@auth.cophub.app). In the Home Screen app, enter the 6-digit code below. On Safari, you can open the link once instead; links and codes are single-use and expire after about 1 hour. Account sign-in is optional and never required for legal lookup.')
   }
 
   async function sendCode(e: FormEvent) {
@@ -354,16 +354,16 @@ export function AccountAccessSection() {
         <div className="account-card">
           {!codeSent ? (
             <form onSubmit={(e) => void sendCode(e)} className="account-form">
-              <label className="account-label" htmlFor="account-email">Email for optional sign-in link</label>
+              <label className="account-label" htmlFor="account-email">Email for optional sign-in</label>
               <input id="account-email" type="email" autoComplete="email" inputMode="email" value={email} onChange={(e) => setEmail(e.target.value)} className="account-input" placeholder="officer@example.com" required />
-              <p className="account-note" data-otp-note>Sign-in emails come from <b>noreply@mail.app.supabase.io</b> with the subject <b>Your sign-in link</b>. Check Inbox and Spam. The free email service allows 2 sign-in emails per hour for the whole app and 1 request per minute for the same address.</p>
+              <p className="account-note" data-otp-note>We&apos;ll email a sign-in link and 6-digit code from <b>CopHub (no-reply@auth.cophub.app)</b> with the subject <b>Your CopHub sign-in code</b>. Check Inbox and Spam. In the Home Screen app, type the 6-digit code; the link opens in Safari.</p>
               <button type="submit" disabled={!!busy || cooldownSec > 0} className="account-primary-btn">{busy === 'send' ? 'Sending…' : cooldownSec > 0 ? `Resend available in ${cooldownSec}s` : 'Send sign-in link'}</button>
             </form>
           ) : (
             <form onSubmit={(e) => void verifyCode(e)} className="account-form">
-              <p className="account-note">Check <b>{email}</b> for <b>Your sign-in link</b> from <b>noreply@mail.app.supabase.io</b> (also check Spam). Open the link once on this device; links are single-use, expire after about 1 hour, and you will return signed in automatically. If a code was included, enter it below.</p>
-              <label className="account-label" htmlFor="account-code">Sign-in code (if included)</label>
-              <input id="account-code" inputMode="numeric" autoComplete="one-time-code" value={code} onChange={(e) => setCode(e.target.value)} className="account-input" placeholder="Code (if included)" required />
+              <p className="account-note">Check <b>{email}</b> for <b>Your CopHub sign-in code</b> from <b>CopHub (no-reply@auth.cophub.app)</b> (also check Spam). Enter the 6-digit code from the email below — best for the Home Screen app. On Safari you can instead open the link once; the code and link are single-use and expire after about 1 hour.</p>
+              <label className="account-label" htmlFor="account-code">Sign-in code from email</label>
+              <input id="account-code" inputMode="numeric" autoComplete="one-time-code" value={code} onChange={(e) => setCode(e.target.value)} className="account-input" placeholder="6-digit code" required />
               <div className="flex gap-2 flex-wrap">
                 <button type="submit" disabled={!!busy} className="account-primary-btn">{busy === 'verify' ? 'Verifying…' : 'Verify & sign in'}</button>
                 <button type="button" disabled={!!busy || cooldownSec > 0} onClick={() => void requestSignInLink()} className="account-secondary-btn">{busy === 'send' ? 'Sending…' : cooldownSec > 0 ? `Resend in ${cooldownSec}s` : 'Resend email'}</button>

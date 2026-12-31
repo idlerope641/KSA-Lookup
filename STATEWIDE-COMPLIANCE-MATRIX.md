@@ -278,3 +278,11 @@ Production: not modified by this cycle. Remote `main` is currently `f85e506246f0
 | # | Issue | Status | Evidence |
 |---|---|---|---|
 | X1 | "Load failed" in Home Screen app when redeeming linking code | **Fixed and live-verified** | Function edge logs showed OPTIONS 200 without POST; Origin from Home Screen app installed at cophub-beta.pages.dev wasn't in single-origin CORS. Both Edge Functions v2 now allow beta.cophub.app, cophub-beta.pages.dev and preview subdomains. Live pages.dev context test passed (code → session → Complimentary Pro → Admin tab); CORS preflight checks 4/4; owner's Safari session untouched. |
+
+
+## Y. Custom SMTP live via Resend + 6-digit code sign-in — 2026-12-31 UTC
+
+| # | Requirement | Status | Evidence |
+|---|---|---|---|
+| Y1 | Replace 2-email/hour built-in provider with custom SMTP (free), proper sender, 6-digit code in sign-in email | **Completed and configured; owner receipt confirmation pending** | Resend free tier; auth.cophub.app verified in Cloudflare via Auto configure; API key stored only in local smtp.env. Supabase SMTP host/port/user/from/sender name set, rate_limit_email_sent=30 (reloader log 2/1h→30), templates include link + {{ .Token }} subject "Your CopHub sign-in code". POST /auth/v1/otp 20:41:43 UTC → 200. |
+| Y2 | Update app copy/flow for code sign-in and verify | **Completed on build `d15e2fc985a6`** | Copy references CopHub (no-reply@auth.cophub.app), subject "Your CopHub sign-in code", 6-digit code entry for Home Screen app, updated 429/hourly guidance. Local OTP UX 10/10; live mocked OTP UX 6/6 (no real emails). Owner to confirm test email received with 6-digit code. |

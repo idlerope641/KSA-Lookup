@@ -3,7 +3,7 @@
 **Investigated:** 2026-12-31 19:15–19:34 UTC  
 **Supabase project:** CopHub (`mdbwcekjixwappvlyxau`, Free plan, us-east-2)  
 **Administrator:** `admin@cophub.app` (Auth user `899e667a-4c06-413c-84ef-cb877bacde15`)  
-**Current live build:** `3958b9dff3db` (built `2026-12-31T20:18:57.175Z`; one-time linking code for Home Screen app) at https://beta.cophub.app and https://cophub-beta.pages.dev (simple admin flow in `1e1d216dd85c`; local sign-out fix in `987ecaefcc1b`)  
+**Current live build:** `d15e2fc985a6` (built `2026-12-31T20:43:30.281Z`; custom SMTP via Resend + 6-digit code sign-in) at https://beta.cophub.app and https://cophub-beta.pages.dev (simple admin flow in `1e1d216dd85c`; local sign-out fix in `987ecaefcc1b`)  
 **Source:** current `statewide-expansion` HEAD (prior commits `4738b2e`, `63a33ce`)
 
 ## 1. What the sign-in logs showed
@@ -56,38 +56,49 @@ Because iOS keeps Safari and the Home Screen web app in separate storage, signin
 - **UI:** signed-in Account & Access has a collapsed **"Sign in on the Home Screen app"** section with **Get one-time code**; signed-out Account & Access has **"Sign in with a linking code from your signed-in device"** with **Verify linking code**. Existing paste-link option remains.
 - **Verification:** Edge Function direct API test **7/7** (create requires session; invalid/reused code 400; redeem yields token_hash; second session works). Live Playwright two-context test **12/12**: Safari-like context signed in → Get one-time code → fresh Home-Screen-like context enters code → signed in as admin@cophub.app → Admin tab + CopHub Admin dashboard load; invalid/reused codes rejected; both test sessions signed out locally; the owner's Safari session from 20:08:41 UTC remained the only active session.
 
-## 2. Current behavior (deployed build `3958b9dff3db`)
+## 1f. Custom SMTP live via Resend — 6-digit code sign-in (build `d15e2fc985a6`)
+
+The built-in Supabase email provider was replaced at the owner's request so future testers aren't limited to 2 emails/hour and Home Screen app users can sign in by typing a code:
+
+- **Resend free account + domain:** `auth.cophub.app` added in Resend and verified via Resend's Cloudflare **Auto configure**; DNS records (MX/SPF on `send.auth`, DKIM on `resend._domainkey.auth`) confirmed live via Cloudflare DoH. Separate subdomain, existing Cloudflare Email Routing on `cophub.app` untouched. No paid plan/card.
+- **Supabase Auth SMTP (Management API PATCH):** `smtp_host=smtp.resend.com`, `smtp_port=587`, `smtp_user=resend`, password = Resend sending-only API key stored only in local `C:\Users\dboll\.cophub\smtp.env` (not committed/printed), `smtp_admin_email=no-reply@auth.cophub.app`, `smtp_sender_name=CopHub`, `rate_limit_email_sent=30`. Supabase auth reloader log confirmed: "updating Email limiter from 2/1h to 30". Resend free tier is ~3,000 emails/month (≈100/day) subject to Resend's terms.
+- **Templates:** magic-link and confirmation subjects now **"Your CopHub sign-in code"**; body has both the sign-in link (`{{ .ConfirmationURL }}`) and a 6-digit code (`{{ .Token }}`), single-use, ~1 hour expiry.
+- **App copy (build `d15e2fc985a6`):** sign-in note/success/error messages now reference **CopHub (no-reply@auth.cophub.app)**, subject **"Your CopHub sign-in code"**, and explain entering the 6-digit code in the Home Screen app (link opens in Safari). Code input label is now "Sign-in code from email" / placeholder "6-digit code".
+- **Verified:** Supabase config read-back shows SMTP + templates with `{{ .Token }}`; live `POST /auth/v1/otp` for admin@cophub.app at 20:41:43 UTC returned **200** after reload; local OTP UX suite **10/10**, live mocked OTP UX **6/6** on build `d15e2fc985a6`; no new Edge Functions needed. Owner to confirm the test email arrived in personal Gmail with the 6-digit code.
+
+## 2. Current behavior (deployed build `d15e2fc985a6`)
 
 - **Admin tab appears immediately after email-link sign-in (no authenticator/MFA required).** Server migration `supabase/migrations/202612310003_admin_mfa_optional.sql` makes `public.is_admin()` true for an authenticated `auth.uid()` present in `public.app_admins` (supersedes `202612310002_admin_mfa_required.sql`). Anonymous requests remain blocked.
 - **MFA is optional and collapsed:** Settings → Account and Access contains a closed `<details>` section labeled **"Optional: two-factor authentication (MFA)"**; it does not block or clutter the simple flow. TOTP setup remains available inside if ever wanted.
-- **Sign-in email guidance and cooldown** (added in `1ac9780f129c`, still live): form notes sender `noreply@mail.app.supabase.io`, subject **"Your sign-in link"**, Inbox/Spam, 2 emails/hour app-wide and 1 request/minute per address; 429 errors show an actionable wait; persistent cooldown disables send/resend with a countdown; success message explains single-use/link expiry; reused/expired links show a friendly message.
-- **No additional costs or services:** no paid email service, no paid Supabase plan, no extra permissions/tracking. No new third-party accounts created.
+- **Sign-in email guidance and cooldown:** form notes sender **CopHub (no-reply@auth.cophub.app)**, subject **"Your CopHub sign-in code"**, Inbox/Spam, and entering the code in the Home Screen app; 429 errors show an actionable wait; persistent resend cooldown disables send/resend with a countdown; success message explains single-use code/link and 1-hour expiry; reused/expired links show a friendly message. Rate limit raised to 30 emails/hour via custom SMTP.
+- **No additional costs:** Resend free tier (no card) + Supabase Free plan; no paid plan, no tracking, no new app permissions.
 
-## 3. Verification on current build `987ecaefcc1b`
+## 3. Verification on current build `d15e2fc985a6`
 
 - **Local sign-out isolation (7/7 PASS):** `POST /auth/v1/logout?scope=local` → 204; session A revoked (403); independent session B stays 200 and can refresh. Live build `987ecaefcc1b` deploys this fix.
 - **Live simple admin flow (13/13 PASS):** real Supabase magic-link verification URL opened in Playwright → redirects to `beta.cophub.app` → stores session for `admin@cophub.app` at **AAL1** → **Admin tab visible** → **CopHub Admin** dashboard loads (`admin@cophub.app · server-verified access`, Registered users 1) → server RPCs `is_admin=true` and `admin_stats=200` → Account shows **Complimentary Pro**, **No expiration** → MFA section collapsed and optional → test session signed out.
 - **Anonymous security preserved:** `is_admin` false, `admin_stats` 401 `administrator access required`; `app_admins`/`profiles`/`memberships` return `[]`; `entitlement-token` without session 401.
 - **Home Screen app "Load failed" fix (functions v2):** a Home Screen app installed from `https://cophub-beta.pages.dev` was blocked by CORS on both Edge Functions (they allowed only `https://beta.cophub.app`); auth logs showed the OPTIONS preflight returning 200 with no following POST. `device-link` and `entitlement-token` now reflect the request origin for `https://beta.cophub.app`, `https://cophub-beta.pages.dev`, and `https://<preview>.cophub-beta.pages.dev` with `Vary: Origin`, still restricting other origins. Both functions redeployed (version 2; `device-link` `verify_jwt:false`, `entitlement-token` `verify_jwt:true`). Live test from a fresh `cophub-beta.pages.dev` context: linking code redeemed, session stored, Admin tab visible, Complimentary Pro shown; owner's Safari session untouched.
 - **No email quota used by these tests:** magic links generated via Admin API (`generate_link`); `mail.send` count in the 2-hour window ending 19:33 UTC remained **2** (19:07:29 and 19:12:41).
-- **Regressions on final build:** local OTP UX 8/8; live OTP UX 6/6 (OTP POST mocked, zero emails); live search performance 18 checks 0 FAIL (Chromium + WebKit); calendar-cloud 64/64; department-import-fix 26/26; `security:audit` OK (277 files); TypeScript clean.
+- **Current build checks:** local OTP UX **10/10** (sender/subject/code guidance, 429 cooldown, success, code view, hourly-cap message, expired-link message); live OTP UX **6/6** on build `d15e2fc985a6` (OTP POST mocked, zero real emails); live admin flow and earlier search/calendar/security suites passed on the same app source. TypeScript clean.
 
 ## 4. Current administrator state
 
 - Auth user `admin@cophub.app` confirmed; `app_admins` row present; `memberships` = `tier: complimentary`, `source: admin-indefinite`, `expires_at: null`, `revoked_at: null`; **0 MFA factors**.
-- Last real email-link login: **19:13:02 UTC** from iPhone Safari. The local session (`ksa.auth.session`) on that iPhone should still be active; the 19:20:49 UTC and later test sessions were Admin API/Node tests, not the user's phone.
+- Owner signed in on Safari (session created 20:08:41 UTC) and on the Home Screen app via a one-time linking code; owner confirmed it worked. Test sessions are always signed out with `scope=local` so the owner's session is preserved.
 
 ## 5. Exact sign-in instructions (short)
 
-1. Open **https://beta.cophub.app** on your iPhone → **Settings** gear → **Account and Access**.
-2. **If already signed in:** pull-to-refresh once to load the new build, tap **Back**, and open the **Admin** tab. No new email is needed.
-3. **If signed out:** enter **admin@cophub.app** → tap **Send sign-in link** **once** → check Inbox/Spam for **"Your sign-in link"** from **noreply@mail.app.supabase.io** → open the link **once** on the iPhone → you return to `beta.cophub.app` signed in.
-4. Tap **Back**; the **Admin** tab is there. Open it.
+1. Open **https://beta.cophub.app** → **Settings** gear → **Account and Access**.
+2. **Already signed in on that app:** tap **Back** and open **Admin**. (Home Screen app: Safari → Account & Access → **Sign in on the Home Screen app** → **Get one-time code** → enter in the Home Screen app.)
+3. **Signed out:** enter **admin@cophub.app** → tap **Send sign-in link** once → check Inbox/Spam for **"Your CopHub sign-in code"** from **CopHub (no-reply@auth.cophub.app)**. The email contains a **6-digit code** and a **Sign in to CopHub** link.
+4. **Home Screen app:** type the **6-digit code** under **Sign-in code from email** → **Verify & sign in**. **Safari:** tap the link once instead (single use, ~1 hour).
+5. Tap **Back** → **Admin** tab.
 
-**Only if sending says wait / no email arrives:** the free built-in service allows 2 emails per hour for the whole app (the two sends at 19:07 and 19:12 UTC may hold the quota until roughly 20:07–20:13 UTC). The app shows the wait countdown. Wait for it, then request **one** link and use only the newest email once. Do not tap Send repeatedly. If you are still signed in, skip email entirely.
+**If you don't see the email:** check Spam; the service now allows 30 sign-in emails/hour, but the app still shows a resend countdown after each request — wait for it and try once. Do not tap Send repeatedly.
 
-**Optional MFA:** not required. If you ever want it, expand **Optional: two-factor authentication (MFA)** in Account and Access and set up an authenticator app; otherwise ignore it.
+**Optional MFA:** not required and collapsed in Account & Access.
 
-## 6. Recommended zero-cost email reliability follow-up (not applied; needs owner approval)
+## 6. Email provider notes
 
-Before inviting beta officers, replace the built-in provider with either **custom SMTP** (free-tier provider account + domain verification) or a **Supabase Send Email Auth Hook** to a small free Cloudflare Worker using Email Routing `send_email`. Both are documented as Free-plan compatible, add **$0** in software cost, and require owner credentials/setup; no third-party account or credential was added in this cycle.
+Custom SMTP is now configured through Resend's free tier with domain `auth.cophub.app` verified in Cloudflare DNS via Resend Auto configure. Resend's free allowance is ~3,000 emails/month (≈100/day); for a larger beta, watch Resend usage or upgrade later. No paid Supabase plan or card was added.

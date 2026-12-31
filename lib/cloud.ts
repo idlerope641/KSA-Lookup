@@ -205,12 +205,12 @@ export async function sendEmailSignInCode(email: string): Promise<{ ok: boolean;
           return {
             ok: false,
             retryAfterSec,
-            error: `Too many sign-in email requests. Please wait ${retryAfterSec} seconds, then try again. The free built-in email service allows 1 request per minute per address and 2 sign-in emails per hour for the whole app. Check Inbox and Spam for "Your sign-in link" from noreply@mail.app.supabase.io.`,
+            error: `Too many sign-in email requests. Please wait ${retryAfterSec} seconds, then try again. Check Inbox and Spam for "Your CopHub sign-in code" from no-reply@auth.cophub.app.`,
           }
         }
         return {
           ok: false,
-          error: 'The free built-in email service has reached its hourly limit (2 sign-in emails per hour for the whole app). No email was sent. Wait for the hourly window to clear (up to an hour), then tap "Send sign-in link" once. Check Inbox and Spam for any earlier "Your sign-in link" email from noreply@mail.app.supabase.io first.',
+          error: 'Too many sign-in emails were requested for now. No email was sent. Wait a few minutes and try once, then check Inbox and Spam for "Your CopHub sign-in code" from no-reply@auth.cophub.app.',
         }
       }
       if (/not authorized/i.test(`${raw} ${code}`)) {
