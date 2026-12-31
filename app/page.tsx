@@ -30,6 +30,7 @@ import { checkIsAdmin, consumeAuthRedirectFromUrl, getValidSession, isCloudConfi
 import { LegalDatabaseSettings } from './legal-database'
 import { NewsPreferencesSettings } from './news-preferences'
 import { SettingsPanel } from './settings-panel'
+import { SearchBar } from './search-bar'
 import { DepartmentSetupDialog } from './department-setup-step'
 import { defaultLegalPreferences, filterSearchResultsByScope, isExistingAppUser, legalPrefsSummary, loadLegalPreferences, prefsForPreset, presetDefinition, saveLegalPreferences, type EnforcementPresetId, type LegalPreferences } from '../lib/legal-database'
 import { loadNewsPreferences, saveNewsPreferences, newsPrefsSummary, type NewsPreferences } from '../lib/news-preferences'
@@ -45,6 +46,11 @@ import karFullCoverage from '../data/kar-full/coverage.json'
 import { BRAND } from '../lib/branding'
 
 const FAV_KEY = 'kslaw.favorites'
+const EXACT_STATUTE_RE = /^(?:k\.?\s*s\.?\s*a\.?\s*)?\d{1,3}[a-z]?\s*[-\u2010-\u2015]\s*\d[\d,]*(?:[a-z]?)(?:\s*\([a-z0-9]+\))*\s*\.?$/i
+const EXACT_KAR_RE = /^(?:k\.?\s*a\.?\s*r\.?\s*)?\d+-\d+[a-z]?-\d+[a-z]?\s*\.?$/i
+const EXACT_CITATION_TEST = (value: string) => EXACT_STATUTE_RE.test(value) || EXACT_KAR_RE.test(value)
+const INITIAL_RESULT_LIMIT = 25
+const RESULT_PAGE_SIZE = 30
 const TYPE_LABEL: Record<string, { text: string; cls: string }> = {
   I: { text: 'Infraction', cls: 'border-amber-500/40 bg-amber-500/10 text-amber-300' },
   M: { text: 'Misdemeanor', cls: 'border-red-500/40 bg-red-500/10 text-red-300' },
@@ -103,7 +109,6 @@ export default function Page() {
   const [favs, setFavs] = useState<string[]>([])
   const openFullKsa = useCallback(() => setFilter('Full KSA'), [])
   const openFullKar = useCallback(() => setFilter('K.A.R.'), [])
-  const inputRef = useRef<HTMLInputElement>(null)
 
   // Smart Lookup: the conventional search above renders instantly; a local
   // Web Worker loads the versioned statute index and replaces the list when
@@ -111,6 +116,9 @@ export default function Page() {
   // and concepts) is ready. Any failure simply keeps the conventional results;
   // no AI model or external service is involved.
   const [smartReady, setSmartReady] = useState(false)
+  const [smartUnavailable, setSmartUnavailable] = useState(false)
+  const [searchPending, setSearchPending] = useState(false)
+  const [visibleLimit, setVisibleLimit] = useState(25)
   const [smartContext, setSmartContext] = useState<{
     key: string
     results: Offense[]
@@ -147,11 +155,13 @@ export default function Page() {
       const msg = event.data
       if (!msg || typeof msg !== 'object') return
       if (msg.type === 'ready') {
+        setSmartUnavailable(false)
         setSmartReady(true)
         return
       }
       if (msg.type === 'unavailable') {
         setSmartReady(false)
+        setSmartUnavailable(true)
         workerRef.current = null
         worker.terminate()
         return
@@ -176,6 +186,7 @@ export default function Page() {
     worker.onerror = () => {
       if (dead) return
       setSmartReady(false)
+      setSmartUnavailable(true)
       workerRef.current = null
       try {
         worker.terminate()
@@ -205,13 +216,10 @@ export default function Page() {
     }
     const id = ++reqIdRef.current
     reqContextRef.current = { id, key: smartContextKey }
-    // Small debounce keeps typing smooth; conventional results are already on
-    // screen in the meantime.
-    const timer = window.setTimeout(() => {
-      if (reqIdRef.current !== id || workerRef.current !== w) return
-      w.postMessage({ type: 'search', id, q: term, filter, favorites: favs, scope: searchAllOverride ? { searchAll: true } : { chapters: legalPrefs.chapters, agencies: legalPrefs.agencies } })
-    }, 70)
-    return () => window.clearTimeout(timer)
+    // The input is already debounced (180 ms) and exact citations commit
+    // immediately; dispatch to the worker without adding another delay.
+    w.postMessage({ type: 'search', id, q: term, filter, favorites: favs, scope: searchAllOverride ? { searchAll: true } : { chapters: legalPrefs.chapters, agencies: legalPrefs.agencies } })
+    return () => {}
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [smartContextKey, smartReady])
 
@@ -572,6 +580,7 @@ export default function Page() {
     const baseKeys = new Set(base.map(keyOf))
     return [...base, ...importedOffenseCards.filter((o) => matchesFavorite(o) && !baseKeys.has(keyOf(o)))]
   }, [favs, activeFines, importedOffenseCards])
+  const exactCitationQuery = useMemo(() => EXACT_CITATION_TEST(q.trim()), [q])
   const results = useMemo(() => {
     if (filter === 'Speeding' || filter === 'Full KSA' || filter === 'K.A.R.') return []
     if (filter === 'Favorites') {
@@ -584,8 +593,15 @@ export default function Page() {
     }
     // Empty Lookup opens to a clean prompt instead of a default list.
     if (!q.trim() && filter === 'All') return []
+    // The Smart worker handles normal keyword/reference searches off the main
+    // thread. Never run the expensive conventional Fuse search on the main
+    // thread while the worker is ready (or still initializing on cold start).
+    if (smartReady && !smartUnavailable) return []
+    if (!smartUnavailable && !exactCitationQuery) return []
+    // Worker unavailable (legacy/error): debounced fallback. Exact citations
+    // keep the fast deterministic path even while the worker initializes.
     return search(q, filter, favs)
-  }, [q, filter, favs, favoriteOffenses])
+  }, [q, filter, favs, favoriteOffenses, smartReady, smartUnavailable, exactCitationQuery])
   const activeTemplateGroup =
     saveGroup !== null && (citations[saveGroup]?.length ?? 0) > 0
       ? saveGroup
@@ -865,8 +881,11 @@ export default function Page() {
   }
 
   const activeSmart = smartContext && smartContext.key === smartContextKey ? smartContext : null
-  const shown = activeSmart ? activeSmart.results : results
-  const exactCitationQuery = /^(?:k\.?\s*s\.?\s*a\.?\s*)?\d{1,3}[a-z]?\s*[-\u2010-\u2015]\s*\d[\d,]*(?:[a-z]?)(?:\s*\([a-z0-9]+\))*\s*\.?$/i.test(q.trim()) || /^(?:k\.?\s*a\.?\s*r\.?\s*)?\d+-\d+[a-z]?-\d+[a-z]?\s*\.?$/i.test(q.trim())
+  const normalWorkerFilter = filter !== 'Speeding' && filter !== 'Full KSA' && filter !== 'K.A.R.' && filter !== 'Favorites'
+  const awaitingWorker = normalWorkerFilter && !!q.trim() && !smartUnavailable && (!smartReady || smartContext?.key !== smartContextKey)
+  const searching = searchPending || awaitingWorker
+  const previousSmartResults = smartContext?.results ?? []
+  const shown = activeSmart ? activeSmart.results : (awaitingWorker || searchPending) ? (smartReady ? previousSmartResults : results) : results
   const scopedShown = useMemo(() => filterSearchResultsByScope(shown, legalPrefs, searchAllOverride || exactCitationQuery || filter === 'Favorites'), [shown, legalPrefs, searchAllOverride, exactCitationQuery, filter])
   const displayShown = useMemo(() => {
     const enriched = scopedShown.map((o) => (o.reference_type ? o : applyActiveFine(o, activeFines)))
@@ -886,7 +905,12 @@ export default function Page() {
   const exactKarOutsideProfile = exactKarQuery && filter === 'All' && !searchAllOverride && !legalPrefs.agencies.includes(exactKarAgency)
   const looksLikeCitation = /^\s*(?:k\.?s\.?a\.?\s*)?\d+\s*[-–—]\s*\d[\d,]*(?:\s*\([a-z0-9]+\))*\s*$/i.test(q)
   const showRelevanceLabel = !!q.trim() && displayShown.length > 0 && (activeSmart ? activeSmart.natural : !looksLikeCitation)
-  const nearest = useMemo(() => (displayShown.length ? [] : suggestions(q)), [q, displayShown.length])
+  const nearest = useMemo(() => (activeSmart || searching || displayShown.length ? [] : suggestions(q)), [q, displayShown.length, activeSmart, searching])
+  const visibleShown = displayShown.slice(0, visibleLimit)
+  const hasMoreResults = displayShown.length > visibleLimit
+  useEffect(() => {
+    setVisibleLimit(INITIAL_RESULT_LIMIT)
+  }, [q, filter, searchMode])
 
   if (screen === 'database') {
     return <LegalDatabaseSettings prefs={legalPrefs} onChange={updateLegalPrefs} onBack={() => setScreen('settings')} />
@@ -992,50 +1016,9 @@ export default function Page() {
         </p>
       )}
 
-      <div hidden={tab !== 'lookup'} data-lookup-panel>
+      <div hidden={tab !== 'lookup'} data-lookup-panel data-smart-ready={smartReady ? 'true' : 'false'} data-search-pending={searching ? 'true' : 'false'}>
         <>
-          <div className="mb-3 flex items-center gap-2 rounded-2xl border border-slate-700 bg-slate-900/80 px-3">
-            <svg viewBox="0 0 24 24" className="h-5 w-5 shrink-0 fill-none stroke-slate-400 stroke-2">
-              <circle cx="10.5" cy="10.5" r="7" />
-              <path d="M16 16l5 5" strokeLinecap="round" />
-            </svg>
-            <input
-              ref={inputRef}
-              value={q}
-              onChange={(e) => setQ(e.target.value)}
-              placeholder="Search statutes, keywords or situations"
-              className="h-12 grow bg-transparent text-[16px] outline-none placeholder:text-slate-500"
-              enterKeyHint="search"
-              onFocus={() => {
-                // iOS zooms a field under 16px and can leave the page scrolled
-                // sideways; put it back once the keyboard settles.
-                window.setTimeout(() => window.scrollTo(0, window.scrollY), 250)
-                window.setTimeout(() => window.scrollTo(0, window.scrollY), 500)
-              }}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter' || e.key === 'Go') e.currentTarget.blur()
-              }}
-            />
-            {q && (
-              <button
-                onClick={() => inputRef.current?.blur()}
-                aria-label="Hide keyboard"
-                className="grid h-8 w-8 place-items-center rounded-full bg-blue-600 text-white"
-              >
-                <svg viewBox="0 0 24 24" className="h-4 w-4 fill-none stroke-current stroke-2">
-                  <path d="M5 12h13M13 6l6 6-6 6" strokeLinecap="round" strokeLinejoin="round" />
-                </svg>
-              </button>
-            )}
-            {q && (
-              <button onClick={() => setQ('')} aria-label="Clear" className="text-slate-400">
-                <svg viewBox="0 0 24 24" className="h-5 w-5 fill-none stroke-current stroke-2">
-                  <circle cx="12" cy="12" r="9" />
-                  <path d="M9 9l6 6M15 9l-6 6" strokeLinecap="round" />
-                </svg>
-              </button>
-            )}
-          </div>
+          <SearchBar committedQuery={q} onCommit={setQ} onPendingChange={setSearchPending} />
 
           <div data-lookup-mode-control className="mb-3">
             <div className="segmented-control" role="radiogroup" aria-label="Search coverage mode">
@@ -1096,6 +1079,11 @@ export default function Page() {
             )}
             {q.trim() && (
               <div className="mb-2">
+                {searching && (
+                  <p role="status" className="mb-1 text-[11px] font-semibold text-[color:var(--accent)]" data-search-searching>
+                    Searching...
+                  </p>
+                )}
                 {showRelevanceLabel && (
                   <p className="mb-1 text-[11px] font-semibold uppercase tracking-wide text-slate-400">
                     {displayShown.some((o) => isLegalReference(o)) && !displayShown.some((o) => !isLegalReference(o)) ? 'Potentially relevant legal references.' : 'Potentially relevant statutes.'}
@@ -1107,7 +1095,7 @@ export default function Page() {
               </div>
             )}
             <ul className="space-y-3">
-              {displayShown.map((o) =>
+              {visibleShown.map((o) =>
                 isLegalReference(o) ? (
                   <ReferenceCard
                     key={keyOf(o)}
@@ -1134,7 +1122,7 @@ export default function Page() {
                   />
                 ),
               )}
-              {!displayShown.length && (!q.trim() && filter === 'All' ? (
+              {!displayShown.length && !searching && (!q.trim() && filter === 'All' ? (
                 <li className="lookup-empty-state">
                   <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7" /><path d="m16 16 5 5" strokeLinecap="round" /></svg>
                   <span>Search to find applicable laws.</span>
@@ -1172,6 +1160,14 @@ export default function Page() {
                 </li>
               ))}
             </ul>
+            {hasMoreResults && (
+              <div className="mt-3 flex flex-col items-center gap-1.5">
+                <p className="text-[11px] text-[color:var(--text-tertiary)]" data-search-showing>Showing {visibleShown.length} of {displayShown.length} results</p>
+                <button type="button" onClick={() => setVisibleLimit((n) => n + RESULT_PAGE_SIZE)} className="min-h-10 rounded-xl border border-[color:var(--border-strong)] bg-[var(--surface)] px-4 py-2 text-sm font-semibold text-[color:var(--accent)]" data-show-more-results>
+                  Show more results
+                </button>
+              </div>
+            )}
             {q.trim().length >= 2 && (
               <div className="lookup-full-actions">
                 <button type="button" onClick={openFullKsa}>

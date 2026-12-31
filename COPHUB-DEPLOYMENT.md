@@ -240,3 +240,44 @@ After the real backend is live: Admin → Invites → create either a **Complime
 - **GitHub secrets set:** `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` (publishable key), `NEXT_PUBLIC_ENTITLEMENT_PUBLIC_JWK`. `CLOUDFLARE_API_TOKEN` still awaiting user-created API token for automated workflows.
 - **Live Supabase security checks with publishable key (no session):** `state_settings` returns 200 public rows; `profiles` and `app_admins` return empty arrays (RLS); `admin_stats` RPC returns 401 "administrator access required"; `redeem_invitation` RPC returns 401 "Sign in is required"; `entitlement-token` Edge Function returns 401 "invalid session"; auth settings 200.
 - **Still pending:** administrator email confirmation/creation and insertion into `public.app_admins` (user must confirm email); real magic-link inbox delivery test; live admin/invitation/complimentary/expiry/revocation tests; GitHub Cloudflare API token and credential-backed workflow run; physical-device retests.
+
+
+## Critical search performance regression fix (typing "illegal") — 2026-12-31 UTC
+
+**Deployed to CopHub Beta only:** build **`8d3bf2b03e90`** (`builtAt 2026-12-31T18:29:44.156Z`) at https://beta.cophub.app and https://cophub-beta.pages.dev. Source changes committed after this note (see latest git log).
+
+### Root cause
+- The search input and the searched query shared one `q` state. Every keystroke synchronously ran the conventional `search()` on the main thread (via `useMemo`), before the Smart worker result could arrive.
+- For "illegal", the conventional search expands synonyms/stems (illegal/improper/unlawful/prohibited etc.), repeatedly rebuilt per-document haystacks across 2,165 docs (including 1,610 legal references with long text) and ran multiple Fuse searches; this produced long main-thread tasks up to ~1.15 s and input-to-frame latency up to ~1.18 s (Chromium emulation) / ~2.7 s (WebKit emulation).
+- Every keystroke re-rendered the whole page (including hidden tabs and all result cards with inline callbacks) and the Smart worker results were then rendered in full at once without progressive limiting.
+
+### Fix implemented
+- **Isolated `SearchBar` component** (`app/search-bar.tsx`): local input state updates immediately without re-rendering the page; ordinary keyword searches debounce **180 ms**; exact statute/regulation/docket citations commit immediately (fast exact-citation path preserved). Pending indicator drives a lightweight "Searching..." status.
+- **Worker-owned search**: once the Smart worker is ready, the expensive conventional main-thread search is not run at all for normal filters; queries are dispatched immediately to the persistent worker (index built/cached once). Cold startup waits for the worker with a lightweight searching indicator instead of blocking the keyboard. Exact citations still use the cheap deterministic fast path while the worker initializes. The debounced conventional search is retained only as a fallback if the worker is unavailable.
+- **Cancellation/superseding**: request ids increment per committed query; worker checks `job.id === latestRequest` both before and after `engine.search`, and the page ignores any response whose id/key is stale. Previous results remain visible (never replaced by an outdated response) until the current result arrives.
+- **Progressive rendering**: initial **25** result cards, "Showing 25 of N results" plus **Show more results** (+30 per click); counters/headers use the full result set. Prevents rendering thousands of cards at once.
+- **Avoided extra work**: "Did you mean" loose-Fuse suggestions are skipped while a worker search is pending/active; no repeated index loading/parsing; exact citation and offline fallback preserved.
+- Updated `lib/smart/worker.mjs` / `public/smart/worker.mjs` stale-result guard.
+
+### Before / after measurements (emulated browsers; not physical iPhone)
+| Scenario (typing "illegal" character by character) | Before (build 72d6c2b9b062) | After (build 8d3bf2b03e90) |
+|---|---|---|
+| Chromium Pixel 7 input→next frame latency | 307, 532, 469, 622, 205, 320, **1187 ms max** | **13.3 ms max** warm (avg 4.3 ms); cold max 14.5–25.6 ms |
+| WebKit iPhone 13 input→next frame latency | 644, 1033, 2216, 2703, 351, 557, 1999 → **2703 ms max** | **14 ms max** warm; cold 22–31 ms |
+| Long main-thread tasks (Chromium) | 11 tasks, **1157 ms max** | **0** |
+| JS heap (Chromium, after typing illegal) | **98 MB** | **54 MB** (~45% lower) |
+| Results available after last keystroke | delayed by main-thread blocking (settle ~not measurable under lag) | **~187–268 ms** including 180 ms debounce (illegal: 204 ms Chromium, 258 ms WebKit; live: 203 ms / 258 ms) |
+| Exact citation 8-1567 | — | **1–3 ms local**, 31 ms WebKit live (2 matching results, first card 8-1567) |
+| Broad terms vehicle/license/driving | all results rendered at once | 25 initial cards, "Showing 25 of 40/40/29", Show more 25 → 40; all 7 target terms pass |
+| Offline after worker init | — | results return fast with worker already loaded (max input 14–16 ms) |
+
+- **Previous KSA Lookup Beta live comparison:** Chromium max **1179.7 ms** input latency, 11 long tasks max 1153 ms, heap 98 MB; WebKit max **2750 ms** — same regression class as CopHub before the fix.
+- **KSA Lookup Production live comparison:** older interface/placeholder; Chromium max **117.7 ms**, max long task 102 ms, heap 23 MB, 25 rendered results — production was not modified; not the same search implementation.
+- **Local test (`selftest/embed/search-perf-test.cjs`):** 18/18 checks passed (cold, warm, offline, exact, broad, progressive show-more, both Chromium + WebKit emulation). **Live test on beta.cophub.app/pages.dev build `8d3bf2b03e90`:** Chromium **9/9**, WebKit **9/9** (host-resolver mapping for local DNS cache) passed; warm max input 15.6 ms Chromium / 15 ms WebKit, long max 0, illegal settle 203 ms / 258 ms, heap 54 MB Chromium, exact 8-1567 settle 1 ms Chromium / 31 ms WebKit.
+- **Search accuracy:** top-10 result comparison vs previous KSA Lookup Beta was identical **9/9** for `illegal`, `vehicle`, `possession`, `weapon`, `license`, `traffic`, `driving`, `8-1567`, `115-25-9`. `npm run smart:test` passed all suites (including 226 core + 12 synthetic/date checks); `lookup-modes-test.cjs` passed (My Profile/All Laws, exact citations, Favorites, Speeding, department fines, no overflow/errors); `offline-lookup-test.cjs` passed; `calendar-cloud-test.cjs` and `department-import-fix-test.cjs` re-ran and passed on the final build; `mobile-share-test.cjs`, `toggle-design-test.cjs` passed; `security:audit` OK (277 files).
+- **Regression harness caveat:** older external suites `statewide-v2-test.cjs` and `visual-audit.cjs` still contain pre-CopHub branding/color assertions (e.g., "Welcome to KSA Lookup", old light off-white hex values); their failures are stale test expectations, not search regressions. They need updating to CopHub branding before being used as final gates. `version-auto-test.cjs` similarly expects old version 2.0.0 metadata.
+
+### Deployment and constraints
+- Deployed exclusively to Cloudflare Pages project `cophub-beta` / custom domain beta.cophub.app using Wrangler OAuth (GitHub Actions automation still awaits the user-created `CLOUDFLARE_API_TOKEN` secret).
+- No production KSA Lookup or My 10-21 changes. No added costs, dependencies or data changes. All 89 KSA chapters, 117 KAR agencies and existing reference databases preserved; bundle/search index unchanged (dataVersion unchanged); department fines/court costs/offline behavior preserved and verified by lookup-modes/calendar/department tests.
+- **Physical-device distinction:** all measurements above are Chromium/WebKit browser emulation (plus local/remote server); a physical iPhone keyboard/typing feel and actual iOS Safari PWA performance still need the user's visual confirmation after reloading to build `8d3bf2b03e90`. Service-worker/PWA may require close/reopen to pick up the new build.
