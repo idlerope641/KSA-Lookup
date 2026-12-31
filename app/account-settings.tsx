@@ -36,6 +36,8 @@ export function readInviteTokenFromLocation(): string {
   return ''
 }
 
+const OTP_COOLDOWN_KEY = 'ksa.auth.otpCooldownUntil'
+
 function clearInviteTokenFromLocation() {
   try {
     const url = new URL(window.location.href)
@@ -61,6 +63,8 @@ export function AccountAccessSection() {
   const [email, setEmail] = useState('')
   const [code, setCode] = useState('')
   const [codeSent, setCodeSent] = useState(false)
+  const [cooldownUntil, setCooldownUntil] = useState(0)
+  const [cooldownNow, setCooldownNow] = useState(() => Date.now())
   const [inviteToken, setInviteToken] = useState('')
   const [busy, setBusy] = useState('')
   const [error, setError] = useState('')
@@ -135,7 +139,27 @@ export function AccountAccessSection() {
   }
   useEffect(() => {
     setInviteToken(readInviteTokenFromLocation())
+    try {
+      const stored = Number(localStorage.getItem(OTP_COOLDOWN_KEY) || 0)
+      if (Number.isFinite(stored) && stored > Date.now()) {
+        setCooldownUntil(stored)
+        setCooldownNow(Date.now())
+      }
+    } catch {}
   }, [])
+
+  useEffect(() => {
+    if (!cooldownUntil) return
+    let id = 0
+    const tick = () => {
+      const now = Date.now()
+      setCooldownNow(now)
+      if (now >= cooldownUntil && id) window.clearInterval(id)
+    }
+    id = window.setInterval(tick, 1000)
+    tick()
+    return () => window.clearInterval(id)
+  }, [cooldownUntil])
 
   useEffect(() => {
     let alive = true
@@ -193,14 +217,33 @@ export function AccountAccessSection() {
     if (!session) { setMembership(null); setClaims(null) }
   }, [session])
 
-  async function sendCode(e: FormEvent) {
-    e.preventDefault()
+  const cooldownSec = cooldownUntil > cooldownNow ? Math.max(1, Math.ceil((cooldownUntil - cooldownNow) / 1000)) : 0
+
+  function startOtpCooldown(seconds = 60) {
+    const until = Date.now() + Math.max(1, Math.round(seconds)) * 1000
+    setCooldownUntil(until)
+    setCooldownNow(Date.now())
+    try { localStorage.setItem(OTP_COOLDOWN_KEY, String(until)) } catch {}
+  }
+
+  async function requestSignInLink() {
+    if (busy) return
     setError(''); setStatus(''); setBusy('send')
     const res = await sendEmailSignInCode(email)
     setBusy('')
-    if (!res.ok) { setError(res.error || 'Could not send sign-in link.'); return }
+    if (!res.ok) {
+      if (res.retryAfterSec) startOtpCooldown(res.retryAfterSec)
+      setError(res.error || 'Could not send sign-in link.')
+      return
+    }
+    startOtpCooldown(60)
     setCodeSent(true)
-    setStatus("Sign-in link sent. Check your email and open the link on this device in the same browser; you'll return signed in automatically. If your email includes a code instead, enter it below. Account sign-in is optional and never required for legal lookup.")
+    setStatus('Sign-in link sent. Check Inbox and Spam for "Your sign-in link" from noreply@mail.app.supabase.io. Open the link once on this device; links are single-use and expire after about 1 hour, and you will return signed in automatically. If a code was included, enter it below. The free email service allows 2 sign-in emails per hour for the whole app. Account sign-in is optional and never required for legal lookup.')
+  }
+
+  async function sendCode(e: FormEvent) {
+    e.preventDefault()
+    await requestSignInLink()
   }
 
   async function verifyCode(e: FormEvent) {
@@ -274,16 +317,18 @@ export function AccountAccessSection() {
             <form onSubmit={(e) => void sendCode(e)} className="account-form">
               <label className="account-label" htmlFor="account-email">Email for optional sign-in link</label>
               <input id="account-email" type="email" autoComplete="email" inputMode="email" value={email} onChange={(e) => setEmail(e.target.value)} className="account-input" placeholder="officer@example.com" required />
-              <button type="submit" disabled={!!busy} className="account-primary-btn">{busy === 'send' ? 'Sending…' : 'Send sign-in link'}</button>
+              <p className="account-note" data-otp-note>Sign-in emails come from <b>noreply@mail.app.supabase.io</b> with the subject <b>Your sign-in link</b>. Check Inbox and Spam. The free email service allows 2 sign-in emails per hour for the whole app and 1 request per minute for the same address.</p>
+              <button type="submit" disabled={!!busy || cooldownSec > 0} className="account-primary-btn">{busy === 'send' ? 'Sending…' : cooldownSec > 0 ? `Resend available in ${cooldownSec}s` : 'Send sign-in link'}</button>
             </form>
           ) : (
             <form onSubmit={(e) => void verifyCode(e)} className="account-form">
-              <p className="account-note">Check <b>{email}</b> for your CopHub sign-in link. Open the link on this device; you'll return signed in automatically. If a code was included, enter it below.</p>
+              <p className="account-note">Check <b>{email}</b> for <b>Your sign-in link</b> from <b>noreply@mail.app.supabase.io</b> (also check Spam). Open the link once on this device; links are single-use, expire after about 1 hour, and you will return signed in automatically. If a code was included, enter it below.</p>
               <label className="account-label" htmlFor="account-code">Sign-in code (if included)</label>
               <input id="account-code" inputMode="numeric" autoComplete="one-time-code" value={code} onChange={(e) => setCode(e.target.value)} className="account-input" placeholder="Code (if included)" required />
-              <div className="flex gap-2">
+              <div className="flex gap-2 flex-wrap">
                 <button type="submit" disabled={!!busy} className="account-primary-btn">{busy === 'verify' ? 'Verifying…' : 'Verify & sign in'}</button>
-                <button type="button" onClick={() => { setCodeSent(false); setCode('') }} className="account-secondary-btn">Change email</button>
+                <button type="button" disabled={!!busy || cooldownSec > 0} onClick={() => void requestSignInLink()} className="account-secondary-btn">{busy === 'send' ? 'Sending…' : cooldownSec > 0 ? `Resend in ${cooldownSec}s` : 'Resend email'}</button>
+                <button type="button" onClick={() => { setCodeSent(false); setCode(''); setError(''); setStatus('') }} className="account-secondary-btn">Change email</button>
               </div>
             </form>
           )}

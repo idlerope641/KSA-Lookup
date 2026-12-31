@@ -148,7 +148,11 @@ export async function consumeAuthRedirectFromUrl(): Promise<{ handled: boolean; 
       for (const k of ['error', 'error_code', 'error_description']) clean.searchParams.delete(k)
       clean.hash = ''
       window.history.replaceState({}, '', clean.pathname + clean.search)
-      return { handled: true, error: errorDesc || errorCode || 'Sign-in link could not be used.' }
+      const raw = errorDesc || errorCode || 'Sign-in link could not be used.'
+      const usedOrExpired = errorCode === 'otp_expired' || /expired|invalid/i.test(raw)
+      return { handled: true, error: usedOrExpired
+        ? 'This sign-in link was already used or has expired. Each link works once and expires after about 1 hour. If you are not signed in, request a new link from Settings > Account & Access.'
+        : raw }
     }
     if (!accessToken || !refreshToken) return { handled: false }
     const expiresIn = Number(hashParams.get('expires_in') || url.searchParams.get('expires_in') || 3600)
@@ -183,12 +187,32 @@ export async function consumeAuthRedirectFromUrl(): Promise<{ handled: boolean; 
   }
 }
 
-export async function sendEmailSignInCode(email: string): Promise<{ ok: boolean; error?: string }> {
+export async function sendEmailSignInCode(email: string): Promise<{ ok: boolean; error?: string; retryAfterSec?: number }> {
   const clean = email.trim().toLowerCase()
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(clean)) return { ok: false, error: 'Enter a valid email address.' }
   try {
     const res = await supabaseFetch('/auth/v1/otp', { method: 'POST', body: JSON.stringify({ email: clean, create_user: true }) })
-    if (!res.ok) return { ok: false, error: await readError(res) }
+    if (!res.ok) {
+      let body: Record<string, unknown> = {}
+      try { body = await res.json() as Record<string, unknown> } catch {}
+      const code = String(body.error_code || body.code || '')
+      const raw = String(body.msg || body.message || body.error_description || body.error || '').trim()
+      const match = raw.match(/after\s+(\d+)\s+seconds?/i)
+      const headerRetry = Number(res.headers.get('retry-after') || 0)
+      const retryAfterSec = match ? Number(match[1]) : (Number.isFinite(headerRetry) && headerRetry > 0 ? headerRetry : undefined)
+      if (res.status === 429 || code === 'over_email_send_rate_limit') {
+        const wait = retryAfterSec ? `${retryAfterSec} seconds` : 'about a minute'
+        return {
+          ok: false,
+          retryAfterSec,
+          error: `A sign-in email was requested recently. The free built-in email service allows one request per minute per address and 2 sign-in emails per hour for the whole app. Wait ${wait}, then try again. Check Inbox and Spam for "Your sign-in link" from noreply@mail.app.supabase.io.`,
+        }
+      }
+      if (/not authorized/i.test(`${raw} ${code}`)) {
+        return { ok: false, error: 'The built-in email service refused this recipient address. An operator must configure custom SMTP or the Send Email hook for delivery to non-team addresses.' }
+      }
+      return { ok: false, error: raw || `Could not send sign-in link (${res.status}).` }
+    }
     return { ok: true }
   } catch (err) {
     return { ok: false, error: (err as Error)?.message || 'Could not send sign-in code.' }
