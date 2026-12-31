@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CopHub™ — Your One-Stop Shop for Law Enforcement</title>
+<meta name="description" content="CopHub™ is an independent Kansas law enforcement reference and productivity app: statutes, regulations, department fines, citations, court calendar, legislative updates and offline lookup.">
+<link rel="canonical" href="https://cophub.app/">
+<meta property="og:title" content="CopHub™ — Your One-Stop Shop for Law Enforcement">
+<meta property="og:description" content="Kansas statutes, regulations, department-specific fines, citations, court scheduling and legislative updates in one fast app.">
+<meta property="og:url" content="https://cophub.app/"><meta property="og:type" content="website">
+<meta property="og:image" content="https://cophub.app/assets/cophub-social-card.png">
+<meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#0b1220">
+<link rel="icon" href="assets/cophub-favicon-32.png" type="image/png"><link rel="apple-touch-icon" href="assets/cophub-512.png">
+<style>
+:root{--navy:#07162c;--ink:#1c1c1e;--muted:#5f6368;--bg:#f5f5f7;--surface:#fff;--line:rgba(60,60,67,.14);--blue:#0071e3;--gold:#9a6700;font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',Roboto,sans-serif;color-scheme:light dark}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--ink);line-height:1.5;-webkit-font-smoothing:antialiased}
+a{color:var(--blue);text-decoration:none}img{max-width:100%;display:block}.wrap{max-width:1080px;margin:0 auto;padding:0 22px}
+header.site{position:sticky;top:0;z-index:20;background:rgba(245,245,247,.92);border-bottom:1px solid var(--line);backdrop-filter:saturate(1.2) blur(10px)}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:54px}.brand{display:flex;align-items:center;gap:8px;color:var(--ink);font-weight:800;font-size:20px;letter-spacing:-.03em}.brand img{width:30px;height:33px}.brand .h{color:var(--gold)}.brand sup{font-size:8px;vertical-align:top;margin-left:1px}
+nav.links{display:flex;gap:18px;font-size:13px;align-items:center}nav.links a{color:#3a3a3c;font-weight:500}.cta{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:9px 17px;border-radius:999px;background:var(--blue);color:#fff!important;font-weight:600;font-size:14px}
+.hero{background:linear-gradient(180deg,#07162c 0%,#0b2444 100%);color:#f5f7fb;padding:68px 0 54px}.hero-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:38px;align-items:center}
+.eyebrow{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.09em;color:#8fc2ff}.hero h1{font-size:clamp(34px,5.6vw,60px);line-height:1.04;letter-spacing:-.035em;margin:12px 0 16px}.hero p.lead{font-size:19px;line-height:1.45;color:#d7e2f0;max-width:560px;margin:0 0 24px}.buttons{display:flex;flex-wrap:wrap;gap:10px}.btn{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:11px 20px;border-radius:999px;font-weight:600;font-size:15px}.btn.primary{background:#0a84ff;color:#fff}.btn.secondary{border:1px solid rgba(255,255,255,.32);color:#fff}.meta{display:flex;flex-wrap:wrap;gap:12px;margin-top:22px;font-size:12.5px;color:#b9c9dd}.meta span{display:inline-flex;align-items:center;gap:5px}.dot{width:7px;height:7px;border-radius:50%;background:#30d158}
+.device{display:flex;justify-content:center}.phone{background:#0a0a0c;border:7px solid #222327;border-radius:38px;padding:0;overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,.38);max-width:270px;width:100%}.phone img{width:100%;height:auto}.phone .bar{height:22px;background:#0a0a0c;display:flex;align-items:center;justify-content:center}.phone .bar:after{content:'';width:76px;height:16px;border-radius:999px;background:#17181c}
+section{padding:62px 0}section.alt{background:var(--surface)}.kicker{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--blue);margin:0 0 8px}h2{font-size:clamp(27px,3.7vw,40px);line-height:1.1;letter-spacing:-.025em;margin:0 0 12px}h3{font-size:20px;letter-spacing:-.015em;margin:0 0 8px}.sub{color:var(--muted);font-size:16.5px;max-width:720px;margin:0 0 26px}
+.grid{display:grid;gap:16px}.g2{grid-template-columns:repeat(2,1fr)}.g3{grid-template-columns:repeat(3,1fr)}.g4{grid-template-columns:repeat(4,1fr)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:20px}.alt .card{background:var(--bg)}.card p{color:var(--muted);font-size:14.5px;margin:0}.icon{width:34px;height:34px;border-radius:9px;background:#e8f2ff;color:var(--blue);display:grid;place-items:center;font-weight:800;margin-bottom:10px}
+.shots{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:8px}.shot{background:var(--surface);border:1px solid var(--line);border-radius:16px;overflow:hidden}.shot img{width:100%;height:auto;aspect-ratio:9/19.5;object-fit:cover;object-position:top}.shot figcaption{font-size:12px;color:var(--muted);padding:9px 12px;border-top:1px solid var(--line)}
+.table{width:100%;border-collapse:collapse;background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden;font-size:14px}.table th,.table td{padding:11px 13px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}.table th{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}.table td:not(:first-child){text-align:center}.yes{color:#1a8f4c;font-weight:700}.no{color:#8e8e93}
+.pricing{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.price{display:flex;flex-direction:column}.price.featured{border:2px solid var(--blue)}.amount{font-size:34px;font-weight:800;letter-spacing:-.03em;margin:6px 0 2px}.per{font-size:13px;color:var(--muted)}.price ul{margin:14px 0 0;padding-left:18px;color:var(--muted);font-size:14px}.price li{margin:5px 0}.badge{display:inline-block;font-size:11px;font-weight:700;padding:3px 8px;border-radius:999px;background:#e8f2ff;color:#0051a8;margin-left:6px}
+.note{font-size:12.5px;color:var(--muted);margin-top:14px}.faq details{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:9px}.faq summary{font-weight:650;cursor:pointer}.faq p{color:var(--muted);font-size:14.5px;margin:9px 0 0}
+footer{background:var(--navy);color:#c9d6e7;padding:38px 0 30px;font-size:13px}footer a{color:#8fc2ff}footer .cols{display:flex;flex-wrap:wrap;justify-content:space-between;gap:24px}footer p{margin:6px 0}.legal-links{display:flex;flex-wrap:wrap;gap:14px;margin-top:8px}.disclaimer{font-size:11.5px;color:#93a6bd;margin-top:20px;border-top:1px solid rgba(255,255,255,.12);padding-top:14px}
+#beta-form{display:none;margin-top:20px;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:18px;max-width:560px}#beta-form label{display:block;font-size:12px;font-weight:700;margin:10px 0 4px}#beta-form input,#beta-form select,#beta-form textarea{width:100%;min-height:42px;border:1px solid #c7c7cc;border-radius:10px;padding:8px 10px;font:inherit;background:#fff;color:#1c1c1e}#beta-form button{margin-top:14px;border:0;cursor:pointer}
+@media(prefers-color-scheme:dark){:root{--bg:#0b0b0f;--surface:#1c1c1e;--ink:#f5f5f7;--muted:#a1a1a6;--line:rgba(255,255,255,.12);--blue:#0a84ff;--gold:#e7b648}header.site{background:rgba(11,11,15,.9)}nav.links a{color:#d1d1d6}.alt .card{background:#2c2c2e}.icon{background:rgba(10,132,255,.16)}#beta-form input,#beta-form select,#beta-form textarea{background:#2c2c2e;color:#f5f5f7;border-color:rgba(255,255,255,.18)}.yes{color:#7ee2a8}}
+@media(max-width:860px){.hero-grid{grid-template-columns:1fr}.device{order:-1}.phone{max-width:230px}.g4,.shots{grid-template-columns:repeat(2,1fr)}.g3,.pricing{grid-template-columns:1fr}.g2{grid-template-columns:1fr}nav.links{display:none}.hero{padding:40px 0 38px}section{padding:46px 0}.table{font-size:12.5px}.table th,.table td{padding:9px 7px}}
+</style>
+</head>
+<body>
+<header class="site"><div class="wrap nav">
+  <a class="brand" href="#top" aria-label="CopHub home"><img src="assets/cophub-emblem.svg" alt="" width="30" height="33"><span>Cop<span class="h">Hub</span></span><sup>™</sup></a>
+  <nav class="links" aria-label="Main"><a href="#features">Features</a><a href="#coverage">Legal Coverage</a><a href="#pricing">Pricing</a><a href="#faq">FAQ</a><a href="#support">Support</a></nav>
+  <a class="cta" id="primary-cta" href="#access">Request Beta Access</a>
+</div></header>
+<main id="top">
+<section class="hero"><div class="wrap hero-grid">
+  <div><p class="eyebrow">CopHub™ — Built for Kansas law enforcement</p><h1>Your One-Stop Shop for Law Enforcement.</h1>
+    <p class="lead">CopHub puts Kansas statutes, administrative regulations, department-specific fines, citations, court scheduling and legislative updates in one fast, convenient application designed for law enforcement professionals.</p>
+    <div class="buttons"><a class="btn primary" id="hero-primary" href="#access">Request Beta Access</a><a class="btn secondary" href="#features">Explore Features</a></div>
+    <div class="meta"><span><i class="dot"></i>Kansas available</span><span>iPhone &amp; Android installable web app</span><span>Offline legal lookup</span></div>
+  </div>
+  <div class="device"><div class="phone"><div class="bar"></div><img src="assets/lookup-dark.png" alt="CopHub Lookup screen showing the approved shield logo, search field, My Profile and All Laws selector, and bottom navigation"></div></div>
+</div></section>
+
+<section id="features"><div class="wrap">
+  <p class="kicker">Practical by design</p><h2>Legal reference and officer tools, without the busywork.</h2>
+  <p class="sub">Stop bouncing between government websites and paper notes. CopHub consolidates the references and productivity tools you use during a shift — while keeping sensitive records on your device.</p>
+  <div class="grid g3">
+    <div class="card"><div class="icon" aria-hidden="true">§</div><h3>Legal Lookup</h3><p>Kansas statutes, K.A.R., exact citations, My Profile / All Laws modes, Favorites, speeding references, available case law, KDWP and federal references.</p></div>
+    <div class="card"><div class="icon" aria-hidden="true">⌂</div><h3>Department Profile</h3><p>Configure your agency name, court costs, fine schedule, speeding and school-zone bands, ordinances and exceptions — import or enter manually, then share with your agency.</p></div>
+    <div class="card"><div class="icon" aria-hidden="true">$</div><h3>Fine Calculations</h3><p>Apply department-specific fines, court costs, surcharges and mandatory-appearance indicators with multi-charge totals. Imported schedules are user-provided and not independently verified.</p></div>
+    <div class="card"><div class="icon" aria-hidden="true">✎</div><h3>Citations</h3><p>Citation templates, automatic draft saving, searchable local history, export and encrypted backups. A productivity/reference tool — not a court e-filing or RMS integration.</p></div>
+    <div class="card"><div class="icon" aria-hidden="true">▦</div><h3>Court Calendar</h3><p>Month and week views, upcoming appearances, recurring appointments with exceptions, citation links, rescheduling and privacy-conscious .ics export to supported calendar apps (not live two-way sync).</p></div>
+    <div class="card"><div class="icon" aria-hidden="true">◎</div><h3>Legislative News</h3><p>Legislative and regulatory updates with clear labels for proposed, enacted, upcoming effective and currently effective laws. Manual refresh and freshness warnings; no background push notifications.</p></div>
+    <div class="card"><div class="icon" aria-hidden="true">↓</div><h3>Offline Access</h3><p>Downloadable legal references, offline statute search and selective offline storage. Pro authorization works offline within signed-entitlement limits; some features need periodic connectivity.</p></div>
+    <div class="card"><div class="icon" aria-hidden="true">⚙</div><h3>Legal Database Customization</h3><p>Choose a law-enforcement profile or customize categories for patrol, sheriff’s office and wildlife/conservation work. All Laws search is always available when you need it.</p></div>
+    <div class="card"><div class="icon" aria-hidden="true">🔒</div><h3>Local Records First</h3><p>Citations, citizen details, appointments and notes stay on your device. Optional accounts handle membership, invites and devices — not your operational records.</p></div>
+  </div>
+</div></section>
+
+<section class="alt"><div class="wrap">
+  <p class="kicker">See it in action</p><h2>Built for quick glances and confident decisions.</h2>
+  <p class="sub">Actual screens from the approved CopHub application. Demonstration screens contain no real citizen or officer data.</p>
+  <div class="shots">
+    <figure class="shot"><img loading="lazy" src="assets/lookup-dark.png" alt="CopHub Lookup home screen in dark mode"><figcaption>Lookup</figcaption></figure>
+    <figure class="shot"><img loading="lazy" src="assets/lookup-results-dark.png" alt="CopHub search results for Kansas statutes"><figcaption>Search results</figcaption></figure>
+    <figure class="shot"><img loading="lazy" src="assets/settings-dark.png" alt="CopHub Settings screen with grouped configuration rows"><figcaption>Settings</figcaption></figure>
+    <figure class="shot"><img loading="lazy" src="assets/account-signed-out-light.png" alt="CopHub Account and Access sign-in screen in light mode"><figcaption>Account &amp; Access</figcaption></figure>
+    <figure class="shot"><img loading="lazy" src="assets/citations.png" alt="CopHub Citations and Court Calendar view"><figcaption>Citations</figcaption></figure>
+    <figure class="shot"><img loading="lazy" src="assets/court-calendar.png" alt="CopHub Court Calendar month view"><figcaption>Court Calendar</figcaption></figure>
+    <figure class="shot"><img loading="lazy" src="assets/news.png" alt="CopHub legislative News feed"><figcaption>Legislative News</figcaption></figure>
+    <figure class="shot"><img loading="lazy" src="assets/account-signed-out-light.png" alt="CopHub light appearance"><figcaption>Light appearance</figcaption></figure>
+  </div>
+  <p class="note">Installable web app for iPhone (Safari → Share → Add to Home Screen) and Android (Chrome → Install app / Add to Home screen). Not available in the Apple App Store or Google Play.</p>
+</div></section>
+
+<section id="coverage"><div class="wrap">
+  <p class="kicker">Legal coverage</p><h2>Kansas is live today. More states are planned — not activated.</h2>
+  <div class="grid g4">
+    <div class="card"><h3>Kansas Statutes</h3><p>All 89 K.S.A. chapters searchable, including full-text offline options.</p></div>
+    <div class="card"><h3>Kansas Regulations</h3><p>All 117 K.A.R. regulatory agencies, with customizable profile coverage.</p></div>
+    <div class="card"><h3>KDWP &amp; References</h3><p>KDWP references plus available case law and federal references. Coverage depends on official source availability.</p></div>
+    <div class="card"><h3>Legislative News</h3><p>Official Kansas Legislature and Kansas Register updates with status labels and source links.</p></div>
+  </div>
+  <p class="note">Not every legal opinion, local ordinance or regulation update is included; official sources can be delayed or unavailable. Always verify current law and local policy before enforcement or citation. Proposed or future-effective measures are labeled and not presented as currently enforceable.</p>
+</div></section>
+
+<section id="pricing" class="alt"><div class="wrap">
+  <p class="kicker">Planned launch pricing</p><h2>Free for the essentials. Pro for department workflows.</h2>
+  <p class="sub">Commercial pricing is planned pricing during private beta. No payments are collected, no checkout is active, and authorized beta testers may receive complimentary access through invitations.</p>
+  <div class="pricing">
+    <div class="card price"><span class="badge">Free</span><h3>CopHub Free</h3><div class="amount">$0</div><span class="per">No account required for legal lookup</span><ul><li>Kansas statutes, K.A.R. &amp; KDWP references</li><li>Available case law &amp; federal references</li><li>Legislative and regulatory News</li><li>Basic Cheat Sheet, Favorites, legal database customization</li><li>Basic offline legal lookup</li></ul></div>
+    <div class="card price featured"><span class="badge">Most popular</span><h3>CopHub Pro Monthly</h3><div class="amount">$1.99</div><span class="per">per month · planned launch price</span><ul><li>Everything in Free</li><li>Department profile create/import/activate/share</li><li>Fine schedule import, scanning, manual entry</li><li>Department-specific fines, court costs, speeding &amp; school-zone penalties, ordinances</li><li>Multi-charge calculations</li><li>Citation creation/history &amp; Court Calendar tools</li></ul></div>
+    <div class="card price"><span class="badge">Save $8.89/year</span><h3>CopHub Pro Annual</h3><div class="amount">$14.99</div><span class="per">per year · equals $1.25/month</span><ul><li>Same Pro functionality as monthly</li><li>Annual price saves $8.89 compared with 12 monthly payments ($23.88)</li><li>Less than a monthly plan over a year</li></ul></div>
+  </div>
+  <p class="note">During private beta: no payment collection, no active purchase buttons. After commercial launch approval, pricing buttons will connect to the approved production subscription flow. Temporary/permanent complimentary memberships remain available to administrators.</p>
+  <h3 style="margin-top:26px">Free vs Pro</h3>
+  <table class="table" aria-label="Free versus Pro feature comparison">
+    <thead><tr><th>Capability</th><th>Free</th><th>Pro</th></tr></thead>
+    <tbody>
+      <tr><td>Kansas statute, K.A.R., KDWP, case law &amp; federal lookup</td><td class="yes">Included</td><td class="yes">Included</td></tr>
+      <tr><td>Legislative &amp; regulatory News, Cheat Sheet, Favorites</td><td class="yes">Included</td><td class="yes">Included</td></tr>
+      <tr><td>Legal database customization &amp; basic offline lookup</td><td class="yes">Included</td><td class="yes">Included</td></tr>
+      <tr><td>Department profile creation, import, activation &amp; sharing</td><td class="no">—</td><td class="yes">Included</td></tr>
+      <tr><td>Fine schedule import/scanning, court costs, speeding/school-zone, local ordinances</td><td class="no">—</td><td class="yes">Included</td></tr>
+      <tr><td>Multi-charge fine calculations &amp; mandatory appearance indicators</td><td class="no">—</td><td class="yes">Included</td></tr>
+      <tr><td>Citation creation/editing and Court Calendar productivity tools</td><td class="no">Read-only existing records</td><td class="yes">Included</td></tr>
+    </tbody>
+  </table>
+</div></section>
+
+<section><div class="wrap">
+  <p class="kicker">Privacy &amp; trust</p><h2>Your operational records stay on your device.</h2>
+  <div class="grid g2">
+    <div class="card"><h3>Local-first records</h3><p>Citations, citizen details, court appointments, notes, department profiles and fine schedules are stored locally on your device and not uploaded to CopHub’s cloud backend. Use encrypted Citation Backup and department-profile sharing to protect or move data.</p></div>
+    <div class="card"><h3>Cloud data for optional accounts</h3><p>If you create an account, Supabase stores your email, membership, invitations, device registration labels/dates and security/audit events. No GPS location, hardware fingerprints or advertising identifiers are collected. Sign-in emails are delivered through Resend.</p></div>
+    <div class="card"><h3>Security &amp; independence</h3><p>Accounts are server-verified, memberships are enforced with signed entitlements and administrator actions require server authorization. CopHub is an independent application — not a government publication, not endorsed by any agency, not CJIS-certified, and not a guarantee of legal accuracy or uninterrupted availability.</p></div>
+    <div class="card"><h3>Verification first</h3><p>Official legal sources remain authoritative. Always verify the current statute, regulation, court decision, effective date and local policy before enforcement, citation or court action. Proposed or future-effective measures are labeled clearly.</p></div>
+  </div>
+  <div class="grid g2" style="margin-top:16px">
+    <div class="card"><h3>Support</h3><p>Installation, accounts, memberships, legal-data corrections, bug reports and general questions. Public support address <b>support@cophub.app</b> is pending inbound/reply verification; it is not yet advertised as operational. Do not send sensitive records or credentials.</p></div>
+    <div class="card"><h3>Legal documents — drafts pending approval</h3><p>Privacy Policy, Terms of Service, Legal Reference Disclaimer, Subscription &amp; Cancellation and Data Retention documents are being finalized and require owner approval and attorney review before commercial launch. They are not published here as final binding terms.</p></div>
+  </div>
+</div></section>
+
+<section class="alt"><div class="wrap">
+  <p class="kicker">Installation</p><h2>Install CopHub from your browser.</h2>
+  <div class="grid g2">
+    <div class="card"><h3>iPhone</h3><p>Open <b>beta.cophub.app</b> in Safari during private beta → tap Share → <b>Add to Home Screen</b> → ensure the CopHub shield icon appears → tap Add → launch from the Home Screen app. Safari and the Home Screen app keep separate sign-in sessions on iPhone.</p></div>
+    <div class="card"><h3>Android</h3><p>Open <b>beta.cophub.app</b> in Chrome → menu ⋮ → <b>Install app</b> (or Add to Home screen) → launch from the app icon. CopHub is an installable web app, not an App Store or Google Play download.</p></div>
+  </div>
+</div></section>
+
+<section id="faq"><div class="wrap faq">
+  <p class="kicker">FAQ</p><h2>Questions officers ask.</h2>
+  <details><summary>What is CopHub?</summary><p>An independent Kansas law reference and officer productivity app for lookup, department fines, citations, court scheduling, legislative updates and offline reference.</p></details>
+  <details><summary>Who is CopHub designed for?</summary><p>Kansas law enforcement professionals — patrol officers, sheriff’s offices and conservation/wildlife officers — plus other authorized users who need quick legal reference.</p></details>
+  <details><summary>Which states are supported?</summary><p>Kansas only at this time. Additional states are planned future expansion; no release dates are announced and no other state legal database is active.</p></details>
+  <details><summary>Is legal lookup free?</summary><p>Yes. Basic Kansas statute/regulation lookup, legal references, News, Cheat Sheet, Favorites, legal database customization and basic offline lookup do not require an account or payment.</p></details>
+  <details><summary>What does Pro include?</summary><p>Department profile creation/import/activation/sharing, fine schedules, court costs, speeding/school-zone penalties, ordinances, multi-charge calculations, citation creation/editing and Court Calendar productivity tools. Planned launch pricing is $1.99/month or $14.99/year; payments are not active during private beta.</p></details>
+  <details><summary>Can I use CopHub without internet access?</summary><p>Yes for downloaded legal references and basic lookup. Pro authorization works offline with a signed entitlement bound to your device (maximum 7 days or membership expiry); some features need periodic internet connectivity. Free legal lookup continues during authentication outages.</p></details>
+  <details><summary>How are laws updated?</summary><p>CopHub synchronizes official Kansas sources and publishes verified legal data packages; updates can occur without an app release. Proposed or future-effective measures are labeled and not presented as currently enforceable. Source coverage can be incomplete when official sources are unavailable.</p></details>
+  <details><summary>Can I customize my department’s fines?</summary><p>Yes with Pro. Enter manually or import a department fine schedule, court costs, speeding/school-zone bands, ordinances, fees and exceptions. Imported amounts are user-provided and not independently verified.</p></details>
+  <details><summary>Can officers share department profiles?</summary><p>Yes with Pro through Share App &amp; Department Profile (optional password protection). Sharing the app never transfers membership; recipients need their own Pro access to activate an imported profile and can preview before activation.</p></details>
+  <details><summary>Does CopHub work on iPhone and Android?</summary><p>Yes — as an installable web app in Safari (iPhone) and Chrome (Android), with an approved shield home-screen icon. It is not in the Apple App Store or Google Play Store.</p></details>
+  <details><summary>Is CopHub available in the App Store?</summary><p>No. CopHub is installed from the browser via Add to Home Screen / Install app.</p></details>
+  <details><summary>Where are my citations and court appointments stored?</summary><p>Locally on your device, not on CopHub’s cloud servers. Use Citation Backup (password-protected export) and department profile sharing to move or protect records; CopHub cannot recover local records lost without a backup.</p></details>
+  <details><summary>What happens if my membership expires?</summary><p>Your account returns to Free access. Existing citations, appointments, department profiles, fine schedules and preferences remain on your device, viewable/exportable read-only; Pro editing returns when you renew or receive a valid membership.</p></details>
+  <details><summary>Can I cancel my subscription?</summary><p>Payments are not active during private beta. When subscriptions launch, cancellation and billing management will be available through the approved subscription flow; final terms require owner/attorney approval before launch.</p></details>
+  <details><summary>How do I contact support?</summary><p>Use the support page/address once operational. Intended public address: support@cophub.app (pending inbound/reply verification; not advertised as active). Do not send sign-in codes, passwords or citizen records.</p></details>
+  <details><summary>Is CopHub an official government application?</summary><p>No. CopHub is an independent legal reference and productivity utility. It is not affiliated with, endorsed by, or an official publication of any government agency, court or police department.</p></details>
+</div></section>
+
+<section id="access" class="alt"><div class="wrap">
+  <p class="kicker">Private beta</p><h2>Request beta access.</h2>
+  <p class="sub" id="access-copy">CopHub is in controlled private beta. Beta access is limited and provided by email invitation from an administrator. Public access is not yet open.</p>
+  <div class="buttons"><a class="btn primary" id="access-cta" href="#access">Request Beta Access</a></div>
+  <form id="beta-form" aria-label="Beta access request" novalidate>
+    <label for="bf-name">Name</label><input id="bf-name" name="name" required autocomplete="name">
+    <label for="bf-email">Email address</label><input id="bf-email" name="email" type="email" required autocomplete="email">
+    <label for="bf-agency">Agency (optional)</label><input id="bf-agency" name="agency">
+    <label for="bf-state">State</label><select id="bf-state" name="state"><option value="KS">Kansas</option></select>
+    <label for="bf-note">Why are you interested? (optional)</label><textarea id="bf-note" name="note" rows="3"></textarea>
+    <button class="btn primary" type="submit" disabled>Submissions opening soon</button>
+    <p class="note" id="beta-note">Beta request submissions are not yet enabled. A privacy notice and review workflow must be approved and verified before accepting requests.</p>
+  </form>
+</div></section>
+</main>
+<footer id="support"><div class="wrap">
+  <div class="cols"><div><a class="brand" style="color:#fff" href="#top"><img src="assets/cophub-emblem.svg" alt="" width="28" height="31"><span>Cop<span style="color:#e7b648">Hub</span></span><sup>™</sup></a><p>Your One-Stop Shop for Law Enforcement.</p><p class="note" style="color:#93a6bd">Kansas availability only. More states planned.</p></div>
+  <div><strong>Product</strong><p><a href="#features">Features</a> · <a href="#coverage">Legal Coverage</a> · <a href="#pricing">Pricing</a> · <a href="#faq">FAQ</a></p></div>
+  <div><strong>Support &amp; legal</strong><p><a href="#support">Support</a> · <a href="#legal">Legal</a> · <a href="#access">Beta access</a></p></div></div>
+  <div id="legal" class="legal-links"><a href="#legal">Privacy Policy</a><a href="#legal">Terms of Service</a><a href="#legal">Legal Disclaimer</a><a href="#legal">Subscription &amp; Cancellation</a><a href="#support">Support &amp; Contact</a></div>
+  <p class="disclaimer">CopHub™ is an independent legal reference and officer productivity utility. It is not an official government application and is not affiliated with or endorsed by any agency. Not CJIS-certified. No guarantee of legal accuracy, data security or uninterrupted availability. Always verify current official law, effective dates and local policy before enforcement or citation. Privacy Policy, Terms of Service, Legal Disclaimer, Subscription &amp; Cancellation and Retention documents are drafts pending owner approval and attorney review; they are not published as final binding terms until approved. © 2026 CopHub. All rights reserved.</p>
+</div></footer>
+<script>
+(function(){
+  /* Centralized launch-mode config. Modes: coming-soon | private-beta | commercial-launch.
+     Commercial launch requires explicit owner approval before changing this value. */
+  var SITE={mode:'coming-soon', prices:{free:0,monthly:1.99,annual:14.99}, betaAppUrl:'https://beta.cophub.app', productionAppUrl:'https://app.cophub.app'};
+  var cta=document.getElementById('primary-cta'); var hero=document.getElementById('hero-primary'); var access=document.getElementById('access-cta'); var form=document.getElementById('beta-form'); var copy=document.getElementById('access-copy'); var note=document.getElementById('beta-note');
+  if(SITE.mode==='coming-soon'){
+    [cta,hero].forEach(function(el){ if(el){ el.textContent='Coming Soon'; el.href='#access'; }});
+    copy.textContent='CopHub is preparing for controlled beta testing. Public access and payments are not yet open. Beta access will be invitation-only from an administrator; submission intake is not yet enabled.';
+    access.textContent='Beta Access — Invitation Only'; access.href='#faq'; form.style.display='none';
+  } else if(SITE.mode==='private-beta'){
+    [cta,hero].forEach(function(el){ if(el){ el.textContent='Request Beta Access'; el.href='#access'; }});
+    /* Request form remains disabled until an approved privacy notice + submission backend are verified. */
+  } else if(SITE.mode==='commercial-launch'){
+    [cta,hero].forEach(function(el){ if(el){ el.textContent='Get CopHub'; el.href=SITE.productionAppUrl; }});
+    access.textContent='Open CopHub'; access.href=SITE.productionAppUrl;
+  }
+})();
+</script>
+</body>
+</html>
