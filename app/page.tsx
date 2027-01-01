@@ -325,7 +325,7 @@ function PageInner() {
     }
     const check = async (forceRefresh = false) => {
       if (!isCloudConfigured()) {
-        if (alive) { setCloudSession(null); setAdminVerified(false); setEntitlementClaims(null); setEntitlementChecked(true) }
+        if (alive) { setCloudSession(null); setAdminVerified(false); setEntitlementClaims(null); setEntitlementChecked(true); try { localStorage.removeItem('cophub.beta.nav-layout'); document.documentElement.dataset.navLayout = 'four' } catch {} }
         return
       }
       const redirect = await consumeAuthRedirectFromUrl().catch(() => null)
@@ -338,6 +338,7 @@ function PageInner() {
       if (!alive) return
       setCloudSession(s)
       setAdminVerified(admin)
+      try { localStorage.setItem('cophub.beta.nav-layout', admin ? 'five' : 'four'); document.documentElement.dataset.navLayout = admin ? 'five' : 'four' } catch {}
       await refreshTier(s, forceRefresh)
     }
     void syncCached()
@@ -1686,12 +1687,10 @@ function PageInner() {
             </span>
           </button>
         ))}
-        {adminVerified && (
-          <button type="button" aria-pressed={tab === 'admin'} onClick={() => setTab('admin')} className="nav-tab" data-admin-tab data-tab="admin">
-            <TabIcon tab="admin" />
-            <span className="nav-label">Admin</span>
-          </button>
-        )}
+        <button type="button" aria-pressed={tab === 'admin'} disabled={!adminVerified} onClick={() => { if (adminVerified) setTab('admin') }} className="nav-tab" data-admin-layout data-verified={adminVerified ? 'true' : 'false'} data-admin-tab={adminVerified ? '' : undefined} data-tab="admin">
+          <TabIcon tab="admin" />
+          <span className="nav-label">Admin</span>
+        </button>
       </nav>
 
       {proNotice && (
