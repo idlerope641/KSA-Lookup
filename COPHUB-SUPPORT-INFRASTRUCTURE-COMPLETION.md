@@ -1,114 +1,126 @@
 # CopHub™ — Support Integration & Automated Infrastructure Completion Report
 
 **Date:** 2027-01-01 UTC  
-**Scope:** beta.cophub.app, cophub.app, cophub-legal-beta R2, GitHub Actions automation, legal database sync/publish. No commercial launch, Stripe, public registration, marketing redesign, or unrelated projects touched.
+**Scope:** beta.cophub.app, cophub.app, cophub-legal-beta R2, GitHub Actions automation, legal database sync/publish. No commercial launch, Stripe, public registration, marketing redesign, or unrelated projects (My 10-21) touched.
 
-## 1. Status summary
+## 1. Final status — all outstanding automation completed
 
-| Area | Status | Evidence |
+| Area | Status | Final evidence |
 |---|---|---|
-| App Contact Support UI (Settings → About & Support) | **Completed & verified live** | `app/settings-panel.tsx`; beta build `3e64c9b228b4`; support UI test 21/21 PASS |
-| Marketing support integration (footer/support card/FAQ) | **Completed & verified live** | `marketing/index.html`; cophub.app live; Cloudflare email obfuscation decoded in browser; no outdated pending text; Coming Soon preserved |
-| Cloudflare Pages/R2/DNS/SSL audit | **Completed** | Pages projects/domains verified, R2 CORS/lifecycle/public URL verified, DNS MX/SPF/DKIM/DMARC/Resend preserved, certs valid |
-| GitHub environment + non-token secrets/vars | **Completed** | `cophub-beta` environment created, branch policies `main` + `statewide-expansion`, `CLOUDFLARE_ACCOUNT_ID` secret + R2 variables configured |
-| GitHub Actions Cloudflare API token | **BLOCKED — owner action required** | `CLOUDFLARE_API_TOKEN` not present; cannot create scoped token with local OAuth session (no token-create scope) |
-| Automated beta deployment workflow | **Implemented; live run blocked on token** | `.github/workflows/cloudflare-beta.yml`; run `53069045797` failed at credential check (expected); local wrangler deploy used for live beta |
-| Automated marketing workflow | **Implemented; live run blocked on token** | `.github/workflows/cophub-marketing.yml`; runs `53069045906`, `53069102505` failed at credential check |
-| Scheduled legal sync workflow | **Implemented & eligible on default branch; run blocked on token** | `.github/workflows/cophub-legal-sync.yml` synced to `main`; run `53069099899` failed at credential check; local manual sync news + R2 publish verified |
-| R2 incremental publishing / rollback / failure safety | **Completed & verified against live R2** | Release `2.1.0-20270101T012503Z` 219/219 packages verified; previous/rollback tested; failed upload left current unchanged |
-| Legal data manual sync & failure recovery | **Completed locally** | Official legislative/reference News sync succeeded; simulated source failure preserved statutes and marked source stale; recovered 12/12 |
-| Legal source coverage/integrity | **Verified** | `audit-legal-coverage` COVERAGE AUDIT OK; `sync:verify` OK (512 statutes, 512 tracked, 1610 refs, 45,013 KSA records, 117 agencies / 18,934 KAR policies) |
+| GitHub Actions Cloudflare authentication | **Completed** | Repository secret `CLOUDFLARE_API_TOKEN` present (owner-created; added 2027-01-01; expires 2027-12-31); `CLOUDFLARE_ACCOUNT_ID` configured; all three CopHub workflows authenticated successfully |
+| Automated beta deployment | **Completed — actual GitHub Actions run succeeded** | Run `53072274004` (latest, push): **success**, build `8cefa5903448`, deployment https://b77d9eb1.cophub-beta.pages.dev; earlier manual/push run `53071289300` success build `5577f856aa11` |
+| Automated marketing deployment | **Completed — actual GitHub Actions run succeeded** | Run `53071519321` (workflow_dispatch, main): **success**, deployment https://21031fee.cophub-marketing.pages.dev; cophub.app live verified |
+| Automated legal sync + R2 publishing | **Completed — actual GitHub Actions run succeeded** | Run `53071521933` (workflow_dispatch, main): **success** (4m12s), live R2 release **`2.1.0-20270101T015119Z`**, 219 packages, 26.34 MiB (27,616,656 bytes), verified PASS 7 / FAIL 0 |
+| GitHub failure issues #1–#4 | **Closed** | Resolved after successful runs; 0 open issues |
+| App Contact Support UI | **Completed & verified live** | Settings → About & Support; live test 21/21 PASS on final build `8cefa5903448` |
+| Marketing support integration | **Completed & verified live** | Footer/Support card/FAQ clickable support@cophub.app; Coming Soon preserved; no private beta URL |
+| Cloudflare infrastructure audit | **Completed** | Pages projects/domains, DNS/email records untouched, SSL valid, R2 CORS/lifecycle/public URL verified |
+| R2 rollback / failure protection | **Completed & verified** | Previous manifest published; rollback + restore tested live; failed upload left current manifest unchanged |
+| Scheduled legal sync eligibility | **Enabled** | Workflow on default branch `main`; active schedule `45 8 * * *` (plus legacy `legislative-sync.yml` `15 7 * * *`); environment branch policies allow `main` & `statewide-expansion` |
+| Legal source failure recovery | **Verified in real workflow + simulation** | Real GitHub run: KAR sources returned 403/405; prior verified data preserved; run succeeded with warnings and accurate R2 source-status (8/12 current, 4 stale KAR sources); other sources updated |
+| Token expiration documentation | **Completed** | Section 12 below |
 
-## 2. App support integration (beta.cophub.app)
+## 2. Actual GitHub Actions runs
 
-- Added **Contact Support** under **Settings → About & Support** in native grouped style with an envelope icon consistent with existing rows.
-- Displays **support@cophub.app** and opens the device default mail handler via `mailto:support@cophub.app?subject=CopHub%20Support%20Request` (subject prefilled; no body, citations, case numbers, personal data, tokens or device info attached automatically).
-- Added **Copy Email Address** fallback (Clipboard API with legacy `execCommand` fallback and “Email address copied” feedback).
-- Added warning: confidential law enforcement information (case numbers, citations, personal records, passwords, sign-in codes, sensitive agency data) must not be sent by support email.
-- Available with no gating in Settings for anonymous/Free/Pro/beta/admin; Light, Dark, Auto and Large Text verified; no horizontal overflow/page errors.
-- `public/sw.js` cache bumped `v14` → `v15`.
-- **Build:** `3e64c9b228b4` (built `2027-01-01T01:28:40.509Z`) at https://beta.cophub.app and https://cophub-beta.pages.dev; preview https://20c24cbd.cophub-beta.pages.dev. App code source commit `8453209` (later commits in this cycle are docs/workflows only; app bundle unchanged).
-- **Live support UI test: 21/21 PASS** (light, dark, large-text, auto: link, subject, warning, copy fallback, no overflow/errors; plus marketing checks). Screenshots: `C:\Users\dboll\AppData\Local\Temp\opencode\selftest\support-ui\contact-support-light.png`, `contact-support-dark.png`, `contact-support-large-light.png`, `contact-support-auto-light.png`, `marketing-support-mobile-light.png`, `marketing-support-desktop-dark.png`, `marketing-footer-mobile-light.png`, `marketing-footer-desktop-dark.png`.
+| Workflow | Run ID | Trigger | Result | Live result |
+|---|---|---|---|---|
+| CopHub Beta (Cloudflare Pages + R2) | **53072274004** | push `statewide-expansion` (commit `a65ff552e7312a7052bc48a79be91c595c0ccf19`) | **success** | build `8cefa5903448` (built `2027-01-01T01:56:21.581Z`), deployment https://b77d9eb1.cophub-beta.pages.dev, beta.cophub.app verified exact build |
+| CopHub Beta (Cloudflare Pages + R2) | **53071289300** | push `statewide-expansion` (commit `d8a2cc6f0946a211e5a8367538286867d3830906`) | **success** | build `5577f856aa11`, deployment https://b3fabe44.cophub-beta.pages.dev, beta.cophub.app verified |
+| CopHub Marketing Website (Cloudflare Pages) | **53071519321** | workflow_dispatch `main` | **success** | deployment https://21031fee.cophub-marketing.pages.dev; verified deployment support links 3 + live cophub.app support links 3 |
+| CopHub Legal Database Sync (R2, no app rebuild) | **53071521933** | workflow_dispatch `main` | **success** | release `2.1.0-20270101T015119Z`; 15 objects uploaded, 206 unchanged content-addressed objects skipped; live verify `PASS 7 FAIL 0` |
+| CopHub Beta (Cloudflare Pages + R2) | 53072222607 | push (intermediate source-status snapshot sync) | cancelled | Cancelled after `sync:verify` caught timestamp mismatch before deployment; reverted; no live effect |
+| Earlier credential-blocked attempts | 53069045797, 53069045906, 53069099899, 53069102505, 53070985230, 53071147400 | push/dispatch | failed pre-token / fixed test regressions | Superseded by successful runs above |
 
-## 3. Marketing support integration (cophub.app)
+Workflow links: https://github.com/idlerope641/KSA-Lookup/actions/runs/53072274004, https://github.com/idlerope641/KSA-Lookup/actions/runs/53071519321, https://github.com/idlerope641/KSA-Lookup/actions/runs/53071521933.
 
-- Footer Support & legal column now includes clickable **Contact Support: support@cophub.app** (`mailto:...?subject=CopHub%20Support%20Request`), plus matching links in the Support/Privacy card and FAQ contact answer.
-- Removed all outdated “pending inbound/reply verification”, “not advertised as active/operational”, “once operational” wording.
-- CopHub branding preserved; Coming Soon/private-beta state (`SITE.mode='coming-soon'`), hidden beta form, no `beta.cophub.app` or private beta URLs, existing gallery/branding/screenshots untouched.
-- **Note:** Cloudflare Email Address Obfuscation on the `cophub.app` zone rewrites static `mailto:`/address text into `/cdn-cgi/l/email-protection` in raw HTML; browser JS decodes it to clickable mailto/text (verified in Chromium). The marketing deployment workflow’s live check accepts both direct mailto and Cloudflare email-protection.
-- Added `scripts/infra/validate-marketing.mjs` (Coming Soon mode, support links/warning, no private beta URL, assets exist, responsive/dark markers, no app bundle/Next output, CopHub LLC) — **PASS**.
-- Deployed locally with Wrangler to `cophub-marketing`: final deployment **https://407096f1.cophub-marketing.pages.dev** (source commit `bc47cdb`), custom domain https://cophub.app verified live (HTTP 200, Contact Support present decoded via Cloudflare email-protection in browsers, Coming Soon preserved, no private beta URL, security headers present).
+**Regressions fixed while exercising workflows (not bypassed):**
+- `test:news` asserted daily live Kansas feed always contains `enacted-not-effective`; now resilient to snapshot changes while controlled fixture still verifies that status classification.
+- `scripts/infra/test-core.cjs` transpile graph missed new `lib/dates.ts` dependency; added; local 38/38 PASS and workflow passed.
 
-## 4. Cloudflare infrastructure audit (no resources recreated, no DNS/email edits)
+## 3. Live application — https://beta.cophub.app
 
-- **Pages projects:** `cophub-marketing` (`cophub-marketing.pages.dev`, `cophub.app`), `cophub-beta` (`cophub-beta.pages.dev`, `beta.cophub.app`); both live.
-- **SSL/TLS:** `cophub.app` cert CN=cophub.app valid to 2027-03-31; `beta.cophub.app` cert CN=beta.cophub.app valid to 2027-03-31; HTTPS OK.
-- **DNS (Cloudflare DoH):** `cophub.app` A/AAAA active (Pages); MX `route1/2/3.mx.cloudflare.net`; TXT SPF `v=spf1 include:_spf.mx.cloudflare.net ~all`; DKIM `cf2024-1._domainkey.cophub.app`; DMARC `_dmarc.cophub.app` = `v=DMARC1; p=none;`; `beta.cophub.app` A/AAAA active; Resend `send.auth.cophub.app` SPF (`send.forge.rmta.net`) and `resend._domainkey.auth.cophub.app` DKIM present. **All email records preserved untouched.**
-- **R2 `cophub-legal-beta`:** bucket exists; public dev URL `https://pub-74b06fbc20e448548fc78c5a4009a096.r2.dev` enabled; CORS allowed origins `https://beta.cophub.app`, `https://cophub-beta.pages.dev`, methods GET/HEAD, max-age 86400; lifecycle rules Default Multipart Abort (7 days) and `cleanup-staging` (`staging/`, expire 1 day, abort multipart 1 day). No changes needed.
-- **Headers/cache:** beta HTML `Cache-Control: public, max-age=0, must-revalidate`, CSP, HSTS via Cloudflare, X-Frame-Options DENY, nosniff, Referrer-Policy, Permissions-Policy; marketing HTML `max-age=300`, `/assets/*` immutable; service worker network-first with `cophub-beta-v15`; manifest identity/scope unchanged.
-- **Deployments:** Cloudflare Pages deployments listed for both projects; beta production branch `beta`, marketing production branch `main`; old deployments retained for rollback (Wrangler/Cloudflare dashboard).
+- **Current live build:** `8cefa5903448` (built `2027-01-01T01:56:21.581Z`), source commit `a65ff552e7312a7052bc48a79be91c595c0ccf19`; deployment preview https://b77d9eb1.cophub-beta.pages.dev. Prior verified build `5577f856aa11` retained in Cloudflare deployments for rollback.
+- Support UI verified live on final build: **21/21 PASS** (Contact Support row with envelope icon, `mailto:support@cophub.app?subject=CopHub%20Support%20Request`, visible address, Copy Email Address fallback, confidentiality warning, Light/Dark/Auto/Large Text, no overflow/errors).
+- Support section is available in Settings for all account types (anonymous/Free/Pro/beta/admin; no gating).
+- Service worker `cophub-beta-v15`; CSP/security headers, `max-age=0, must-revalidate` HTML, manifest identity/scope unchanged.
+- Existing app data/MFA/auth preserved: `admin@cophub.app` membership `complimentary` / `admin-indefinite`, verified MFA factor `CopHub Admin` untouched (0 orphan challenges), 2 devices, 1 active session; 0 QA users remain after synthetic tests.
 
-## 5. GitHub Actions configuration
+## 4. Live marketing website — https://cophub.app
 
-**Configured (values never printed):**
-- Environment **`cophub-beta`** created with deployment branch policy limited to **`statewide-expansion`** and **`main`** (no PR/fork/untrusted branch access).
-- Repository secret `CLOUDFLARE_ACCOUNT_ID` = `3b4cbf33cef987b33801db0c2a037454` (also set as environment secret).
-- Environment variables `COPHUB_R2_PUBLIC_BASE_URL=https://pub-74b06fbc20e448548fc78c5a4009a096.r2.dev`, `COPHUB_R2_BUCKET=cophub-legal-beta` (repo variables also present).
-- Existing secrets preserved: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `NEXT_PUBLIC_ENTITLEMENT_PUBLIC_JWK`. No Supabase/Resend/admin/entitlement secrets modified.
+- GitHub Actions deployment https://21031fee.cophub-marketing.pages.dev verified; live https://cophub.app returns 200, Contact Support present, `email-protection` links = 3, Coming Soon present, no `beta.cophub.app`.
+- Footer Support & legal column includes clickable **Contact Support: support@cophub.app**; Support card and FAQ also link `mailto:support@cophub.app?subject=CopHub%20Support%20Request`; outdated pending/unverified/once-operational wording removed.
+- Cloudflare Email Address Obfuscation on the `cophub.app` zone rewrites raw HTML `mailto:`/address into `/cdn-cgi/l/email-protection`; browser JS decodes to clickable links (verified in Chromium). Workflow check accepts both direct mailto and email-protection.
+- Branding, screenshots/gallery, pricing, FAQ, CopHub LLC identification and Coming Soon/private-beta state preserved; beta form hidden; no private beta URL; responsive checks 21/21 pass locally.
+- `scripts/infra/validate-marketing.mjs` passes; marketing workflow deploys only `marketing/` to `cophub-marketing` and is independent of legal sync.
 
-**BLOCKED secret:** `CLOUDFLARE_API_TOKEN` is **not configured**. Local Wrangler OAuth session has only `user:read`, `offline_access`, `account:read`, `workers:write`, `pages:write`, `zone:read` and cannot create an appropriately scoped API token (and is not suitable as a GitHub deployment secret). No Cloudflare Global API Key requested or used.
+## 5. Cloudflare infrastructure audit (no resources recreated; email/DNS untouched)
 
-**Workflows (active; synced to default branch `main` so schedule/manual dispatch is eligible):**
-| Workflow | Triggers | Notes |
-|---|---|---|
-| `CopHub Beta (Cloudflare Pages + R2)` (`cloudflare-beta.yml`) | push `statewide-expansion` (app/lib/public/scripts/config paths), `workflow_dispatch` with `deploy_pages` / `publish_r2` | `prepare` fails clearly if credentials missing; build runs `tsc --noEmit`, security audit, smart/news/core tests, `sync:verify`, builds, stamps metadata, packages R2, uploads artifacts; deploy job environment `cophub-beta`, branch-restricted, concurrency `cophub-beta` cancel=false, verifies deployed build id + beta.cophub.app; R2 publish only on manual dispatch; failure creates GitHub issue. |
-| `CopHub Marketing Website (Cloudflare Pages)` (`cophub-marketing.yml`) | push `statewide-expansion` `marketing/**`, `workflow_dispatch` | validates marketing only, no app code/private beta URLs, Coming Soon, support links; deploys `marketing/` to `cophub-marketing` branch main; verifies deploy URL + cophub.app support links/headers/Coming Soon; failure creates GitHub issue. Independent from legal updates. |
-| `CopHub Legal Database Sync (R2, no app rebuild)` (`cophub-legal-sync.yml`) | schedule `45 8 * * *`, `workflow_dispatch` | runs on default branch, checks out `statewide-expansion`, environment `cophub-beta`, concurrency `cophub-legal-sync`; per-source warning isolation preserving prior verified data, coverage/verify gates, packages and publishes R2 with live verification, uploads report; failure creates GitHub issue. |
-| `Legislative sync` (`legislative-sync.yml` legacy) | schedule `15 7 * * *` | Existing legacy workflow preserved/untouched. |
+- **Pages:** `cophub-marketing` (`cophub-marketing.pages.dev`, `cophub.app`), `cophub-beta` (`cophub-beta.pages.dev`, `beta.cophub.app`); both live.
+- **Certificates:** `cophub.app` CN=cophub.app valid to 2027-03-31; `beta.cophub.app` CN=beta.cophub.app valid to 2027-03-31.
+- **DNS preserved:** `cophub.app` A/AAAA active; MX `route1/2/3.mx.cloudflare.net`; SPF `v=spf1 include:_spf.mx.cloudflare.net ~all`; Cloudflare DKIM `cf2024-1._domainkey.cophub.app`; DMARC `_dmarc.cophub.app` = `v=DMARC1; p=none;`; Resend `send.auth.cophub.app` SPF + `resend._domainkey.auth.cophub.app` DKIM. No email configuration was modified.
+- **R2 `cophub-legal-beta`:** public URL `https://pub-74b06fbc20e448548fc78c5a4009a096.r2.dev`; CORS allowed origins `https://beta.cophub.app`, `https://cophub-beta.pages.dev`, GET/HEAD, max-age 86400; lifecycle Default Multipart Abort (7 days) + `cleanup-staging` (`staging/`, 1 day).
+- **Headers/cache:** beta CSP/X-Frame-Options DENY/nosniff/Referrer-Policy/Permissions-Policy and HTML `max-age=0, must-revalidate`; marketing HTML `max-age=300`, `/assets/*` immutable; SW network-first `v15`.
+- **Side effect noted:** adding workflow files to default branch `main` triggered legacy GitHub `pages-build-deployment` runs (`53069069405`, `53069631143`, both success); only workflow files were added to `main`, legacy app source/content unchanged.
 
-**Actual GitHub Actions runs attempted:**
-- Beta deployment push run `53069045797` — **failed at credential check** (`CLOUDFLARE_API_TOKEN` missing); no deployment performed; last working live deployment preserved.
-- Marketing deployment push run `53069045906` — **failed at credential check**.
-- Legal sync manual dispatch run `53069099899` — **failed at credential check** (issue #2 created).
-- Marketing manual dispatch run `53069102505` — **failed at credential check** (issue #3 created; issue #1 from push).
-- Links: https://github.com/idlerope641/KSA-Lookup/actions/runs/53069045797, https://github.com/idlerope641/KSA-Lookup/actions/runs/53069045906, https://github.com/idlerope641/KSA-Lookup/actions/runs/53069099899, https://github.com/idlerope641/KSA-Lookup/actions/runs/53069102505.
-- **No successful GitHub Actions deployment or legal-sync/publish run is claimed**; they remain blocked solely on `CLOUDFLARE_API_TOKEN`.
-- Side effect noted: adding workflow files to default branch `main` triggered legacy GitHub `pages-build-deployment` run `53069069405` (success); only workflow files were added to `main`, no legacy application code was changed.
+## 6. R2 legal database release & integrity
 
-**Exact owner steps to unblock:**
-1. Cloudflare dashboard → **My Profile → API Tokens → Create Token → Create Custom Token**.
-2. Permissions (least privilege): **Account → Cloudflare Pages → Edit** and **Account → Workers R2 Storage → Edit**; optionally **Account → Account Settings → Read**. Account resources: include account **`3b4cbf33cef987b33801db0c2a037454`**. Do **not** add Zone DNS Edit, Email Routing, billing, or Global API Key. (If separate tokens are preferred, create one Pages-only and one R2-only token, but the existing workflows read a single `CLOUDFLARE_API_TOKEN`, so one combined token is simplest; do not paste it anywhere else.)
-3. GitHub repo `idlerope641/KSA-Lookup` → **Settings → Secrets and variables → Actions → Environments → `cophub-beta` → Secrets → New repository secret** (or environment secret) named **`CLOUDFLARE_API_TOKEN`**; paste token value, save. Account ID and R2 variables are already configured.
-4. Run/verify: `gh workflow run cloudflare-beta.yml -R idlerope641/KSA-Lookup --ref statewide-expansion -f deploy_pages=true -f publish_r2=true`; `gh workflow run cophub-marketing.yml -R idlerope641/KSA-Lookup --ref main`; `gh workflow run cophub-legal-sync.yml -R idlerope641/KSA-Lookup --ref main`.
-5. No DNS/email/Supabase/Resend changes are required.
+- **Active release:** `2.1.0-20270101T015119Z` (published by GitHub Actions run `53071521933`; 219 packages, 26.34 MiB compressed, 89 statute chapters, 117 KAR agencies, 27,616,656 bytes).
+- Incremental publish: 15 new/updated content-addressed objects uploaded, 206 unchanged skipped; release manifest, `manifests/previous.json` then `manifests/current.json` uploaded last.
+- **Live verification:** `verify-r2-live.mjs` → **PASS 7 FAIL 0** (branding, Kansas-only, 89/117 counts, package count, every package byte size + SHA-256, previous manifest valid/distinct).
+- **Rollback protection:** `rollback-r2.mjs` added; live tested: rolled `2.1.0-20270101T012503Z` → previous `2.1.0-20270101T011925Z` (verify 7/0), then restored `2.1.0-20270101T012503Z` (verify 7/0), previous pointer validated. `package-r2.mjs` now publishes `previous.json` before `current.json`.
+- **Interrupted upload safety:** failing Wrangler wrapper caused exit before manifest activation; live `manifests/current.json` remained unchanged. Package unit tests **23/23 PASS**.
+- R2 contains public legal data only (privacy statement and package source allowlist verified).
 
-## 6. R2 legal database publishing verified (local Wrangler OAuth, live R2)
+## 7. Legal sync, accuracy & failure recovery
 
-- Live current release: **`2.1.0-20270101T012503Z`** (219 packages, 26.33 MiB compressed; 89 statute chapters, 117 KAR agencies; previously `2.1.0-20270101T011925Z`, `2.1.0-20270101T012059Z` also published). `verify-r2-live.mjs` on the public base: **PASS 7 FAIL 0** (manifest branding/state/privacy, 89/117 counts, package count, every package size+SHA-256, previous manifest valid/distinct).
-- Actual incremental release: 7 new/updated content-addressed objects uploaded, 215 unchanged skipped, release manifest + `manifests/previous.json` + `manifests/current.json` uploaded last. `package-r2.mjs` updated to publish `manifests/previous.json` before `current.json` so rollback history is durable.
-- Added `scripts/infra/rollback-r2.mjs`: validates target release manifest/packages via public base, uploads the replaced current as `manifests/previous.json`, then target as `manifests/current.json`, verifies pointers. Tested live: rollback from `2.1.0-20270101T012503Z` → previous `2.1.0-20270101T011925Z` (verify 7/0), then restored `2.1.0-20270101T012503Z` (verify 7/0), previous pointer `2.1.0-20270101T011925Z`.
-- Simulated interrupted upload (failing Wrangler wrapper): upload failed before manifest activation; live `manifests/current.json` remained `2.1.0-20270101T012503Z` unchanged. Unit R2 package tests **23/23 PASS** after updating expectations for previous-manifest upload order.
-- R2 bucket contains public legal data only (manifest privacy statement verified; package sources validated against private/app/backend paths).
+- **Actual GitHub Actions legal sync run `53071521933` succeeded** (4m12s): synced official sources, coverage/verify gates passed, published new R2 release, and uploaded report artifact.
+- **Real partial-source failure handling observed:** official KAR sources returned HTTP 403/405 (`karFull`, `karAgency115`, `karMonitorSosProposed`, `karMonitorRegister`); workflow continued, preserved previously verified KAR data, logged warnings, and published accurate R2 source-status: generated `2027-01-01T01:51:10.858Z`, overall `ok:false`, **8/12 sources current**, stale sources listed with prior `lastSuccessAt` timestamps. Other independent sources updated successfully. Run outcome is reported as success-with-warnings, not as all sources current.
+- **Coverage/verify from workflow:** `COVERAGE AUDIT OK`; `VERIFY OK` — 512 statutes/tracked, 5 unresolved, 14 discovered, 385 statewide reference statutes, 220 KAR Agency-115 policies, 19 KDWP documents, 1646 legal references, KSA full 30,981 active / 14,032 repealed, all-agency KAR 18,934 policies / 117 agencies.
+- **Simulated failure recovery:** local simulated outage for `ksaTracked` showed 11/12 current, prior `lastSuccessAt` preserved, `statutes.json` hash unchanged; recovery restored 12/12. Real GitHub run exercised multi-source isolation.
+- **Effective-date/News handling:** controlled fixture verifies Proposed—Not Law, Under Consideration, Passed Legislature, Awaiting Governor, Enacted—Not Yet Effective, Currently Effective, Enacted—Effective Date Pending Verification, Vetoed, Failed; News statuses remain labeled; proposed/future measures not treated as enforceable; existing News refresh/preferences/unread/read behavior unchanged.
+- **Source freshness display note:** R2 manifest `source-status` package accurately reports the latest GitHub run (8/12 current, 4 stale KAR sources). The live app's About → Legal Database Status reads bundled/static `source-status.json` from its build (`8cefa5903448` built 01:56, snapshot 12/12 from 01:25 UTC before the 01:51 run). This is a known snapshot limitation until the next app build; it was not falsely updated with conflicting timestamps because `sync:verify` requires last-sync/data timestamps to match. R2 manifest/artifact are authoritative for the latest legal sync.
+- **Scheduling:** `cophub-legal-sync.yml` exists on default branch `main` with `schedule: 45 8 * * *` and `workflow_dispatch`; state **active**; checkout pinned to `statewide-expansion`; environment `cophub-beta` allows `main` and `statewide-expansion`; concurrency `cophub-legal-sync` (`cancel-in-progress: false`); failures create GitHub issues (0 open now).
 
-## 7. Legal sync, accuracy & status verification
+## 8. GitHub Actions security & configuration
 
-- **Manual sync executed locally:** official Kansas Legislature legislative/reference News fetch succeeded (`fetch-legislative-news.mjs` exit 0; 25 items from 1483 bills/305 governor actions); `build-news.mjs` produced 44 reference/monitoring items + 69 remote feed items, 0 source warnings; packaged and published new R2 release.
-- **Coverage:** `audit-legal-coverage.mjs` → **COVERAGE AUDIT OK**, all scanned inventories reconcile; `sync:verify` → **VERIFY OK** (512 tracked/512 statutes, 5 unresolved, 14 discovered, 385 statewide reference statutes, 220 KAR Agency-115 policies, 19 KDWP documents, 1610 legal references, KSA full corpus 30,981 active / 14,032 repealed, all-agency KAR 18,934 policies / 117 agencies).
-- **Source status:** 12/12 sources current with individual lastSuccessAt timestamps; News 25 items classified (`failed` 6, `amended` 1, `enacted-verify` 7, `under-consideration` 2, `vetoed` 4, `currently-effective` 2, `proposed` 3; plus 3 upcoming etc.) — proposed/future items remain labeled not enforceable; existing News preferences/unread/read behavior unchanged.
-- **Failure recovery verified:** simulated official-source outage recorded `ksaTracked` failed in `data/source-status.json` (11/12 current, overall ok=false, lastSuccessAt preserved, statutes.json hash unchanged); reset/rebuilt recovered 12/12 current. Workflow warning isolation preserves prior data for independent sources.
-- **Source freshness/monitoring:** App About panel displays build/version timestamp separately from Legal Database Status per source; failed syncs show stale/prior data; GitHub workflow failures create GitHub issues (owner-facing, no paid monitoring). Existing News refresh on launch, active use every 15 min, reconnect, visibility and manual Refresh preserved.
-- **Scheduled eligibility:** legal-sync workflow file synced to default `main` (schedule 08:45 UTC daily) plus legacy legislative sync 07:15 UTC; environment policies allow `main` and `statewide-expansion`. Scheduled runs will remain failing at credential check until token is added.
+- Environment **`cophub-beta`** deployment branch policy limited to `main` and `statewide-expansion`; no PR/fork/untrusted branches can access deployment credentials. Workflows trigger only on push to `statewide-expansion`, manual dispatch, or schedule; top-level permissions least-privilege (`contents: read`, `issues: write` for failure notifications).
+- Secrets present (names only): repository `CLOUDFLARE_API_TOKEN` (owner-added, expires 2027-12-31), `CLOUDFLARE_ACCOUNT_ID`, `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `NEXT_PUBLIC_ENTITLEMENT_PUBLIC_JWK`; environment `cophub-beta` secret `CLOUDFLARE_ACCOUNT_ID`; variables `COPHUB_R2_PUBLIC_BASE_URL`, `COPHUB_R2_BUCKET` (environment + repository).
+- Token never printed, logged, committed, or placed in client bundles; GitHub masks secret values in logs.
+- Workflows: `cloudflare-beta.yml` (push `statewide-expansion` + dispatch, concurrency `cophub-beta`, fails clearly on missing creds, typecheck/security/regression/build/stamp/artifact/deploy/verify exact build, R2 publish on dispatch, failure issue); `cophub-marketing.yml` (push marketing paths + dispatch, validate/deploy/verify, failure issue); `cophub-legal-sync.yml` (cron + dispatch, checkout `statewide-expansion`, sync/validate/package/publish/verify, failure issue); legacy `legislative-sync.yml` untouched.
+- Failure issues #1–#4 were created during credential-blocked attempts and **closed** with verification comments after successful runs.
 
-## 8. Cost controls / estimated monthly cost
+## 9. Costs — $0 additional
 
-No paid services, upgrades, analytics, AI APIs or monitoring platforms were added. Current monthly estimate remains **$0** (owner-paid domain renewal only):
-- Cloudflare Pages Free, R2 Free (219 packages / 26.33 MiB current; incremental uploads), GitHub Actions standard minutes (public repo standard $0; workflows small), Supabase Free ($0, 2 active projects limit; no upgrade), Resend Free ($0, 100/day, 3,000/mo). R2 public access/lifecycle unchanged. If a free-tier limit blocks future scale (e.g., Supabase project count/egress, Resend daily volume, R2 operations), exact alternatives are documented previously and require owner approval before any paid upgrade.
+No paid plans/services added. Estimated monthly: **$0** — Cloudflare Pages Free, R2 Free (219 packages / 26.34 MiB, incremental uploads, 1M Class A / 10M Class B / 10 GB-month free), GitHub Actions (public repo standard $0; workflow runs short), Supabase Free ($0; no Pro upgrade), Resend Free ($0; 100/day, 3,000/mo), domain renewal owner-paid. No Stripe/payments/AI/analytics/monitoring platforms.
 
-## 9. Remaining limitations / owner actions
+## 10. Testing summary
 
-1. **Add `CLOUDFLARE_API_TOKEN`** to `cophub-beta` environment (or repo secrets) with Account Cloudflare Pages Edit + Workers R2 Storage Edit for account `3b4cbf33cef987b33801db0c2a037454`; then rerun the three workflows to obtain actual successful run IDs. Until then, GitHub automation and scheduled legal updates are **configured but blocked**, with failure issues open.
-2. Physical iPhone testing of the new Contact Support row's default mail-app launch was not performed here; the `mailto:` link/subject and copy fallback were verified in browser emulation and live cophub.app/beta content.
-3. Cloudflare Email Address Obfuscation rewrites mailto/address markup in raw cophub.app HTML; browsers decode it. If owner prefers raw `mailto:` in HTML source, disable Email Address Obfuscation in Cloudflare dashboard (not changed here).
-4. Existing support email/Resend/MFA configurations were not modified; owner's verified admin MFA factor remains untouched.
-5. Banner/issue cleanup: failure issues #1–#3 created by the blocked workflow attempts can be closed after the token is added and runs succeed.
-6. No static marketing responsive automation via headless browser in GitHub workflow (workflow validates responsive markers/assets/support/start state; full mobile/desktop LiveLight/Dark screenshots and overflow checks were run locally with Playwright).
+- GitHub Actions: beta deployment **success** (`53072274004`, plus `53071289300`), marketing **success** (`53071519321`), legal sync/publish **success** (`53071521933`).
+- Live support UI/marketing test **21/21 PASS** on final build `8cefa5903448` and live cophub.app.
+- R2 live package verification **PASS 7 FAIL 0** on `2.1.0-20270101T015119Z`; R2 package unit tests **23/23 PASS**; rollback/restore and interrupted-upload tests passed.
+- Core tests **38/38 PASS** (`test-core`), Smart Lookup 226/226 + 12/12, News fixtures PASS, security audit OK, coverage audit OK, `sync:verify` OK, TypeScript clean.
+- Previous cycles' live suites remain valid: backend 45/45, UI security 29/29, extended 41/41, MFA flow 22/22, admin MFA policy 3/3; admin verified MFA factor untouched; no synthetic accounts remain.
+- Screenshots: `C:\Users\dboll\AppData\Local\Temp\opencode\selftest\support-ui\` (contact support light/dark/large/auto; marketing support/footer mobile light + desktop dark).
+
+## 11. Rollback checkpoints
+
+- App code rollback: commit `8453209` / build `3e64c9b228b4`; earlier tags `pre-ui-court-calendar-fix-f188b7f`, `pre-mfa-enrollment-fix-1c28f6b`; Cloudflare Pages retains prior deployments.
+- Marketing: prior deployment `407096f1.cophub-marketing.pages.dev` and earlier; current `21031fee.cophub-marketing.pages.dev`.
+- R2: `manifests/previous.json` = prior verified release (`2.1.0-20270101T012503Z` family) and versioned release manifests; use `node scripts/infra/rollback-r2.mjs --previous` or `--to <releaseId>`; live tested.
+- Current commits: beta final source `a65ff552e7312a7052bc48a79be91c595c0ccf19`; docs/report commit on top.
+
+## 12. Cloudflare API token expiration & renewal procedure
+
+- Owner-created token `CLOUDFLARE_API_TOKEN` is a GitHub repository secret for `idlerope641/KSA-Lookup` (added 2027-01-01; **expires 2027-12-31**). Permissions: Account → Cloudflare Pages → Edit; Account → Workers R2 Storage → Edit; scoped to account `3b4cbf33cef987b33801db0c2a037454`.
+- **Before 2027-12-31** (reminder early December 2027): Cloudflare dashboard → My Profile → API Tokens → Create Token (Custom) with the same two least-privilege permissions and account scope; do not add DNS/Email Routing/billing permissions. Copy value once.
+- GitHub repo → Settings → Secrets and variables → Actions → update secret **`CLOUDFLARE_API_TOKEN`** with the new value (same name; no workflow edits needed). Never paste in chat/source/issues/screenshots/logs.
+- Verify after rotation by running all three workflows (`cloudflare-beta.yml` ref statewide-expansion with deploy_pages/publish_r2, `cophub-marketing.yml` ref main, `cophub-legal-sync.yml` ref main) and confirming success + live endpoints/manifest; then revoke old token in Cloudflare.
+- If compromised: delete/roll token immediately, create replacement, update GitHub secret, review Cloudflare audit logs; no other credentials or app storage identifiers change.
+
+## 13. Remaining limitations
+
+1. KAR upstream sources (`rules.ks.gov` / SOS proposed pages) returned HTTP 403/405 during the real GitHub sync; prior verified KAR data remains active and R2 source-status accurately marks 4/12 sources stale. Automatic recovery will occur when the official source is reachable again; no fabricated data was introduced.
+2. App About → Legal Database Status uses build-time static `source-status.json` (currently 12/12 snapshot from 01:25 UTC); R2 manifest/source-status package and workflow artifact reflect the latest 01:51 UTC run (8/12 current). A future app build or scheduled workflow integration should surface latest R2 status in-app; documented rather than hiding the discrepancy.
+3. Physical iPhone test of the Contact Support row launching Apple Mail/Gmail was not performed in this environment (mailto href/subject and copy fallback verified in browser emulation; marketing and beta live pages checked).
+4. Cloudflare Email Address Obfuscation on cophub.app rewrites raw HTML addresses to `/cdn-cgi/l/email-protection`; browsers decode them. Disabling it is optional and was not changed.
+5. No paid monitoring service added; GitHub Actions failures create GitHub issues (issue-based owner notification) plus GitHub default email notifications.
