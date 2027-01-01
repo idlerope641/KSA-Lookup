@@ -27,6 +27,9 @@ import {
   verifyMfaWithFreshChallenge,
   verifyPastedSignInLink,
   cleanupUnverifiedMfaFactors,
+  fetchDepartmentProvisioning,
+  ackDepartmentProvisioning,
+  DepartmentProvisioningError,
   type CloudSession,
   type MembershipRow,
   type MfaFactor,
@@ -37,6 +40,13 @@ import { formatDateTime } from '../lib/dates'
 import { useLegal } from './legal-provider'
 import { LegalDocumentModal } from './legal-viewer'
 import type { LegalDocument } from '../lib/legal'
+import { loadDepartmentProfile } from '../lib/departments'
+import { loadActiveFines } from '../lib/fine-schedule'
+import {
+  validateDepartmentProvisioningSnapshot, summarizeDepartmentProvisioning, summarizeExistingDepartment,
+  installDepartmentProvisioningSnapshot, loadPendingDepartmentProvisioning, savePendingDepartmentProvisioning,
+  clearPendingDepartmentProvisioning, type DepartmentProvisioningSnapshot, type DepartmentProvisioningSummary,
+} from '../lib/department-provisioning'
 
 export function readInviteTokenFromLocation(): string {
   try {
@@ -63,6 +73,34 @@ function clearInviteTokenFromLocation() {
 function fmt(iso: string | null | undefined): string {
   if (!iso) return ''
   return formatDateTime(iso, { fallback: '' })
+}
+
+type ProvisioningRetryMode = 'fetch' | 'ack_installed' | 'ack_skip'
+type ProvisioningUiState =
+  | { kind: 'idle' }
+  | { kind: 'busy'; invitationId: string; departmentName: string; stage: 'fetching' | 'installing' | 'confirming' }
+  | { kind: 'compare'; invitationId: string; departmentName: string; snapshot: DepartmentProvisioningSnapshot; incoming: DepartmentProvisioningSummary; existing: DepartmentProvisioningSummary; busy: boolean; error: string }
+  | { kind: 'installed'; departmentName: string; replaced: boolean; summary: DepartmentProvisioningSummary | null }
+  | { kind: 'already'; departmentName: string }
+  | { kind: 'retained'; departmentName: string }
+  | { kind: 'error'; invitationId: string | null; departmentName: string; message: string; canRetry: boolean; retryMode: ProvisioningRetryMode; code?: string }
+
+function ProvisioningSummaryList({ heading, summary, testId }: { heading: string; summary: DepartmentProvisioningSummary; testId: string }) {
+  return (
+    <div className="admin-card" data-provisioning-summary={testId}>
+      <p className="admin-card-title">{heading}</p>
+      <div className="admin-rows">
+        <div><span>Department</span><b>{summary.departmentName}{summary.shortName && summary.shortName !== summary.departmentName ? ' (' + summary.shortName + ')' : ''}</b></div>
+        <div><span>Court cost</span><b>${summary.courtCost}</b></div>
+        <div><span>School-zone add</span><b>${summary.schoolZoneAdd}</b></div>
+        <div><span>Fine schedule</span><b>{summary.fineCount} active fine{summary.fineCount === 1 ? '' : 's'}</b></div>
+        <div><span>Speeding bands</span><b>{summary.speedBandCount} configured</b></div>
+        <div><span>Courthouse presets</span><b>{summary.courtPresetCount}{summary.presetNames.length ? ' — ' + summary.presetNames.join(', ') : ''}</b></div>
+        <div><span>Ordinances</span><b>Traffic: {summary.ordinancesTraffic || '—'} · Criminal: {summary.ordinancesCriminal || '—'}</b></div>
+        <div><span>Revision</span><b>{summary.revision}</b></div>
+      </div>
+    </div>
+  )
 }
 
 export function AccountAccessSection() {
@@ -98,6 +136,7 @@ export function AccountAccessSection() {
   const [betaChecked, setBetaChecked] = useState(false)
   const [betaRequired, setBetaRequired] = useState(false)
   const [betaViewDoc, setBetaViewDoc] = useState<LegalDocument | null>(null)
+  const [provisioning, setProvisioning] = useState<ProvisioningUiState>({ kind: 'idle' })
   const legal = useLegal()
   const betaAgreement = legal.docs.find((d) => d.document_key === 'private_beta_testing_agreement') || null
   const betaAgreementAccepted = betaAgreement ? !!(legal.hasAccepted(betaAgreement) || legal.hasPendingFor(betaAgreement)) : false
@@ -479,6 +518,9 @@ export function AccountAccessSection() {
         await refreshEntitlementToken(session).catch(() => null)
         const v = await verifyCachedEntitlement().catch(() => null)
         if (v?.verified && v.claims) { setClaims(v.claims); setOfflineState('verified') }
+        if (result.departmentProfileIncluded && result.invitationId) {
+          await processProvisioning(session, result.invitationId, result.departmentProfileName || 'Department')
+        }
       }
       try { window.dispatchEvent(new CustomEvent('ksa-auth-changed')) } catch {}
     } catch (err) {
@@ -491,6 +533,163 @@ export function AccountAccessSection() {
       }
       setError(e?.message || 'Invitation could not be redeemed.')
     } finally { setBusy('') }
+  }
+
+
+  useEffect(() => {
+    const pending = loadPendingDepartmentProvisioning()
+    if (!pending) return
+    if (pending.userId && (!session || session.user.id !== pending.userId)) return
+    setProvisioning((prev) => {
+      if (prev.kind !== 'idle') return prev
+      return {
+        kind: 'error', invitationId: pending.invitationId, departmentName: pending.departmentName,
+        message: 'Your redeemed invitation included the ' + pending.departmentName + ' department profile, but it has not finished installing on this device. Retry to continue. Your membership and local data are unchanged.',
+        canRetry: true, retryMode: pending.retryMode || 'fetch', code: 'pending_installation',
+      }
+    })
+  }, [session?.user.id])
+
+  function provisioningFailureMessage(err: unknown): { message: string; retryable: boolean; code: string } {
+    const e = err as DepartmentProvisioningError
+    const code = e?.code || 'unexpected_error'
+    const message = e?.message || 'The department profile could not be retrieved. Please retry.'
+    const status = typeof e?.status === 'number' ? e.status : 0
+    const retryable = code === 'network_error' || status === 0 || status >= 500 || code === 'confirmation_failed' || code === 'temporarily_unavailable' || code === 'pending_installation'
+    return { message, retryable, code }
+  }
+
+  async function confirmInstalled(activeSession: CloudSession, invitationId: string, departmentName: string, summary: DepartmentProvisioningSummary | null, replaced: boolean) {
+    setProvisioning({ kind: 'busy', invitationId, departmentName, stage: 'confirming' })
+    savePendingDepartmentProvisioning({ invitationId, departmentName, userId: activeSession.user.id, retryMode: 'ack_installed' })
+    try {
+      await ackDepartmentProvisioning(activeSession, invitationId, 'installed')
+    } catch {
+      setProvisioning({
+        kind: 'error', invitationId, departmentName, code: 'confirmation_failed', retryMode: 'ack_installed', canRetry: true,
+        message: 'Your ' + departmentName + ' profile was installed on this device, but CopHub could not confirm the installation with the server. Your membership and local profile are saved. Retry to confirm.',
+      })
+      return
+    }
+    clearPendingDepartmentProvisioning()
+    setProvisioning({ kind: 'installed', departmentName, replaced, summary })
+    try { window.dispatchEvent(new CustomEvent('ksa-entitlement-changed')) } catch {}
+  }
+
+  async function processProvisioning(activeSession: CloudSession, invitationId: string, departmentName: string) {
+    setProvisioning({ kind: 'busy', invitationId, departmentName, stage: 'fetching' })
+    savePendingDepartmentProvisioning({ invitationId, departmentName, userId: activeSession.user.id, retryMode: 'fetch' })
+    let fetched: Awaited<ReturnType<typeof fetchDepartmentProvisioning>>
+    try {
+      fetched = await fetchDepartmentProvisioning(activeSession, invitationId)
+    } catch (err) {
+      const info = provisioningFailureMessage(err)
+      if (!info.retryable) {
+        clearPendingDepartmentProvisioning()
+        let friendly = info.message
+        if (info.code === 'profile_unavailable') friendly = info.message + ' If you need a new invitation with the department profile, contact support@cophub.app.'
+        setProvisioning({ kind: 'error', invitationId, departmentName, message: friendly, canRetry: false, retryMode: 'fetch', code: info.code })
+      } else {
+        setProvisioning({ kind: 'error', invitationId, departmentName, message: info.message, canRetry: true, retryMode: 'fetch', code: info.code })
+      }
+      return
+    }
+    const resolvedName = fetched.department_name || departmentName
+    if (!fetched.snapshot) {
+      if (fetched.already_installed) {
+        clearPendingDepartmentProvisioning()
+        setProvisioning({ kind: 'already', departmentName: resolvedName })
+      } else {
+        setProvisioning({ kind: 'error', invitationId, departmentName: resolvedName, message: 'The invitation did not include a department profile payload. Your membership and local data are unchanged.', canRetry: false, retryMode: 'fetch', code: 'profile_unavailable' })
+      }
+      return
+    }
+    const validated = validateDepartmentProvisioningSnapshot(fetched.snapshot)
+    if (!validated.ok) {
+      try { await ackDepartmentProvisioning(activeSession, invitationId, 'failed', validated.error) } catch {}
+      clearPendingDepartmentProvisioning()
+      setProvisioning({ kind: 'error', invitationId, departmentName: resolvedName, message: 'The included department profile failed validation and was not installed: ' + validated.error + ' Your membership and local data are unchanged. Contact support@cophub.app if this continues.', canRetry: false, retryMode: 'fetch', code: 'invalid_department_profile' })
+      return
+    }
+    const snapshot = validated.value
+    const existingProfile = loadDepartmentProfile()
+    if (existingProfile) {
+      setProvisioning({
+        kind: 'compare', invitationId, departmentName: resolvedName, snapshot,
+        incoming: summarizeDepartmentProvisioning(snapshot),
+        existing: summarizeExistingDepartment(existingProfile, loadActiveFines()),
+        busy: false, error: '',
+      })
+      return
+    }
+    setProvisioning({ kind: 'busy', invitationId, departmentName: resolvedName, stage: 'installing' })
+    const install = installDepartmentProvisioningSnapshot(snapshot)
+    if (!install.ok) {
+      try { await ackDepartmentProvisioning(activeSession, invitationId, 'failed', install.error) } catch {}
+      savePendingDepartmentProvisioning({ invitationId, departmentName: resolvedName, userId: activeSession.user.id, retryMode: 'fetch' })
+      setProvisioning({ kind: 'error', invitationId, departmentName: resolvedName, message: install.error + ' Your membership and existing data are unchanged. Retry, or free up browser storage and try again.', canRetry: true, retryMode: 'fetch', code: 'installation_failed' })
+      return
+    }
+    await confirmInstalled(activeSession, invitationId, resolvedName, summarizeDepartmentProvisioning(snapshot), false)
+  }
+
+  async function chooseReplace() {
+    if (provisioning.kind !== 'compare' || provisioning.busy || !session) return
+    const current = provisioning
+    setProvisioning({ ...current, busy: true, error: '' })
+    const install = installDepartmentProvisioningSnapshot(current.snapshot)
+    if (!install.ok) {
+      try { await ackDepartmentProvisioning(session, current.invitationId, 'failed', install.error) } catch {}
+      setProvisioning({ ...current, busy: false, error: install.error + ' Your existing local profile was not changed.' })
+      return
+    }
+    await confirmInstalled(session, current.invitationId, current.departmentName, current.incoming, true)
+  }
+
+  async function chooseRetain() {
+    if (provisioning.kind !== 'compare' || provisioning.busy || !session) return
+    const current = provisioning
+    setProvisioning({ ...current, busy: true, error: '' })
+    try {
+      await ackDepartmentProvisioning(session, current.invitationId, 'skipped_existing')
+    } catch (err) {
+      const e = err as DepartmentProvisioningError
+      if (e?.code === 'already_installed' || e?.status === 409) {
+        clearPendingDepartmentProvisioning()
+        setProvisioning({ kind: 'retained', departmentName: current.departmentName })
+        return
+      }
+      if (e?.status === 410 || e?.code === 'profile_unavailable') {
+        clearPendingDepartmentProvisioning()
+        setProvisioning({ kind: 'retained', departmentName: current.departmentName })
+        return
+      }
+      setProvisioning({ ...current, busy: false, error: (e?.message || 'Your choice could not be recorded. Please retry.') + ' Your existing local profile was not changed.' })
+      return
+    }
+    clearPendingDepartmentProvisioning()
+    setProvisioning({ kind: 'retained', departmentName: current.departmentName })
+  }
+
+  async function retryProvisioning() {
+    if (provisioning.kind !== 'error' || !session) return
+    const current = provisioning
+    const invitationId = current.invitationId
+    if (!invitationId) return
+    if (current.retryMode === 'ack_installed') {
+      setProvisioning({ kind: 'busy', invitationId, departmentName: current.departmentName, stage: 'confirming' })
+      try {
+        await ackDepartmentProvisioning(session, invitationId, 'installed')
+      } catch (err) {
+        const info = provisioningFailureMessage(err)
+        setProvisioning({ kind: 'error', invitationId, departmentName: current.departmentName, message: info.message + ' Your local profile is saved; retry confirmation when connected.', canRetry: info.retryable, retryMode: 'ack_installed', code: info.code })
+        return
+      }
+      clearPendingDepartmentProvisioning()
+      setProvisioning({ kind: 'installed', departmentName: current.departmentName, replaced: false, summary: null })
+      return
+    }
+    await processProvisioning(session, invitationId, current.departmentName)
   }
 
   async function signOut() {
@@ -548,6 +747,63 @@ export function AccountAccessSection() {
             </button>
           ) : (
             <p className="account-note">Use the sign-in form above, then return here to redeem. If accounts are not configured on this build, ask the administrator for a new deployment or complimentary access.</p>
+          )}
+        </div>
+      )}
+      {provisioning.kind !== 'idle' && (
+        <div className="account-card" data-provisioning-panel data-provisioning-kind={provisioning.kind}>
+          <p className="account-card-title">Department profile setup</p>
+          {provisioning.kind === 'busy' && (
+            <p className="account-note" role="status" data-provisioning-busy={provisioning.stage}>
+              {provisioning.stage === 'fetching' ? 'Retrieving your included ' + provisioning.departmentName + ' profile securely…' : provisioning.stage === 'installing' ? 'Installing your ' + provisioning.departmentName + ' profile on this device…' : 'Confirming your ' + provisioning.departmentName + ' profile installation…'}
+            </p>
+          )}
+          {provisioning.kind === 'compare' && (
+            <div data-provisioning-compare>
+              <p className="account-note"><b>A department profile already exists on this device.</b> Your invitation includes the <b>{provisioning.departmentName}</b> profile. Compare the two below, then choose whether to replace your existing local profile or keep it. Nothing has been changed.</p>
+              <div className="grid gap-2 md:grid-cols-2" data-provisioning-compare-grid>
+                <ProvisioningSummaryList heading="Your existing local profile" summary={provisioning.existing} testId="existing" />
+                <ProvisioningSummaryList heading="Included in your invitation" summary={provisioning.incoming} testId="incoming" />
+              </div>
+              {provisioning.error && <p className="account-error" role="alert" data-provisioning-compare-error>{provisioning.error}</p>}
+              <div className="flex flex-wrap gap-2 mt-2">
+                <button type="button" disabled={provisioning.busy} onClick={() => void chooseReplace()} className="account-primary-btn" data-provisioning-replace>{provisioning.busy ? 'Working…' : 'Replace with included profile'}</button>
+                <button type="button" disabled={provisioning.busy} onClick={() => void chooseRetain()} className="account-secondary-btn" data-provisioning-retain>Retain my existing profile</button>
+              </div>
+              <p className="account-note mt-2">Replacing updates your local department settings and active fine schedule on this device. Retaining keeps your current profile unchanged and discards the included offer.</p>
+            </div>
+          )}
+          {provisioning.kind === 'installed' && (
+            <div role="status" data-provisioning-installed>
+              <p className="account-status">
+                {provisioning.replaced
+                  ? 'Welcome to CopHub! Your ' + provisioning.departmentName + ' profile has been configured on this device, replacing the previous local profile.'
+                  : provisioning.summary
+                    ? 'Welcome to CopHub! Your ' + provisioning.departmentName + ' profile has been automatically configured on this device.'
+                    : 'Welcome to CopHub! Your ' + provisioning.departmentName + ' profile is configured on this device.'}
+              </p>
+              <p className="account-note">Court costs, fine schedule, speed bands, school-zone additions, ordinances and courthouse presets are ready. This is your independent local copy — you can edit, export, share, back up or remove it anytime, even if your membership expires.</p>
+            </div>
+          )}
+          {provisioning.kind === 'already' && (
+            <p className="account-note" role="status" data-provisioning-already>Your {provisioning.departmentName} profile was already recorded as installed on this account. If it is not present on this device, restore it from a department export backup or contact support@cophub.app.</p>
+          )}
+          {provisioning.kind === 'retained' && (
+            <p className="account-note" role="status" data-provisioning-retained>Your existing local department profile was kept unchanged. The included {provisioning.departmentName} profile was not installed.</p>
+          )}
+          {provisioning.kind === 'error' && (
+            <div role="alert" data-provisioning-error>
+              <p className="account-error">{provisioning.message}</p>
+              {provisioning.canRetry && session && (
+                <button type="button" onClick={() => void retryProvisioning()} className="account-primary-btn mt-2" data-provisioning-retry>Retry department profile setup</button>
+              )}
+              {!provisioning.canRetry && (
+                <div className="flex flex-wrap gap-2 mt-2">
+                  <button type="button" onClick={() => setProvisioning({ kind: 'idle' })} className="account-secondary-btn" data-provisioning-dismiss>Close</button>
+                </div>
+              )}
+              <p className="account-note mt-2">Your invitation redemption, membership and existing local citations/appointments are unchanged. Need help? Contact support@cophub.app.</p>
+            </div>
           )}
         </div>
       )}

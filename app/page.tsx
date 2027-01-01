@@ -7,6 +7,7 @@ import { referenceNews } from '../lib/reference-news'
 import { legislativeNewsItems, legislativeNewsMeta } from '../lib/legislative-news'
 import { type Filter, type FineTier, type Offense, type Tab } from '../lib/types'
 import { clearDepartmentProfile, loadDepartmentProfile, saveDepartmentProfile, type DepartmentProfile } from '../lib/departments'
+import { DEPARTMENT_PROVISIONED_EVENT } from '../lib/department-provisioning'
 import { ago, cached as cachedNews, codesFor, dismiss, hiddenIds, isProposedStatus, isUpcoming, load as loadNews, markAllRead, markSeen, matchesLegalScope, matchesNewsView, newsSyncState, passesNewsPreferences, seenIds, statusLabel, NEWS_VIEW_FILTERS, type NewsItem, type NewsSyncState, type NewsViewFilter } from '../lib/news'
 import { legislativeItems, lastSyncedLabel, statuteFor, statutesByCode, sync } from '../lib/statutes'
 import { formatDateTime, formatMonthDayYear, formatTime12, isFuture, isReached } from '../lib/dates'
@@ -484,6 +485,19 @@ function PageInner() {
     }
     window.addEventListener('ksa-personal-restored', onRestored)
     return () => window.removeEventListener('ksa-personal-restored', onRestored)
+  }, [])
+
+  // An invitation department-profile installation writes the existing local
+  // department/fine-schedule keys; reflect it immediately without reloading.
+  useEffect(() => {
+    const onProvisioned = () => {
+      try {
+        setDepartment(loadDepartmentProfile())
+        setActiveFines(loadActiveFines())
+      } catch {}
+    }
+    window.addEventListener(DEPARTMENT_PROVISIONED_EVENT, onProvisioned)
+    return () => window.removeEventListener(DEPARTMENT_PROVISIONED_EVENT, onProvisioned)
   }, [])
 
   useEffect(() => {

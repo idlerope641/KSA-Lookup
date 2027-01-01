@@ -48,6 +48,12 @@ import { formatDateTime } from '../lib/dates'
 import { verifyR2Release, type R2VerifySummary } from '../lib/r2-client'
 import { LegalDocumentModal, type LegalViewerDocument } from './legal-viewer'
 import { effectiveDateLabel } from '../lib/legal'
+import { loadDepartmentProfile, type DepartmentProfile } from '../lib/departments'
+import { loadActiveFines, type ActiveFine } from '../lib/fine-schedule'
+import {
+  buildDepartmentProvisioningSnapshot, summarizeDepartmentProvisioning, provisioningStatusLabel,
+  type DepartmentProvisioningSnapshot, type DepartmentProvisioningSummary,
+} from '../lib/department-provisioning'
 
 type AdminSection = 'statistics' | 'overview' | 'invitations' | 'requests' | 'users' | 'devices' | 'security' | 'legal' | 'states' | 'health'
 type StateRow = { state_id: string; availability: string; enabled: boolean; legal_database_version: string | null; notes: string | null }
@@ -79,6 +85,40 @@ function emailDeliveryLabel(r: BetaInvitationRequestRow): string {
     case 'failed': return `Delivery failed${r.email_delivery_error ? ': ' + r.email_delivery_error : ''}`
     default: return r.email_delivery_status
   }
+}
+function normalizeAgencyName(value: string): string {
+  return value.toLowerCase().replace(/[^a-z0-9 ]+/g, ' ').replace(/\b(police|department|dept|sheriff|sheriff's|office|county|city|municipal|ks|kansas)\b/g, ' ').replace(/\s+/g, ' ').trim()
+}
+function agenciesLookSimilar(a: string, b: string): boolean {
+  const na = normalizeAgencyName(a), nb = normalizeAgencyName(b)
+  if (!na || !nb) return false
+  if (na === nb || na.includes(nb) || nb.includes(na)) return true
+  const ta = new Set(na.split(' ').filter((t) => t.length > 2)), tb = new Set(nb.split(' ').filter((t) => t.length > 2))
+  if (!ta.size || !tb.size) return false
+  let shared = 0
+  for (const t of ta) if (tb.has(t)) shared++
+  return shared / Math.min(ta.size, tb.size) >= 0.5
+}
+function DepartmentProfilePreview({ summary }: { summary: DepartmentProvisioningSummary }) {
+  return (
+    <details className="admin-card mt-2" data-department-profile-preview>
+      <summary className="admin-note" style={{ cursor: 'pointer' }}><b>{summary.departmentName}</b> — preview included department profile</summary>
+      <div className="admin-rows mt-2">
+        <div><span>Department profile</span><b>{summary.departmentName}{summary.shortName && summary.shortName !== summary.departmentName ? ` (${summary.shortName})` : ''}</b></div>
+        <div><span>Court cost</span><b>${summary.courtCost}</b></div>
+        <div><span>School-zone add</span><b>${summary.schoolZoneAdd}</b></div>
+        <div><span>Ordinances</span><b>Traffic: {summary.ordinancesTraffic || '—'} · Criminal: {summary.ordinancesCriminal || '—'}</b></div>
+        <div><span>Fine schedule</span><b>{summary.fineCount} active fine{summary.fineCount === 1 ? '' : 's'}</b></div>
+        <div><span>Speeding bands</span><b>{summary.speedBandCount} configured</b></div>
+        <div><span>Courthouse presets</span><b>{summary.courtPresetCount}{summary.presetNames.length ? ` — ${summary.presetNames.join(', ')}` : ''}</b></div>
+        <div><span>Revision</span><b>{summary.revision}</b></div>
+        {summary.speedBands.length > 0 && <div><span>Speed bands</span><b>{summary.speedBands.map((b) => `${b.band}: ${b.fine}`).join(' · ')}</b></div>}
+        {summary.fineSamples.length > 0 && <div><span>Sample fines</span><b>{summary.fineSamples.map((x) => `${x.offense} → ${x.mustAppear ? 'M/A' : x.fine}`).join(' · ')}</b></div>}
+        {summary.notes && <div><span>Profile notes</span><b>{summary.notes}</b></div>}
+      </div>
+      <p className="admin-note mt-2">Only department configuration and active fine-schedule fields are included. Citations, court appointments, citizen data, notes, favorites, appearance preferences, credentials, memberships and backups are never included. The recipient receives an independent local copy and can edit, export, share or remove it.</p>
+    </details>
+  )
 }
 function requestDurationLabel(r: BetaInvitationRequestRow): string {
   if (!r.invitation_access_kind) return '—'
@@ -137,6 +177,19 @@ export function AdminPanel({ session }: { session: CloudSession | null }) {
   const [requestActionError, setRequestActionError] = useState('')
   const [requestConfirm, setRequestConfirm] = useState<{ action: 'approve' | 'decline' | 'resend'; request: BetaInvitationRequestRow } | null>(null)
   const [requestConfirmNote, setRequestConfirmNote] = useState('')
+  const [adminProfile, setAdminProfile] = useState<DepartmentProfile | null>(null)
+  const [adminFines, setAdminFines] = useState<ActiveFine[]>([])
+  const [includeDeptProfile, setIncludeDeptProfile] = useState(false)
+  const [requestIncludeDeptProfile, setRequestIncludeDeptProfile] = useState(false)
+  const refreshLocalDepartment = useCallback(() => {
+    try { setAdminProfile(loadDepartmentProfile()); setAdminFines(loadActiveFines()) } catch { setAdminProfile(null); setAdminFines([]) }
+  }, [])
+  const adminProvisioning = useMemo(() => {
+    if (!adminProfile) return { snapshot: null as DepartmentProvisioningSnapshot | null, summary: null as DepartmentProvisioningSummary | null, error: 'No valid department profile is configured on this device. Configure one in Settings → Department Profile to include it.', existingSummary: null as DepartmentProvisioningSummary | null }
+    const built = buildDepartmentProvisioningSnapshot(adminProfile, adminFines)
+    if (!built.ok) return { snapshot: null, summary: null, error: built.error, existingSummary: null }
+    return { snapshot: built.value, summary: summarizeDepartmentProvisioning(built.value), error: '', existingSummary: null }
+  }, [adminProfile, adminFines])
 
   const load = useCallback(async () => {
     if (!session) return
@@ -154,6 +207,10 @@ export function AdminPanel({ session }: { session: CloudSession | null }) {
   }, [session])
 
   useEffect(() => { void load() }, [load])
+  useEffect(() => { refreshLocalDepartment() }, [refreshLocalDepartment, section])
+  useEffect(() => {
+    if (section === 'requests' || section === 'invitations') refreshLocalDepartment()
+  }, [section, requestDetail?.request.id, refreshLocalDepartment])
 
   const loadLegal = useCallback(async () => {
     if (!session) return
@@ -235,7 +292,7 @@ export function AdminPanel({ session }: { session: CloudSession | null }) {
     try {
       const detail = await adminGetBetaRequest(session, id)
       setRequestDetail(detail); setRequestNotesDraft(detail.request.admin_notes || '')
-      setRequestDuration('60'); setRequestCustomDays(''); setRequestRedemptionDays('14'); setRequestConfirm(null)
+      setRequestDuration('60'); setRequestCustomDays(''); setRequestRedemptionDays('14'); setRequestConfirm(null); setRequestIncludeDeptProfile(false)
     } catch (err) { setRequestDetailError((err as Error)?.message || 'Request details could not be loaded.') }
     finally { setRequestDetailLoading(false) }
   }
@@ -278,6 +335,7 @@ export function AdminPanel({ session }: { session: CloudSession | null }) {
       if (action === 'approve') {
         const redemption = Number(requestRedemptionDays)
         if (!Number.isInteger(redemption) || redemption < 1 || redemption > 365) { setRequestActionError('Invitation redemption window must be 1–365 days.'); return }
+        if (requestIncludeDeptProfile && (!adminProvisioning.snapshot || !adminProvisioning.summary)) { setRequestActionError(adminProvisioning.error || 'A valid department profile is required to include your department profile.'); return }
         let accessKind: 'beta' | 'complimentary' = 'beta'
         let accessDays: number | null = Number(requestDuration)
         if (requestDuration === 'indefinite') { accessKind = 'complimentary'; accessDays = null }
@@ -288,9 +346,11 @@ export function AdminPanel({ session }: { session: CloudSession | null }) {
         const res = await callBetaRequestAdminAction(session, {
           action: 'admin_approve', request_id: request.id, access_kind: accessKind, access_days: accessDays,
           redemption_days: redemption, notes: requestConfirmNote.trim() || requestNotesDraft.trim() || null,
+          include_department_profile: requestIncludeDeptProfile,
+          ...(requestIncludeDeptProfile ? { profile_snapshot: adminProvisioning.snapshot } : {}),
         })
         if (res.alreadyApproved) setRequestActionNotice('This request was already approved — no duplicate invitation was created. Refresh to view current delivery status.')
-        else if (res.email_status === 'provider_accepted') setRequestActionNotice('Approved. Invitation created and email provider accepted the invitation email (provider acceptance; delivery is not confirmed).')
+        else if (res.email_status === 'provider_accepted') setRequestActionNotice(`Approved. Invitation created${requestIncludeDeptProfile && adminProvisioning.summary ? ` with the ${adminProvisioning.summary.departmentName} profile included` : ' (no department profile included)'} and email provider accepted the invitation email (provider acceptance; delivery is not confirmed).`)
         else setRequestActionNotice(`Approved and invitation created, but email delivery failed: ${res.error || 'Unknown provider error'}. Use Resend Invitation to retry with a replacement link.`)
       } else if (action === 'decline') {
         await adminDeclineBetaRequest(session, request.id, requestConfirmNote.trim() || requestNotesDraft.trim() || undefined)
@@ -302,7 +362,7 @@ export function AdminPanel({ session }: { session: CloudSession | null }) {
         if (res.email_status === 'provider_accepted') setRequestActionNotice('Replacement invitation link created on the same invitation and email provider accepted the message (delivery not confirmed). Previous link is no longer valid.')
         else setRequestActionNotice(`Replacement link created, but email delivery failed: ${res.error || 'Unknown provider error'}. Previous link is no longer valid; retry again.`)
       }
-      setRequestConfirm(null)
+      setRequestConfirm(null); setRequestIncludeDeptProfile(false)
       await reloadRequestDetail(request.id); await loadRequests(requestFilter, requestSearchApplied); await load()
     } catch (err) { setRequestActionError((err as Error)?.message || 'Request action failed.') }
     finally { setRequestActionBusy('') }
@@ -340,15 +400,18 @@ export function AdminPanel({ session }: { session: CloudSession | null }) {
     const days = inviteForm.accessKind === 'complimentary' ? null : Number(inviteForm.duration === 'custom' ? inviteForm.customDays : inviteForm.duration)
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(inviteForm.recipientEmail.trim())) { setError('Enter the recipient email; invitations are restricted to that email address.'); return }
     if (inviteForm.accessKind === 'beta' && (!Number.isFinite(days) || Number(days) < 1)) { setError('Choose a beta access duration.'); return }
+    if (includeDeptProfile && (!adminProvisioning.snapshot || !adminProvisioning.summary)) { setError(adminProvisioning.error || 'A valid department profile is required to include your department profile.'); return }
     setLoading(true)
     try {
       const res = await adminCreateInvitation(session, {
         recipientName: inviteForm.recipientName, recipientEmail: inviteForm.recipientEmail, agencyName: inviteForm.agencyName,
         stateId: 'ks', accessKind: inviteForm.accessKind, accessDays: days, redemptionDays: Math.max(1, Number(inviteForm.redemptionDays) || 14), notes: inviteForm.notes,
+        includeDepartmentProfile: includeDeptProfile,
+        ...(includeDeptProfile ? { profileSnapshot: adminProvisioning.snapshot } : {}),
       })
       setCreated({ link: inviteLink(res.token), kind: res.accessKind, days: res.accessDays, expires: res.redemptionExpiresAt })
-      setNotice('Invitation created. Copy or share the link now — the plaintext token is not stored and cannot be recovered; regenerate a replacement link if it is lost.')
-      setInviteForm({ ...inviteForm, recipientName: '', recipientEmail: '', agencyName: '', notes: '' })
+      setNotice(`Invitation created${includeDeptProfile && adminProvisioning.summary ? ` with the ${adminProvisioning.summary.departmentName} department profile included` : ' without a department profile'}. Copy or share the link now — the plaintext token is not stored and cannot be recovered; regenerate a replacement link if it is lost.`)
+      setInviteForm({ ...inviteForm, recipientName: '', recipientEmail: '', agencyName: '', notes: '' }); setIncludeDeptProfile(false)
       await load()
     } catch (err) { setError((err as Error)?.message || 'Invitation could not be created.') } finally { setLoading(false) }
   }
@@ -563,7 +626,7 @@ export function AdminPanel({ session }: { session: CloudSession | null }) {
                       <span className="min-w-0 grow">
                         <span className="flex flex-wrap items-center gap-1.5"><span className="admin-row-title">{r.applicant_name}</span><span className={`admin-request-status ${r.status}`}>{requestStatusLabel(r.status)}</span>{r.email_delivery_status === 'failed' && <span className="admin-request-status failed">Email failed</span>}</span>
                         <span className="mt-0.5 block admin-row-meta">{r.agency} · {r.state} · {r.email}</span>
-                        <span className="mt-0.5 block admin-row-meta">Submitted {fmt(r.submitted_at)}{r.position ? ` · ${r.position}` : ''}{r.invitation_id ? ` · Invitation ${r.invitation_status || 'created'}` : ''}</span>
+                        <span className="mt-0.5 block admin-row-meta">Submitted {fmt(r.submitted_at)}{r.position ? ` · ${r.position}` : ''}{r.invitation_id ? ` · Invitation ${r.invitation_status || 'created'}` : ''}{r.department_profile_included ? ` · Profile included: ${r.department_profile_name || 'Yes'}` : ''}</span>
                       </span>
                       <svg viewBox="0 0 24 24" aria-hidden="true" className="h-4 w-4 shrink-0 fill-none stroke-slate-500 stroke-2"><path d="m9 5 7 7-7 7" strokeLinecap="round" strokeLinejoin="round" /></svg>
                     </button>
@@ -596,6 +659,7 @@ export function AdminPanel({ session }: { session: CloudSession | null }) {
                   <div><span>Invitation</span><b>{requestDetail.request.invitation_id ? `${requestDetail.request.invitation_status || 'created'} · ${requestDurationLabel(requestDetail.request)}` : 'Not created'}</b></div>
                   <div><span>Invitation redemption deadline</span><b>{requestDetail.request.invitation_redemption_expires_at ? fmt(requestDetail.request.invitation_redemption_expires_at) : '—'}</b></div>
                   <div><span>Invitation redeemed</span><b>{requestDetail.request.invitation_redeemed_at ? fmt(requestDetail.request.invitation_redeemed_at) : 'Not redeemed'}</b></div>
+                  <div data-admin-request-profile-status><span>Department profile</span><b>{requestDetail.request.department_profile_included ? `${requestDetail.request.department_profile_name || 'Included'} · ${provisioningStatusLabel(requestDetail.request.department_profile_status)}${requestDetail.request.department_profile_installed_at ? ` · ${fmt(requestDetail.request.department_profile_installed_at)}` : ''}` : 'Not included'}</b></div>
                   <div className="admin-request-span"><span>Reason for requesting beta access</span><b className="admin-request-reason">{requestDetail.request.reason || 'Not provided'}</b></div>
                 </div>
               </div>
@@ -638,6 +702,23 @@ export function AdminPanel({ session }: { session: CloudSession | null }) {
                       <label className="admin-field"><span>Invitation redemption expiration (days from approval/resend)</span><input type="number" min={1} max={365} className="admin-input" value={requestRedemptionDays} onChange={(e) => setRequestRedemptionDays(e.target.value)} data-admin-request-redemption-days /></label>
                     </div>
                     <p className="admin-note mt-2">Beta membership begins only when the applicant redeems the emailed invitation. Approval creates a single email-bound invitation and sends the email automatically; no Pro access is granted now.</p>
+                    <div className="admin-card mt-2" data-request-profile-panel>
+                      <p className="admin-card-title">Department profile</p>
+                      <div className="admin-rows">
+                        <div><span>Applicant agency</span><b data-request-applicant-agency>{requestDetail.request.agency || 'Not provided'}</b></div>
+                        <div><span>Your department profile</span><b data-request-admin-department>{adminProfile?.name || 'No valid department profile configured'}</b></div>
+                      </div>
+                      {adminProfile && requestDetail.request.agency && agenciesLookSimilar(requestDetail.request.agency, adminProfile.name) && (
+                        <p className="admin-alert info mt-2" data-request-profile-suggestion>The applicant agency name looks similar to your configured department profile ({adminProfile.name}). This is a nonbinding suggestion only — the profile is never attached automatically. Enable “Include My Department Profile” below if you want this invitation to include it.</p>
+                      )}
+                      <label className="legal-gate-check mt-2" htmlFor="request-include-profile">
+                        <input id="request-include-profile" type="checkbox" checked={requestIncludeDeptProfile} disabled={!adminProvisioning.snapshot || !adminProvisioning.summary} onChange={(e) => { setRequestIncludeDeptProfile(e.target.checked); setRequestActionError('') }} data-request-include-profile />
+                        <span><b>Include My Department Profile</b>{adminProvisioning.summary ? ` — ${adminProvisioning.summary.departmentName}` : ''}</span>
+                      </label>
+                      {!adminProvisioning.snapshot && <p className="admin-note" data-request-profile-unavailable>{adminProvisioning.error}</p>}
+                      {adminProvisioning.summary && requestIncludeDeptProfile && <DepartmentProfilePreview summary={adminProvisioning.summary} />}
+                      {adminProvisioning.summary && !requestIncludeDeptProfile && <p className="admin-note">Off by default. The recipient installs an independent local copy on redemption; existing local profiles are compared and never silently overwritten.</p>}
+                    </div>
                     <div className="admin-btn-row mt-3">
                       <button type="button" className="admin-primary" disabled={!!requestActionBusy} onClick={() => openRequestConfirm('approve', requestDetail.request)} data-admin-request-approve>Approve &amp; send invitation…</button>
                       <button type="button" className="admin-secondary danger" disabled={!!requestActionBusy} onClick={() => openRequestConfirm('decline', requestDetail.request)} data-admin-request-decline>Decline…</button>
@@ -681,7 +762,10 @@ export function AdminPanel({ session }: { session: CloudSession | null }) {
                 </div>
                 <p className="legal-privacy-note"><b>{requestConfirm.request.applicant_name}</b> · {requestConfirm.request.email} · {requestConfirm.request.agency} · {requestConfirm.request.state}</p>
                 {requestConfirm.action === 'approve' && (
+                  <>
                   <p className="legal-privacy-note">This will atomically create one email-bound, single-use invitation and attempt to send the branded invitation email via Resend. Access: <b>{requestDuration === 'indefinite' ? 'Indefinite complimentary Pro' : requestDuration === 'custom' ? `${requestCustomDays || '?'} days beta Pro` : `${requestDuration} days beta Pro`}</b>; redemption deadline: <b>{requestRedemptionDays || '?'} days from now</b>. Beta membership begins only on redemption. Repeat/concurrent approval cannot create a duplicate invitation.</p>
+                  <p className="legal-privacy-note" data-request-confirm-profile><b>Department profile:</b> {requestIncludeDeptProfile && adminProvisioning.summary ? `Included — ${adminProvisioning.summary.departmentName} (${adminProvisioning.summary.fineCount} fine entries). The invitation email tells the recipient their invitation includes a preconfigured department profile.` : 'Not included — invitation is standard.'}</p>
+                  </>
                 )}
                 {requestConfirm.action === 'decline' && <p className="legal-privacy-note">This marks the request declined and creates no invitation or membership. The applicant is not automatically emailed. You can still add internal notes later.</p>}
                 {requestConfirm.action === 'resend' && <p className="legal-privacy-note">This rotates the invitation token on the existing invitation row and attempts to send a new email with a new {requestRedemptionDays || '?'}-day redemption deadline. The previously emailed link will stop working. No duplicate invitation is created.</p>}
@@ -737,8 +821,17 @@ export function AdminPanel({ session }: { session: CloudSession | null }) {
               )}
               <label className="admin-field"><span>Link redemption expires after (days)</span><input type="number" min={1} max={365} value={inviteForm.redemptionDays} onChange={(e) => setInviteForm({ ...inviteForm, redemptionDays: e.target.value })} className="admin-input" /></label>
               <label className="admin-field admin-span-2"><span>Administrative notes (optional)</span><input value={inviteForm.notes} onChange={(e) => setInviteForm({ ...inviteForm, notes: e.target.value })} className="admin-input" /></label>
+              <div className="admin-span-2 admin-card" data-invite-profile-panel>
+                <label className="legal-gate-check" htmlFor="invite-include-profile">
+                  <input id="invite-include-profile" type="checkbox" checked={includeDeptProfile} disabled={!adminProvisioning.snapshot || !adminProvisioning.summary} onChange={(e) => { setIncludeDeptProfile(e.target.checked); setError('') }} data-invite-include-profile />
+                  <span><b>Include My Department Profile</b>{adminProvisioning.summary ? ` — ${adminProvisioning.summary.departmentName}` : ''}</span>
+                </label>
+                {!adminProvisioning.snapshot && <p className="admin-note" data-invite-profile-unavailable>{adminProvisioning.error}</p>}
+                {adminProvisioning.summary && <DepartmentProfilePreview summary={adminProvisioning.summary} />}
+                {adminProvisioning.summary && <p className="admin-note">{includeDeptProfile ? 'Included with this invitation: the recipient will receive an independent local copy on redemption after the legal gate. Existing local profiles are never silently overwritten.' : 'Off by default. Enable to include your configured department profile and active fine schedule with this invitation.'}</p>}
+              </div>
             </div>
-            <p className="admin-note">{inviteForm.accessKind === 'complimentary' ? 'Indefinite complimentary Pro: no membership expiration; the administrator can revoke it later. Email-bound: only the recipient email address can redeem it.' : 'The beta period begins when the officer redeems the link. Redemption expiry is separate from membership expiry. Single-use, hashed token, email-bound, server-validated.'}</p>
+            <p className="admin-note">{inviteForm.accessKind === 'complimentary' ? 'Indefinite complimentary Pro: no membership expiration; the administrator can revoke it later. Email-bound: only the recipient email address can redeem it.' : 'The beta period begins when the officer redeems the link. Redemption expiry is separate from membership expiry. Single-use, hashed token, email-bound, server-validated.'}{includeDeptProfile && adminProvisioning.summary ? ' Department profile snapshot is encrypted server-side and attached to this invitation only; it is never placed in the invitation URL.' : ''}</p>
             <button type="submit" disabled={loading} className="admin-primary">Generate invitation link</button>
           </form>
 
@@ -750,6 +843,7 @@ export function AdminPanel({ session }: { session: CloudSession | null }) {
                   <div className="min-w-0">
                     <p className="admin-row-title">{inv.recipient_name || inv.recipient_email || 'Unnamed invitation'} <span className="admin-pill">{inv.access_kind === 'complimentary' ? 'Complimentary · indefinite' : `Beta · ${inv.access_days} days`}</span></p>
                     <p className="admin-row-meta">{inv.recipient_email ? `${inv.recipient_email} · ` : ''}{inv.agency_name ? `${inv.agency_name} · ` : ''}Created {fmt(inv.created_at)} · Link expires {fmt(inv.redemption_expires_at)}{inv.redeemed_at ? ` · Redeemed ${fmt(inv.redeemed_at)}` : ''}{inv.redeemed_by_email ? ` by ${inv.redeemed_by_email}` : ''}{inv.membership_expires_at ? ` · Membership until ${fmt(inv.membership_expires_at)}` : ''}</p>
+                    {inv.department_profile_included && <p className="admin-row-meta" data-invite-profile-status>Department profile: <b>{inv.department_profile_name || 'Included'}</b> · {provisioningStatusLabel(inv.department_profile_status)}{inv.department_profile_installed_at ? ` · ${fmt(inv.department_profile_installed_at)}` : ''}</p>}
                     {inv.notes && <p className="admin-row-meta">Notes: {inv.notes}</p>}
                   </div>
                   {inv.status !== 'redeemed' && (

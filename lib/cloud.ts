@@ -746,8 +746,8 @@ export class InvitationRedeemError extends Error {
   }
 }
 
-export async function redeemInvitation(token: string): Promise<{ tier: EntitlementTier; stateId: string; expiresAt: string | null; indefinite: boolean }> {
-  const result = await callRpc<{ tier: EntitlementTier; stateId: string; expiresAt: string | null; indefinite: boolean; error?: string; message?: string; documentKey?: string }>('redeem_invitation', { p_token: token.trim() })
+export async function redeemInvitation(token: string): Promise<{ tier: EntitlementTier; stateId: string; expiresAt: string | null; indefinite: boolean; invitationId?: string; departmentProfileIncluded?: boolean; departmentProfileName?: string | null }> {
+  const result = await callRpc<{ tier: EntitlementTier; stateId: string; expiresAt: string | null; indefinite: boolean; invitationId?: string; departmentProfileIncluded?: boolean; departmentProfileName?: string | null; error?: string; message?: string; documentKey?: string }>('redeem_invitation', { p_token: token.trim() })
   if (result?.error) throw new InvitationRedeemError(result.message || 'Invitation could not be redeemed.', result.error, result.documentKey)
   const session = await getValidSession()
   if (session) await refreshEntitlementToken(session).catch(() => null)
@@ -859,6 +859,10 @@ export type BetaRequestCounts = {
   retention?: { declined_days?: number; abandoned_pending_days?: number }
 }
 export type BetaInvitationRequestRow = {
+  department_profile_included?: boolean
+  department_profile_name?: string | null
+  department_profile_status?: string | null
+  department_profile_installed_at?: string | null
   id: string
   applicant_name: string
   email: string
@@ -932,6 +936,10 @@ export async function callBetaRequestAdminAction<T = BetaRequestAdminActionResul
 }
 
 export type InvitationRow = {
+  department_profile_included?: boolean
+  department_profile_name?: string | null
+  department_profile_status?: string | null
+  department_profile_installed_at?: string | null
   id: string
   recipient_name: string | null
   recipient_email: string | null
@@ -1035,6 +1043,8 @@ export async function adminListStates(session: CloudSession | null): Promise<Arr
   return selectRows('state_settings', 'select=*&order=state_id.asc', session)
 }
 export type CreateInvitationInput = {
+  includeDepartmentProfile?: boolean
+  profileSnapshot?: unknown
   recipientName?: string
   recipientEmail: string
   agencyName?: string
@@ -1044,7 +1054,22 @@ export type CreateInvitationInput = {
   redemptionDays?: number
   notes?: string
 }
-export async function adminCreateInvitation(session: CloudSession | null, input: CreateInvitationInput): Promise<{ id: string; token: string; accessKind: string; accessDays: number | null; redemptionExpiresAt: string; recipientEmail?: string }> {
+export async function adminCreateInvitation(session: CloudSession | null, input: CreateInvitationInput): Promise<{ id: string; token: string; accessKind: string; accessDays: number | null; redemptionExpiresAt: string; recipientEmail?: string; departmentProfileIncluded?: boolean; departmentProfileName?: string | null }> {
+  if (input.includeDepartmentProfile) {
+    const res = await callBetaRequestAdminAction<BetaRequestAdminActionResult & { id: string; token: string; accessKind: string; accessDays: number | null; redemptionExpiresAt: string; recipientEmail?: string; departmentProfileIncluded?: boolean; departmentProfileName?: string | null }>(session, {
+      action: 'admin_create_invitation',
+      include_department_profile: true,
+      profile_snapshot: input.profileSnapshot,
+      recipient_name: input.recipientName ?? null,
+      recipient_email: input.recipientEmail,
+      agency_name: input.agencyName ?? null,
+      access_kind: input.accessKind,
+      access_days: input.accessKind === 'beta' ? (input.accessDays ?? 60) : null,
+      redemption_days: input.redemptionDays ?? 14,
+      notes: input.notes ?? null,
+    })
+    return res
+  }
   return callRpc('admin_create_invitation', {
     p_recipient_name: input.recipientName ?? null,
     p_recipient_email: input.recipientEmail,
@@ -1073,6 +1098,48 @@ export async function adminRevokeMembership(session: CloudSession | null, userId
 }
 export async function adminSetState(session: CloudSession | null, stateId: string, enabled: boolean, availability?: string, version?: string, notes?: string): Promise<unknown> {
   return callRpc('admin_set_state', { p_state_id: stateId, p_enabled: enabled, p_availability: availability ?? null, p_legal_database_version: version ?? null, p_notes: notes ?? null }, session)
+}
+
+// ---------------------------------------------------------------------------
+// Invitation department-profile provisioning (recipient-authenticated Edge actions)
+// ---------------------------------------------------------------------------
+export class DepartmentProvisioningError extends Error {
+  code: string
+  status: number
+  constructor(message: string, code: string, status: number) {
+    super(message); this.name = 'DepartmentProvisioningError'; this.code = code; this.status = status
+  }
+}
+async function callBetaRequestProvisioning<T>(session: CloudSession | null, body: Record<string, unknown>): Promise<T> {
+  if (!session) throw new DepartmentProvisioningError('Sign in to retrieve your department profile.', 'authentication_required', 401)
+  if (!CLOUD_CONFIG.supabaseUrl) throw new DepartmentProvisioningError('Backend is not configured on this build.', 'unconfigured', 0)
+  let res: Response
+  try {
+    res = await fetch(`${CLOUD_CONFIG.supabaseUrl}/functions/v1/beta-request`, {
+      method: 'POST',
+      headers: { apikey: CLOUD_CONFIG.supabaseAnonKey, Authorization: `Bearer ${session.access_token}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+    })
+  } catch {
+    throw new DepartmentProvisioningError('Could not reach CopHub. Check your connection and retry — your membership and local data are unchanged.', 'network_error', 0)
+  }
+  const text = await res.text(); let data: Record<string, unknown> | null = null
+  try { data = text ? JSON.parse(text) : null } catch { data = null }
+  if (!res.ok || !data?.ok) {
+    const code = String(data?.error || `http_${res.status}`)
+    const message = String(data?.message || data?.error || `Department profile request failed (${res.status}).`)
+    throw new DepartmentProvisioningError(message, code, res.status)
+  }
+  return data as T
+}
+export type DepartmentProvisioningFetchResult = {
+  ok: true; invitation_id: string; department_name: string; snapshot: unknown | null; already_installed: boolean; status: string; payload_expires_at: string | null
+}
+export async function fetchDepartmentProvisioning(session: CloudSession | null, invitationId: string): Promise<DepartmentProvisioningFetchResult> {
+  return callBetaRequestProvisioning<DepartmentProvisioningFetchResult>(session, { action: 'profile_get', invitation_id: invitationId })
+}
+export async function ackDepartmentProvisioning(session: CloudSession | null, invitationId: string, outcome: 'installed' | 'skipped_existing' | 'failed', errorMessage?: string): Promise<{ ok: true; status: string; already_installed?: boolean }> {
+  return callBetaRequestProvisioning(session, { action: 'profile_ack', invitation_id: invitationId, outcome, ...(outcome === 'failed' ? { error: errorMessage || 'Installation failed on this device.' } : {}) })
 }
 
 // Test-only accessor for cached token presence.
