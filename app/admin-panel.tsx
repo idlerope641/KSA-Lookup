@@ -268,6 +268,7 @@ export function AdminPanel({ session }: { session: CloudSession | null }) {
   const [photoSaving, setPhotoSaving] = useState(false)
   const [photoDraftEnabled, setPhotoDraftEnabled] = useState(false)
   const [photoDraftProvider, setPhotoDraftProvider] = useState(false)
+  const [photoDraftGithubProvider, setPhotoDraftGithubProvider] = useState(false)
   const [photoDraftDisabledIds, setPhotoDraftDisabledIds] = useState<string[]>([])
   const [photoDraftReason, setPhotoDraftReason] = useState('')
   const [photoCatalogError, setPhotoCatalogError] = useState('')
@@ -370,6 +371,7 @@ export function AdminPanel({ session }: { session: CloudSession | null }) {
     setPhotoConfig(cfg)
     setPhotoDraftEnabled(!!cfg.enabled)
     setPhotoDraftProvider(!!cfg.providers?.wikimedia_nlm)
+    setPhotoDraftGithubProvider(!!cfg.providersExt?.github_nlm_pillbox)
     setPhotoDraftDisabledIds(Array.isArray(cfg.disabledPhotoIds) ? [...cfg.disabledPhotoIds] : [])
     setPhotoDraftReason(cfg.reason || '')
   }, [])
@@ -401,7 +403,7 @@ export function AdminPanel({ session }: { session: CloudSession | null }) {
     try {
       const saved = await adminSetPillPhotoConfig(session, {
         enabled: photoDraftEnabled,
-        providers: { wikimedia_nlm: photoDraftProvider },
+        providers: { wikimedia_nlm: photoDraftProvider, github_nlm_pillbox: photoDraftGithubProvider },
         disabledPhotoIds: photoDraftDisabledIds,
         reason: photoDraftReason,
       })
@@ -1536,7 +1538,16 @@ export function AdminPanel({ session }: { session: CloudSession | null }) {
             <p className="admin-note">Only providers with documented compatible reuse permission can be enabled. Providers with unresolved permissions are locked off server-side and cannot be enabled even by manipulated requests.</p>
             {PHOTO_PROVIDERS.map((provider) => {
               const approved = provider.approved
-              const checked = provider.id === 'wikimedia_nlm' ? photoDraftProvider : false
+              const checked = provider.id === 'wikimedia_nlm'
+                ? photoDraftProvider
+                : provider.id === 'github_nlm_pillbox'
+                  ? photoDraftGithubProvider
+                  : false
+              const effectiveFlag = provider.id === 'wikimedia_nlm'
+                ? photoConfig?.providers?.wikimedia_nlm
+                : provider.id === 'github_nlm_pillbox'
+                  ? photoConfig?.providersExt?.github_nlm_pillbox
+                  : false
               return (
                 <div key={provider.id} className="admin-photo-provider" data-photo-provider={provider.id} data-photo-provider-status={provider.permissionStatus}>
                   <label className="admin-check-row">
@@ -1544,7 +1555,10 @@ export function AdminPanel({ session }: { session: CloudSession | null }) {
                       type="checkbox"
                       checked={approved ? checked : false}
                       disabled={!approved || !photoConfig || photoSaving}
-                      onChange={(e) => { if (provider.id === 'wikimedia_nlm') setPhotoDraftProvider(e.target.checked) }}
+                      onChange={(e) => {
+                        if (provider.id === 'wikimedia_nlm') setPhotoDraftProvider(e.target.checked)
+                        else if (provider.id === 'github_nlm_pillbox') setPhotoDraftGithubProvider(e.target.checked)
+                      }}
                       data-photo-provider-toggle={provider.id}
                     />
                     <span>
@@ -1554,7 +1568,7 @@ export function AdminPanel({ session }: { session: CloudSession | null }) {
                   </label>
                   <p className="admin-row-meta">
                     Status: <b>{approved ? 'Approved' : 'Excluded'}</b> · {provider.permissionStatus}
-                    {provider.approved && photoConfig ? ` · effective: ${photoConfig.enabled && photoConfig.providers?.wikimedia_nlm ? 'enabled' : 'disabled'}` : ''}
+                    {provider.approved && photoConfig ? ` · effective: ${photoConfig.enabled && effectiveFlag ? 'enabled' : 'disabled'}` : ''}
                     {provider.infoUrl ? <> · <a href={provider.infoUrl} target="_blank" rel="noopener noreferrer">Source policy ↗</a></> : null}
                   </p>
                 </div>

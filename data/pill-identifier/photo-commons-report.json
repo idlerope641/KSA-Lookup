@@ -1,0 +1,367 @@
+{
+  "schema": 1,
+  "generatedAt": "2027-01-01T23:33:23.326Z",
+  "source": "Wikimedia Commons official API (MediaWiki action=query)",
+  "queries": {
+    "insource:\"pillbox.nlm.nih.gov/assets/large\"": 31,
+    "insource:\"pillbox.nlm.nih.gov\"": 32,
+    "insource:\"NLM Pillbox\"": 29,
+    "insource:\"Drug Name:\" insource:\"Imprint:\"": 30,
+    "insource:\"Drug Name:\"": 35,
+    "insource:\"Drug Label Author\"": 29,
+    "insource:\"PD US NIH\"": 2
+  },
+  "pagination": {
+    "category": "Category:PD US NIH, generator=categorymembers, 50 files/page, full continue pagination",
+    "search": "CirrusSearch list=search namespace 6 for all 7 documented queries with retry/backoff and full offset pagination"
+  },
+  "counts": {
+    "categoryPdUsNihFilesEnumerated": 6684,
+    "categorySubcategoriesNotTraversed": [
+      "PD US NCBI",
+      "PD US NIH NIAID",
+      "SEER Self Instructional Manuals for Cancer Registrars"
+    ],
+    "searchUnionFiles": 32,
+    "pillboxCreditOrUrlFiles": 32,
+    "pillboxCreditFilesInsideCategory": 27,
+    "drugNameDescriptionFilesInSearch": 30,
+    "titleRegexCandidateFilesInCategory": 33,
+    "candidateUnionIncludingFalsePositives": 38,
+    "falsePositiveTitleRegexCandidates": 6,
+    "evaluatedPillboxFiles": 32,
+    "approvedVerified": 2,
+    "ndcMatchNeedsCharacteristicReview": 0,
+    "rejectedNoCurrentNdcAssociation": 30,
+    "licensesAmongPillboxFiles": {
+      "Public domain": 32
+    }
+  },
+  "interpretation": "All 6,684 files in Category:PD US NIH were metadata-scanned, and the seven Pillbox-related Commons searches were paginated. Only two Commons Pillbox files map to current product NDCs via legacy image ids; both are already approved through wikimedia_nlm and both also have image_source=NLM archive equivalents. The remaining 30 have no current NDC derivation and are never matched by name/ingredient/resemblance alone. Commons is therefore not a path to large coverage expansion.",
+  "evaluated": [
+    {
+      "title": "File:007815180lg Generic Levothyroxine.jpg",
+      "imageId": "007815180",
+      "license": "Public domain",
+      "licenseCode": "pd",
+      "inCategoryPdUsNih": true,
+      "currentNdcMatches": [],
+      "status": "rejected_no_current_ndc_association",
+      "reason": "Legacy Pillbox image id does not derive a current product NDC; not matched by name, ingredient or resemblance alone."
+    },
+    {
+      "title": "File:003782076lg Lisinopril Lisinopril 40 MG Oral Tablet.jpg",
+      "imageId": "003782076",
+      "license": "Public domain",
+      "licenseCode": "pd",
+      "inCategoryPdUsNih": true,
+      "currentNdcMatches": [],
+      "status": "rejected_no_current_ndc_association",
+      "reason": "Legacy Pillbox image id does not derive a current product NDC; not matched by name, ingredient or resemblance alone."
+    },
+    {
+      "title": "File:000863lg Pentasa 250 mg.jpg",
+      "imageId": "000863",
+      "license": "Public domain",
+      "licenseCode": "pd",
+      "inCategoryPdUsNih": true,
+      "currentNdcMatches": [],
+      "status": "rejected_no_current_ndc_association",
+      "reason": "Legacy Pillbox image id does not derive a current product NDC; not matched by name, ingredient or resemblance alone."
+    },
+    {
+      "title": "File:000859lg Zebeta 5 MG Oral Tablet.jpg",
+      "imageId": "000859",
+      "license": "Public domain",
+      "licenseCode": "pd",
+      "inCategoryPdUsNih": true,
+      "currentNdcMatches": [],
+      "status": "rejected_no_current_ndc_association",
+      "reason": "Legacy Pillbox image id does not derive a current product NDC; not matched by name, ingredient or resemblance alone."
+    },
+    {
+      "title": "File:000771lg Cozaar 100 MG Oral Tablet.jpg",
+      "imageId": "000771",
+      "license": "Public domain",
+      "licenseCode": "pd",
+      "inCategoryPdUsNih": true,
+      "currentNdcMatches": [],
+      "status": "rejected_no_current_ndc_association",
+      "reason": "Legacy Pillbox image id does not derive a current product NDC; not matched by name, ingredient or resemblance alone."
+    },
+    {
+      "title": "File:000719lg Enteric coated erythomycin.jpg",
+      "imageId": "000719",
+      "license": "Public domain",
+      "licenseCode": "pd",
+      "inCategoryPdUsNih": true,
+      "currentNdcMatches": [],
+      "status": "rejected_no_current_ndc_association",
+      "reason": "Legacy Pillbox image id does not derive a current product NDC; not matched by name, ingredient or resemblance alone."
+    },
+    {
+      "title": "File:000716lg Vfend 200 MG Oral Tablet.jpg",
+      "imageId": "000716",
+      "license": "Public domain",
+      "licenseCode": "pd",
+      "inCategoryPdUsNih": true,
+      "currentNdcMatches": [],
+      "status": "rejected_no_current_ndc_association",
+      "reason": "Legacy Pillbox image id does not derive a current product NDC; not matched by name, ingredient or resemblance alone."
+    },
+    {
+      "title": "File:000197lg cardizem 180mg.jpg",
+      "imageId": "000197",
+      "license": "Public domain",
+      "licenseCode": "pd",
+      "inCategoryPdUsNih": true,
+      "currentNdcMatches": [],
+      "status": "rejected_no_current_ndc_association",
+      "reason": "Legacy Pillbox image id does not derive a current product NDC; not matched by name, ingredient or resemblance alone."
+    },
+    {
+      "title": "File:000726lg 24 HR Verelan 300 MG Extended Release Capsule.jpg",
+      "imageId": "000726",
+      "license": "Public domain",
+      "licenseCode": "pd",
+      "inCategoryPdUsNih": true,
+      "currentNdcMatches": [],
+      "status": "rejected_no_current_ndc_association",
+      "reason": "Legacy Pillbox image id does not derive a current product NDC; not matched by name, ingredient or resemblance alone."
+    },
+    {
+      "title": "File:000805lg Levitra.jpg",
+      "imageId": "000805",
+      "license": "Public domain",
+      "licenseCode": "pd",
+      "inCategoryPdUsNih": true,
+      "currentNdcMatches": [],
+      "status": "rejected_no_current_ndc_association",
+      "reason": "Legacy Pillbox image id does not derive a current product NDC; not matched by name, ingredient or resemblance alone."
+    },
+    {
+      "title": "File:000040lg Azathioprine 50 MG Oral Tablet.jpg",
+      "imageId": "000040",
+      "license": "Public domain",
+      "licenseCode": "pd",
+      "inCategoryPdUsNih": true,
+      "currentNdcMatches": [],
+      "status": "rejected_no_current_ndc_association",
+      "reason": "Legacy Pillbox image id does not derive a current product NDC; not matched by name, ingredient or resemblance alone."
+    },
+    {
+      "title": "File:000549lg Femara.jpg",
+      "imageId": "000549",
+      "license": "Public domain",
+      "licenseCode": "pd",
+      "inCategoryPdUsNih": true,
+      "currentNdcMatches": [],
+      "status": "rejected_no_current_ndc_association",
+      "reason": "Legacy Pillbox image id does not derive a current product NDC; not matched by name, ingredient or resemblance alone."
+    },
+    {
+      "title": "File:Methocarbamol 750 MG Oral Tablet.jpg",
+      "imageId": "000322",
+      "license": "Public domain",
+      "licenseCode": "pd",
+      "inCategoryPdUsNih": true,
+      "currentNdcMatches": [],
+      "status": "rejected_no_current_ndc_association",
+      "reason": "Legacy Pillbox image id does not derive a current product NDC; not matched by name, ingredient or resemblance alone."
+    },
+    {
+      "title": "File:Ramipril 1.25 MG Oral Capsule.jpg",
+      "imageId": "162520570",
+      "license": "Public domain",
+      "licenseCode": "pd",
+      "inCategoryPdUsNih": true,
+      "currentNdcMatches": [],
+      "status": "rejected_no_current_ndc_association",
+      "reason": "Legacy Pillbox image id does not derive a current product NDC; not matched by name, ingredient or resemblance alone."
+    },
+    {
+      "title": "File:Lamotrigine 150 MG Oral Tablet.jpg",
+      "imageId": "000937247",
+      "license": "Public domain",
+      "licenseCode": "pd",
+      "inCategoryPdUsNih": true,
+      "currentNdcMatches": [],
+      "status": "rejected_no_current_ndc_association",
+      "reason": "Legacy Pillbox image id does not derive a current product NDC; not matched by name, ingredient or resemblance alone."
+    },
+    {
+      "title": "File:Glimepiride 2 MG Oral Tablet.jpg",
+      "imageId": "633040426",
+      "license": "Public domain",
+      "licenseCode": "pd",
+      "inCategoryPdUsNih": true,
+      "currentNdcMatches": [],
+      "status": "rejected_no_current_ndc_association",
+      "reason": "Legacy Pillbox image id does not derive a current product NDC; not matched by name, ingredient or resemblance alone."
+    },
+    {
+      "title": "File:Haloperidol 10 MG Oral Tablet.jpg",
+      "imageId": "000437",
+      "license": "Public domain",
+      "licenseCode": "pd",
+      "inCategoryPdUsNih": false,
+      "currentNdcMatches": [],
+      "status": "rejected_no_current_ndc_association",
+      "reason": "Legacy Pillbox image id does not derive a current product NDC; not matched by name, ingredient or resemblance alone."
+    },
+    {
+      "title": "File:Dicyclomine Hydrochloride 10 MG Oral Capsule.jpg",
+      "imageId": "003781610",
+      "license": "Public domain",
+      "licenseCode": "pd",
+      "inCategoryPdUsNih": true,
+      "currentNdcMatches": [],
+      "status": "rejected_no_current_ndc_association",
+      "reason": "Legacy Pillbox image id does not derive a current product NDC; not matched by name, ingredient or resemblance alone."
+    },
+    {
+      "title": "File:Tramadol hydrochloride 50 MG Oral Tablet.jpg",
+      "imageId": "003784151",
+      "license": "Public domain",
+      "licenseCode": "pd",
+      "inCategoryPdUsNih": false,
+      "currentNdcMatches": [],
+      "status": "rejected_no_current_ndc_association",
+      "reason": "Legacy Pillbox image id does not derive a current product NDC; not matched by name, ingredient or resemblance alone."
+    },
+    {
+      "title": "File:Elmiron 100 mg capsule.jpg",
+      "imageId": "50458-0098-01_SPLIMAGE30_2A15954C",
+      "license": "Public domain",
+      "licenseCode": "pd",
+      "inCategoryPdUsNih": false,
+      "currentNdcMatches": [],
+      "status": "rejected_no_current_ndc_association",
+      "reason": "Legacy Pillbox image id does not derive a current product NDC; not matched by name, ingredient or resemblance alone."
+    },
+    {
+      "title": "File:003783568lg Alendronic acid 35 MG (as alendronate sodium 45.7 MG) Oral Tablet.jpg",
+      "imageId": "003783568",
+      "license": "Public domain",
+      "licenseCode": "pd",
+      "inCategoryPdUsNih": true,
+      "currentNdcMatches": [],
+      "status": "rejected_no_current_ndc_association",
+      "reason": "Legacy Pillbox image id does not derive a current product NDC; not matched by name, ingredient or resemblance alone."
+    },
+    {
+      "title": "File:000636lg Flomax 0.4 mg.jpg",
+      "imageId": "000636",
+      "license": "Public domain",
+      "licenseCode": "pd",
+      "inCategoryPdUsNih": true,
+      "currentNdcMatches": [],
+      "status": "rejected_no_current_ndc_association",
+      "reason": "Legacy Pillbox image id does not derive a current product NDC; not matched by name, ingredient or resemblance alone."
+    },
+    {
+      "title": "File:006035339lg Prednisone 20 MG Oral Tablet.jpg",
+      "imageId": "006035339",
+      "license": "Public domain",
+      "licenseCode": "pd",
+      "inCategoryPdUsNih": true,
+      "currentNdcMatches": [
+        "0603-5339"
+      ],
+      "status": "approved_verified",
+      "reason": "Explicit Public domain (PD US NIH) license, NLM Pillbox credit, normalized NDC + full physical/drug characteristic match already verified in catalog."
+    },
+    {
+      "title": "File:000817lg Zofran 8 MG Oral Tablet.jpg",
+      "imageId": "000817",
+      "license": "Public domain",
+      "licenseCode": "pd",
+      "inCategoryPdUsNih": true,
+      "currentNdcMatches": [],
+      "status": "rejected_no_current_ndc_association",
+      "reason": "Legacy Pillbox image id does not derive a current product NDC; not matched by name, ingredient or resemblance alone."
+    },
+    {
+      "title": "File:000527lg Prometrium 100 MG Oral Capsule.jpg",
+      "imageId": "000527",
+      "license": "Public domain",
+      "licenseCode": "pd",
+      "inCategoryPdUsNih": true,
+      "currentNdcMatches": [],
+      "status": "rejected_no_current_ndc_association",
+      "reason": "Legacy Pillbox image id does not derive a current product NDC; not matched by name, ingredient or resemblance alone."
+    },
+    {
+      "title": "File:005915731lg Baclofen 20 MG Oral Tablet.jpg",
+      "imageId": "005915731",
+      "license": "Public domain",
+      "licenseCode": "pd",
+      "inCategoryPdUsNih": true,
+      "currentNdcMatches": [],
+      "status": "rejected_no_current_ndc_association",
+      "reason": "Legacy Pillbox image id does not derive a current product NDC; not matched by name, ingredient or resemblance alone."
+    },
+    {
+      "title": "File:001850277lg Benazepril hydrochloride 20 MG Hydrochlorothiazide 25 MG Oral Tablet.jpg",
+      "imageId": "001850277",
+      "license": "Public domain",
+      "licenseCode": "pd",
+      "inCategoryPdUsNih": true,
+      "currentNdcMatches": [
+        "0185-0277"
+      ],
+      "status": "approved_verified",
+      "reason": "Explicit Public domain (PD US NIH) license, NLM Pillbox credit, normalized NDC + full physical/drug characteristic match already verified in catalog."
+    },
+    {
+      "title": "File:Avandia 2mg oral tablet.jpg",
+      "imageId": "",
+      "license": "Public domain",
+      "licenseCode": "pd",
+      "inCategoryPdUsNih": true,
+      "currentNdcMatches": [],
+      "status": "rejected_no_current_ndc_association",
+      "reason": "Legacy Pillbox image id does not derive a current product NDC; not matched by name, ingredient or resemblance alone."
+    },
+    {
+      "title": "File:Aricept 10mg 000195lg.jpg",
+      "imageId": "000195",
+      "license": "Public domain",
+      "licenseCode": "pd",
+      "inCategoryPdUsNih": true,
+      "currentNdcMatches": [],
+      "status": "rejected_no_current_ndc_association",
+      "reason": "Legacy Pillbox image id does not derive a current product NDC; not matched by name, ingredient or resemblance alone."
+    },
+    {
+      "title": "File:Glucotrol XL 5.jpg",
+      "imageId": "000530",
+      "license": "Public domain",
+      "licenseCode": "pd",
+      "inCategoryPdUsNih": false,
+      "currentNdcMatches": [],
+      "status": "rejected_no_current_ndc_association",
+      "reason": "Legacy Pillbox image id does not derive a current product NDC; not matched by name, ingredient or resemblance alone."
+    },
+    {
+      "title": "File:Prochlorperazine 5mg.jpg",
+      "imageId": "000939643",
+      "license": "Public domain",
+      "licenseCode": "pd",
+      "inCategoryPdUsNih": false,
+      "currentNdcMatches": [],
+      "status": "rejected_no_current_ndc_association",
+      "reason": "Legacy Pillbox image id does not derive a current product NDC; not matched by name, ingredient or resemblance alone."
+    },
+    {
+      "title": "File:Pantoprazole 20mg.jpg",
+      "imageId": "000080606",
+      "license": "Public domain",
+      "licenseCode": "pd",
+      "inCategoryPdUsNih": true,
+      "currentNdcMatches": [],
+      "status": "rejected_no_current_ndc_association",
+      "reason": "Legacy Pillbox image id does not derive a current product NDC; not matched by name, ingredient or resemblance alone."
+    }
+  ]
+}

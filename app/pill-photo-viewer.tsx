@@ -239,9 +239,9 @@ export function PillPhotoViewerButton({ record }: { record: PillRecord }) {
                 <div className="pill-photo-meta" data-photo-attribution>
                   <p><b>Source:</b> {selectedPhoto.providerName}</p>
                   <p><b>Attribution:</b> {selectedView.attribution}</p>
-                  <p><b>License:</b> Public domain (PD US NIH / NLM Pillbox){selectedView.pageUrl ? <> · <a href={selectedView.pageUrl} target="_blank" rel="noopener noreferrer">View source record ↗</a></> : null}</p>
+                  <p><b>License:</b> Public domain (U.S. Government work / NLM Pillbox){selectedView.pageUrl ? <> · <a href={selectedView.pageUrl} target="_blank" rel="noopener noreferrer">View source record ↗</a></> : null}</p>
                   {selectedView.credit && <p><b>Provider credit:</b> {selectedView.credit}</p>}
-                  {selectedPhoto.provider === 'wikimedia_nlm' && <p className="pill-photo-meta-note">Historical NLM Pillbox reference image; current product appearance may differ. Verify against official labeling and agency-approved testing.</p>}
+                  {selectedPhoto.historicalReference && <p className="pill-photo-meta-note">Historical NLM Pillbox reference image (archived 2020); current product appearance may differ. Verify against official labeling and agency-approved testing.</p>}
                 </div>
               </>
             )}

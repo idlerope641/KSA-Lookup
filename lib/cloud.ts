@@ -1195,10 +1195,12 @@ export async function ackDepartmentProvisioning(session: CloudSession | null, in
 // Online-only Pill Photograph policy (server-verified admin controls)
 // ---------------------------------------------------------------------------
 export type PillPhotoProviderFlags = { wikimedia_nlm: boolean }
+export type PillPhotoExtraProviderFlags = { github_nlm_pillbox?: boolean }
 export type PillPhotoAdminConfig = {
   schema: number
   enabled: boolean
   providers: PillPhotoProviderFlags
+  providersExt?: PillPhotoExtraProviderFlags
   disabledPhotoIds: string[]
   updatedAt?: string | null
   updatedBy?: string | null

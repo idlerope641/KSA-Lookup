@@ -6,6 +6,7 @@ export const PHOTO_POLICY_UNAVAILABLE: string
 export type PhotoProvider = {
   id: string; name: string; approved: boolean; permissionStatus: string; permissionSummary: string;
   attribution: string; allowedImageHosts: string[]; allowedPageHosts: string[]; enabledByDefault: boolean;
+  historicalReference?: boolean; contributorCredit?: string;
   infoUrl: string; blockedReason?: string;
 }
 export const PHOTO_PROVIDERS: readonly PhotoProvider[]
@@ -13,10 +14,10 @@ export const APPROVED_PHOTO_PROVIDER_IDS: string[]
 export function getPhotoProvider(id: string): PhotoProvider | null
 export function isApprovedPhotoProvider(id: string): boolean
 export function photoHostAllowed(providerId: string, url: string, kind?: 'image' | 'page'): boolean
-export type PillPhotoConfig = { schema: 1; enabled: boolean; providers: { wikimedia_nlm: boolean }; disabledPhotoIds: string[]; updatedAt: string | null }
+export type PillPhotoConfig = { schema: 1; enabled: boolean; providers: { wikimedia_nlm: boolean; github_nlm_pillbox: boolean }; disabledPhotoIds: string[]; updatedAt: string | null }
 export function validatePhotoConfig(raw: unknown): PillPhotoConfig | null
 export type PillPhotoView = { id: string; label: string; url: string; pageUrl: string | null; mime: string; width: number | null; height: number | null; bytes: number | null; attribution: string; license: 'Public domain'; licenseCode: 'pd'; artist: string; credit: string }
-export type ResolvedPillPhoto = { id: string; productNdc: string; provider: string; providerName: string; attribution: string; permissionStatus: string; views: PillPhotoView[] }
+export type ResolvedPillPhoto = { id: string; productNdc: string; provider: string; providerName: string; attribution: string; permissionStatus: string; historicalReference: boolean; confidence: string; matchFields: string[]; views: PillPhotoView[] }
 export type PillPhotoCatalog = { schema: 1; generatedAt: string; verifiedAt: string; disclaimer: string; photos: unknown[]; stats: Record<string, unknown>; [key: string]: unknown }
 export function validatePhotoCatalog(raw: unknown): PillPhotoCatalog | null
 export function verifyPhotoAssociation(photo: any, record: any): boolean

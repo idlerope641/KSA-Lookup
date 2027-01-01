@@ -20,6 +20,7 @@ const REMOTE_DUE_MS = Number(process.env.PILL_PHOTO_REMOTE_DUE_HOURS || '168') *
 const CHECK_REMOTE = args.includes('--check-remote') || args.includes('--force-remote')
 const FORCE_REMOTE = args.includes('--force-remote')
 const USER_AGENT = 'CopHub-Pill-Photo-Metadata/1.0 (https://beta.cophub.app; support@cophub.app)'
+const GITHUB_TREE_URL = 'https://api.github.com/repos/usarid/nlm-pillbox-images/git/trees/e7e723f541bb967a85e056237907ca68151d5269?recursive=1'
 
 const readJson = (p) => JSON.parse(fs.readFileSync(p, 'utf8'))
 function atomicWrite(file, text) {
@@ -78,6 +79,36 @@ async function fetchCommonsMetadata(title) {
   return { error: lastError || 'unavailable' }
 }
 
+function mirrorImageFile(url) {
+  try {
+    const parsed = new URL(String(url || ''))
+    if (parsed.hostname !== 'raw.githubusercontent.com' && parsed.hostname !== 'github.com') return null
+    const file = decodeURIComponent(parsed.pathname.split('/').pop() || '')
+    return /^[A-Za-z0-9._+()\-]+\.jpg$/.test(file) ? file : null
+  } catch { return null }
+}
+
+async function fetchGithubMirrorTree() {
+  let lastError = ''
+  for (let attempt = 0; attempt < 3; attempt++) {
+    if (attempt) await sleep(2000 * attempt)
+    try {
+      const ctrl = new AbortController()
+      const timer = setTimeout(() => ctrl.abort(), 30000)
+      const res = await fetch(GITHUB_TREE_URL, {
+        headers: { 'User-Agent': USER_AGENT, Accept: 'application/vnd.github+json' },
+        signal: ctrl.signal,
+      })
+      clearTimeout(timer)
+      if (!res.ok) { lastError = `HTTP ${res.status}`; continue }
+      const json = await res.json()
+      if (!Array.isArray(json.tree)) { lastError = 'missing_tree'; continue }
+      return json
+    } catch (err) { lastError = err?.message || 'network_error' }
+  }
+  throw new Error(lastError || 'github_tree_unavailable')
+}
+
 function semanticCatalog(catalog) {
   if (!catalog) return ''
   return JSON.stringify({
@@ -108,13 +139,63 @@ async function main() {
   if (CHECK_REMOTE && due) {
     remoteResults = {}
     remoteCheck = { performed: true, dueAfterHours: Math.round(REMOTE_DUE_MS / 3600000), checkedAt: now, reason: 'due', results: {} }
-    const titles = [...new Set(sourcePhotos.map((p) => p.sourceTitle).filter(Boolean))]
+    const titles = [...new Set(sourcePhotos.filter((p) => p.provider === 'wikimedia_nlm').map((p) => p.sourceTitle).filter(Boolean))]
     for (let i = 0; i < titles.length; i++) {
       if (i) await sleep(1250) // respectful spacing: ~1 metadata request/second, no image downloads
       const result = await fetchCommonsMetadata(titles[i])
-      for (const p of sourcePhotos.filter((x) => x.sourceTitle === titles[i])) {
+      for (const p of sourcePhotos.filter((x) => x.provider === 'wikimedia_nlm' && x.sourceTitle === titles[i])) {
         remoteResults[p.id] = result
         remoteCheck.results[p.id] = result.error ? { status: 'outage_preserved', error: result.error } : result.removed ? { status: 'removed', removed: true } : { status: 'ok', license: result.metadata?.license || '', url: result.metadata?.url || '' }
+      }
+    }
+    const mirrorPhotos = sourcePhotos.filter((p) => p.provider === 'github_nlm_pillbox')
+    if (mirrorPhotos.length) {
+      let tree = null
+      let treeError = ''
+      try { tree = await fetchGithubMirrorTree() } catch (err) { treeError = err?.message || 'github_tree_unavailable' }
+      if (!tree) {
+        for (const p of mirrorPhotos) {
+          const result = { error: `github_mirror_tree_unavailable:${treeError}` }
+          remoteResults[p.id] = result
+          remoteCheck.results[p.id] = { status: 'outage_preserved', error: result.error }
+        }
+      } else {
+        const byName = new Map(tree.tree
+          .filter((x) => x.type === 'blob' && /^images\/[^/]+\.jpg$/.test(x.path))
+          .map((x) => [x.path.slice('images/'.length), x.size]))
+        for (const p of mirrorPhotos) {
+          const viewFiles = (Array.isArray(p.views) ? p.views : []).map((v) => ({
+            file: mirrorImageFile(v?.url || v?.pageUrl),
+            bytes: Number.isFinite(v?.bytes) ? v.bytes : null,
+          })).filter((x) => x.file)
+          if (!viewFiles.length && typeof p.sourceTitle === 'string' && p.sourceTitle.startsWith('images/')) {
+            const file = p.sourceTitle.slice('images/'.length)
+            if (/^[A-Za-z0-9._+()\-]+\.jpg$/.test(file)) viewFiles.push({ file, bytes: null })
+          }
+          if (!viewFiles.length) {
+            const result = { error: 'mirror_path_missing' }
+            remoteResults[p.id] = result
+            remoteCheck.results[p.id] = { status: 'outage_preserved', error: result.error }
+            continue
+          }
+          let missing = null
+          let changed = null
+          for (const view of viewFiles) {
+            const size = byName.get(view.file)
+            if (size === undefined) { missing = view.file; break }
+            if (view.bytes != null && size !== view.bytes) { changed = view.file; break }
+          }
+          if (missing) {
+            remoteResults[p.id] = { removed: true }
+            remoteCheck.results[p.id] = { status: 'removed', file: missing }
+          } else if (changed) {
+            remoteResults[p.id] = { changed: true }
+            remoteCheck.results[p.id] = { status: 'changed', file: changed }
+          } else {
+            remoteResults[p.id] = { metadata: {} }
+            remoteCheck.results[p.id] = { status: 'ok', files: viewFiles.length }
+          }
+        }
       }
     }
   } else if (CHECK_REMOTE && !due) {
@@ -126,7 +207,10 @@ async function main() {
 
   const built = buildPublicCatalog({ records, manifest, sourcePhotos, previousCatalog, remoteResults, now })
   let catalog = built.catalog
-  let catalogText = JSON.stringify(catalog, null, 2) + '\n'
+  // Public catalog is a generated browser-consumed artifact; keep it compact
+  // (gzip/brotli still applies at the edge) while source metadata and reports
+  // remain readable JSON.
+  let catalogText = JSON.stringify(catalog) + '\n'
 
   // Preserve unchanged timestamps on no-op maintenance runs so sync workflows do
   // not commit daily when nothing materially changed.
@@ -134,7 +218,7 @@ async function main() {
   const remoteUpdated = remotePerformedNow && Object.values(remoteCheck.results || {}).some((r) => r.status === 'ok')
   if (unchanged && !remoteUpdated && previousCatalog) {
     catalog = previousCatalog
-    catalogText = JSON.stringify(catalog, null, 2) + '\n'
+    catalogText = JSON.stringify(catalog) + '\n'
   }
 
   const previousText = fs.existsSync(OUT_CATALOG) ? fs.readFileSync(OUT_CATALOG, 'utf8') : null

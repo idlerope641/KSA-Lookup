@@ -1,0 +1,158 @@
+{
+  "schema": 1,
+  "generatedAt": "2027-01-01T23:35:51.850Z",
+  "matchVersion": "2.0.0",
+  "matchMethod": "ndc_normalized_plus_imprint_color_shape_size_score_strength_dosage_form_v2",
+  "provider": "github_nlm_pillbox",
+  "dataset": {
+    "totalRecords": 48514,
+    "searchableRecords": 48103,
+    "currentRecords": 48339,
+    "historicalRecords": 175,
+    "searchabilityRule": "imprint present OR (colors present AND shapes present), matching scripts/pill/publish.mjs"
+  },
+  "sourceCaches": {
+    "socrataCacheHit": true,
+    "githubTreeCacheHit": true
+  },
+  "mirrorVerification": {
+    "performed": true,
+    "officialZipUrl": "https://ftp.nlm.nih.gov/projects/pillbox/pillbox_production_images_full_202008.zip",
+    "mirrorRepository": "usarid/nlm-pillbox-images",
+    "mirrorRef": "e7e723f541bb967a85e056237907ca68151d5269",
+    "officialZipEntries": 8693,
+    "mirrorJpgs": 8693,
+    "sameNameAndSize": 8693,
+    "mismatches": 0,
+    "mirrorOnly": 0,
+    "sampleMismatches": [],
+    "verifiedIdentical": true
+  },
+  "funnel": {
+    "availablePillboxRowsWithImage": 9779,
+    "availableUniqueImages": 8693,
+    "byImageSource": {
+      "NLM": {
+        "rows": 7713,
+        "uniqueImages": 7623,
+        "uniqueArchivedProducts": 7598,
+        "joinedCurrentPairs": 2305,
+        "joinedCurrentRecords": 2282,
+        "passPairs": 2266,
+        "passUniqueRecords": 2244,
+        "passSearchableRecords": 2229,
+        "passNonSearchableRecords": 15,
+        "rejectedPairs": 39,
+        "rejectedUniqueRecords": 39,
+        "noCurrentNdcRows": 5408
+      },
+      "SPL": {
+        "rows": 1804,
+        "uniqueImages": 1167,
+        "uniqueArchivedProducts": 1739,
+        "joinedCurrentPairs": 562,
+        "joinedCurrentRecords": 558,
+        "wouldPassPairsIfPermissioned": 556,
+        "wouldPassRecordsIfPermissioned": 552,
+        "wouldPassSearchableIfPermissioned": 546
+      },
+      "PKG": {
+        "rows": 262,
+        "uniqueImages": 1,
+        "uniqueArchivedProducts": 254,
+        "joinedCurrentPairs": 23,
+        "joinedCurrentRecords": 21
+      },
+      "other": {
+        "rows": 0,
+        "uniqueImages": 0,
+        "uniqueArchivedProducts": 0,
+        "joinedCurrentPairs": 0,
+        "joinedCurrentRecords": 0
+      }
+    },
+    "nlm": {
+      "discoveredRows": 7713,
+      "uniqueArchivedImages": 7623,
+      "mirrorFilesVerifiedForProvider": 7623,
+      "rowsWithoutCurrentNdc": 5408,
+      "rowsJoinedToCurrentRecords": 2305,
+      "uniqueCurrentRecordsJoined": 2282,
+      "evaluatedPairs": 2305,
+      "approvedPairs": 2266,
+      "approvedUniqueRecordsAll": 2244,
+      "approvedUniqueSearchableRecords": 2229,
+      "approvedUniqueNonSearchableRecordsExcluded": 15,
+      "rejectedPairs": 39,
+      "rejectedUniqueRecords": 39,
+      "rejectionReasonCounts": {
+        "color_mismatch": 13,
+        "size_mismatch": 17,
+        "imprint_mismatch": 1,
+        "score_mismatch": 4,
+        "shape_mismatch": 1,
+        "strength_mismatch": 3
+      },
+      "rejectionFieldCounts": {
+        "colors": 13,
+        "sizeMm": 17,
+        "imprint": 1,
+        "scoreValue": 4,
+        "shapes": 1,
+        "strength": 3
+      },
+      "duplicatePassPairsCollapsed": 22,
+      "multipleDistinctMirrorViews": 4
+    },
+    "splPendingPermission": {
+      "rows": 1804,
+      "uniqueImages": 1167,
+      "rowsJoinedToCurrentRecords": 562,
+      "uniqueCurrentRecordsJoined": 558,
+      "wouldPassCharacteristicMatchPairs": 556,
+      "wouldPassUniqueRecords": 552,
+      "wouldPassSearchableRecords": 546,
+      "wouldPassSearchableRecordsNotYetCoveredByApprovedSource": 542,
+      "excludedReason": "image_source=SPL: labeler/manufacturer-contributed photographs may be copyrighted; no written reuse/embedding permission on file; server-side provider locked off."
+    },
+    "pkgExcluded": {
+      "rows": 262,
+      "uniqueImages": 1,
+      "rowsJoinedToCurrentRecords": 23,
+      "excludedReason": "image_source=PKG placeholder/packaging image (no_product_image); not a pill photograph."
+    },
+    "otherImageSource": 0,
+    "finalApprovedCatalogContribution": {
+      "existingOtherProviderApprovedReferences": 2,
+      "existingOtherProviderCoveredRecords": 2,
+      "overlapBetweenMirrorPassSearchableAndExistingOtherProviders": 2,
+      "generatedMirrorSourceEntries": 2227,
+      "generatedMirrorApprovedRecords": 2227,
+      "technicalRejections": 0,
+      "totalApprovedPhotoReferences": 2229,
+      "totalApprovedUniqueRecords": 2229,
+      "totalApprovedUniqueSearchableRecords": 2229,
+      "searchableDenominator": 48103,
+      "coveragePctOfSearchableRecords": 4.6338,
+      "recordsWithoutApprovedPhotograph": 45874,
+      "mirrorProviderUnresolvedPermissionsRecords": 558,
+      "totalPhotoFilesStoredByCopHub": 0,
+      "addedRecurringCostUsd": 0
+    }
+  },
+  "sourcesReviewed": {
+    "nlmPillboxArchive": "Official NLM data: Pillbox archived data Socrata crzr-uvwg (has_image=true rows) + final ZIP pillbox_production_images_full_202008.zip (8,693 JPEGs). Originally NLM-sourced image rows are U.S. Government works; SPL rows are labeler-contributed and excluded.",
+    "mirror": "https://github.com/usarid/nlm-pillbox-images — original images/ directory only (no background-removed derivatives); filenames and byte sizes verified identical to the official NLM ZIP central directory.",
+    "wikimediaCommons": "See scripts/pill/photos/discover-commons.mjs and docs/pill-identifier/PHOTO-SOURCES.md; 32 Pillbox-credit files identified, 2 approved (both also have NLM-created archive equivalents).",
+    "dailyMed": "Labeler-submitted SPL media; 48,103 records with label-media metadata, 6,104 filename-heuristic pill-like records, permissions unresolved; provider locked off.",
+    "rximage": "RxIMAGE API retired; remaining rximage.zip (6.8 GB) and C3PI consumer images are bulk-only with no stable individual external image URLs; not used.",
+    "otherSources": "FDA/DEA/NIH public consumer imagery not product-NDC specific; manufacturer images require written permission; commercial identifier sites terms-restricted and never scraped; AI/generic images prohibited."
+  },
+  "limitations": [
+    "NLM Pillbox was retired in January 2021; photographs are historical reference images frozen at the 2020 archive.",
+    "Only rows with image_source=NLM (NLM-created U.S. Government works) are approved. SPL labeler-contributed images remain excluded until written permission exists.",
+    "The individual files are served by a third-party GitHub mirror of the official NLM ZIP; the discovery script verifies filename/byte-size identity against the official ZIP but cannot guarantee the mirror will remain online forever. Maintenance checks mirror availability and quarantines missing/changed files.",
+    "No photograph files are stored, proxied or cached by CopHub; no new recurring cost.",
+    "Coverage is limited to current/historical records still present in the published 48,514-record dataset; discontinued products not in the dataset cannot be linked."
+  ]
+}
