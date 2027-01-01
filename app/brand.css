@@ -447,8 +447,9 @@ html[data-theme='dark'] { --nav-selected-bg: #2c2c2e; --nav-selected-border: rgb
   grid-template-rows: minmax(0, 1fr) auto;
   height: 100vh;
   height: 100dvh;
+  height: var(--app-height, 100dvh);
   min-height: 0;
-  overflow: hidden;
+  overflow: visible;
 }
 .app-shell > .app-main {
   grid-row: 1;
@@ -466,6 +467,9 @@ html[data-theme='dark'] { --nav-selected-bg: #2c2c2e; --nav-selected-border: rgb
   transform: none;
   margin: 0;
   transition: none;
+  /* Paint any WebKit-owned bottom inset the same color as the footer. */
+  box-shadow: 0 100px 0 100px var(--tabbar-bg);
+  clip-path: inset(-1px 0 -200px 0);
 }
 .app-shell > .nav-tabs.app-tabbar[data-hidden='true'] {
   transform: none;
