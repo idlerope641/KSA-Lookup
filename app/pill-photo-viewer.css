@@ -1,0 +1,175 @@
+/* Online-only Pill Photograph viewer (no local image assets, no persistent cache). */
+.pill-photo-placeholder.large .pill-photo-trigger {
+  width: 100%;
+  min-height: 40px;
+  margin-top: 2px;
+  font-size: 12.5px;
+  white-space: normal;
+}
+.pill-photo-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 140;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: max(env(safe-area-inset-top, 0px), 12px) 12px max(env(safe-area-inset-bottom, 0px), 12px);
+  background: rgba(0, 0, 0, 0.72);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  text-align: left;
+}
+.pill-photo-modal {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  width: min(100%, 560px);
+  max-height: calc(100dvh - max(env(safe-area-inset-top, 0px), 12px) - max(env(safe-area-inset-bottom, 0px), 12px) - 4px);
+  margin: auto 0;
+  overflow-y: auto;
+  padding: 14px;
+  border: 1px solid var(--border-strong);
+  border-radius: 20px;
+  background: var(--surface);
+  color: var(--text-primary);
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.45);
+  text-align: left;
+}
+.pill-photo-modal.enlarged { width: min(100%, 940px); }
+/* Keep natural section heights; the modal itself scrolls instead of shrinking
+   children (which could otherwise overlap text and the photograph). */
+.pill-photo-modal > * { flex: 0 0 auto; }
+.pill-photo-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+.pill-photo-kicker { margin: 0; color: var(--accent); font-size: 10.5px; font-weight: 750; letter-spacing: 0.07em; text-transform: uppercase; }
+.pill-photo-title { margin: 2px 0 0; color: var(--text-primary); font-size: 19px; font-weight: 800; line-height: 1.2; letter-spacing: -0.015em; overflow-wrap: anywhere; }
+.pill-photo-sub { margin: 3px 0 0; color: var(--text-tertiary); font-size: 12px; line-height: 1.4; overflow-wrap: anywhere; }
+.pill-photo-close {
+  flex: 0 0 auto;
+  min-height: 40px;
+  padding: 7px 12px;
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  background: var(--surface-raised);
+  color: var(--text-primary);
+  font-size: 12.5px;
+  font-weight: 700;
+}
+.pill-photo-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  min-height: 150px;
+  padding: 4px 0;
+}
+.pill-photo-loading { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 18px 10px; color: var(--text-secondary); font-size: 13px; text-align: center; }
+.pill-photo-loading p { margin: 0; }
+.pill-photo-spinner {
+  display: block;
+  width: 30px;
+  height: 30px;
+  border: 3px solid var(--border-strong);
+  border-top-color: var(--accent);
+  border-radius: 999px;
+  animation: pill-photo-spin 850ms linear infinite;
+}
+@keyframes pill-photo-spin { to { transform: rotate(360deg); } }
+.pill-photo-frame {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  padding: 8px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--surface-raised);
+}
+.pill-photo-frame img {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  height: auto;
+  max-height: 46dvh;
+  border-radius: 8px;
+  object-fit: contain;
+  background: var(--surface-raised);
+}
+.pill-photo-frame.enlarged img { max-height: 70dvh; }
+.pill-photo-unavailable {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+  width: 100%;
+  padding: 24px 14px;
+  border: 1px dashed var(--border-strong);
+  border-radius: 14px;
+  background: var(--surface-raised);
+  color: var(--text-tertiary);
+  text-align: center;
+}
+.pill-photo-unavailable svg { width: 34px; height: 34px; fill: none; stroke: currentColor; stroke-width: 1.6; }
+.pill-photo-unavailable h3 { margin: 0; color: var(--text-primary); font-size: 15px; font-weight: 750; }
+.pill-photo-unavailable p { margin: 0; max-width: 340px; color: var(--text-secondary); font-size: 13px; line-height: 1.45; }
+.pill-photo-unavailable-note { color: var(--text-tertiary) !important; font-size: 11.5px !important; }
+.pill-photo-controls { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 7px; }
+.pill-photo-views { display: flex; flex-wrap: wrap; gap: 6px; }
+.pill-photo-views .pill-btn[aria-selected='true'] { border-color: var(--accent); background: var(--accent-bg); color: var(--accent); }
+.pill-photo-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 10px 11px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface-raised);
+  color: var(--text-secondary);
+  font-size: 12px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.pill-photo-meta p { margin: 0; }
+.pill-photo-meta b { color: var(--text-primary); font-weight: 650; }
+.pill-photo-meta a { color: var(--accent); font-weight: 650; text-decoration: underline; }
+.pill-photo-meta-note { color: var(--text-tertiary) !important; font-size: 11.5px; }
+.pill-photo-disclaimer {
+  padding: 9px 11px;
+  border: 1px solid var(--warning-border);
+  border-radius: 12px;
+  background: var(--warning-bg);
+  color: var(--warning-text);
+  font-size: 11.5px;
+  line-height: 1.45;
+}
+.pill-photo-privacy { margin: 0; color: var(--text-tertiary); font-size: 10.5px; line-height: 1.45; }
+.pill-photo-actions { display: flex; justify-content: flex-end; gap: 8px; }
+html[data-size='large'] .pill-photo-title { font-size: 21px; }
+html[data-size='large'] .pill-photo-sub, html[data-size='large'] .pill-photo-meta { font-size: 14px; }
+html[data-size='large'] .pill-photo-disclaimer { font-size: 13px; }
+html[data-size='large'] .pill-photo-privacy { font-size: 12px; }
+html[data-size='large'] .pill-photo-close, html[data-size='large'] .pill-photo-trigger { font-size: 15px; }
+@media (max-width: 420px) {
+  .pill-photo-overlay { padding-left: 8px; padding-right: 8px; }
+  .pill-photo-modal { padding: 12px; border-radius: 18px; }
+  .pill-photo-frame { padding: 5px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pill-photo-spinner { animation: none; }
+}
+
+/* Administrator Pill Photographs controls */
+.admin-check-row { display: flex; align-items: flex-start; gap: 10px; padding: 9px 0; border-top: 1px solid var(--divider); cursor: pointer; }
+.admin-check-row:first-of-type { border-top: 0; }
+.admin-check-row input[type='checkbox'] { width: 20px; height: 20px; flex: 0 0 auto; margin: 1px 0 0; accent-color: var(--accent); }
+.admin-check-row > span { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.admin-check-row b { color: var(--text-primary); font-size: 13.5px; font-weight: 700; line-height: 1.3; overflow-wrap: anywhere; }
+.admin-check-row small { color: var(--text-tertiary); font-size: 11.5px; line-height: 1.45; overflow-wrap: anywhere; }
+.admin-photo-provider { padding: 7px 0; border-top: 1px solid var(--divider); }
+.admin-photo-provider:first-of-type { border-top: 0; }
+.admin-photo-provider .admin-check-row { border-top: 0; padding: 3px 0; }
+.admin-photo-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; margin-top: 8px; }
+.admin-photo-stats > div { display: flex; flex-direction: column; gap: 2px; padding: 8px 9px; border: 1px solid var(--border); border-radius: 10px; background: var(--field-bg); }
+.admin-photo-stats span { color: var(--text-tertiary); font-size: 10.5px; font-weight: 650; line-height: 1.3; }
+.admin-photo-stats b { color: var(--text-primary); font-size: 13px; overflow-wrap: anywhere; }
+@media (min-width: 560px) { .admin-photo-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); } }

@@ -1,0 +1,262 @@
+{
+  "schema": 1,
+  "generatedAt": "2027-01-01T22:38:48.658Z",
+  "verifiedAt": "2027-01-01T22:38:48.658Z",
+  "disclaimer": "Medication photographs are provided for preliminary visual reference only. Physical appearance cannot establish the actual chemical composition of a substance. Counterfeit, altered, or illicitly manufactured pills may resemble legitimate medications. Verify results through appropriate official resources and agency-approved testing procedures.",
+  "privacyNote": "Photographs load directly from the external provider only when you request them. The provider may receive your IP address and the requested image path. CopHub does not send officer, agency, case, citation, search or account information to photograph providers, does not proxy or rehost photographs, and does not store photograph files in its caches, offline database or Supabase.",
+  "providers": [
+    {
+      "id": "wikimedia_nlm",
+      "name": "Wikimedia Commons — NLM Pillbox (public domain)",
+      "approved": true,
+      "permissionStatus": "approved_public_domain",
+      "permissionSummary": "Individual Wikimedia Commons files uploaded by the National Library of Medicine (NLM Pillbox / NIH), marked Public domain (PD US NIH; Copyrighted: False). Attribution: NLM Pillbox / National Library of Medicine.",
+      "attribution": "NLM Pillbox / National Library of Medicine — Public domain (PD US NIH)",
+      "enabledByDefault": true,
+      "infoUrl": "https://commons.wikimedia.org/wiki/Category:PD_US_NIH",
+      "blockedReason": ""
+    },
+    {
+      "id": "dailymed",
+      "name": "DailyMed SPLIMAGE / label media (NLM/FDA)",
+      "approved": false,
+      "permissionStatus": "unresolved_permissions",
+      "permissionSummary": "Labeler-submitted SPL photographs are third-party contributed content. NLM Web Policies state contributed/licensed photographs may be copyrighted and reproduction beyond fair use requires written permission; NLM/FDA provide no blanket reuse or external-embedding license.",
+      "attribution": "DailyMed / NLM — permissions unresolved (excluded)",
+      "enabledByDefault": false,
+      "infoUrl": "https://dailymed.nlm.nih.gov/dailymed/app-support-web-services.cfm",
+      "blockedReason": "Unresolved reuse/embedding permissions — excluded from public availability."
+    },
+    {
+      "id": "nlm_pillbox_archive",
+      "name": "NLM Pillbox archive (retired)",
+      "approved": false,
+      "permissionStatus": "excluded_unresolved_provenance",
+      "permissionSummary": "Final archive is retired and NLM states it should not be used for pill identification; Terms do not expressly clear per-image copyright/provenance. Not used. Individual NLM-uploaded Commons files are used only through the approved wikimedia_nlm provider.",
+      "attribution": "NLM Pillbox archive — excluded",
+      "enabledByDefault": false,
+      "infoUrl": "https://www.nlm.nih.gov/pubs/techbull/ja20/ja20_pillbox_discontinue.html",
+      "blockedReason": "Retired archive; per-image provenance/permission unresolved."
+    },
+    {
+      "id": "fda_public_domain",
+      "name": "FDA public-domain photographs",
+      "approved": false,
+      "permissionStatus": "excluded_no_ndc_mapped_pill_photos",
+      "permissionSummary": "No FDA public-domain pill photograph catalog tied reliably to product NDC and physical characteristics was identified; FDA consumer/regulatory images are not product-level pill photo records.",
+      "attribution": "FDA — excluded",
+      "enabledByDefault": false,
+      "infoUrl": "https://www.fda.gov/",
+      "blockedReason": "No reliable NDC/characteristic map available."
+    },
+    {
+      "id": "dea_public_domain",
+      "name": "DEA government photographs",
+      "approved": false,
+      "permissionStatus": "excluded_not_product_specific",
+      "permissionSummary": "DEA imagery depicts seizures, counterfeits or enforcement subjects and is not a verified product-NDC pill photograph source.",
+      "attribution": "DEA — excluded",
+      "enabledByDefault": false,
+      "infoUrl": "https://www.dea.gov/",
+      "blockedReason": "Not product-NDC specific."
+    },
+    {
+      "id": "rximage",
+      "name": "NIH RxIMAGE",
+      "approved": false,
+      "permissionStatus": "excluded_retired",
+      "permissionSummary": "RxIMAGE was retired with Pillbox; no current programmatic reuse/embedding service was found.",
+      "attribution": "RxIMAGE — unavailable",
+      "enabledByDefault": false,
+      "infoUrl": "https://www.nlm.nih.gov/pubs/techbull/ja20/ja20_pillbox_discontinue.html",
+      "blockedReason": "Service retired; no current reuse program."
+    },
+    {
+      "id": "manufacturer_permissioned",
+      "name": "Manufacturer-supplied photographs",
+      "approved": false,
+      "permissionStatus": "excluded_no_written_permission",
+      "permissionSummary": "No written manufacturer permission is on file. Manufacturer images require explicit documented reuse permission before approval.",
+      "attribution": "Manufacturer — excluded",
+      "enabledByDefault": false,
+      "infoUrl": "",
+      "blockedReason": "No documented reuse permission."
+    },
+    {
+      "id": "commercial_identifiers",
+      "name": "Commercial pill identifier sites",
+      "approved": false,
+      "permissionStatus": "excluded_terms_of_service",
+      "permissionSummary": "Commercial sites (for example Drugs.com, WebMD or Lexicomp) restrict scraping/reuse; they are never scraped or used for photographs and remain external fallback links only.",
+      "attribution": "Commercial sites — excluded",
+      "enabledByDefault": false,
+      "infoUrl": "",
+      "blockedReason": "Terms restrict reuse; never scraped."
+    }
+  ],
+  "photos": [
+    {
+      "id": "wikimedia_nlm_0603_5339_prednisone_20mg",
+      "status": "active",
+      "provider": "wikimedia_nlm",
+      "productNdc": "0603-5339",
+      "name": "Prednisone",
+      "sourceTitle": "File:006035339lg Prednisone 20 MG Oral Tablet.jpg",
+      "sourcePageUrl": "https://commons.wikimedia.org/wiki/File:006035339lg_Prednisone_20_MG_Oral_Tablet.jpg",
+      "license": "Public domain",
+      "licenseCode": "pd",
+      "usageTerms": "Public domain",
+      "copyrighted": false,
+      "artist": "NLM",
+      "credit": "NLM Pillbox, http://pillbox.nlm.nih.gov/assets/large/006035339lg.jpg",
+      "archivedLabeler": "Qualitest Pharmaceuticals",
+      "archivedNdc": "0603-5339",
+      "sourceDate": "2010/2011",
+      "verificationNotes": [
+        "Product NDC 0603-5339 exact match (Pillbox image identifier 006035339 corresponds to NDC 0603-5339).",
+        "Published record matches archived Pillbox imprint 5092;V, color ORANGE, shape ROUND, size 10 mm, score 2, PREDNISONE 20 mg/1 and dosage form TABLET.",
+        "Pillbox archived Drug Label Author Qualitest Pharmaceuticals; the same NDC is now listed under Par Health USA, LLC after acquisition. Product characteristics are unchanged.",
+        "Photograph shows both sides of the tablet (imprint V on one side and scored 5092 on the reverse)."
+      ],
+      "expected": {
+        "imprint": "5092;V",
+        "imprintCompact": "5092V",
+        "colors": [
+          "ORANGE"
+        ],
+        "shapes": [
+          "ROUND"
+        ],
+        "sizeMm": 10,
+        "scoreValue": 2,
+        "strength": "PREDNISONE 20 mg/1",
+        "dosageForm": "TABLET",
+        "labelerName": "Par Health USA, LLC",
+        "activeIngredients": [
+          {
+            "name": "PREDNISONE",
+            "strength": "20 mg/1"
+          }
+        ]
+      },
+      "matchMethod": "ndc_exact_plus_imprint_color_shape_size_score_strength_ingredients_dosage_form",
+      "matchSummary": "Product NDC exact, plus current published record matches archived Pillbox imprint, color, shape, size, scoring, strength, active ingredient(s) and dosage form.",
+      "verifiedAt": "2027-01-01T22:38:48.658Z",
+      "views": [
+        {
+          "id": "front-and-reverse",
+          "label": "Front and reverse",
+          "url": "https://upload.wikimedia.org/wikipedia/commons/0/0a/006035339lg_Prednisone_20_MG_Oral_Tablet.jpg",
+          "pageUrl": "https://commons.wikimedia.org/wiki/File:006035339lg_Prednisone_20_MG_Oral_Tablet.jpg",
+          "mime": "image/jpeg",
+          "width": 840,
+          "height": 560,
+          "bytes": 277665,
+          "attribution": "NLM Pillbox / National Library of Medicine — Public domain (PD US NIH)",
+          "license": "Public domain",
+          "licenseCode": "pd",
+          "artist": "NLM",
+          "credit": "NLM Pillbox (Wikimedia Commons PD US NIH upload)"
+        }
+      ]
+    },
+    {
+      "id": "wikimedia_nlm_0185_0277_benazepril_hctz_20_25mg",
+      "status": "active",
+      "provider": "wikimedia_nlm",
+      "productNdc": "0185-0277",
+      "name": "Benazepril Hydrochloride and Hydrochlorothiazide",
+      "sourceTitle": "File:001850277lg Benazepril hydrochloride 20 MG Hydrochlorothiazide 25 MG Oral Tablet.jpg",
+      "sourcePageUrl": "https://commons.wikimedia.org/wiki/File:001850277lg_Benazepril_hydrochloride_20_MG_Hydrochlorothiazide_25_MG_Oral_Tablet.jpg",
+      "license": "Public domain",
+      "licenseCode": "pd",
+      "usageTerms": "Public domain",
+      "copyrighted": false,
+      "artist": "NLM",
+      "credit": "NLM Pillbox, http://pillbox.nlm.nih.gov/assets/large/001850277lg.jpg",
+      "archivedLabeler": "Eon Labs, Inc.",
+      "archivedNdc": "0185-0277",
+      "sourceDate": "2010/2011",
+      "verificationNotes": [
+        "Product NDC 0185-0277 exact match (Pillbox image identifier 001850277 corresponds to NDC 0185-0277).",
+        "Published record matches archived Pillbox imprint E277, color RED, shape OVAL, size 13 mm, score 2, BENAZEPRIL HYDROCHLORIDE 20 mg/1 + HYDROCHLOROTHIAZIDE 25 mg/1 and dosage form TABLET, FILM COATED.",
+        "Pillbox archived Drug Label Author Eon Labs, Inc.; the same NDC is now listed under Sandoz Inc after acquisition. Product characteristics are unchanged.",
+        "Photograph shows both sides of the film-coated tablet (imprint E277 on one side and scored reverse)."
+      ],
+      "expected": {
+        "imprint": "E277",
+        "imprintCompact": "E277",
+        "colors": [
+          "RED"
+        ],
+        "shapes": [
+          "OVAL"
+        ],
+        "sizeMm": 13,
+        "scoreValue": 2,
+        "strength": "BENAZEPRIL HYDROCHLORIDE 20 mg/1 + HYDROCHLOROTHIAZIDE 25 mg/1",
+        "dosageForm": "TABLET, FILM COATED",
+        "labelerName": "Sandoz Inc",
+        "activeIngredients": [
+          {
+            "name": "BENAZEPRIL HYDROCHLORIDE",
+            "strength": "20 mg/1"
+          },
+          {
+            "name": "HYDROCHLOROTHIAZIDE",
+            "strength": "25 mg/1"
+          }
+        ]
+      },
+      "matchMethod": "ndc_exact_plus_imprint_color_shape_size_score_strength_ingredients_dosage_form",
+      "matchSummary": "Product NDC exact, plus current published record matches archived Pillbox imprint, color, shape, size, scoring, strength, active ingredient(s) and dosage form.",
+      "verifiedAt": "2027-01-01T22:38:48.658Z",
+      "views": [
+        {
+          "id": "front-and-reverse",
+          "label": "Front and reverse",
+          "url": "https://upload.wikimedia.org/wikipedia/commons/7/7a/001850277lg_Benazepril_hydrochloride_20_MG_Hydrochlorothiazide_25_MG_Oral_Tablet.jpg",
+          "pageUrl": "https://commons.wikimedia.org/wiki/File:001850277lg_Benazepril_hydrochloride_20_MG_Hydrochlorothiazide_25_MG_Oral_Tablet.jpg",
+          "mime": "image/jpeg",
+          "width": 840,
+          "height": 560,
+          "bytes": 307501,
+          "attribution": "NLM Pillbox / National Library of Medicine — Public domain (PD US NIH)",
+          "license": "Public domain",
+          "licenseCode": "pd",
+          "artist": "NLM",
+          "credit": "NLM Pillbox (Wikimedia Commons PD US NIH upload)"
+        }
+      ]
+    }
+  ],
+  "stats": {
+    "totalRecords": 48514,
+    "recordsWithDailyMedSetId": 48144,
+    "uniqueDailyMedSetIds": 33678,
+    "recordsWithDailyMedLabelMediaMetadata": 48103,
+    "uniqueDailyMedSetIdsWithLabelMediaMetadata": 33651,
+    "totalLabelMediaReferences": 249622,
+    "uniqueLabelMediaReferences": 68377,
+    "duplicateLabelMediaReferences": 181245,
+    "recordsWithPotentialDailyMedPillFilenameHeuristic": 6104,
+    "potentialDailyMedPillFilenameReferencesHeuristic": 24268,
+    "heuristicNote": "Filename keyword heuristic only (tab/tablet/capsule/pill etc. excluding package/label/chem/figure/logo names). Not image-verified, includes packaging uncertainty, and DailyMed labeler photographs remain excluded because reuse/embedding permissions are unresolved.",
+    "searchableRecords": 48103,
+    "approvedProviderCount": 1,
+    "approvedPhotoReferences": 2,
+    "approvedPhotoViews": 2,
+    "recordsWithApprovedVerifiedPhotograph": 2,
+    "recordsWithMultipleApprovedPhotographViews": 0,
+    "recordsSupplementedByOtherApprovedProviders": 0,
+    "recordsWithoutApprovedPhotograph": 48101,
+    "recordsWithUnresolvedDailyMedPhotographPermissions": 48103,
+    "quarantinedOrRejectedAssociations": 0,
+    "duplicateApprovedPhotoReferences": 0,
+    "coveragePctOfSearchableRecords": 0.0042,
+    "averagePhotoBytes": 292583,
+    "minPhotoBytes": 277665,
+    "maxPhotoBytes": 307501,
+    "coverageNote": "Coverage reflects only photographs with an approved reuse license and verified NDC + physical/ingredient association. DailyMed label media metadata (48,103 records) is not counted as usable because permissions are unresolved and pill-photo associations are unverified."
+  }
+}

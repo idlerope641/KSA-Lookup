@@ -58,8 +58,12 @@ jobs:
         run: |
           set -euo pipefail
           node scripts/pill/publish.mjs --source .pill-upstream --max-decline-pct 2 | tee /tmp/pill-publish-output.json
+      - name: Maintain online-only pill photograph metadata (no image downloads; Commons metadata check throttled to 7 days)
+        run: node scripts/pill/photos/maintain.mjs --check-remote
       - name: Pill Identifier regression tests
-        run: node scripts/pill/test.mjs
+        run: |
+          node scripts/pill/test.mjs
+          node scripts/pill/photos/test.mjs
       - name: 1,200-record integrated benchmark with fresh official-source verification (cloud)
         env:
           BENCHMARK_VERIFY_SOURCE: '1'
@@ -85,7 +89,7 @@ jobs:
             echo "No pill data/status changes to commit."
             echo "data_changed=false" >> "$GITHUB_OUTPUT"
           else
-            DATA_CHANGED=$(git diff --cached --name-only | grep -E '^public/pill-identifier/(search-index\.json|manifest\.json)$' || true)
+            DATA_CHANGED=$(git diff --cached --name-only | grep -E '^public/pill-identifier/(search-index\.json|manifest\.json|photos/catalog\.json)$' || true)
             # [skip ci] prevents a duplicate push-triggered beta build; when data
             # changed, the next step explicitly dispatches cloudflare-beta.yml.
             git commit -m "chore(pill): validated Pill Identifier update $(date -u +%Y-%m-%d) [skip ci]"

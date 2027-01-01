@@ -1191,5 +1191,46 @@ export async function ackDepartmentProvisioning(session: CloudSession | null, in
   return callBetaRequestProvisioning(session, { action: 'profile_ack', invitation_id: invitationId, outcome, ...(outcome === 'failed' ? { error: errorMessage || 'Installation failed on this device.' } : {}) })
 }
 
+// ---------------------------------------------------------------------------
+// Online-only Pill Photograph policy (server-verified admin controls)
+// ---------------------------------------------------------------------------
+export type PillPhotoProviderFlags = { wikimedia_nlm: boolean }
+export type PillPhotoAdminConfig = {
+  schema: number
+  enabled: boolean
+  providers: PillPhotoProviderFlags
+  disabledPhotoIds: string[]
+  updatedAt?: string | null
+  updatedBy?: string | null
+  reason?: string
+  approvedProviders?: string[]
+  excludedProviders?: string[]
+}
+
+/** Public sanitized flags for standard users (anon + authenticated). Fails closed in caller. */
+export async function pillPhotoPublicConfig(signal?: AbortSignal): Promise<unknown> {
+  if (!isCloudConfigured()) throw new Error('Online account service is not configured on this build.')
+  const res = await supabaseFetch('/rest/v1/rpc/pill_photo_public_config', { method: 'POST', token: null, body: JSON.stringify({}), signal })
+  if (!res.ok) throw new Error(await readError(res))
+  const text = await res.text()
+  return text ? JSON.parse(text) : null
+}
+
+export async function adminGetPillPhotoConfig(session: CloudSession | null): Promise<PillPhotoAdminConfig> {
+  return callRpc<PillPhotoAdminConfig>('admin_get_pill_photo_config', {}, session)
+}
+
+export async function adminSetPillPhotoConfig(
+  session: CloudSession | null,
+  input: { enabled: boolean; providers: Record<string, boolean>; disabledPhotoIds: string[]; reason?: string },
+): Promise<PillPhotoAdminConfig> {
+  return callRpc<PillPhotoAdminConfig>('admin_set_pill_photo_config', {
+    p_enabled: input.enabled,
+    p_providers: input.providers,
+    p_disabled_photo_ids: input.disabledPhotoIds,
+    p_reason: input.reason || null,
+  }, session)
+}
+
 // Test-only accessor for cached token presence.
 export const __cloudTest = { getStoredTokenForTest, normalizeSession }

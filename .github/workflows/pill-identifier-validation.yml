@@ -17,6 +17,7 @@ on:
       - 'docs/pill-identifier/**'
       - 'scripts/pill/**'
       - 'scripts/audit-security.mjs'
+      - 'supabase/migrations/**'
       - '.github/workflows/pill-identifier-validation.yml'
       - '.github/workflows/pill-identifier-sync.yml'
       - '.github/workflows/cloudflare-beta.yml'
@@ -33,6 +34,7 @@ on:
       - 'docs/pill-identifier/**'
       - 'scripts/pill/**'
       - 'scripts/audit-security.mjs'
+      - 'supabase/migrations/**'
   workflow_dispatch: {}
 
 permissions:
@@ -62,6 +64,8 @@ jobs:
         run: node scripts/audit-security.mjs
       - name: Lookup redesign, navigation and administrator security gates
         run: node scripts/ui/test-lookup-redesign.mjs
+      - name: Online-only Pill Photograph provider/permission/catalog/security gates
+        run: node scripts/pill/photos/test.mjs
       - name: Existing search reliability regression gates
         run: |
           node scripts/smart/prefix-regression.mjs

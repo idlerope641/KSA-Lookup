@@ -159,5 +159,19 @@ if (!lookupPage.includes('navTabs(adminVerified)') || !lookupPage.includes('{adm
 const lookupDashboard = existsSync(P('app/lookup-dashboard.tsx')) ? readFileSync(P('app/lookup-dashboard.tsx'), 'utf8') : ''
 if (!lookupPage.includes('Law Enforcement Toolkit') || !lookupDashboard.includes('data-lookup-dashboard')) warn('redesigned Lookup dashboard markers missing')
 
+// Online-only Pill Photograph privacy/permission/network gates.
+if (!existsSync(P('lib/pill/photos-registry.mjs')) || !existsSync(P('scripts/pill/photos/test.mjs'))) warn('missing Pill Photograph policy/regression module')
+else {
+  const photoRegistry = readFileSync(P('lib/pill/photos-registry.mjs'), 'utf8')
+  const photoClient = existsSync(P('lib/pill/photos.ts')) ? readFileSync(P('lib/pill/photos.ts'), 'utf8') : ''
+  const photoUi = existsSync(P('app/pill-photo-viewer.tsx')) ? readFileSync(P('app/pill-photo-viewer.tsx'), 'utf8') : ''
+  const photoHeaders = readFileSync(P('public/_headers'), 'utf8')
+  if (!photoRegistry.includes("APPROVED_PHOTO_PROVIDER_IDS = PHOTO_PROVIDERS.filter") || !/id: 'dailymed'[\s\S]{0,200}approved: false/.test(photoRegistry)) warn('photograph provider permissions are not restricted to approved public-domain sources')
+  if (/caches\.open|indexedDB|localStorage|sessionStorage|getUserMedia|mediaDevices/.test(photoClient + photoUi)) warn('pill photograph client uses persistent storage or camera/microphone APIs')
+  if (!photoUi.includes('View Pill Photograph') || !photoUi.includes('PHOTO_DISCLAIMER') || !photoUi.includes('referrerPolicy="no-referrer"')) warn('pill photograph viewer missing required safeguards')
+  if (!/img-src[^;]*https:\/\/upload\.wikimedia\.org/.test(photoHeaders) || /img-src[^;]*dailymed/.test(photoHeaders)) warn('photograph CSP image allowlist is not narrowly scoped')
+  if (!existsSync(P('public/pill-identifier/photos/catalog.json'))) warn('missing Pill Photograph metadata catalog')
+}
+
 if (fail) { console.log('SECURITY AUDIT FAILED'); process.exit(1) }
 console.log('SECURITY AUDIT OK — no camera/mic/AI/analytics code, no external parser endpoints, no unapproved model assets, environment isolation intact')
