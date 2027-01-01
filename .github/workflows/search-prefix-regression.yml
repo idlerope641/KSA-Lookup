@@ -12,3 +12,5 @@ jobs:
         with:
           node-version: '22'
       - run: node scripts/smart/prefix-regression.mjs
+      - run: node scripts/smart/test.mjs
+      - run: node scripts/smart/eval.mjs
