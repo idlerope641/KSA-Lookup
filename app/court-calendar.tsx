@@ -721,7 +721,7 @@ export function CourtCalendarPanel({
       <p className="cal-storage-note">Court appointments, notes and citation links stay on this device in IndexedDB. They are not uploaded to cloud storage and are not a substitute for official court scheduling records. Exporting to an external calendar is a one-way snapshot; later changes here do not automatically update imported events.</p>
 
       {formOpen && (() => {
-        const scheduleNote = presetScheduleNote(selectedPreset)
+        const scheduleNote = presetScheduleNote(selectedPreset)?.replace(/^Regular court schedule:/, selectedPreset?.menuLabel === 'Municipal Court' ? 'Municipal court schedule:' : 'Regular court schedule:')
         const preferredDays = formatPreferredDays(selectedPreset?.courtDays ?? [])
         const selectedWeekday = draft.date && isValidYmd(draft.date) ? weekdayIndexForDate(draft.date) : null
         const offRegularDay = !!(selectedPreset && selectedPreset.courtDays.length && selectedWeekday !== null && !selectedPreset.courtDays.includes(selectedWeekday))
