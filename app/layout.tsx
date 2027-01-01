@@ -57,13 +57,29 @@ const themeBoot = `(function(){try{
   syncVp();window.addEventListener('resize',syncVp);window.addEventListener('orientationchange',syncVp);if(window.visualViewport){window.visualViewport.addEventListener('resize',syncVp);window.visualViewport.addEventListener('scroll',syncVp)}
 }catch(e){}})();`
 
+const viewportDiagnostic = `(function(){
+var history=[], panel, probe, last='';
+function sample(reason){
+ var nav=document.querySelector('.app-tabbar'), shell=document.querySelector('.app-shell'), main=document.querySelector('.app-main');
+ if(!nav||!shell)return;
+ if(!probe){probe=document.createElement('div');probe.style.cssText='position:fixed;visibility:hidden;pointer-events:none;padding-bottom:env(safe-area-inset-bottom);height:100lvh;width:1px';document.body.appendChild(probe)}
+ var v=window.visualViewport,r=nav.getBoundingClientRect(),s=shell.getBoundingClientRect(),cs=getComputedStyle(nav);
+ var data={build:'viewport-diag-01',screen:[screen.width,screen.height],dpr:devicePixelRatio,standalone:!!navigator.standalone,inner:[innerWidth,innerHeight],root:document.documentElement.clientHeight,visual:v?[v.height,v.offsetTop,v.scale]:null,large:probe.getBoundingClientRect().height,safe:getComputedStyle(probe).paddingBottom,shell:[s.top,s.bottom,s.height],nav:[r.top,r.bottom,r.height],padding:cs.paddingBottom,position:cs.position,hidden:nav.dataset.hidden,main:main?main.getBoundingClientRect().bottom:null,scroll:scrollY};
+ var str=JSON.stringify(data);if(str!==last){last=str;history.push({reason:reason,data:data});if(history.length>30)history.shift()}
+ if(!panel){panel=document.createElement('button');panel.type='button';panel.style.cssText='position:fixed;top:calc(env(safe-area-inset-top) + 2px);right:4px;z-index:9999;font:11px monospace;background:#ffe082;color:#111;padding:5px;border-radius:5px';panel.textContent='Layout diagnostic';panel.onclick=function(){sample('manual');var report=JSON.stringify(history,null,2);if(navigator.clipboard){navigator.clipboard.writeText(report).then(function(){panel.textContent='Copied diagnostic'},function(){prompt('Copy diagnostic',report)})}else prompt('Copy diagnostic',report)};document.body.appendChild(panel)}
+}
+function queue(e){requestAnimationFrame(function(){sample(e.type)})}
+document.addEventListener('DOMContentLoaded',function(){sample('launch');[100,500,1500,3000].forEach(function(t){setTimeout(function(){sample('startup '+t)},t)});document.addEventListener('click',function(){setTimeout(function(){sample('tap')},100)},true);new MutationObserver(function(){sample('layout')}).observe(document.body,{childList:true,subtree:true})});
+window.addEventListener('resize',queue);window.addEventListener('pageshow',queue);if(window.visualViewport){visualViewport.addEventListener('resize',queue);visualViewport.addEventListener('scroll',queue)}
+})();`
+
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" className="dark" style={{ backgroundColor: BRAND.pwa.backgroundColor }}>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeBoot }} />
       </head>
-      <body className="min-h-dvh antialiased">{children}</body>
+      <body className="min-h-dvh antialiased">{children}<script dangerouslySetInnerHTML={{ __html: viewportDiagnostic }} /></body>
     </html>
   )
 }
