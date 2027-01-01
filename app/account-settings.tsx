@@ -16,6 +16,7 @@ import {
   listMyDevices,
   redeemDeviceLinkCode,
   redeemInvitation,
+  InvitationRedeemError,
   refreshEntitlementToken,
   removeMyDevice,
   removeUnverifiedMfaFactor,
@@ -33,6 +34,9 @@ import {
 } from '../lib/cloud'
 import { effectiveTierFromClaims, entitlementLabel, isPremiumTier, type EntitlementClaims, type EntitlementTier } from '../lib/entitlement'
 import { formatDateTime } from '../lib/dates'
+import { useLegal } from './legal-provider'
+import { LegalDocumentModal } from './legal-viewer'
+import type { LegalDocument } from '../lib/legal'
 
 export function readInviteTokenFromLocation(): string {
   try {
@@ -91,6 +95,12 @@ export function AccountAccessSection() {
   const [devicesBusy, setDevicesBusy] = useState('')
   const [devicesError, setDevicesError] = useState('')
   const [devicesStatus, setDevicesStatus] = useState('')
+  const [betaChecked, setBetaChecked] = useState(false)
+  const [betaRequired, setBetaRequired] = useState(false)
+  const [betaViewDoc, setBetaViewDoc] = useState<LegalDocument | null>(null)
+  const legal = useLegal()
+  const betaAgreement = legal.docs.find((d) => d.document_key === 'private_beta_testing_agreement') || null
+  const betaAgreementAccepted = betaAgreement ? !!(legal.hasAccepted(betaAgreement) || legal.hasPendingFor(betaAgreement)) : false
 
   useEffect(() => {
     let alive = true
@@ -456,8 +466,13 @@ export function AccountAccessSection() {
   async function redeem() {
     setError(''); setStatus(''); setBusy('redeem')
     try {
+      if (betaAgreement && !betaAgreementAccepted && betaChecked) {
+        const accepted = await legal.acceptDocuments([betaAgreement])
+        if (!accepted.ok) { setError(accepted.error || 'Could not record Private Beta Testing Agreement acceptance.'); return }
+        if (accepted.pending) { setError('Beta agreement acceptance is saved offline and pending server verification. Reconnect, then redeem the invitation.'); return }
+      }
       const result = await redeemInvitation(inviteToken)
-      setInviteToken(''); clearInviteTokenFromLocation(); setStatus(`Invitation redeemed: ${entitlementLabel(result.tier)}${result.indefinite ? ' (no expiration)' : ` until ${fmt(result.expiresAt)}`}.`)
+      setInviteToken(''); clearInviteTokenFromLocation(); setBetaChecked(false); setBetaRequired(false); setStatus(`Invitation redeemed: ${entitlementLabel(result.tier)}${result.indefinite ? ' (no expiration)' : ` until ${fmt(result.expiresAt)}`}.`)
       if (session) {
         const m = await getMyMembership(session).catch(() => null)
         setMembership(m)
@@ -467,7 +482,14 @@ export function AccountAccessSection() {
       }
       try { window.dispatchEvent(new CustomEvent('ksa-auth-changed')) } catch {}
     } catch (err) {
-      setError((err as Error)?.message || 'Invitation could not be redeemed.')
+      const e = err as InvitationRedeemError
+      if (e?.code === 'legal_acceptance_required') {
+        if (e.documentKey === 'private_beta_testing_agreement' || betaAgreement) setBetaRequired(true)
+        setBetaChecked(false)
+        await legal.refreshDocs().catch(() => {})
+        await legal.refreshAcceptances().catch(() => {})
+      }
+      setError(e?.message || 'Invitation could not be redeemed.')
     } finally { setBusy('') }
   }
 
@@ -500,10 +522,28 @@ export function AccountAccessSection() {
       )}
       {inviteToken && (
         <div className="account-card" data-invite-pending>
-          <p className="account-card-title">Beta invitation link detected</p>
-          <p className="account-note">Redeeming is optional. Sign in with your email first, then redeem. Invitation links are single-use and the membership period starts at redemption.</p>
+          <p className="account-card-title">Invitation link detected</p>
+          <p className="account-note">Redeeming is optional. Sign in with your email first, then redeem. Invitation links are single-use, email-bound, and the membership period starts at redemption. Opening this screen or reading an agreement never consumes the invitation.</p>
+          {betaAgreement && (
+            <div className="legal-invite-beta" data-invite-beta-agreement>
+              <p className="account-label">Private beta agreements</p>
+              <p className="account-note">CopHub is pre-release software for private beta testing. The <b>Private Beta Testing Agreement</b> is published and effective (Version {betaAgreement.version} · Effective {fmt(betaAgreement.effective_date + 'T00:00:00Z')}).</p>
+              <button type="button" className="account-secondary-btn" onClick={() => setBetaViewDoc(betaAgreement)} data-invite-beta-read>Read Private Beta Testing Agreement</button>
+              {betaAgreementAccepted ? (
+                <p className="account-status" data-invite-beta-accepted>Private Beta Testing Agreement acceptance is recorded{legal.hasPendingFor(betaAgreement) ? ' on this device pending server sync' : legal.hasAccepted(betaAgreement)?.server_verified ? ' and server-verified' : ' locally'}.</p>
+              ) : (
+                <>
+                  <label className="legal-gate-check" htmlFor="invite-beta-acceptance">
+                    <input id="invite-beta-acceptance" type="checkbox" checked={betaChecked} onChange={(e) => { setBetaChecked(e.target.checked); setError('') }} data-invite-beta-checkbox />
+                    <span>I understand that CopHub is pre-release software, may contain errors, and must not be relied upon as the sole basis for official law enforcement decisions. I agree to the Private Beta Testing Agreement.</span>
+                  </label>
+                  {betaRequired && <p className="account-error" role="alert" data-invite-beta-required>The server requires separate affirmative acceptance of the Private Beta Testing Agreement before a beta invitation can be redeemed. Check the box above, then redeem again.</p>}
+                </>
+              )}
+            </div>
+          )}
           {session ? (
-            <button type="button" disabled={!!busy} onClick={() => void redeem()} className="account-primary-btn">
+            <button type="button" disabled={!!busy || (!!betaAgreement && !betaAgreementAccepted && betaRequired && !betaChecked)} onClick={() => void redeem()} className="account-primary-btn" data-invite-redeem>
               {busy === 'redeem' ? 'Redeeming…' : 'Redeem invitation'}
             </button>
           ) : (
@@ -663,6 +703,7 @@ export function AccountAccessSection() {
       )}
       {error && <p role="alert" className="account-error">{error}</p>}
       {status && <p role="status" className="account-status">{status}</p>}
+      <LegalDocumentModal doc={betaViewDoc} onClose={() => setBetaViewDoc(null)} />
     </div>
   )
 }

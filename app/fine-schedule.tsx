@@ -16,6 +16,7 @@ import {
   type ActiveFine,
   type FineScheduleRow,
 } from '../lib/fine-schedule'
+import { FeatureNote, DEPARTMENT_WARNING } from './feature-notice'
 
 const inputClass = 'mt-1 w-full rounded-lg border border-slate-700 bg-slate-800 px-2 py-1.5 text-[13px] text-slate-100 outline-none placeholder:text-slate-500'
 const smallButton = 'rounded-lg border border-slate-700 bg-slate-800 px-2.5 py-1.5 text-[11px] font-semibold text-slate-200 disabled:opacity-40'
@@ -223,6 +224,7 @@ export function FineSchedulePanel({ onActiveChange }: { onActiveChange?: (fines:
 
   return (
     <div className="space-y-4">
+      <FeatureNote dataKind="fine-schedule">{DEPARTMENT_WARNING} Imported or OCR-reviewed fine schedules, court costs and surcharges are not officially certified; verify against the current official schedule before citing or collecting.</FeatureNote>
       <section className="rounded-2xl border border-slate-800 bg-slate-900/60 p-3" aria-label="Fine schedule import">
         <div className="divide-y divide-slate-800/80">
           <button type="button" disabled={busy} onClick={() => photoInputRef.current?.click()} className="flex min-h-11 w-full items-center gap-3 px-1 py-2.5 text-left text-[15px] font-medium text-blue-300 disabled:opacity-50">

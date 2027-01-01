@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { APP_ENV } from '../lib/app-env'
+import { LookupAccuracyNotice } from './feature-notice'
 
 const CACHE_NAME = `ksa-full-${APP_ENV}-v1`
 
@@ -131,6 +132,7 @@ export function FullKsaResults({ query, only = false, exactOnly = false, onSearc
             {searchAllOverride ? 'All Laws mode is ON: all 89 chapters are searched.' : enabledKey ? `Searching your enabled Legal Database chapters (${enabledKey.length} of 89). Exact citations always resolve from the global citation index.` : 'All 89 chapters are enabled.'}
           </p>
           <p className="mt-1 text-[12px] leading-snug">Search by exact citation (for example <span className="font-mono text-blue-200">K.S.A. 21-5801</span>), title/caption, keywords, or full statute text. Repealed sections resolve by exact citation and are clearly labeled inactive.</p>
+          <LookupAccuracyNotice compact />
         </div>
       </section>
     )
@@ -145,6 +147,7 @@ export function FullKsaResults({ query, only = false, exactOnly = false, onSearc
           {counts ? `${counts.active ?? 0} active · ${counts.repealed ?? 0} repealed` : 'Official corpus'}
         </span>
       </div>
+      <LookupAccuracyNotice compact />
       {!only && !searchAllOverride && enabledKey && (
         <div className="mb-2 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-blue-500/30 bg-blue-600/10 p-2 text-[11px] text-blue-200" role="status">
           <span>Search restricted to your enabled K.S.A. chapters. Exact citations still resolve globally.</span>

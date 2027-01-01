@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { APP_ENV } from '../lib/app-env'
+import { LookupAccuracyNotice } from './feature-notice'
 
 const CACHE_NAME = `kar-full-${APP_ENV}-v1`
 
@@ -139,6 +140,7 @@ export function FullKarResults({ query, only = false, onSearchAll, enabledAgenci
             {searchAllOverride ? 'All Laws mode is ON: all 117 agencies are searched.' : enabledKey ? `Searching your enabled K.A.R. agencies (${enabledKey.length} of 117). Exact citations always resolve from the global citation index.` : 'All 117 agencies are enabled.'}
           </p>
           <p className="mt-1 text-[12px] leading-snug">Search by citation (for example <span className="font-mono text-blue-200">K.A.R. 115-25-9</span>), policy title, agency, or full text. Regulations are legal references, not offenses.</p>
+          <LookupAccuracyNotice compact />
         </div>
       </section>
     )
@@ -153,6 +155,7 @@ export function FullKarResults({ query, only = false, onSearchAll, enabledAgenci
           {counts ? `${counts.effective ?? 0} effective · ${counts.inactive ?? 0} inactive · ${counts.agencies ?? 0} agencies` : 'Official K.A.R. corpus'}
         </span>
       </div>
+      <LookupAccuracyNotice compact />
       {!only && !searchAllOverride && enabledKey && (
         <div className="mb-2 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-blue-500/30 bg-blue-600/10 p-2 text-[11px] text-blue-200" role="status">
           <span>Search restricted to your enabled K.A.R. agencies. Exact citations still resolve globally.</span>

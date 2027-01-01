@@ -1,0 +1,1 @@
+window.COPHUB_LEGAL_CONFIG = {"schema":1,"supabaseUrl":"https://mdbwcekjixwappvlyxau.supabase.co","supabaseKey":"sb_publishable_BgXuaIZv3UuxpimlHh08RQ__QRzKpel","rpc":"legal_public_documents","company":{"legalName":"CopHub LLC","state":"Kansas","product":"CopHub™","supportEmail":"support@cophub.app","website":"https://cophub.app"},"generatedAt":"2027-01-01T02:40:35.522Z"};

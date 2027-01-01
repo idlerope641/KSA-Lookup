@@ -1,0 +1,71 @@
+{
+  "schema": 1,
+  "entries": [
+    {
+      "key": "terms_of_service",
+      "version": "1.0",
+      "contentHash": "3d427c64393d267ec1e29bf946c54df27c1ef905a18a864058dc17743312ab41",
+      "title": "Terms of Service and End User License Agreement",
+      "status": "draft",
+      "approvalStatus": "pending_owner_and_attorney_review",
+      "effectiveDate": null,
+      "recordedAt": "2027-01-01T02:20:40.986Z",
+      "note": "Initial owner-provided draft version 1.0."
+    },
+    {
+      "key": "privacy_policy",
+      "version": "1.0",
+      "contentHash": "ea0b0d287b269450fb29f430e2fd473addad06471c087801157cd9579c6e7c8c",
+      "title": "Privacy Policy",
+      "status": "draft",
+      "approvalStatus": "pending_owner_and_attorney_review",
+      "effectiveDate": null,
+      "recordedAt": "2027-01-01T02:20:40.986Z",
+      "note": "Initial owner-provided draft version 1.0."
+    },
+    {
+      "key": "legal_accuracy_disclaimer",
+      "version": "1.0",
+      "contentHash": "cc644af216cf48ee1cd798658b6795e5f39dabf01740dee4c6e696e7be658b43",
+      "title": "Legal Accuracy and Law Enforcement Use Disclaimer",
+      "status": "draft",
+      "approvalStatus": "pending_owner_and_attorney_review",
+      "effectiveDate": null,
+      "recordedAt": "2027-01-01T02:20:40.986Z",
+      "note": "Initial owner-provided draft version 1.0."
+    },
+    {
+      "key": "acceptable_use_policy",
+      "version": "1.0",
+      "contentHash": "91c23528ddb4eb25e5351d5cba3316819a20bbe96bec3ee5ea8004bb6ff29cd5",
+      "title": "Acceptable Use and Confidential Information Policy",
+      "status": "draft",
+      "approvalStatus": "pending_owner_and_attorney_review",
+      "effectiveDate": null,
+      "recordedAt": "2027-01-01T02:20:40.986Z",
+      "note": "Initial owner-provided draft version 1.0."
+    },
+    {
+      "key": "subscription_refund_policy",
+      "version": "1.0",
+      "contentHash": "41804142f9cf335764d631ee64e50fba7c699ca99a59ff68ebf1ad71fef78db7",
+      "title": "Subscription, Cancellation and Refund Policy",
+      "status": "draft",
+      "approvalStatus": "pending_owner_and_attorney_review",
+      "effectiveDate": null,
+      "recordedAt": "2027-01-01T02:20:40.986Z",
+      "note": "Initial owner-provided draft version 1.0. Proposed seven-day first-purchase refund policy is owner-review language, not an activated commitment."
+    },
+    {
+      "key": "private_beta_testing_agreement",
+      "version": "1.0",
+      "contentHash": "8630d198777753ae42d8f2fde42dd5cce9e5fa1aafe50a485a035710d2d6ee0d",
+      "title": "Private Beta Testing Agreement",
+      "status": "draft",
+      "approvalStatus": "pending_owner_and_attorney_review",
+      "effectiveDate": null,
+      "recordedAt": "2027-01-01T02:20:40.986Z",
+      "note": "Initial owner-provided draft version 1.0."
+    }
+  ]
+}

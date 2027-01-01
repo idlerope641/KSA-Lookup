@@ -67,6 +67,52 @@ if (/__NEXT_DATA__|_next\/static/.test(html)) fail('application bundle reference
 if (!/CopHub LLC/.test(html)) fail('CopHub LLC identity missing')
 if (!/cophub-emblem\.svg/.test(html) || !/CopHub/.test(html)) fail('approved shield/branding missing')
 
+// 7. Dedicated legal page shells and unapproved-draft isolation.
+const legalDir = path.join(root, 'legal')
+for (const slug of ['terms', 'privacy', 'legal-accuracy', 'acceptable-use', 'subscription-refund', 'private-beta']) {
+  if (!fs.existsSync(path.join(legalDir, slug, 'index.html'))) fail(`legal page shell missing: ${slug}`)
+}
+if (fs.existsSync(path.join(legalDir, 'private-beta', 'index.html'))) {
+  const betaShell = fs.readFileSync(path.join(legalDir, 'private-beta', 'index.html'), 'utf8')
+  if (!/name="robots" content="noindex,nofollow"/.test(betaShell)) fail('private-beta legal shell must be noindex')
+}
+for (const slug of ['terms', 'privacy', 'legal-accuracy', 'acceptable-use', 'subscription-refund']) {
+  const link = `href="legal/${slug}/"`
+  if (!html.includes(link)) fail(`footer legal link missing: ${slug}`)
+  const shell = fs.existsSync(path.join(legalDir, slug, 'index.html')) ? fs.readFileSync(path.join(legalDir, slug, 'index.html'), 'utf8') : ''
+  if (/<article[^>]*>\s*<div class="doc">/i.test(shell) || /###\s/.test(shell)) fail(`draft legal body appears embedded in public shell: ${slug}`)
+}
+if (!fs.existsSync(path.join(legalDir, 'legal-page.js')) || !fs.existsSync(path.join(legalDir, 'legal-page.css')) || !fs.existsSync(path.join(legalDir, 'legal-config.js'))) fail('legal page assets missing')
+const headerPath = path.join(root, '_headers')
+if (fs.existsSync(headerPath)) {
+  const headers = fs.readFileSync(headerPath, 'utf8')
+  if (!/connect-src[^;]*https:\/\/mdbwcekjixwappvlyxau\.supabase\.co/.test(headers)) fail('marketing CSP must allow the public Supabase RPC origin for published legal pages')
+}
+const draftDir = path.join(process.cwd(), 'legal', 'documents')
+if (fs.existsSync(draftDir)) {
+  const marketingFiles = []
+  const walk = (dir) => {
+    for (const ent of fs.readdirSync(dir, { withFileTypes: true })) {
+      const p = path.join(dir, ent.name)
+      if (ent.isDirectory()) walk(p)
+      else marketingFiles.push(p)
+    }
+  }
+  walk(root)
+  const marketingText = marketingFiles.map((p) => fs.readFileSync(p, 'utf8')).join('\n')
+  for (const name of fs.readdirSync(draftDir).filter((n) => n.endsWith('.md'))) {
+    const markdown = fs.readFileSync(path.join(draftDir, name), 'utf8')
+    for (const line of markdown.split(/\r?\n/).map((l) => l.trim())) {
+      if (line.length < 70 || line.startsWith('#') || /^Company:/.test(line)) continue
+      if (marketingText.includes(line)) { fail(`unapproved draft legal text leaked into marketing assets: ${name}`); break }
+    }
+  }
+}
+const marketingLegalText = fs.existsSync(legalDir)
+  ? fs.readdirSync(legalDir, { recursive: true }).filter((f) => /\.(?:js|html|css)$/.test(String(f))).map((f) => fs.readFileSync(path.join(legalDir, String(f)), 'utf8')).join('\n')
+  : ''
+if (/beta\.cophub\.app|service_role|SUPABASE_SERVICE/i.test(marketingLegalText)) fail('private beta URL or privileged credential reference found in marketing legal assets')
+
 if (errors.length) {
   console.error('Marketing validation FAILED:')
   for (const e of errors) console.error(' - ' + e)

@@ -3,6 +3,7 @@
 // access works fully offline and while Supabase is unavailable. No service-role
 // or signing secrets are present here; only the public anon key and public JWK.
 import { verifyEntitlementToken, type EntitlementClaims, type EntitlementTier } from './entitlement'
+import { APP_ENV } from './app-env'
 
 export const CLOUD_CONFIG = {
   supabaseUrl: (process.env.NEXT_PUBLIC_SUPABASE_URL || '').replace(/\/+$/, ''),
@@ -734,17 +735,125 @@ export async function checkIsAdmin(sessionOverride?: CloudSession | null): Promi
   }
 }
 
+export class InvitationRedeemError extends Error {
+  code: string
+  documentKey?: string
+  constructor(message: string, code: string, documentKey?: string) {
+    super(message)
+    this.name = 'InvitationRedeemError'
+    this.code = code
+    this.documentKey = documentKey
+  }
+}
+
 export async function redeemInvitation(token: string): Promise<{ tier: EntitlementTier; stateId: string; expiresAt: string | null; indefinite: boolean }> {
-  const result = await callRpc<{ tier: EntitlementTier; stateId: string; expiresAt: string | null; indefinite: boolean; error?: string; message?: string }>('redeem_invitation', { p_token: token.trim() })
-  if (result?.error) throw new Error(result.message || 'Invitation could not be redeemed.')
+  const result = await callRpc<{ tier: EntitlementTier; stateId: string; expiresAt: string | null; indefinite: boolean; error?: string; message?: string; documentKey?: string }>('redeem_invitation', { p_token: token.trim() })
+  if (result?.error) throw new InvitationRedeemError(result.message || 'Invitation could not be redeemed.', result.error, result.documentKey)
   const session = await getValidSession()
   if (session) await refreshEntitlementToken(session).catch(() => null)
   return result
 }
 
 // ---------------------------------------------------------------------------
+// Legal acceptance RPCs (server validates active document version/hash/time)
+// ---------------------------------------------------------------------------
+export type LegalAcceptanceRpcRow = {
+  document_key: string
+  document_version: string
+  content_hash: string
+  acceptance_type: 'acceptance' | 'acknowledgment' | 'separate_checkout_consent_future'
+  app_environment: 'beta' | 'production'
+  interface_version: string
+  accepted_at: string
+  server_verified?: boolean
+}
+
+export async function fetchMyLegalAcceptances(sessionOverride?: CloudSession | null): Promise<LegalAcceptanceRpcRow[]> {
+  const res = await callRpc<{ acceptances?: LegalAcceptanceRpcRow[] } | LegalAcceptanceRpcRow[]>('legal_my_acceptances', {}, sessionOverride)
+  if (Array.isArray(res)) return res
+  return Array.isArray(res?.acceptances) ? res.acceptances : []
+}
+
+export async function recordLegalAcceptances(
+  entries: Array<{ document_key: string; document_version: string; content_hash: string }>,
+  interfaceVersion = 'legal-ui-v1',
+  sessionOverride?: CloudSession | null,
+): Promise<LegalAcceptanceRpcRow[]> {
+  const res = await callRpc<{ acceptances?: LegalAcceptanceRpcRow[] }>('record_legal_acceptances', {
+    p_entries: entries,
+    p_interface_version: interfaceVersion,
+    p_environment: APP_ENV === 'beta' ? 'beta' : 'production',
+  }, sessionOverride)
+  return Array.isArray(res?.acceptances) ? res.acceptances : []
+}
+
+// ---------------------------------------------------------------------------
 // Admin RPCs (authorization is enforced server-side in every function/RLS)
 // ---------------------------------------------------------------------------
+export type AdminLegalDocumentRow = {
+  id: string
+  document_key: string
+  version: string
+  title: string
+  short_title: string
+  slug: string
+  content_md: string
+  content_hash: string
+  status: 'draft' | 'approved' | 'scheduled' | 'published' | 'superseded'
+  approval_status: 'pending_owner_and_attorney_review' | 'approved_for_publication' | 'rejected' | 'superseded'
+  effective_date: string | null
+  requires_acceptance: boolean
+  acceptance_type: 'acceptance' | 'acknowledgment' | 'separate_checkout_consent_future'
+  required_contexts: string[]
+  audience: string[]
+  public_page: boolean
+  footer_order: number | null
+  change_summary: string | null
+  created_at: string
+  updated_at: string
+  approved_at: string | null
+  approved_by: string | null
+  published_at: string | null
+  published_by: string | null
+  superseded_at: string | null
+  effective_now: boolean
+  is_current_version: boolean
+}
+
+export type AdminLegalCompliance = {
+  documents: AdminLegalDocumentRow[]
+  active_documents: Array<{
+    document_key: string; version: string; short_title: string; effective_date: string; content_hash: string
+    requires_acceptance: boolean; acceptance_type: string; required_contexts: string[]
+  }>
+  acceptance_counts: Array<{
+    document_key: string; document_version: string; content_hash: string; acceptance_type: string
+    accepted_users: number; last_accepted_at: string
+  }>
+  users_requiring_renewal: Array<{ user_id: string; email: string | null; missing_document_keys: string[] }>
+  publication_events: Array<{
+    id: number; document_key: string; document_version: string; content_hash: string; action: string
+    effective_date: string | null; actor_id: string | null; note: string | null; created_at: string
+  }>
+  registered_users: number
+  users_with_any_acceptance: number
+  pending_owner_approvals: number
+  current_date: string
+  server_time: string
+}
+
+export async function adminLegalCompliance(session: CloudSession | null): Promise<AdminLegalCompliance> {
+  return callRpc<AdminLegalCompliance>('admin_legal_compliance', {}, session)
+}
+
+export async function adminApproveLegalDocument(session: CloudSession | null, versionId: string, note?: string): Promise<{ id: string; document_key: string; version: string; status: string; approval_status: string }> {
+  return callRpc('admin_approve_legal_document', { p_version_id: versionId, p_note: note || null }, session)
+}
+
+export async function adminPublishLegalDocument(session: CloudSession | null, versionId: string, effectiveDate: string, note?: string): Promise<{ id: string; document_key: string; version: string; status: string; effective_date: string }> {
+  return callRpc('admin_publish_legal_document', { p_version_id: versionId, p_effective_date: effectiveDate, p_note: note || null }, session)
+}
+
 export type InvitationRow = {
   id: string
   recipient_name: string | null

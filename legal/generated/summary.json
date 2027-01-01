@@ -1,0 +1,196 @@
+{
+  "schema": 1,
+  "generatedAt": "2027-01-01T02:40:35.522Z",
+  "company": {
+    "legalName": "CopHub LLC",
+    "state": "Kansas",
+    "product": "CopHub™",
+    "slogan": "Your One-Stop Shop for Law Enforcement",
+    "supportEmail": "support@cophub.app",
+    "website": "https://cophub.app",
+    "betaApplication": "https://beta.cophub.app",
+    "futureProductionApplication": "https://app.cophub.app"
+  },
+  "counts": {
+    "total": 6,
+    "draft": 6,
+    "publicActive": 0
+  },
+  "documents": [
+    {
+      "key": "terms_of_service",
+      "slug": "terms",
+      "title": "Terms of Service and End User License Agreement",
+      "shortTitle": "Terms of Service",
+      "version": "1.0",
+      "status": "draft",
+      "approvalStatus": "pending_owner_and_attorney_review",
+      "effectiveDate": null,
+      "effectiveDateLabel": "To be assigned upon approval.",
+      "requiresAcceptance": true,
+      "acceptanceType": "acceptance",
+      "requiredContexts": [
+        "core"
+      ],
+      "audience": [
+        "anonymous",
+        "free",
+        "pro",
+        "complimentary",
+        "beta",
+        "admin"
+      ],
+      "publicPage": true,
+      "footerOrder": 1,
+      "sourceFile": "documents/terms-of-service.md",
+      "changeSummary": "Initial owner-provided draft version 1.0.",
+      "contentHash": "3d427c64393d267ec1e29bf946c54df27c1ef905a18a864058dc17743312ab41",
+      "bytes": 10686
+    },
+    {
+      "key": "privacy_policy",
+      "slug": "privacy",
+      "title": "Privacy Policy",
+      "shortTitle": "Privacy Policy",
+      "version": "1.0",
+      "status": "draft",
+      "approvalStatus": "pending_owner_and_attorney_review",
+      "effectiveDate": null,
+      "effectiveDateLabel": "To be assigned upon approval.",
+      "requiresAcceptance": true,
+      "acceptanceType": "acknowledgment",
+      "requiredContexts": [
+        "core"
+      ],
+      "audience": [
+        "anonymous",
+        "free",
+        "pro",
+        "complimentary",
+        "beta",
+        "admin"
+      ],
+      "publicPage": true,
+      "footerOrder": 2,
+      "sourceFile": "documents/privacy-policy.md",
+      "changeSummary": "Initial owner-provided draft version 1.0.",
+      "contentHash": "ea0b0d287b269450fb29f430e2fd473addad06471c087801157cd9579c6e7c8c",
+      "bytes": 6831
+    },
+    {
+      "key": "legal_accuracy_disclaimer",
+      "slug": "legal-accuracy",
+      "title": "Legal Accuracy and Law Enforcement Use Disclaimer",
+      "shortTitle": "Legal Accuracy Disclaimer",
+      "version": "1.0",
+      "status": "draft",
+      "approvalStatus": "pending_owner_and_attorney_review",
+      "effectiveDate": null,
+      "effectiveDateLabel": "To be assigned upon approval.",
+      "requiresAcceptance": true,
+      "acceptanceType": "acknowledgment",
+      "requiredContexts": [
+        "core"
+      ],
+      "audience": [
+        "anonymous",
+        "free",
+        "pro",
+        "complimentary",
+        "beta",
+        "admin"
+      ],
+      "publicPage": true,
+      "footerOrder": 3,
+      "sourceFile": "documents/legal-accuracy-disclaimer.md",
+      "changeSummary": "Initial owner-provided draft version 1.0.",
+      "contentHash": "cc644af216cf48ee1cd798658b6795e5f39dabf01740dee4c6e696e7be658b43",
+      "bytes": 2108
+    },
+    {
+      "key": "acceptable_use_policy",
+      "slug": "acceptable-use",
+      "title": "Acceptable Use and Confidential Information Policy",
+      "shortTitle": "Acceptable Use Policy",
+      "version": "1.0",
+      "status": "draft",
+      "approvalStatus": "pending_owner_and_attorney_review",
+      "effectiveDate": null,
+      "effectiveDateLabel": "To be assigned upon approval.",
+      "requiresAcceptance": true,
+      "acceptanceType": "acceptance",
+      "requiredContexts": [
+        "core"
+      ],
+      "audience": [
+        "anonymous",
+        "free",
+        "pro",
+        "complimentary",
+        "beta",
+        "admin"
+      ],
+      "publicPage": true,
+      "footerOrder": 4,
+      "sourceFile": "documents/acceptable-use-policy.md",
+      "changeSummary": "Initial owner-provided draft version 1.0.",
+      "contentHash": "91c23528ddb4eb25e5351d5cba3316819a20bbe96bec3ee5ea8004bb6ff29cd5",
+      "bytes": 2590
+    },
+    {
+      "key": "subscription_refund_policy",
+      "slug": "subscription-refund",
+      "title": "Subscription, Cancellation and Refund Policy",
+      "shortTitle": "Subscription & Refund Policy",
+      "version": "1.0",
+      "status": "draft",
+      "approvalStatus": "pending_owner_and_attorney_review",
+      "effectiveDate": null,
+      "effectiveDateLabel": "To be assigned before commercial launch.",
+      "requiresAcceptance": true,
+      "acceptanceType": "separate_checkout_consent_future",
+      "requiredContexts": [
+        "checkout_future"
+      ],
+      "audience": [
+        "free",
+        "pro",
+        "complimentary",
+        "beta",
+        "admin"
+      ],
+      "publicPage": true,
+      "footerOrder": 5,
+      "sourceFile": "documents/subscription-cancellation-refund-policy.md",
+      "changeSummary": "Initial owner-provided draft version 1.0. Proposed seven-day first-purchase refund policy is owner-review language, not an activated commitment.",
+      "contentHash": "41804142f9cf335764d631ee64e50fba7c699ca99a59ff68ebf1ad71fef78db7",
+      "bytes": 2919
+    },
+    {
+      "key": "private_beta_testing_agreement",
+      "slug": "private-beta",
+      "title": "Private Beta Testing Agreement",
+      "shortTitle": "Private Beta Testing Agreement",
+      "version": "1.0",
+      "status": "draft",
+      "approvalStatus": "pending_owner_and_attorney_review",
+      "effectiveDate": null,
+      "effectiveDateLabel": "To be assigned upon approval.",
+      "requiresAcceptance": true,
+      "acceptanceType": "acceptance",
+      "requiredContexts": [
+        "private_beta"
+      ],
+      "audience": [
+        "beta",
+        "invited_beta_participants"
+      ],
+      "publicPage": false,
+      "footerOrder": 6,
+      "sourceFile": "documents/private-beta-testing-agreement.md",
+      "changeSummary": "Initial owner-provided draft version 1.0.",
+      "contentHash": "8630d198777753ae42d8f2fde42dd5cce9e5fa1aafe50a485a035710d2d6ee0d",
+      "bytes": 3081
+    }
+  ]
+}

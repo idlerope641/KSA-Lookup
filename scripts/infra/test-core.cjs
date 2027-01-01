@@ -2,7 +2,7 @@
 const ROOT=path.resolve(__dirname,'../..');
 const ts=require(path.join(ROOT,'node_modules/typescript'));
 const outDir=fs.mkdtempSync(path.join(os.tmpdir(),'ksa-core-test-'));
-const files=['lib/app-env.ts','lib/types.ts','lib/branding.ts','lib/dates.ts','lib/calendar.ts','lib/states/registry.ts','lib/entitlement.ts','lib/citations.ts','lib/citations-backup.ts','lib/share-app.ts'];
+const files=['lib/app-env.ts','lib/types.ts','lib/branding.ts','lib/dates.ts','lib/calendar.ts','lib/states/registry.ts','lib/entitlement.ts','lib/citations.ts','lib/citations-backup.ts','lib/share-app.ts','lib/legal.ts'];
 for(const f of files){ const src=fs.readFileSync(path.join(ROOT,f),'utf8'); const js=ts.transpileModule(src,{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2020,esModuleInterop:true}}).outputText; const out=path.join(outDir,f.replace(/\.ts$/,'.js')); fs.mkdirSync(path.dirname(out),{recursive:true}); fs.writeFileSync(out,js); }
 fs.writeFileSync(path.join(outDir,'package.json'),'{"type":"commonjs"}');
 const cal=require(path.join(outDir,'lib/calendar.js'));
@@ -12,6 +12,7 @@ const backup=require(path.join(outDir,'lib/citations-backup.js'));
 const share=require(path.join(outDir,'lib/share-app.js'));
 const brand=require(path.join(outDir,'lib/branding.js'));
 const cit=require(path.join(outDir,'lib/citations.js'));
+const legal=require(path.join(outDir,'lib/legal.js'));
 let pass=0,fail=0; function ok(name,cond){ if(cond){pass++;} else {fail++; console.log('FAIL',name);} }
 const a=cal.parseAppointment({id:'a1',title:'Hearing',type:'municipal',date:'2024-02-29',startTime:'09:00',endTime:'10:00',recurrence:{frequency:'monthly',interval:1},reminderMinutes:30,state:'ks'});
 ok('leap day parse',a.ok && a.appointment.date==='2024-02-29');
@@ -80,6 +81,23 @@ ok('state-scoped calendar DB names differ', cal.calendarDbNameFor('beta','ks')!=
   ok('branding is centralized as CopHub with slogan and domains', brand.BRAND.productName === 'CopHub' && brand.BRAND.slogan === 'Your One-Stop Shop for Law Enforcement.' && brand.BRAND.domains.beta === 'https://beta.cophub.app' && brand.BRAND.membership.free === 'CopHub Free' && brand.BRAND.membership.pro === 'CopHub Pro');
   ok('share URL selects beta.cophub.app and future production domains', share.appShareUrl({ origin: 'https://beta.cophub.app', pathname: '/', hostname: 'beta.cophub.app' }) === 'https://beta.cophub.app/' && share.appShareUrl({ origin: 'https://cophub.app', pathname: '/', hostname: 'cophub.app' }) === 'https://cophub.app/' && share.appShareUrl({ origin: 'https://idlerope641.github.io', pathname: '/KSA-Lookup-Beta/', hostname: 'idlerope641.github.io' }) === 'https://idlerope641.github.io/KSA-Lookup-Beta/');
   ok('share copy uses CopHub branding', /CopHub/.test(share.appShareIntro()) && /One-Stop Shop for Law Enforcement/.test(share.appShareIntro()) && share.appSharePayload('https://beta.cophub.app/').title === 'CopHub™');
+  // Legal runtime pure helpers
+  const h64='a'.repeat(64);
+  const mkDoc=(key,ctx,type='acceptance')=>({document_key:key,version:'1.0',title:key,short_title:key,slug:key,content_md:'# '+key+'\n\nSynthetic legal test content.',content_hash:h64,effective_date:'2027-01-01',requires_acceptance:true,acceptance_type:type,required_contexts:[ctx],audience:['anonymous'],public_page:true,footer_order:1});
+  const mkAcc=(d)=>({document_key:d.document_key,document_version:d.version,content_hash:d.content_hash,acceptance_type:d.acceptance_type,app_environment:'beta',interface_version:'legal-ui-v1',accepted_at:'2027-01-01T00:00:00.000Z',server_verified:true,origin:'authenticated-server'});
+  const legalDocs=[mkDoc('terms_of_service','core'),mkDoc('privacy_policy','core','acknowledgment'),mkDoc('legal_accuracy_disclaimer','core','acknowledgment'),mkDoc('acceptable_use_policy','core'),mkDoc('subscription_refund_policy','checkout_future','separate_checkout_consent_future'),mkDoc('private_beta_testing_agreement','private_beta')];
+  ok('legal parser accepts six valid published docs and sorts by footer_order/key', legal.parsePublishedPayload({documents:legalDocs}).length===6);
+  let badPayload=false; try{ legal.parsePublishedPayload({documents:[{...legalDocs[0],content_hash:'bad'}]}); }catch{ badPayload=true; } ok('legal parser rejects malformed document hash', badPayload);
+  let dupPayload=false; try{ legal.parsePublishedPayload({documents:[legalDocs[0],legalDocs[0]]}); }catch{ dupPayload=true; } ok('legal parser rejects duplicate document keys', dupPayload);
+  const coreReq=legal.requiredDocuments(legalDocs,'core'); ok('core requirements exclude subscription and beta agreement', coreReq.length===4 && coreReq.every(d=>d.document_key!=='subscription_refund_policy'&&d.document_key!=='private_beta_testing_agreement'));
+  ok('missingRequiredDocuments requires all four core docs initially', legal.missingRequiredDocuments(legalDocs,'core',[]).length===4);
+  const acceptedCore=coreReq.map(mkAcc); ok('missingRequiredDocuments clears when exact versions accepted', legal.missingRequiredDocuments(legalDocs,'core',acceptedCore).length===0);
+  const stale=[...acceptedCore]; stale[0]={...stale[0],content_hash:'b'.repeat(64)}; ok('older/different content hash does not satisfy current version', legal.missingRequiredDocuments(legalDocs,'core',stale).length===1);
+  const pendingCore=coreReq.map(d=>({document_key:d.document_key,document_version:d.version,content_hash:d.content_hash,queued_at:'2027-01-01T00:00:00.000Z'}));
+  ok('pending offline acceptance is provisional only and not official', legal.missingRequiredDocuments(legalDocs,'core',[],pendingCore,false).length===4 && legal.missingRequiredDocuments(legalDocs,'core',[],pendingCore,true).length===0);
+  ok('beta agreement is a separate required document from core gate', legal.requiredDocuments(legalDocs,'private_beta').length===1 && legal.missingRequiredDocuments(legalDocs,'private_beta',acceptedCore).length===1 && legal.missingRequiredDocuments(legalDocs,'private_beta',[]).length===1);
+  const parsedAcc=legal.normalizeAcceptance({...mkAcc(coreReq[0]),document_hash:h64},'authenticated-server'); ok('acceptance normalizer maps server content hash and verified origin', parsedAcc && parsedAcc.server_verified===true && parsedAcc.content_hash===h64 && parsedAcc.origin==='authenticated-server');
+  ok('acceptance normalizer rejects invalid timestamp/environment', legal.normalizeAcceptance({...mkAcc(coreReq[0]),accepted_at:'not-a-date'},'authenticated-server')===null && legal.normalizeAcceptance({...mkAcc(coreReq[0]),app_environment:'qa'},'authenticated-server')===null);
   console.log(`PASS ${pass} FAIL ${fail}`);
   fs.rmSync(outDir,{recursive:true,force:true});
   process.exit(fail?1:0);

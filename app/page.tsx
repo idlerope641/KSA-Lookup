@@ -48,6 +48,9 @@ import phonetic from '../data/phonetic.json'
 import searchMeta from '../data/search-meta.json'
 import karFullCoverage from '../data/kar-full/coverage.json'
 import { BRAND } from '../lib/branding'
+import { LegalProvider } from './legal-provider'
+import { LegalAcceptanceGate, LegalSyncBanner } from './legal-acceptance-gate'
+import { LookupAccuracyNotice, ReportInaccuracyButton } from './feature-notice'
 
 const FAV_KEY = 'kslaw.favorites'
 const EXACT_STATUTE_RE = /^(?:k\.?\s*s\.?\s*a\.?\s*)?\d{1,3}[a-z]?\s*[-\u2010-\u2015]\s*\d[\d,]*(?:[a-z]?)(?:\s*\([a-z0-9]+\))*\s*\.?$/i
@@ -63,8 +66,9 @@ const TYPE_LABEL: Record<string, { text: string; cls: string }> = {
   '?': { text: 'New law', cls: 'border-blue-500/50 bg-blue-500/15 text-blue-200' },
 }
 
-export default function Page() {
+function PageInner() {
   const [tab, setTab] = useState<Tab>('lookup')
+  const [legalRecordsMode, setLegalRecordsMode] = useState(false)
   const [visitedTabs, setVisitedTabs] = useState<Set<Tab>>(() => new Set<Tab>(['lookup']))
   useEffect(() => {
     setVisitedTabs((prev) => (prev.has(tab) ? prev : new Set(prev).add(tab)))
@@ -1137,16 +1141,23 @@ export default function Page() {
     setVisibleLimit(INITIAL_RESULT_LIMIT)
   }, [q, filter, searchMode])
 
+  const withLegalGate = (node: React.ReactNode) => (
+    <>
+      {node}
+      <LegalAcceptanceGate recordsMode={legalRecordsMode} onOpenRecords={() => { setLegalRecordsMode(true); setScreen('settings') }} onExitRecordsMode={() => setLegalRecordsMode(false)} />
+    </>
+  )
+
   if (screen === 'database') {
-    return <LegalDatabaseSettings prefs={legalPrefs} onChange={updateLegalPrefs} onBack={() => setScreen('settings')} />
+    return withLegalGate(<LegalDatabaseSettings prefs={legalPrefs} onChange={updateLegalPrefs} onBack={() => setScreen('settings')} />)
   }
 
   if (screen === 'news-prefs') {
-    return <NewsPreferencesSettings prefs={newsPrefs} onChange={updateNewsPrefs} onBack={() => setScreen('settings')} />
+    return withLegalGate(<NewsPreferencesSettings prefs={newsPrefs} onChange={updateNewsPrefs} onBack={() => setScreen('settings')} />)
   }
 
   if (screen === 'settings') {
-    return (
+    return withLegalGate(
       <SettingsPanel
         settings={settings}
         setSettings={setSettings}
@@ -1188,7 +1199,7 @@ export default function Page() {
     )
   }
 
-  return (
+  return withLegalGate(
     <div className="app-shell" data-nav-hidden={navHidden ? 'true' : 'false'}>
       <div className={`app-main mx-auto flex min-h-dvh max-w-2xl flex-col px-4 pt-[calc(env(safe-area-inset-top)+14px)] ${charged ? "pb-[calc(env(safe-area-inset-bottom)+330px)]" : "pb-[calc(env(safe-area-inset-bottom)+16px)]"}`}>
       <header className="brand-header app-header mb-2 flex items-center justify-between gap-2 pr-1">
@@ -1209,6 +1220,7 @@ export default function Page() {
         </div>
       </header>
 
+      <LegalSyncBanner />
       {authNotice && (
         <p role="status" className="mb-3 rounded-xl border border-[color:var(--accent-border)] bg-[var(--accent-bg)] px-3 py-2 text-[13px] text-[color:var(--text-primary)]" data-auth-notice>
           {authNotice}
@@ -1220,6 +1232,7 @@ export default function Page() {
         <>
           <h2 className="screen-title" data-screen-title>Lookup</h2>
           <SearchBar committedQuery={q} onCommit={setQ} onPendingChange={setSearchPending} />
+          <LookupAccuracyNotice />
 
           <div data-lookup-mode-control className="mb-3">
             <div className="segmented-control" role="radiogroup" aria-label="Search coverage mode">
@@ -1901,6 +1914,10 @@ const ReferenceCard = memo(function ReferenceCard({ o, fav, onFav, showAliases, 
         >
           {o.reference_citation} on {sourceLabel} ↗
         </a>
+        <div className="mt-2 flex flex-wrap items-center gap-2">
+          <span className="text-[11px] text-slate-500">Reference only. Verify current law and agency policy before enforcement.</span>
+          <ReportInaccuracyButton reference={o.reference_citation || o.reference_id || ''} />
+        </div>
       </details>
       {showAliases && !!o.aliases.length && (
         <p className="mt-2 text-[11px] text-slate-500">Also: {o.aliases.join(' · ')}</p>
@@ -2331,3 +2348,8 @@ function CheatSheet({ department, activeFines }: { department: DepartmentProfile
     </div>
   )
 }
+
+export default function Page() {
+  return <LegalProvider><PageInner /></LegalProvider>
+}
+

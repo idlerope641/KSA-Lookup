@@ -8,6 +8,7 @@ import type { DepartmentProfile } from '../lib/departments'
 import type { ActiveFine } from '../lib/fine-schedule'
 import { appShareUrl, copyText, shareAppAndDepartment, shareAppOnly } from '../lib/share-app'
 import { BRAND } from '../lib/branding'
+import { ExportNotice } from './feature-notice'
 
 type Step = 'choose' | 'combined' | 'result'
 
@@ -216,6 +217,7 @@ export function ShareAppSheet({
               </p>
               <p className="mt-1.5 text-[12px] leading-snug text-slate-400">Personal citations, drafts, citizen information and unrelated personal settings are never included.</p>
             </div>
+            <ExportNotice dataKind="share-app-department">Sharing this department profile does not certify it or imply agency endorsement. Do not include confidential law enforcement information.</ExportNotice>
 
             <div className="mt-3 flex items-start justify-between gap-3 rounded-2xl border border-slate-800 bg-slate-900/60 p-3">
               <div>

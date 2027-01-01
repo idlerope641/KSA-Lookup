@@ -28,6 +28,7 @@ import { COURT_COST } from '../lib/types'
 import { enrichChargesText } from '../lib/citation-statutes'
 import { formatMonthDayYear, formatTime12 } from '../lib/dates'
 import { appointmentTypeLabel, listAppointments, type CourtAppointment } from '../lib/calendar'
+import { FirstUseNotice, NOTICE_KEYS, CITATION_WARNING, ExportNotice } from './feature-notice'
 
 const fieldClass = 'cit-field'
 
@@ -1046,6 +1047,7 @@ export function CitationsPanel({
 
   return (
     <div className="cit-panel">
+      <FirstUseNotice storageKey={NOTICE_KEYS.citations} dataKind="citations" title="Citation confidentiality" message={CITATION_WARNING} policyKey="acceptable_use_policy" />
       <div className="cit-segmented" role="tablist" aria-label="Citations sections">
         <button
           type="button"
@@ -1537,6 +1539,9 @@ export function CitationStorageSettings({
           }}
         />
 
+        <ExportNotice dataKind="citation-backup">
+          Citation backups are encrypted on this device with your password before export; local citations and drafts are not automatically uploaded to CopHub servers. Restoring a backup merges records and may restore preferences, appointments and draft data.
+        </ExportNotice>
         {exportOpen && (
           <form onSubmit={exportBackup} className="mt-3 rounded-xl border border-slate-800 bg-slate-900/60 p-3">
             <label className="block">

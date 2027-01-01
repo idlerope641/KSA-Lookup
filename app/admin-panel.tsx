@@ -3,8 +3,11 @@
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react'
 import {
   adminAuditLog,
+  adminApproveLegalDocument,
   adminCreateInvitation,
   adminExtendMembership,
+  adminLegalCompliance,
+  adminPublishLegalDocument,
   adminListDevices,
   adminListInvitations,
   adminListMemberships,
@@ -21,6 +24,8 @@ import {
   CLOUD_CONFIG,
   isR2Configured,
   type AdminDeviceRow,
+  type AdminLegalCompliance,
+  type AdminLegalDocumentRow,
   type AdminStats,
   type CloudSession,
   type InvitationRow,
@@ -32,8 +37,10 @@ import { entitlementLabel, type EntitlementTier } from '../lib/entitlement'
 import { BRAND } from '../lib/branding'
 import { formatDateTime } from '../lib/dates'
 import { verifyR2Release, type R2VerifySummary } from '../lib/r2-client'
+import { LegalDocumentModal, type LegalViewerDocument } from './legal-viewer'
+import { effectiveDateLabel } from '../lib/legal'
 
-type AdminSection = 'overview' | 'invitations' | 'users' | 'devices' | 'security' | 'states' | 'health'
+type AdminSection = 'overview' | 'invitations' | 'users' | 'devices' | 'security' | 'legal' | 'states' | 'health'
 type StateRow = { state_id: string; availability: string; enabled: boolean; legal_database_version: string | null; notes: string | null }
 type AuditRow = { id: number; action: string; target_id: string | null; created_at: string; metadata: Record<string, unknown> }
 
@@ -75,6 +82,16 @@ export function AdminPanel({ session }: { session: CloudSession | null }) {
   const [grantDraft, setGrantDraft] = useState<Record<string, { tier: EntitlementTier; days: string }>>({})
   const [health, setHealth] = useState<{ version?: Record<string, unknown>; source?: Record<string, unknown>; coverage?: Record<string, unknown>; r2?: Record<string, unknown> | null }>({})
   const [r2Verify, setR2Verify] = useState<{ busy: boolean; done?: number; total?: number; result?: R2VerifySummary; error?: string } | null>(null)
+  const [legalData, setLegalData] = useState<AdminLegalCompliance | null>(null)
+  const [legalLoading, setLegalLoading] = useState(false)
+  const [legalError, setLegalError] = useState('')
+  const [legalNotice, setLegalNotice] = useState('')
+  const [legalReviewDoc, setLegalReviewDoc] = useState<AdminLegalDocumentRow | null>(null)
+  const [legalConfirm, setLegalConfirm] = useState<{ mode: 'approve' | 'publish'; doc: AdminLegalDocumentRow } | null>(null)
+  const [legalEffectiveDate, setLegalEffectiveDate] = useState('')
+  const [legalConfirmChecked, setLegalConfirmChecked] = useState(false)
+  const [legalConfirmNote, setLegalConfirmNote] = useState('')
+  const [legalActionBusy, setLegalActionBusy] = useState(false)
 
   const load = useCallback(async () => {
     if (!session) return
@@ -91,6 +108,49 @@ export function AdminPanel({ session }: { session: CloudSession | null }) {
   }, [session])
 
   useEffect(() => { void load() }, [load])
+
+  const loadLegal = useCallback(async () => {
+    if (!session) return
+    setLegalLoading(true); setLegalError('')
+    try { setLegalData(await adminLegalCompliance(session)) }
+    catch (err) { setLegalError((err as Error)?.message || 'Legal compliance data could not be loaded.') }
+    finally { setLegalLoading(false) }
+  }, [session])
+
+  useEffect(() => { if (section === 'legal') void loadLegal() }, [section, loadLegal])
+
+  function openLegalConfirm(mode: 'approve' | 'publish', doc: AdminLegalDocumentRow) {
+    setLegalError(''); setLegalNotice(''); setLegalConfirm({ mode, doc })
+    setLegalEffectiveDate(''); setLegalConfirmChecked(false); setLegalConfirmNote('')
+  }
+
+  async function submitLegalConfirm() {
+    if (!legalConfirm || !session || legalActionBusy) return
+    setLegalError(''); setLegalNotice('')
+    if (!legalConfirmChecked) { setLegalError('Check the confirmation box to continue.'); return }
+    const doc = legalConfirm.doc
+    if (legalConfirm.mode === 'publish') {
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(legalEffectiveDate)) { setLegalError('Choose an explicit effective date (today or future).'); return }
+      if (legalData?.current_date && legalEffectiveDate < legalData.current_date) { setLegalError('Effective date must be today or a future date; retroactive publication is not permitted.'); return }
+    }
+    setLegalActionBusy(true)
+    try {
+      if (legalConfirm.mode === 'approve') {
+        await adminApproveLegalDocument(session, doc.id, legalConfirmNote)
+        setLegalNotice(`Approved for publication: ${doc.short_title} v${doc.version}. It remains unpublished until a separate Publish action with an explicit effective date.`)
+      } else {
+        const res = await adminPublishLegalDocument(session, doc.id, legalEffectiveDate, legalConfirmNote)
+        setLegalNotice(`${doc.short_title} v${doc.version} ${res.status === 'scheduled' ? `scheduled for ${effectiveDateLabel(res.effective_date)}` : `published with effective date ${effectiveDateLabel(res.effective_date)}`}. Prior effective version(s) were superseded only when the new version is immediately effective.`)
+      }
+      setLegalConfirm(null)
+      await loadLegal()
+      await load().catch(() => {})
+    } catch (err) {
+      setLegalError((err as Error)?.message || 'Legal document action failed.')
+    } finally {
+      setLegalActionBusy(false)
+    }
+  }
 
   useEffect(() => {
     let alive = true
@@ -231,9 +291,9 @@ export function AdminPanel({ session }: { session: CloudSession | null }) {
         <button type="button" onClick={() => void load()} disabled={loading} className="admin-refresh">{loading ? 'Loading…' : 'Refresh'}</button>
       </div>
       <div className="segmented-control admin-tabs" role="tablist" aria-label="Administration sections">
-        {(['overview', 'invitations', 'users', 'devices', 'security', 'states', 'health'] as AdminSection[]).map((s) => (
-          <button key={s} type="button" role="tab" aria-selected={section === s} className="segment-button" onClick={() => setSection(s)}>
-            {s === 'overview' ? 'Summary' : s === 'invitations' ? 'Invites' : s === 'users' ? 'Users' : s === 'devices' ? 'Devices' : s === 'security' ? 'Security' : s === 'states' ? 'States' : 'Health'}
+        {(['overview', 'invitations', 'users', 'devices', 'security', 'legal', 'states', 'health'] as AdminSection[]).map((s) => (
+          <button key={s} type="button" role="tab" aria-selected={section === s} className="segment-button" onClick={() => setSection(s)} data-admin-tab-button={s}>
+            {s === 'overview' ? 'Summary' : s === 'invitations' ? 'Invites' : s === 'users' ? 'Users' : s === 'devices' ? 'Devices' : s === 'security' ? 'Security' : s === 'legal' ? 'Legal' : s === 'states' ? 'States' : 'Health'}
           </button>
         ))}
       </div>
@@ -426,6 +486,144 @@ export function AdminPanel({ session }: { session: CloudSession | null }) {
               <p key={a.id} className="admin-row-meta"><b>{a.action}</b> · {fmt(a.created_at)} · {a.target_id || ''}{a.metadata && Object.keys(a.metadata).length ? ` · ${JSON.stringify(a.metadata).slice(0, 140)}` : ''}</p>
             ))}
           </div>
+        </div>
+      )}
+
+      {section === 'legal' && (
+        <div className="admin-section" data-admin-section="legal">
+          <div className="admin-card" data-admin-legal-compliance>
+            <div className="flex flex-wrap items-start justify-between gap-2">
+              <div className="min-w-0">
+                <p className="admin-card-title">Legal &amp; Compliance</p>
+                <p className="admin-note">Owner-provided legal documents are drafts pending owner and attorney review. This panel is the only place drafts can be reviewed. Approval and publication require administrator MFA (AAL2), an explicit confirmation, and are recorded in audit history. Publishing changes the shared legal source used by the app and marketing site; no build or legal-database sync changes agreement versions automatically.</p>
+              </div>
+              <button type="button" onClick={() => void loadLegal()} disabled={legalLoading} className="admin-refresh" data-admin-legal-refresh>{legalLoading ? 'Loading…' : 'Refresh'}</button>
+            </div>
+            {legalError && <p role="alert" className="admin-alert error" data-admin-legal-error>{legalError}</p>}
+            {legalNotice && <p role="status" className="admin-alert info" data-admin-legal-notice>{legalNotice}</p>}
+            {legalData && (
+              <>
+                <div className="admin-stat-grid mt-3">
+                  <div className="admin-stat" title="Draft documents awaiting owner action"><span>Pending owner approvals</span><b data-admin-legal-pending>{legalData.pending_owner_approvals}</b></div>
+                  <div className="admin-stat" title="Currently published and effective documents"><span>Effective documents</span><b>{legalData.active_documents.length}</b></div>
+                  <div className="admin-stat" title="Registered accounts (anonymous users are never tracked)"><span>Registered accounts</span><b>{legalData.registered_users}</b></div>
+                  <div className="admin-stat" title="Registered accounts with at least one server-verified acceptance record"><span>Users with acceptance</span><b>{legalData.users_with_any_acceptance}</b></div>
+                  <div className="admin-stat" title="Registered accounts missing a currently effective core required document"><span>Users needing renewal</span><b data-admin-legal-renewal-count>{legalData.users_requiring_renewal.length}</b></div>
+                  <div className="admin-stat" title="Server date used for effective-date checks"><span>Server date</span><b>{legalData.current_date}</b></div>
+                </div>
+                <p className="admin-note" data-admin-legal-scope-note>Aggregate acceptance data only: this panel never exposes users&apos; locally stored citations, calendar entries, department profiles, notes, backups or confidential records. Anonymous local acceptances are not visible here and are never represented as server-verified.</p>
+              </>
+            )}
+            {legalLoading && !legalData && <p className="admin-note">Loading legal compliance data…</p>}
+            {!legalLoading && !legalData && !legalError && <p className="admin-note">Legal compliance data is not loaded.</p>}
+          </div>
+
+          {legalData && (
+            <>
+              <div className="admin-card" data-admin-legal-documents>
+                <p className="admin-card-title">Document versions &amp; publication controls — {legalData.documents.length} version{legalData.documents.length === 1 ? '' : 's'}</p>
+                <p className="admin-note">Review the full draft before approval. Effective dates are never assigned automatically. A future effective date schedules the document while the prior effective version remains active until that date. Drafts never appear in the app, JavaScript bundles, public RPC responses or marketing pages.</p>
+                {legalData.documents.map((doc) => {
+                  const isDraft = doc.status === 'draft'
+                  const isApproved = doc.approval_status === 'approved_for_publication' && (doc.status === 'approved' || doc.status === 'scheduled')
+                  const statusText = doc.status === 'draft' ? 'Draft' : doc.status === 'approved' ? 'Approved — not published' : doc.status === 'scheduled' ? 'Scheduled' : doc.status === 'published' ? (doc.is_current_version ? 'Published — effective' : 'Published — prior') : 'Superseded'
+                  return (
+                    <div key={doc.id} className="admin-list-row" data-admin-legal-doc={doc.document_key} data-admin-legal-version={doc.version} data-admin-legal-id={doc.id} data-admin-legal-status={doc.status} data-admin-legal-approval={doc.approval_status}>
+                      <div className="min-w-0">
+                        <p className="admin-row-title">{doc.title} <span className="admin-pill">v{doc.version}</span> <span className="admin-pill">{statusText}</span></p>
+                        <p className="admin-row-meta">Key {doc.document_key} · Effective {doc.effective_date ? effectiveDateLabel(doc.effective_date) : 'not assigned'} · Requires {doc.requires_acceptance ? doc.acceptance_type.replace(/_/g, ' ') : 'no acceptance'} · Contexts {doc.required_contexts.join(', ') || 'none'} · SHA-256 <code>{doc.content_hash.slice(0, 16)}…</code></p>
+                        <p className="admin-row-meta">Approval {doc.approval_status.replace(/_/g, ' ')}{doc.approved_at ? ` · approved ${fmt(doc.approved_at)}` : ''}{doc.published_at ? ` · published ${fmt(doc.published_at)}` : ''}{doc.superseded_at ? ` · superseded ${fmt(doc.superseded_at)}` : ''} · Updated {fmt(doc.updated_at)}</p>
+                      </div>
+                      <div className="admin-btn-row">
+                        <button type="button" className="admin-secondary admin-btn-sm" onClick={() => setLegalReviewDoc(doc)} data-admin-legal-review>Review draft</button>
+                        {isDraft && <button type="button" className="admin-primary admin-btn-sm" disabled={legalActionBusy} onClick={() => openLegalConfirm('approve', doc)} data-admin-legal-approve>Approve for publication</button>}
+                        {isApproved && <button type="button" className="admin-primary admin-btn-sm" disabled={legalActionBusy} onClick={() => openLegalConfirm('publish', doc)} data-admin-legal-publish>{doc.status === 'scheduled' ? 'Change schedule' : 'Publish…'}</button>}
+                      </div>
+                    </div>
+                  )
+                })}
+              </div>
+
+              <div className="admin-card" data-admin-legal-acceptances>
+                <p className="admin-card-title">Authenticated user acceptance status</p>
+                <p className="admin-note">Aggregate counts of server-verified records from <code>legal_acceptances</code>. Historical versions are preserved; acceptance of an older version does not satisfy a newer effective version. Anonymous local records are not included.</p>
+                {legalData.acceptance_counts.length === 0 ? <p className="admin-note">No authenticated acceptance records yet.</p> : (
+                  <div className="admin-rows">
+                    {legalData.acceptance_counts.map((c) => (
+                      <div key={`${c.document_key}@${c.document_version}-${c.content_hash}`}>
+                        <span>{c.document_key} v{c.document_version} · {c.acceptance_type.replace(/_/g, ' ')}</span>
+                        <b>{c.accepted_users} user{c.accepted_users === 1 ? '' : 's'} · last {fmt(c.last_accepted_at)}</b>
+                      </div>
+                    ))}
+                  </div>
+                )}
+                <p className="admin-card-title mt-3">Users requiring renewed acceptance</p>
+                {legalData.active_documents.filter((d) => d.requires_acceptance && d.required_contexts.includes('core')).length === 0 ? (
+                  <p className="admin-note" data-admin-legal-no-active>No core agreement is currently published and effective, so no user is required to renew acceptance. Mandatory acceptance activates only after owner approval, publication and the explicit effective date.</p>
+                ) : legalData.users_requiring_renewal.length === 0 ? (
+                  <p className="admin-note" data-admin-legal-all-current>All registered accounts have accepted the currently effective required agreements.</p>
+                ) : (
+                  <div className="admin-rows" data-admin-legal-renewal-list>
+                    {legalData.users_requiring_renewal.map((u) => (
+                      <div key={u.user_id}><span>{u.email || u.user_id}</span><b>Missing: {u.missing_document_keys.join(', ')}</b></div>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              <div className="admin-card" data-admin-legal-history>
+                <p className="admin-card-title">Publication &amp; approval audit history</p>
+                {legalData.publication_events.length === 0 ? <p className="admin-note">No approval, publication, scheduling or supersession actions recorded yet.</p> : legalData.publication_events.map((ev) => (
+                  <p key={ev.id} className="admin-row-meta" data-admin-legal-event={ev.action}><b>{ev.action}</b> · {ev.document_key} v{ev.document_version} · {fmt(ev.created_at)}{ev.effective_date ? ` · effective ${effectiveDateLabel(ev.effective_date)}` : ''}{ev.note ? ` · ${ev.note}` : ''} · hash {ev.content_hash.slice(0, 12)}…</p>
+                ))}
+                <p className="admin-note">Related administrator actions are also written to the existing audit log under <code>legal.approve</code> and <code>legal.publish</code>. No document has been approved or published during implementation; all six remain drafts pending explicit owner action.</p>
+              </div>
+            </>
+          )}
+
+          <LegalDocumentModal
+            doc={legalReviewDoc as LegalViewerDocument | null}
+            onClose={() => setLegalReviewDoc(null)}
+            reviewMode
+            statusLabel={legalReviewDoc ? `${legalReviewDoc.status} · ${legalReviewDoc.approval_status.replace(/_/g, ' ')} · not effective` : undefined}
+          />
+
+          {legalConfirm && (
+            <div className="legal-modal-overlay" role="presentation" onMouseDown={(e) => { if (e.target === e.currentTarget && !legalActionBusy) setLegalConfirm(null) }} data-legal-admin-confirm={legalConfirm.mode}>
+              <section role="dialog" aria-modal="true" aria-labelledby="legalConfirmTitle" className="legal-report-card">
+                <div className="legal-modal-head">
+                  <div className="min-w-0">
+                    <p className="legal-modal-kicker">Administrator confirmation · MFA required</p>
+                    <h2 id="legalConfirmTitle" className="legal-modal-title">{legalConfirm.mode === 'approve' ? 'Approve for publication?' : 'Publish legal agreement?'}</h2>
+                  </div>
+                  <button type="button" onClick={() => setLegalConfirm(null)} disabled={legalActionBusy} className="legal-modal-close">Cancel</button>
+                </div>
+                <p className="legal-privacy-note"><b>{legalConfirm.doc.title}</b> · Version {legalConfirm.doc.version} · SHA-256 <code>{legalConfirm.doc.content_hash.slice(0, 24)}…</code></p>
+                {legalConfirm.mode === 'approve' ? (
+                  <p className="legal-privacy-note">This marks the draft approved for publication. It does <b>not</b> publish it, assign an effective date, or prompt any user. A separate Publish action with an explicit effective date is still required.</p>
+                ) : (
+                  <>
+                    <p className="legal-privacy-note">Publishing makes this version publicly readable and, on its effective date, mandatory where acceptance is required. Publishing an immediately effective version supersedes prior published/scheduled versions of the same document. This does not activate Stripe, payments, or commercial launch.</p>
+                    <label className="admin-field"><span>Explicit effective date (today or future — never auto-assigned)</span>
+                      <input type="date" className="admin-input" value={legalEffectiveDate} min={legalData?.current_date} onChange={(e) => setLegalEffectiveDate(e.target.value)} data-legal-confirm-date />
+                    </label>
+                  </>
+                )}
+                <label className="admin-field"><span>Optional audit note</span>
+                  <input className="admin-input" value={legalConfirmNote} onChange={(e) => setLegalConfirmNote(e.target.value)} maxLength={500} placeholder="Owner approval reference or counsel review note" data-legal-confirm-note />
+                </label>
+                <label className="legal-gate-check" htmlFor="legal-admin-confirm-check">
+                  <input id="legal-admin-confirm-check" type="checkbox" checked={legalConfirmChecked} onChange={(e) => setLegalConfirmChecked(e.target.checked)} data-legal-confirm-checkbox />
+                  <span>{legalConfirm.mode === 'approve' ? 'I confirm that I reviewed this exact draft and version and approve it for publication.' : 'I confirm that this exact version is approved, that I have authority to publish it, and that the effective date above is intentional. I understand this action is audited and can affect users.'}</span>
+                </label>
+                {legalError && <p role="alert" className="admin-alert error" data-legal-confirm-error>{legalError}</p>}
+                <div className="legal-privacy-actions">
+                  <button type="button" className="legal-gate-primary legal-privacy-btn" disabled={!legalConfirmChecked || legalActionBusy} onClick={() => void submitLegalConfirm()} data-legal-confirm-submit>{legalActionBusy ? 'Saving…' : legalConfirm.mode === 'approve' ? 'Confirm approval' : 'Confirm publication'}</button>
+                  <button type="button" className="legal-gate-secondary legal-privacy-btn" disabled={legalActionBusy} onClick={() => { setLegalConfirm(null); setLegalError('') }}>Cancel</button>
+                </div>
+              </section>
+            </div>
+          )}
         </div>
       )}
 

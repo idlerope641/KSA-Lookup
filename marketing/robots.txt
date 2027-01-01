@@ -1,3 +1,4 @@
 ﻿User-agent: *
 Allow: /
+Disallow: /legal/private-beta/
 Sitemap: https://cophub.app/sitemap.xml

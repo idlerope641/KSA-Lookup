@@ -19,6 +19,7 @@ import { BRAND } from '../lib/branding'
 import { formatMonthDayYear } from '../lib/dates'
 import { applySourceStatusEvent, buildStatusRows, loadInitialSourceStatusState, refreshSourceStatusFromR2, SOURCE_STATUS_UPDATED_EVENT, type SourceStatusState } from '../lib/source-status'
 import { CLOUD_CONFIG, isR2Configured } from '../lib/cloud'
+import { LegalPrivacySection } from './legal-privacy-section'
 
 type AppSettings = { theme: string; size: string; aliases: boolean; compact: boolean }
 
@@ -374,6 +375,7 @@ export function SettingsPanel({
             <p role="note" className="mt-2 rounded-xl border border-amber-500/40 bg-amber-500/10 px-2.5 py-2 text-[12px] leading-snug text-amber-200"><b>Do not include confidential law enforcement information</b> in support email — no case numbers, citations, personal records, passwords, sign-in codes or sensitive agency data. Support email is not a secure records channel.</p>
           </div>
         </div>
+        <LegalPrivacySection />
         <div>
           <button type="button" aria-label={`About ${BRAND.productName}`} aria-expanded={open.about} onClick={() => setOpen((v) => ({ ...v, about: !v.about }))} className="flex min-h-[60px] w-full items-center gap-3 px-4 py-3 text-left">
             <Icon kind="info" />
@@ -472,6 +474,7 @@ export function SettingsPanel({
               <div className="about-details-body about-copy">
                 <p>{BRAND.displayName} — {BRAND.slogan} {BRAND.legalDisclaimer}</p>
                 <p>{BRAND.privacyBrandNote}</p>
+                <p>Versioned complete legal documents, publication status and acceptance records are available under <b>Legal &amp; Privacy</b> in this Settings screen. Unpublished drafts are not exposed here.</p>
                 <p>{trackedStatutes} tracked K.S.A. sections · {offenseCount} offense cards · {legalReferenceCount} legal references · full 45,013 unique official K.S.A. records (45,014 inventory entries, including one duplicate index link) and 18,934-policy K.A.R. corpora available. Proposed legislation and future-effective provisions are labeled and are never treated as currently enforceable law.</p>
                 <p>Official sources: <a href="https://www.ksrevisor.gov/statutes/" target="_blank" rel="noopener noreferrer">ksrevisor.gov</a>, <a href="https://rules.ks.gov/" target="_blank" rel="noopener noreferrer">rules.ks.gov</a>, <a href="https://www.kslegislature.gov/" target="_blank" rel="noopener noreferrer">kslegislature.gov</a>, <a href="https://www.kscourts.gov/Cases-Decisions/Decisions" target="_blank" rel="noopener noreferrer">kscourts.gov</a> and <a href="https://ksoutdoors.gov/programs-services/law-enforcement/regulations-statutes" target="_blank" rel="noopener noreferrer">ksoutdoors.gov</a>.</p>
               </div>
@@ -480,8 +483,8 @@ export function SettingsPanel({
             <details className="about-details">
               <summary>Privacy and Data Storage</summary>
               <div className="about-details-body about-copy">
-                <p>Citations, drafts, favorites, saved Legal Database preferences, department profiles, fine schedules, Court Calendar appointments and News read/dismissed state stay on this device. No account is required for lookup; optional CopHub accounts store only email, membership and state preference for memberships and invitations. No analytics, advertising, external AI inference, paid API, cloud sync of officer records or central department database is used.</p>
-                <p>Fine-schedule photo OCR, PDF, Excel and CSV parsing run locally. Encrypted backups use your password and cannot be recovered if forgotten. Existing data is preserved across upgrades, with separate local storage for Beta and production.</p>
+                <p>Citations, drafts, favorites, saved Legal Database preferences, department profiles, fine schedules, Court Calendar appointments, backups and News read/dismissed state stay on this device (browser storage / IndexedDB); they are not uploaded to CopHub account servers. Local browser/device storage is not encrypted at rest by CopHub itself. Encrypted backups are encrypted on-device with your password and cannot be recovered if forgotten. No analytics, advertising, external AI inference, paid API or cloud sync of officer records is used.</p>
+                <p>Optional accounts use Supabase for email sign-in, membership/entitlement, invitation, registered-device and security records, plus versioned legal acceptance records. Technical request logs (such as IP address, browser/device information, timestamps and requested URLs) may be processed by Cloudflare, Supabase and email providers to deliver and protect the service; public legal data is served via Cloudflare Pages/R2. Support email is processed through Cloudflare Email Routing and Gmail. See the versioned Privacy Policy under Legal &amp; Privacy for the complete description and provider details.</p>
                 <p>Background push notifications are intentionally excluded — {BRAND.productName} does not request notification permission or run push servers. Legislative updates, News badges and unread indicators are available while using the application; News checks on open, periodically during active sessions and on manual Refresh News. Legal sources can be temporarily unavailable; prior verified data is kept and marked stale.</p>
               </div>
             </details>

@@ -79,6 +79,7 @@ jobs:
           node scripts/smart/test.mjs
           node scripts/test-news-fixtures.mjs
           node scripts/infra/test-core.cjs
+          node scripts/legal/test-legal.mjs
           npm run sync:verify
       - name: Build CopHub beta static export
         env:

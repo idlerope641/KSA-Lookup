@@ -38,6 +38,7 @@ import {
 } from '../lib/calendar'
 import type { CitationRecord } from '../lib/citations'
 import { BRAND } from '../lib/branding'
+import { FirstUseNotice, NOTICE_KEYS, CALENDAR_WARNING, ExportNotice } from './feature-notice'
 import {
   DEFAULT_COURT_TIMEZONE,
   presetScheduleNote,
@@ -602,6 +603,7 @@ export function CourtCalendarPanel({
 
   return (
     <div className="cal-panel" data-court-calendar>
+      <FirstUseNotice storageKey={NOTICE_KEYS.calendar} dataKind="calendar" title="Court Calendar notice" message={CALENDAR_WARNING} policyKey="legal_accuracy_disclaimer" />
       {storeError && <p role="alert" className="cal-alert error">{storeError}</p>}
       {statusMessage && <p role="status" className="cal-alert info">{statusMessage}</p>}
 
@@ -891,6 +893,7 @@ export function CourtCalendarPanel({
               <label className="cal-check-row"><input type="checkbox" checked={!!exportOptions.includePrivateNotes} onChange={(e) => setExportOptions((o) => ({ ...o, includePrivateNotes: e.target.checked }))} /><span>Private notes (sensitive case narrative)</span></label>
             </fieldset>
             <p className="cal-warning">{calendarExportWarning({ ...exportOptions, ...(exportContext.allowSeries ? { includeCaseNumber: exportOptions.includeCaseNumber, includeCitationIds: exportOptions.includeCitationIds, includeContact: exportOptions.includeContact, includePrivateNotes: exportOptions.includePrivateNotes } : {}) })}</p>
+            <ExportNotice dataKind="calendar-export">Calendar exports cannot automatically synchronize subsequent CopHub changes with an external calendar. CopHub does not guarantee reminder delivery.</ExportNotice>
             <p className="cal-export-guide"><b>Apple Calendar:</b> tap Share/Download, then open the .ics in Calendar. <b>Google Calendar:</b> download and import via Settings → Import & export, or open the file on a supported device. <b>Outlook:</b> open the .ics or import from Calendar settings. Direct opening varies by browser; the downloaded file is the fallback.</p>
             <label className="cal-check-row cal-ack"><input type="checkbox" checked={exportWarningAck} onChange={(e) => setExportWarningAck(e.target.checked)} /><span>I understand exported events are one-way snapshots and may sync to my calendar provider.</span></label>
             {exportStatus && <p role="status" className="cal-alert info">{exportStatus}</p>}

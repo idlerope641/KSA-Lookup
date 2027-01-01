@@ -41,7 +41,9 @@
     "test:infra": "node scripts/infra/test-core.cjs && node scripts/infra/test-r2-package.mjs",
     "stamp:cloudflare": "node scripts/infra/stamp-cloudflare.mjs --out out",
     "infra:setup": "node scripts/infra/setup-cloudflare.mjs",
-    "r2:verify": "node scripts/infra/verify-r2-live.mjs"
+    "r2:verify": "node scripts/infra/verify-r2-live.mjs",
+    "legal:build": "node scripts/legal/build-legal.mjs",
+    "test:legal": "node scripts/legal/test-legal.mjs"
   },
   "dependencies": {
     "@tesseract.js-data/eng": "^1.0.0",

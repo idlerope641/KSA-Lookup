@@ -20,6 +20,7 @@ import { saveBackupFile } from '../lib/citations-backup'
 import { loadActiveFines, saveActiveFines, type ActiveFine } from '../lib/fine-schedule'
 import { APPOINTMENT_TYPES, REMINDER_OPTIONS, type AppointmentType } from '../lib/calendar'
 import { WEEKDAY_NAMES, formatDateTime, formatMonthDayYear, formatTime12 } from '../lib/dates'
+import { FeatureNote, ExportNotice, DEPARTMENT_WARNING } from './feature-notice'
 
 const inputClass = 'mt-1 w-full rounded-xl border border-slate-700 bg-slate-800 px-3 py-2 text-[16px] text-slate-100 outline-none placeholder:text-slate-500'
 const inlineInput = 'w-full rounded-lg border border-slate-700 bg-slate-800 px-2 py-1.5 text-[14px] text-slate-100 outline-none placeholder:text-slate-500'
@@ -372,6 +373,7 @@ export function DepartmentProfileSettings({
       <div hidden={!openMain} className="border-t border-slate-800 px-4 pb-4">
         {validationError && <p role="alert" className="mt-3 rounded-xl border border-amber-500/40 bg-amber-500/10 p-2 text-[12px] text-amber-200">{validationError}</p>}
         {!department && <p className="mt-3 text-[12px] leading-snug text-slate-400">Set up your department below. Department configuration is optional and never blocks statewide legal search.</p>}
+        <FeatureNote dataKind="department-profile">{DEPARTMENT_WARNING} Department profiles are user-supplied/imported and are not certified by CopHub LLC or an agency. Sharing a department profile does not constitute agency endorsement. Do not include confidential law enforcement information, citizen records or restricted data in shared department profiles.</FeatureNote>
         <div className="mt-2 divide-y divide-slate-800/80">
           {SECTIONS.map(({ key, label }) => {
             const isOpen = open[key]
@@ -594,6 +596,7 @@ export function DepartmentProfileSettings({
                               <p className="text-[11px] text-amber-200/80 sm:col-span-2">This password protects the exported file only — it is not an app login. Forgotten export passwords cannot be recovered.</p>
                             </div>
                           )}
+                          <ExportNotice dataKind="department-profile-share">Department profile files contain department configuration and fine schedules, not personal citations, drafts or citizen information. Do not include confidential agency information, and share any export password separately from the file.</ExportNotice>
                           <button type="button" disabled={sharing} onClick={() => void shareProfile()} className={`${primaryButton} mt-3`}>{sharing ? 'Preparing…' : 'Share Department Profile'}</button>
                           <p className="mt-2 text-[11px] leading-snug text-slate-500">Uses your device&apos;s share sheet (text, email, AirDrop and other apps) when supported, with a file download fallback. Personal citations, drafts, citizen information and unrelated personal settings are never included.</p>
                         </div>
@@ -603,6 +606,7 @@ export function DepartmentProfileSettings({
                   {key === 'import' && (
                     <div>
                       <p className="text-[13px] leading-snug text-slate-300">Received a department profile by text, email, AirDrop or another app? Save the file to your device, choose it below, preview the department name and configuration, then confirm the import. Any exported KSA Lookup or CopHub profile file is accepted (including .ksa-dept-profile, .ksa-dept-backup and .json); file contents are validated securely after selection.</p>
+                      <ExportNotice dataKind="department-profile-import">Importing replaces or updates the department profile on this device. Verify the imported fines, court costs, ordinances and court defaults with your agency or court before use; imported profiles are not officially certified.</ExportNotice>
                       <button type="button" onClick={() => { setImportError(''); setStatus(''); importInputRef.current?.click() }} className={`${secondaryButton} mt-2 w-full`}>Choose Department Profile File</button>
                       <input ref={importInputRef} type="file" aria-label="Choose department profile file" className="hidden" onChange={(e) => void chooseImportFile(e)} />
                       {importFileName && <p className="mt-1 break-all text-[11px] text-slate-400">Selected: {importFileName}</p>}

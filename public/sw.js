@@ -15,7 +15,7 @@ const ENV =
     ? 'beta'
     : 'prod'
 const CACHE_PREFIX = `cophub-${ENV}-`
-const CACHE = `${CACHE_PREFIX}v16`
+const CACHE = `${CACHE_PREFIX}v17`
 // Pre-isolation legacy workers used unscoped kslaw cache names. Each
 // environment owns only the legacy caches it actually created.
 const LEGACY_CACHES = [
@@ -35,6 +35,7 @@ const KEEP = [
   // keyword, citation, fuzzy and synonym search works offline right after the
   // first visit. No model files exist.
   './smart-index.json',
+  './legal/published.json',
   './smart/worker.mjs',
   './smart/engine.mjs',
   './smart/lexicon.mjs',
