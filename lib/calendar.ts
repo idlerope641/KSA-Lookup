@@ -683,11 +683,27 @@ export function exportFileName(appt?: CourtAppointment): string {
 }
 
 export async function saveIcsFile(content: string, fileName: string, directOpen = false): Promise<'shared' | 'downloaded' | 'cancelled'> {
-  if (directOpen && /iPhone|iPad|iPod/.test(navigator.userAgent)) {
-    const url = URL.createObjectURL(new Blob([content], { type: 'text/calendar' }))
-    const opened = window.open(url, '_blank')
-    if (opened) { window.setTimeout(() => URL.revokeObjectURL(url), 60000); return 'shared' }
-    URL.revokeObjectURL(url)
+  if (directOpen && /iPhone|iPad|iPod/.test(navigator.userAgent) && navigator.serviceWorker?.controller) {
+    const id = crypto.randomUUID()
+    const channel = new MessageChannel()
+    const ready = await new Promise<boolean>((resolve) => {
+      const timer = window.setTimeout(() => { channel.port1.close(); resolve(false) }, 1200)
+      channel.port1.onmessage = (event) => { clearTimeout(timer); channel.port1.close(); resolve(event.data === true) }
+      navigator.serviceWorker.controller?.postMessage({ type: 'LOCAL_CALENDAR_FILE', id, content }, [channel.port2])
+    })
+    if (ready) {
+      const registration = await navigator.serviceWorker.getRegistration()
+      if (registration) {
+        const url = new URL('local-calendar/' + id + '.ics', registration.scope)
+        const link = document.createElement('a')
+        link.href = url.href
+        link.target = '_self'
+        document.body.appendChild(link)
+        link.click()
+        link.remove()
+        return 'shared'
+      }
+    }
   }
   if (typeof navigator !== 'undefined' && typeof File !== 'undefined' && typeof navigator.share === 'function') {
     try {
