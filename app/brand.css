@@ -440,16 +440,17 @@ html[data-theme='dark'] { --nav-selected-bg: #2c2c2e; --nav-selected-border: rgb
   }
 }
 
-/* Persistent footer is a normal grid row, not a fixed WebKit layer.
-   The content pane alone scrolls; the footer cannot drift on tab changes. */
+/* Single layout owner for the installed app. The large viewport is stable
+   across WebKit's transient visual viewport resize events. Safe area is
+   applied only inside the footer, never subtracted from the shell. */
 .app-shell {
   display: grid;
   grid-template-rows: minmax(0, 1fr) auto;
   height: 100vh;
   height: 100dvh;
-  height: var(--app-height, 100dvh);
   min-height: 0;
-  overflow: visible;
+  overflow: hidden;
+  background: var(--bg-app);
 }
 .app-shell > .app-main {
   grid-row: 1;
@@ -467,9 +468,8 @@ html[data-theme='dark'] { --nav-selected-bg: #2c2c2e; --nav-selected-border: rgb
   transform: none;
   margin: 0;
   transition: none;
-  /* Paint any WebKit-owned bottom inset the same color as the footer. */
-  box-shadow: 0 100px 0 100px var(--tabbar-bg);
-  clip-path: inset(-1px 0 -200px 0);
+  box-shadow: none;
+  clip-path: none;
 }
 .app-shell > .nav-tabs.app-tabbar[data-hidden='true'] {
   transform: none;
@@ -477,6 +477,27 @@ html[data-theme='dark'] { --nav-selected-bg: #2c2c2e; --nav-selected-border: rgb
 }
 .app-shell:has(.citation-dock) > .app-main {
   padding-bottom: calc(330px + env(safe-area-inset-bottom, 0px)) !important;
+}
+@media (display-mode: standalone) {
+  html:has(.app-shell), html:has(.app-shell) body {
+    height: 100%;
+    min-height: 0;
+    overflow: hidden;
+    background: var(--tabbar-bg) !important;
+  }
+  .app-shell {
+    position: absolute;
+    inset: 0 0 auto;
+    height: 100vh;
+    height: 100lvh;
+    max-height: none;
+  }
+  .app-shell > .nav-tabs.app-tabbar {
+    padding-bottom: calc(4px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+  html:has(.app-shell[data-nav-hidden='true']), html:has(.app-shell[data-nav-hidden='true']) body {
+    background: var(--bg-app) !important;
+  }
 }
 
 /* Court appointment modal: header + scrollable body + persistent actions */
