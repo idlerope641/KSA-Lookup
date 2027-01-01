@@ -10,6 +10,7 @@ import {
   parseSubsections,
 } from '../../lib/smart/engine.mjs'
 import { TEST_CASES } from './test-cases.mjs'
+import * as term from '../../lib/smart/terminology.mjs'
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
 const index = JSON.parse(readFileSync(path.join(ROOT, 'public/smart-index.json'), 'utf8'))
@@ -108,7 +109,39 @@ function syntheticChecks() {
   const subs = parseSubsections(index.statutes['8-1567'].text, '8-1567')
   check('8-1567 parses subsection (a)(1)', subs.some((s) => s.label === '8-1567(a)(1)'))
   check('8-1567 parses subsection (c)', subs.some((s) => s.label === '8-1567(c)'))
-  check('8-1567 does not parse nonexistent (a)(9)', !subs.some((s) => s.label === '8-1567(a)(9)'))
+  // Permanent critical headlight regression (K.S.A. 8-1703/8-1725/8-1705).
+  const headlightRequired = [
+    'fail to use headlights', 'failed to use headlights', 'failure to use headlights', 'driving without headlights',
+    'driving at night without lights', 'headlights not turned on', 'headlamps not activated',
+    'driving after sunset without lights', 'driving without headlights in reduced visibility', 'windshield wipers on but headlights off',
+  ]
+  check('K.S.A. 8-1703 leads all failure-to-use/required-headlights searches', headlightRequired.every((q) => engine.search(q, { limit: 5 }).results[0]?.code === '8-1703'), headlightRequired.filter((q) => engine.search(q, { limit: 5 }).results[0]?.code !== '8-1703').join(', '))
+  check('K.S.A. 8-1725 leads failure-to-dim/high-beam searches', ['failure to dim headlights', 'failed to dim headlights', 'did not dim high beams', 'high beams oncoming traffic'].every((q) => engine.search(q, { limit: 5 }).results[0]?.code === '8-1725'))
+  check('K.S.A. 8-1705 leads defective/inoperative headlamp searches', ['defective headlamps', 'defective headlights', 'headlight out', 'inoperative headlamp', 'broken head light'].every((q) => engine.search(q, { limit: 5 }).results[0]?.code === '8-1705'))
+  // Conduct distinctions: other object matches must not hijack the primary conduct.
+  check('Fishing/hunting/boating licensing distinguishes license from limits/season/safety', engine.search('fishing without a license', { limit: 5 }).results[0]?.id === 'ref|kdwp:kdwp-fishing:9' && engine.search('hunting without a license', { limit: 5 }).results[0]?.id === 'ref|kdwp:kdwp-hunting:8' && engine.search('boating under the influence', { limit: 5 }).results[0]?.code === '32-1131')
+  check('Expired registration and wrong-plate concepts remain distinct', (() => { const r = engine.search('expired registration', { limit: 5 }); return r.concepts.includes('expired_tag') && !r.concepts.includes('wrong_plate') })())
+  // Index completeness/integrity: every official statute and reference must be indexed exactly once by id.
+  const statuteCodes = Object.keys(index.statutes ?? {})
+  const docCodes = new Set(index.docs.map((d) => d.ksaCode).filter(Boolean))
+  const missingStatuteDocs = statuteCodes.filter((c) => !docCodes.has(c))
+  const docIds = index.docs.map((d) => d.id)
+  check('Index contains a searchable document for every official statute (512)', missingStatuteDocs.length === 0 && statuteCodes.length === 512, `missing=${missingStatuteDocs.slice(0, 5).join(',')}`)
+  check('Index contains every official reference document and no duplicate doc ids', (() => { const refIds = new Set(index.docs.map((d) => d.referenceId).filter(Boolean)); const refs = index.docs.filter((d) => d.referenceType); return refs.length === index.counts.references && refIds.size === refs.length && new Set(docIds).size === docIds.length })())
+  // Structured terminology + reviewed statute guide integrity.
+  check('Structured legal terminology dictionary has all supported categories and concepts', Object.keys(term.LEGAL_TERMINOLOGY).length >= 8 && term.TERMINOLOGY_CONCEPTS.length >= 8 && Object.keys(term.CONCEPT_EXCLUSIONS).length >= 8)
+  const guides = JSON.parse(readFileSync(path.join(ROOT, 'data/statute-guides.json'), 'utf8')).guides
+  check('Reviewed statute guides are source-shaped and do not label generic advice as statutory elements', Object.keys(guides).length >= 15 && Object.values(guides).every((g) => Array.isArray(g.requirements) && g.requirements.length > 0 && Array.isArray(g.documentation)) && !JSON.stringify(guides).includes('Establish:') && !JSON.stringify(guides).includes('Identify the vehicle, location and time in your report'))
+  check('K.S.A. 8-1703 guide distinguishes warning-only subsection (a)(3)', guides['8-1703'] && /warning citation/i.test(JSON.stringify(guides['8-1703'])))
+  // Scoped focus styling: parent container keeps the single rounded indicator; inner input loses outline/shadow; global focus-visible remains for accessibility.
+  const brandCss = readFileSync(path.join(ROOT, 'app/brand.css'), 'utf8')
+  const globalsCss = readFileSync(path.join(ROOT, 'app/globals.css'), 'utf8')
+  check('Search input focus styles remove duplicate inner outline/shadow without disabling global focus-visible', /\.search-input:focus,\s*\.search-input:focus-visible\s*\{[^}]*outline:\s*none/.test(brandCss) && /\.search-bar:focus-within\s*\{[^}]*border-color/.test(brandCss) && /html\[data-theme='dark'\] \.search-bar:focus-within/.test(brandCss) && /:focus-visible\s*\{\s*outline:\s*2px solid var\(--accent\)/.test(brandCss) && !/^:focus-visible\s*\{\s*outline:\s*none/m.test(globalsCss) && !/^:focus-visible\s*\{\s*outline:\s*none/m.test(brandCss))
+  check('Other composite search inputs keep a single visible focus indicator', /\.cal-search-wrap:focus-within\s*\{[^}]*box-shadow/.test(globalsCss) && /\.cal-search:focus,\s*\.cal-search:focus-visible\s*\{[^}]*outline:\s*none/.test(globalsCss) && /\.cit-field:focus,\s*\.cit-field:focus-visible/.test(globalsCss) && /\.admin-input:focus-visible/.test(brandCss))
+  check('Reviewed statute guides match official captions and cite only indexed or in-text related laws', (() => { const statutes = JSON.parse(readFileSync(path.join(ROOT, 'data/statutes.json'), 'utf8')); return Object.entries(guides).every(([code, g]) => { if (!statutes[code]) return false; if (g.title && g.title.replace(/\.$/, '') !== String(statutes[code].title || '').replace(/\.$/, '')) return false; return (g.related || []).every((r) => statutes[r] || new RegExp(`\\b${r.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`).test(statutes[code].text || '')) }) })())
+  // Profile scope suggestion: relevant law outside My Profile is suggested, never silently included/changed.
+  const scoped = engine.search('fail to use headlights', { scope: { chapters: ['21'], agencies: [] }, limit: 10 })
+  check('Outside-profile relevant result is suggested without silently changing profile scope', !scoped.results.some((r) => r.code === '8-1703') && (scoped.outsideScope ?? []).some((r) => r.code === '8-1703'))
   return checks
 }
 

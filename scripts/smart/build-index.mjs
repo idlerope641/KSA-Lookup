@@ -11,6 +11,7 @@ import { readFileSync, writeFileSync, mkdirSync, existsSync, renameSync, unlinkS
 import { fileURLToPath } from 'node:url'
 import path from 'node:path'
 import { LEXICON_VERSION } from '../../lib/smart/lexicon.mjs'
+import { TERMINOLOGY_VERSION } from '../../lib/smart/terminology.mjs'
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
 const p = (...parts) => path.join(ROOT, ...parts)
@@ -40,6 +41,7 @@ function main() {
       schema: SCHEMA,
       engine: ENGINE_VERSION,
       lexicon: LEXICON_VERSION,
+      terminology: TERMINOLOGY_VERSION,
       statutes,
       offenses,
       discovered,
@@ -61,7 +63,21 @@ function main() {
   const prevDocs = new Map((prev?.docs ?? []).map((d) => [d.id, d]))
 
   const keyOf = (o) => o.reference_id ? `ref|${o.reference_id}` : `${o.ksa_code ?? ''}|${o.city_section ?? ''}|${o.title}`
-  const allOffenses = [...offenses, ...discovered, ...stateLaws, ...references]
+  const representedCodes = new Set([...offenses, ...discovered, ...stateLaws].map((o) => o.ksa_code).filter(Boolean))
+  const officialOnly = Object.entries(statutes)
+    .filter(([code]) => !representedCodes.has(code))
+    .map(([code, s]) => {
+      const title = s.title || code
+      const chapter = code.toLowerCase().split('-')[0]
+      return {
+        ksa_code: code, city_ordinance: null, city_section: null, title, aliases: [],
+        category: chapter === '8' || chapter === '40' ? 'Traffic' : 'Criminal',
+        sub_category: 'Official statute', fine: 'State law', court_cost: '', no_court_cost: true,
+        state_law: true, offense_type: '?', elements: [],
+        quick_notes: `K.S.A. ${code}. Official statute text available; no curated local offense mapping.`,
+      }
+    })
+  const allOffenses = [...offenses, ...discovered, ...stateLaws, ...references, ...officialOnly]
   let reused = 0
   let updated = 0
   const docs = allOffenses.map((o) => {
@@ -130,17 +146,31 @@ function main() {
     schema: SCHEMA,
     engineVersion: ENGINE_VERSION,
     lexiconVersion: LEXICON_VERSION,
+    terminologyVersion: TERMINOLOGY_VERSION,
     dataVersion,
-    counts: { docs: docs.length, statutes: Object.keys(compactStatutes).length, references: references.length },
+    counts: { docs: docs.length, statutes: Object.keys(compactStatutes).length, references: references.length, officialOnly: officialOnly.length },
     docs,
     statutes: compactStatutes,
   }
   const indexText = JSON.stringify(index)
-  // Validate round-trip before touching the live index.
+  // Validate completeness and uniqueness before touching the live index. A
+  // corrupted/incomplete build leaves the last verified working index intact.
   const check = JSON.parse(indexText)
   if (check.dataVersion !== dataVersion || check.docs.length !== allOffenses.length) throw new Error('index validation failed')
+  const seenIds = new Set()
+  for (const d of check.docs) {
+    if (!d.id || seenIds.has(d.id)) throw new Error(`index duplicate or missing doc id: ${d.id}`)
+    seenIds.add(d.id)
+  }
+  const statuteCodes = new Set(Object.keys(compactStatutes))
+  const docStatuteCodes = new Set(check.docs.map((d) => d.ksaCode).filter(Boolean))
+  const missingStatutes = [...statuteCodes].filter((c) => !docStatuteCodes.has(c))
+  if (missingStatutes.length) throw new Error(`index missing statute docs: ${missingStatutes.slice(0, 5).join(', ')}`)
+  const docRefIds = new Set(check.docs.map((d) => d.referenceId).filter(Boolean))
+  const missingRefs = references.filter((r) => r.reference_id && !docRefIds.has(r.reference_id))
+  if (missingRefs.length) throw new Error(`index missing reference docs: ${missingRefs.length}`)
   if (Object.keys(check.statutes).some((c) => !compactStatutes[c]?.text && !compactStatutes[c]?.repealed)) {
-    throw new Error('index has an empty statute entry')
+    throw new Error('index has an empty active statute entry')
   }
   const indexChanged = !prev || JSON.stringify(prev) !== indexText
   if (indexChanged) writeAtomic(prevFile, indexText)
@@ -168,10 +198,12 @@ function main() {
     schema: SCHEMA,
     engineVersion: ENGINE_VERSION,
     lexiconVersion: LEXICON_VERSION,
+    terminologyVersion: TERMINOLOGY_VERSION,
     dataVersion,
     docCount: docs.length,
     statuteCount: Object.keys(compactStatutes).length,
     referenceCount: references.length,
+    officialOnlyCount: officialOnly.length,
     indexFile: 'smart-index.json',
   }
   const metaText = JSON.stringify(meta, null, 1) + '\n'

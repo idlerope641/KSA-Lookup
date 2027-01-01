@@ -3,11 +3,25 @@ import type { Offense } from './types'
 import data from '../data/offenses.json'
 import discovered from '../data/discovered.json'
 import stateLaws from '../data/state-laws.json'
+import statutesRaw from '../data/statutes.json'
 import { legalReferences, isReferenceQuery } from './references'
 
 export { legalReferences }
 export const offenseCards = [...(data as Offense[]), ...(discovered as Offense[]), ...(stateLaws as Offense[])]
-export const offenses = [...offenseCards, ...legalReferences]
+const representedStatuteCodes = new Set(offenseCards.map((o) => o.ksa_code).filter(Boolean))
+const officialOnlyStatutes: Offense[] = Object.entries(statutesRaw as Record<string, { title?: string }>)
+  .filter(([code]) => !representedStatuteCodes.has(code))
+  .map(([code, s]) => {
+    const title = s.title || code
+    const chapter = code.toLowerCase().split('-')[0]
+    return {
+      ksa_code: code, city_ordinance: null, city_section: null, title, aliases: [],
+      category: chapter === '8' || chapter === '40' ? 'Traffic' : 'Criminal', sub_category: 'Official statute',
+      fine: 'State law', court_cost: '', no_court_cost: true, state_law: true, offense_type: '?', elements: [],
+      quick_notes: `K.S.A. ${code}. Official statute text available; no curated local offense mapping.`,
+    } as Offense
+  })
+export const offenses = [...offenseCards, ...officialOnlyStatutes, ...legalReferences]
 
 export const fuse = new Fuse(offenses, {
   includeScore: true,

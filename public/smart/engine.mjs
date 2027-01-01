@@ -11,6 +11,10 @@ import {
   CONCEPTS,
   NO_OFFENSE_PATTERNS,
 } from './lexicon.mjs'
+import { TERMINOLOGY_CONCEPTS, TERMINOLOGY_SYNONYMS, CONCEPT_EXCLUSIONS } from './terminology.mjs'
+
+const ALL_CONCEPTS = [...CONCEPTS, ...TERMINOLOGY_CONCEPTS]
+const ALL_SYNONYMS = { ...SYNONYMS, ...TERMINOLOGY_SYNONYMS }
 
 const CONCEPT_WEIGHT = 2.6
 const EXACT_SCORE = 1e6
@@ -79,6 +83,9 @@ function unique(arr) {
 function normCode(code) {
   return String(code ?? '').toLowerCase().replace(/[\s,]+/g, '')
 }
+function normalizeRefCitation(cite) {
+  return String(cite ?? '').toLowerCase().replace(/[^a-z0-9]+/g, '')
+}
 
 // ---------- Kansas Central date ---------------------------------------------
 
@@ -123,9 +130,9 @@ export function extractCitations(raw) {
     const hasPrefix = /k\.?\s*s\.?\s*a|ksa/i.test(m[0])
     push(`${m[1]}-${m[2]}`, hasPrefix)
   }
-  // KSA 8 1567 (space separated) and KSA 8 15 110? handle simple chapter section
-  const reSpace = /\b(?:k\.?\s*s\.?\s*a\.?(?:\s*\.)?|ksa)\s+(\d{1,3})\s+(\d{1,5})\b/gi
-  while ((m = reSpace.exec(text))) push(`${m[1]}-${m[2]}`, true)
+  // KSA 8 1567 / KSA 21 3764(d) (space separated, optional letter suffix and subsections).
+  const reSpace = /\b(?:k\.?\s*s\.?\s*a\.?(?:\s*\.)?|ksa)\s+(\d{1,3})\s+(\d{1,5}[a-z]?)((?:\([a-z0-9]+\))*)/gi
+  while ((m = reSpace.exec(text))) push(`${m[1]}-${m[2]}${m[3] || ''}`, true)
   return items
 }
 
@@ -283,7 +290,7 @@ export function parseSubsections(text, code) {
 // ---------- concept matching ------------------------------------------------
 
 function makeConceptMatchers() {
-  return CONCEPTS.map((c) => {
+  return ALL_CONCEPTS.map((c) => {
     const docStrings = new Set()
     const queryStrings = new Set()
     const docRegexes = []
@@ -314,6 +321,7 @@ function makeConceptMatchers() {
       queryStrings: [...queryStrings],
       docRegexes,
       queryRegexes,
+      docBoosts: Array.isArray(c.docBoosts) ? c.docBoosts : [],
     }
   })
 }
@@ -341,7 +349,7 @@ function matchConcepts(normText, matchers, mode = 'query') {
 
 const SYNONYM_BY_STEM = (() => {
   const map = new Map()
-  for (const [k, vals] of Object.entries(SYNONYMS)) {
+  for (const [k, vals] of Object.entries(ALL_SYNONYMS)) {
     const keyTokens = normalizeText(k).split(' ').filter(Boolean)
     if (keyTokens.length !== 1) continue
     const keyStem = stem(keyTokens[0])
@@ -423,10 +431,22 @@ function fuzzyCandidates(token, vocab, triIdx, limit = 3) {
 
 // ---------- query analysis --------------------------------------------------
 
+function curateConcepts(concepts, normText) {
+  let out = unique(concepts)
+  for (const [trigger, remove] of Object.entries(CONCEPT_EXCLUSIONS)) {
+    if (out.includes(trigger)) out = out.filter((c) => !remove.includes(c))
+  }
+  // Threat/attempt/fear language describes assault rather than completed battery.
+  if (out.includes('assault') && out.includes('battery') && /\b(?:threat|trauma|attempt|try|tried|swing|swung|raised|fear|apprehension)\b/.test(normText)) {
+    out = out.filter((c) => c !== 'battery')
+  }
+  return out
+}
+
 function buildQuery(raw, engine) {
   const norm = normalizeText(raw)
   const normPadded = ` ${norm} `
-  let concepts = matchConcepts(norm, engine.conceptMatchers, 'query')
+  let concepts = curateConcepts(matchConcepts(norm, engine.conceptMatchers, 'query'), norm)
   // A distribution/sale query is a different offense family from simple
   // possession; do not let the drug-noun concept split the match in half.
   if (concepts.includes('drug_distribution')) {
@@ -487,7 +507,7 @@ function buildQuery(raw, engine) {
         .join(' ')
     : norm
   if (fixedNorm !== norm) {
-    concepts = unique([...concepts, ...matchConcepts(fixedNorm, engine.conceptMatchers, 'query')])
+    concepts = curateConcepts(unique([...concepts, ...matchConcepts(fixedNorm, engine.conceptMatchers, 'query')]), fixedNorm)
   }
   const conceptGroups = concepts.map((id) => ({ kind: 'concept', id, weight: CONCEPT_WEIGHT }))
   const allGroups = [...groups, ...conceptGroups]
@@ -547,15 +567,24 @@ export function buildEngine(index) {
       statuteTitle: normalizeText(st?.title ?? ''),
       statuteText: normalizeText(st?.text ?? ''),
       referenceText: normalizeText(d.referenceText ?? ''),
+      referenceCitation: normalizeText(d.referenceCitation ?? ''),
     }
-    const combined = [fields.title, fields.aliases, fields.elements, fields.notes, fields.sub, fields.statuteTitle, fields.statuteText, fields.referenceText].join(' ')
+    const combined = [fields.title, fields.aliases, fields.elements, fields.notes, fields.sub, fields.statuteTitle, fields.statuteText, fields.referenceText, fields.referenceCitation].join(' ')
     const normalizedDoc = normalizeText(combined)
     // Concept detection for documents uses the record head (title, aliases,
-    // elements, notes, subcategory, statute caption), not the full statutory
-    // body: a passing mention deep in an unrelated statute must not turn that
-    // statute into a match for the concept.
-    const headSource = [fields.title, fields.aliases].join(' ')
-    const docConcepts = new Set(matchConcepts(normalizeText(headSource), conceptMatchers, 'doc'))
+    // official statute caption), not the full statutory body: a passing
+    // mention deep in an unrelated statute must not turn that statute into a
+    // match for the concept.
+    const headSource = [fields.title, fields.aliases, fields.statuteTitle].join(' ')
+    const headText = normalizeText(headSource)
+    const docConcepts = new Set(matchConcepts(headText, conceptMatchers, 'doc'))
+    const conceptBoosts = new Map()
+    for (const m of conceptMatchers) {
+      if (!docConcepts.has(m.id) || !m.docBoosts.length) continue
+      let bonus = 0
+      for (const b of m.docBoosts) if (b?.re?.test(headText)) bonus = Math.max(bonus, Number(b.bonus) || 0)
+      if (bonus > 0) conceptBoosts.set(m.id, bonus)
+    }
     const titleStems = new Set(tokenize(fields.title).filter((t) => !STOPWORDS.has(t)).map(stem))
     const aliasStems = new Set(tokenize(fields.aliases).filter((t) => !STOPWORDS.has(t) && t !== '.').map(stem))
     const aliasNorms = (d.aliases ?? []).map((a) => normalizeText(a)).filter(Boolean)
@@ -580,6 +609,7 @@ export function buildEngine(index) {
     addTokens(fields.statuteTitle, 1.8, tf)
     addTokens(fields.statuteText, 0.65, tf, 3)
     addTokens(fields.referenceText, 0.85, tf, 3)
+    addTokens(fields.referenceCitation, 1.2, tf, 3)
     let length = 0
     for (const v of tf.values()) length += v
 
@@ -597,6 +627,7 @@ export function buildEngine(index) {
       normalizedDoc,
       paddedDoc: ` ${normalizedDoc} `,
       concepts: docConcepts,
+      conceptBoosts,
       titleStems,
       aliasStems,
       aliasNorms,
@@ -637,6 +668,21 @@ export function buildEngine(index) {
     const n = normCode(code)
     if (!codeMap.has(n)) codeMap.set(n, code)
   }
+  // Exact reference citation lookup (K.A.R., KDWP summaries, federal sections,
+  // docket citations). Federal citations are also indexed without " · Part N".
+  const refCitationIndex = new Map()
+  const addRefCitation = (key, d) => {
+    if (!key) return
+    if (!refCitationIndex.has(key)) refCitationIndex.set(key, [])
+    const arr = refCitationIndex.get(key)
+    if (!arr.includes(d)) arr.push(d)
+  }
+  for (const d of docs) {
+    const cite = d.doc.referenceCitation
+    if (!cite) continue
+    addRefCitation(normalizeRefCitation(cite), d)
+    if (d.doc.referenceType === 'federal') addRefCitation(normalizeRefCitation(String(cite).split(' · ')[0]), d)
+  }
 
   // Vocabulary for typo tolerance (raw words from documents + synonym keys).
   const vocabRawSet = new Set()
@@ -647,7 +693,7 @@ export function buildEngine(index) {
       }
     }
   }
-  for (const k of Object.keys(SYNONYMS)) {
+  for (const k of Object.keys(ALL_SYNONYMS)) {
     const n = normalizeText(k)
     if (n && !n.includes(' ') && n.length >= 4) vocabRawSet.add(n)
   }
@@ -662,6 +708,7 @@ export function buildEngine(index) {
     docs,
     statutes,
     codeMap,
+    refCitationIndex,
     conceptMatchers,
     vocabRaw,
     vocabStems,
@@ -768,6 +815,30 @@ function runSearch(rawQuery, opts, engine, ctx) {
     }
   }
 
+  // Exact reference citation (KDWP summary part, federal section, unique
+  // K.A.R./docket citation). Exact citations always win over keyword matches.
+  const refCiteDocs = engine.refCitationIndex?.get(normalizeRefCitation(trimmed)) ?? []
+  if (refCiteDocs.length) {
+    const exactPool = poolPredicate(filter, favorites, favoritesSet)
+    const exactRefs = refCiteDocs.filter(exactPool)
+    if (exactRefs.length) {
+      return {
+        query: raw,
+        mode: 'exact',
+        natural: false,
+        exactCitation: true,
+        results: exactRefs.map((d) => ({
+          id: d.id, code: d.code, title: d.doc.title, docIndex: d.index, score: EXACT_SCORE - 0.25, lexicalScore: 0, exact: true,
+          matchedSubsections: [], futureEffective: false, effectiveDate: null, repealed: false,
+        })),
+        outsideScope: [],
+        noRelevant: false,
+        totalConsidered: exactRefs.length,
+        unknownCitation: false,
+      }
+    }
+  }
+
   const normalizedForNegation = normalizeText(trimmed)
   if (!extractCitations(trimmed).length && NO_OFFENSE_PATTERNS.some((re) => re.test(normalizedForNegation))) {
     return {
@@ -786,6 +857,8 @@ function runSearch(rawQuery, opts, engine, ctx) {
   const resolved = resolveCitationCandidates(citations, codeMap, docs)
   const referenceIntent = REFERENCE_INTENT_PATTERN.test(trimmed) || /\b115-\d+[a-z]?-\d+[a-z]?\b/.test(trimmed) || /\b\d{5,6}\b/.test(trimmed)
   const q = buildQuery(trimmed, engine)
+  const referenceConceptIds = new Set(['fishing_license_required', 'fishing_limit_exceeded', 'hunting_license_required', 'hunting_season_violation', 'trapping_license_required', 'boat_safety_equipment', 'boating_impairment', 'bui', 'park_rule_violation'])
+  const allowReferenceDocs = referenceIntent || q.concepts.some((id) => referenceConceptIds.has(id))
   const hasLexical = q.groups.length > 0
   const hasConcepts = q.conceptGroups.length > 0
   const isExactOnly = citations.length > 0 && !hasLexical && !hasConcepts
@@ -889,9 +962,15 @@ function runSearch(rawQuery, opts, engine, ctx) {
   for (const g of q.groups) for (const v of g.variants.keys()) queryStems.add(v)
 
   for (const d of docs) {
-    if (!inPool(d)) continue
+    if (!exactCitationPool(d)) continue
+    const dInScope = inPool(d)
     if (resultByIndex.has(d.index)) continue
-    if (d.doc.referenceType && !['K.A.R.', 'KDWP', 'Case Law', 'Federal', 'Favorites'].includes(filter) && !referenceIntent) continue
+    if (d.doc.referenceType && !['K.A.R.', 'KDWP', 'Case Law', 'Federal', 'Favorites'].includes(filter) && !allowReferenceDocs) continue
+    // Public-place consumption provisions should not outrank vehicle open-container
+    // provisions when the described conduct is driving/operating a vehicle.
+    if (d.concepts.has('public_drinking') && /\b(?:driving|drive|drove|car|vehicle|boat|motor)\b/.test(q.norm) && !/\bpublic\b/.test(q.norm)) continue
+    // School/construction-zone telephone provisions require that context; do not let them outrank general phone/texting provisions.
+    if (d.concepts.has('phone_school_zone') && !q.concepts.includes('phone_school_zone') && !/\b(?:school|construction|work)\s*zone\b/.test(q.norm)) continue
 
     let score = 0
     let lex = 0
@@ -922,7 +1001,7 @@ function runSearch(rawQuery, opts, engine, ctx) {
     for (const g of q.conceptGroups) {
       if (d.concepts.has(g.id)) {
         const cidf = conceptIdf(g.id)
-        conceptScore += g.weight * cidf
+        conceptScore += g.weight * cidf + (d.conceptBoosts?.get(g.id) ?? 0)
         matchedWeight += g.weight
         matchedConcepts++
       }
@@ -971,24 +1050,31 @@ function runSearch(rawQuery, opts, engine, ctx) {
     let titleCovered = 0
     for (const s of d.titleStems) if (queryStems.has(s)) titleCovered++
     const titlePrecision = d.titleStems.size ? titleCovered / d.titleStems.size : 0
+    const exactOfficialTitle = (!!d.fields.statuteTitle && (d.fields.statuteTitle === q.norm || d.fields.statuteTitle === q.fixedNorm)) ||
+      (!!d.fields.title && (d.fields.title === q.norm || d.fields.title === q.fixedNorm))
     const titleBonus =
       titleRatio * 5.5 +
       titlePrecision * 5 +
-      (q.groups.length > 0 && (d.fields.title === q.norm || d.fields.title === q.fixedNorm) ? 5 : 0)
+      (exactOfficialTitle ? 70 : (q.groups.length > 0 && (d.fields.title === q.norm || d.fields.title === q.fixedNorm) ? 5 : 0))
     const aliasExact = d.aliasNorms.includes(q.norm) || d.aliasNorms.includes(q.fixedNorm)
     const aliasBonus = (aliasExact ? 8 : 0) + (q.groups.length ? (aliasMatched / q.groups.length) * 2.5 : 0)
     const matchedHead = titleMatched > 0 || aliasMatched > 0 || matchedConcepts > 0 || phraseHits > 0
-    score = lex + phraseBonus + titleBonus + aliasBonus
+    // Official statutes and regulations are preferred over a matching local
+    // ordinance card when both describe the same conduct equally well; local
+    // ordinance cards remain fully searchable and rank normally otherwise.
+    const officialPreference = !d.doc.citySection && d.doc.ksaCode ? 0.35 : 0
+    score = lex + phraseBonus + titleBonus + aliasBonus + officialPreference
 
     const coverage = q.totalWeight > 0 ? matchedWeight / q.totalWeight : 0
 
     const allConceptsMatched = q.conceptGroups.length > 0 && matchedConcepts === q.conceptGroups.length
-    const qualifies =
+    const qualifies = exactOfficialTitle || (
       (matchedTokens > 0 || matchedConcepts > 0) &&
       matchedHead &&
       (q.conceptGroups.length === 0 || matchedConcepts > 0) &&
       (coverage >= minCoverage || allConceptsMatched) &&
       score >= minScore
+    )
     if (!qualifies) continue
 
     const st = d.ref
@@ -1008,16 +1094,26 @@ function runSearch(rawQuery, opts, engine, ctx) {
       repealed: !!st?.repealed,
       _matchedTokens: matchedTokens,
       _matchedConcepts: matchedConcepts,
+      _inScope: dInScope,
     })
   }
 
+  const outsideScope = []
   if (scored.length) {
     scored.sort((a, b2) => b2.score - a.score || a.docIndex - b2.docIndex)
-    const top = scored[0].score
-    const cutoff = Math.max(minScore, top * (opts.relativeCutoff ?? 0.65))
-    let kept = scored.filter((r) => r.score >= cutoff).slice(0, opts.limit ?? 40)
+    const scopedMode = !!(opts.scope && !opts.scope.searchAll)
+    const inScopeScored = scopedMode ? scored.filter((r) => r._inScope) : scored
+    const outScopeScored = scopedMode ? scored.filter((r) => !r._inScope) : []
+    const top = inScopeScored[0]?.score ?? 0
+    const cutoff = top > 0 ? Math.max(minScore, top * (opts.relativeCutoff ?? 0.65)) : minScore
+    let kept = inScopeScored.filter((r) => r.score >= cutoff).slice(0, opts.limit ?? 40)
+    if (scopedMode && outScopeScored.length) {
+      const topOut = outScopeScored[0].score
+      const outCutoff = Math.max(minScore, topOut * 0.78)
+      outsideScope.push(...outScopeScored.filter((r) => r.score >= outCutoff).slice(0, 3))
+    }
     // Subsection matching metadata for returned docs.
-    for (const r of kept) {
+    for (const r of [...kept, ...outsideScope]) {
       const d = docs[r.docIndex]
       if (d.subsections.length > 1) {
         const labels = []
@@ -1051,6 +1147,7 @@ function runSearch(rawQuery, opts, engine, ctx) {
       }
       delete r._matchedTokens
       delete r._matchedConcepts
+      delete r._inScope
     }
     results.push(...kept)
   }
@@ -1064,6 +1161,7 @@ function runSearch(rawQuery, opts, engine, ctx) {
     natural: exactPresent && isExactOnly ? false : natural || !exactPresent,
     exactCitation: citations.length > 0,
     results,
+    outsideScope,
     noRelevant: results.length === 0,
     totalConsidered: scored.length + resolved.exactDocs.length,
     correctedTerms: q.corrected,

@@ -10,6 +10,7 @@
     "lint": "eslint",
     "smart:index": "node scripts/smart/build-index.mjs",
     "smart:test": "node scripts/smart/test.mjs",
+    "smart:eval": "node scripts/smart/eval.mjs",
     "smart:bench": "node scripts/smart/benchmark.mjs",
     "test:news": "node scripts/test-news-fixtures.mjs",
     "sync:resolve": "node scripts/sync/resolve.mjs",

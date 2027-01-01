@@ -26,6 +26,8 @@ on:
       - 'next.config.ts'
       - 'package.json'
       - 'package-lock.json'
+      - 'data/statute-guides.json'
+      - 'data/search-meta.json'
       - 'wrangler.jsonc'
       - 'app-version.json'
       - '.github/workflows/cloudflare-beta.yml'
@@ -77,6 +79,7 @@ jobs:
         run: |
           npm run security:audit
           node scripts/smart/test.mjs
+          node scripts/smart/eval.mjs
           node scripts/test-news-fixtures.mjs
           node scripts/infra/test-core.cjs
           node scripts/legal/test-legal.mjs

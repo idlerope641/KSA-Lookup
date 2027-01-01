@@ -46,6 +46,16 @@ import { applyActiveFine, importedOffensesFromFines, importedSpeedBands, loadAct
 import { WelcomeDialog } from './welcome'
 import tenCodes from '../data/tencodes.json'
 import phonetic from '../data/phonetic.json'
+import statuteGuidesData from '../data/statute-guides.json'
+
+type StatuteGuide = {
+  title?: string
+  requirements: string[]
+  exceptions?: string[]
+  documentation?: string[]
+  related?: string[]
+}
+const STATUTE_GUIDES = ((statuteGuidesData as { guides?: Record<string, StatuteGuide> }).guides) ?? {}
 import searchMeta from '../data/search-meta.json'
 import karFullCoverage from '../data/kar-full/coverage.json'
 import { BRAND } from '../lib/branding'
@@ -148,6 +158,7 @@ function PageInner() {
   const [smartContext, setSmartContext] = useState<{
     key: string
     results: Offense[]
+    outsideScope: Offense[]
     natural: boolean
     noRelevant: boolean
     unknownCitation: boolean
@@ -198,9 +209,13 @@ function PageInner() {
         const mapped = (msg.results ?? [])
           .map((r: { id: string }) => byKey.get(r.id))
           .filter((o: Offense | undefined): o is Offense => !!o)
+        const mappedOutside = (msg.outsideScope ?? [])
+          .map((r: { id: string }) => byKey.get(r.id))
+          .filter((o: Offense | undefined): o is Offense => !!o)
         setSmartContext({
           key: pending.key,
           results: mapped,
+          outsideScope: mappedOutside,
           natural: !!msg.natural,
           noRelevant: !!msg.noRelevant,
           unknownCitation: !!msg.unknownCitation,
@@ -1303,6 +1318,17 @@ function PageInner() {
                 Exact citation outside My Profile coverage. Exact statute and regulation citations always remain searchable; your saved Legal Database profile is unchanged.
               </p>
             )}
+            {!!activeSmart?.outsideScope?.length && !searchAllOverride && filter === 'All' && (
+              <div className="lookup-exact-outside mb-2" role="status" data-outside-profile-suggestion>
+                <p className="text-[12px] font-semibold">Possibly relevant law outside My Profile (your saved profile was not changed):</p>
+                <ul className="mt-1 space-y-0.5 pl-4 text-[12px] list-disc">
+                  {activeSmart.outsideScope.slice(0, 3).map((o) => (
+                    <li key={keyOf(o)}><b className="font-mono">{o.ksa_code ? `K.S.A. ${o.ksa_code}` : o.reference_citation || 'Reference'}</b> — {o.title}</li>
+                  ))}
+                </ul>
+                <button type="button" onClick={() => setSearchMode('all')} className="mt-1 rounded-full border border-blue-500/50 bg-blue-600/20 px-2.5 py-1 text-[12px] font-semibold text-blue-200" data-outside-profile-search-all>Search All Laws for this query</button>
+              </div>
+            )}
             {exactKarOutsideProfile && (
               <p className="lookup-exact-outside mb-2" role="status" data-exact-outside-profile>
                 Exact K.A.R. citation outside My Profile coverage (agency {exactKarAgency} is disabled). Exact citations always remain searchable; your saved Legal Database profile is unchanged.
@@ -2078,16 +2104,46 @@ const Card = memo(function Card({ o, fav, onFav, showAliases, compact, inBasket,
         </div>
       )}
 
-      {!compact && (
-        <>
-          <p className="mt-2 text-[11px] font-semibold uppercase tracking-wide text-slate-500">Required elements</p>
-          <ul className="mt-1 list-disc pl-4 text-sm text-slate-300">
-            {o.elements.map((el) => (
-              <li key={el}>{el}</li>
-            ))}
-          </ul>
-        </>
-      )}
+      {!compact && (() => {
+        const guide = o.ksa_code ? STATUTE_GUIDES[o.ksa_code] : undefined
+        return (
+          <div className="mt-2 space-y-2" data-statute-requirements data-requirements-status={guide ? 'source-summary-available' : 'official-text-only'}>
+            <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">Statutory Requirements</p>
+            {guide ? (
+              <>
+                <ul className="list-disc pl-4 text-sm text-slate-300">
+                  {guide.requirements.map((el) => <li key={el}>{el}</li>)}
+                </ul>
+                {!!guide.exceptions?.length && (
+                  <div data-requirement-section="exceptions">
+                    <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">Exceptions and Limitations</p>
+                    <ul className="mt-1 list-disc pl-4 text-sm text-slate-300">
+                      {guide.exceptions.map((el) => <li key={el}>{el}</li>)}
+                    </ul>
+                  </div>
+                )}
+                {!!guide.documentation?.length && (
+                  <div data-requirement-section="documentation">
+                    <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">Documentation Considerations</p>
+                    <ul className="mt-1 list-disc pl-4 text-sm text-slate-300">
+                      {guide.documentation.map((el) => <li key={el}>{el}</li>)}
+                    </ul>
+                  </div>
+                )}
+                {!!guide.related?.length && (
+                  <div data-requirement-section="related">
+                    <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">Related Laws</p>
+                    <p className="mt-1 text-sm text-slate-300">{guide.related.join(' · ')}</p>
+                  </div>
+                )}
+                <p className="text-[11px] leading-snug text-slate-500">Source-supported summary derived from the official Kansas statute text shown below. Verify current official text and applicable subsections; this is not independent legal advice.</p>
+              </>
+            ) : (
+              <p className="text-sm text-slate-400" data-no-reviewed-summary>A reviewed statutory summary is unavailable for this offense. Review the official statutory text below and verify the required elements, subsection, classification, exceptions and penalties at ksrevisor.gov before citing.</p>
+            )}
+          </div>
+        )
+      })()}
 
       {o.quick_notes && (
         <div className="mt-2 rounded-xl bg-slate-800/70 p-2">

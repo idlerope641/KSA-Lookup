@@ -40,6 +40,7 @@ const KEEP = [
   './smart/worker.mjs',
   './smart/engine.mjs',
   './smart/lexicon.mjs',
+  './smart/terminology.mjs',
   // Full-KSA search worker. Chapter datasets are not precached; they load on
   // demand and are explicitly managed by the Settings offline controls.
   './ksa-full/worker.mjs',

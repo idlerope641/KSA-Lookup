@@ -329,7 +329,7 @@ html[data-theme='light'] {
 .cit-field-label { display: block; font-size: 0.68rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--cit-tertiary); }
 .cit-field { display: block; box-sizing: border-box; width: 100%; max-width: 100%; min-width: 0; margin-top: 0.35rem; padding: 0.62rem 0.75rem; border: 1px solid var(--cit-field-border); border-radius: 0.8rem; background: var(--cit-field); color: var(--cit-text); font-size: max(16px, 0.95rem); line-height: 1.35; outline: none; -webkit-appearance: none; appearance: none; }
 .cit-field::placeholder { color: var(--cit-tertiary); }
-.cit-field:focus { border-color: #3b82f6; box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.18); }
+.cit-field:focus, .cit-field:focus-visible { border-color: #3b82f6; box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.18); outline: none; }
 .cit-date-field { display: block; inline-size: 100%; width: 100%; max-inline-size: 100%; max-width: 100%; min-inline-size: 0; min-width: 0; -webkit-appearance: none; appearance: none; }
 .cit-date-field::-webkit-date-and-time-value { text-align: left; }
 .cit-textarea { resize: vertical; }
@@ -360,7 +360,7 @@ html[data-theme='light'] {
 .cit-search-input { display: block; width: 100%; min-width: 0; height: 2.5rem; border: 1px solid var(--cit-search-border); border-radius: 999px; background: transparent; color: var(--cit-text); padding: 0 2.2rem 0 0.9rem; font-size: max(16px, 0.95rem); outline: none; -webkit-appearance: none; appearance: none; }
 .cit-search-input::-webkit-search-cancel-button { display: none; }
 .cit-search-input::placeholder { color: var(--cit-secondary); opacity: 0.9; }
-.cit-search-input:focus { border-color: #3b82f6; box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.16); }
+.cit-search-input:focus, .cit-search-input:focus-visible { border-color: #3b82f6; box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.16); outline: none; }
 .cit-search-clear { position: absolute; top: 50%; right: 0.45rem; display: grid; width: 1.7rem; height: 1.7rem; place-items: center; transform: translateY(-50%); border: 0; border-radius: 999px; background: transparent; color: var(--cit-secondary); padding: 0.2rem; }
 .cit-search-clear .cit-icon { width: 1rem; height: 1rem; }
 .cit-filter-btn { position: relative; display: grid; flex: 0 0 auto; width: 2.5rem; height: 2.5rem; place-items: center; border: 1px solid var(--cit-search-border); border-radius: 999px; background: transparent; color: var(--cit-text); }
@@ -845,8 +845,10 @@ html[data-theme='light'] .dept-setup-secondary { border-color: var(--border-stro
 .cal-history-main b { font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .cal-history-main span { color: var(--text-tertiary); font-size: 11.5px; }
 .cal-search-wrap { display: flex; align-items: center; gap: 7px; margin-bottom: 8px; padding: 0 10px; border: 1px solid var(--border-strong); border-radius: 12px; background: var(--field-bg); }
+.cal-search-wrap:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-bg); }
 .cal-search-wrap svg { width: 16px; height: 16px; flex: 0 0 auto; fill: none; stroke: var(--text-tertiary); stroke-width: 2; }
 .cal-search { width: 100%; min-width: 0; height: 40px; border: 0; background: transparent; color: var(--text-primary); font-size: 16px; outline: none; }
+.cal-search:focus, .cal-search:focus-visible { outline: none; box-shadow: none; }
 .cal-footer-actions { display: flex; justify-content: center; }
 .cal-primary-btn { min-height: 46px; padding: 10px 16px; border: 1px solid var(--accent-strong); border-radius: 13px; background: var(--accent-strong); color: #fff; font-size: 15px; font-weight: 600; flex: 1 1 auto; }
 .cal-secondary-btn { min-height: 46px; padding: 10px 14px; border: 1px solid var(--border-strong); border-radius: 13px; background: var(--surface); color: var(--text-primary); font-size: 15px; font-weight: 600; flex: 1 1 auto; }
@@ -864,7 +866,7 @@ html[data-theme='light'] .dept-setup-secondary { border-color: var(--border-stro
 .cal-span-2 { grid-column: span 2; }
 .cal-input { width: 100%; min-width: 0; min-height: 40px; padding: 8px 10px; border: 1px solid var(--border-strong); border-radius: 10px; background: var(--field-bg); color: var(--text-primary); font-size: 16px; font-weight: 400; letter-spacing: normal; text-transform: none; outline: none; }
 .cal-textarea { resize: vertical; }
-.cal-input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-bg); }
+.cal-input:focus, .cal-input:focus-visible { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-bg); outline: none; }
 .cal-fieldset { margin: 0; padding: 9px 10px; border: 1px solid var(--border); border-radius: 12px; background: var(--field-bg); }
 .cal-fieldset legend { padding: 0 4px; color: var(--text-secondary); font-size: 12px; font-weight: 700; }
 .cal-check-row, .cal-radio-row { display: flex; align-items: flex-start; gap: 8px; margin: 5px 0; color: var(--text-secondary); font-size: 13px; line-height: 1.35; }

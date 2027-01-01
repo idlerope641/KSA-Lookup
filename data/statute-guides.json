@@ -1,0 +1,331 @@
+{
+  "schema": 1,
+  "notice": "Source-supported statutory summaries derived from the official Kansas statute text stored in this app. They are not independent legal advice and do not establish probable cause or reasonable suspicion. Verify the current official text and applicable subsections before enforcement.",
+  "guides": {
+    "8-1703": {
+      "title": "When lighted lamps required.",
+      "requirements": [
+        "Every vehicle on a highway, except as provided in subsection (b), must display lighted head and other lamps and illuminating devices required for its vehicle class when: (1) from sunset to sunrise; (2) insufficient light or unfavorable atmospheric conditions (including smoke or fog) make persons and vehicles not clearly discernible at 1,000 feet ahead; or (3) windshield wipers are in continuous use because of rain, sleet or snow.",
+        "Stop lights, turn signals and other signaling devices must be lighted as prescribed for their use.",
+        "Motorcycles, motor-driven cycles and motorized bicycles manufactured after January 1, 1978 must display lighted head and tail lights at all times operated on a highway."
+      ],
+      "exceptions": [
+        "With respect to parked vehicles, subsection (a) is subject to exceptions stated in the official text.",
+        "Subsection (b) separately requires motorcycles, motor-driven cycles and motorized bicycles manufactured after January 1, 1978, to display lighted head and tail lights at all times operated on a highway; it is not a general exemption from subsection (a).",
+        "Warning-only enforcement: subsection (c) requires law enforcement officers to issue a warning citation to anyone violating subsection (a)(3) (continuous wiper use)."
+      ],
+      "documentation": [
+        "Record the time and whether it was between sunset and sunrise.",
+        "For reduced visibility, record the weather/lighting conditions and observations relevant to the 1,000-foot discernibility standard.",
+        "For the wiper provision, document that wipers were in continuous use due to rain, sleet or snow.",
+        "Identify vehicle type and which lamps were not displayed. Do not assume a single classification or fine applies to every subsection."
+      ],
+      "related": [
+        "8-1725",
+        "8-1705",
+        "8-1724",
+        "8-1805"
+      ]
+    },
+    "8-1725": {
+      "title": "Head lamps; use of; exception for alternately or simultaneously flashing head lamps.",
+      "requirements": [
+        "When operating on a highway or adjacent shoulder during times specified in K.S.A. 8-1703, the driver must use a light distribution/composite beam directed high enough and of sufficient intensity to reveal persons and vehicles at a safe distance ahead.",
+        "Within 500 feet of an oncoming vehicle, the lower distribution/composite beam must be used so glaring rays are not projected into the oncoming driver's eyes and must be dimmed to avoid glare regardless of road contour or loading.",
+        "When approaching another vehicle from the rear within 300 feet, except when overtaking and passing, the driver must use a permissible distribution other than the uppermost distribution (high beam)."
+      ],
+      "exceptions": [
+        "The 500-foot/300-foot requirements do not apply to authorized emergency vehicles displaying alternately or simultaneously flashing head lamps under K.S.A. 8-1720.",
+        "They also do not apply to school buses displaying alternately or simultaneously flashing head lamps under K.S.A. 8-1730."
+      ],
+      "documentation": [
+        "Record approximate distance to the oncoming or preceding vehicle and whether the driver was overtaking/passing.",
+        "Note high-beam/low-beam observations, road contour/loading if relevant, and vehicle type if an emergency-vehicle or school-bus exception may apply."
+      ],
+      "related": [
+        "8-1703",
+        "8-1724",
+        "8-1726",
+        "8-1720",
+        "8-1730"
+      ]
+    },
+    "8-1705": {
+      "title": "Head lamps on motor vehicles.",
+      "requirements": [
+        "Every motor vehicle must be equipped with at least two head lamps, with at least one on each side of the front, complying with the requirements and limitations of the article.",
+        "Every head lamp on a motor vehicle manufactured or assembled after July 1, 1959 must be located at a height of not more than 54 inches and not less than 24 inches, measured as set forth in K.S.A. 8-1704(b)."
+      ],
+      "exceptions": [
+        "The statute states equipment and mounting requirements; it does not itself establish that every inoperative lamp is a violation of this section. Check the applicable equipment statute and official text for the vehicle type."
+      ],
+      "documentation": [
+        "Record the number and position of head lamps and, where relevant, the vehicle manufacture/assembly date and lamp height measurement.",
+        "Describe the equipment condition observed (missing, broken, inoperative) separately from whether required lamps were displayed while driving under K.S.A. 8-1703."
+      ],
+      "related": [
+        "8-1704",
+        "8-1703",
+        "8-1801",
+        "8-1724"
+      ]
+    },
+    "8-1567": {
+      "title": "Driving under the influence; penalties; disposition of moneys from fines and penalties.",
+      "requirements": [
+        "Driving under the influence is operating or attempting to operate any vehicle within Kansas while: (1) blood or breath alcohol concentration is 0.08 or more; (2) blood or breath alcohol concentration measured within three hours of operating/attempting is 0.08 or more; (3) under the influence of alcohol to a degree rendering the person incapable of safely driving; (4) under the influence of any drug or combination of drugs to a degree rendering the person incapable of safely driving; or (5) under the influence of a combination of alcohol and any drug(s) to a degree rendering the person incapable of safely driving."
+      ],
+      "exceptions": [
+        "The statute defines alternative theories in subsection (a); confirm which subsection(s) apply.",
+        "Penalties and sentencing in subsection (b) vary by conviction history and other statutory factors; do not assume a single penalty applies."
+      ],
+      "documentation": [
+        "Document operation or attempted operation, vehicle/location, impairment observations, test type/timing and results, and any drugs/alcohol information relied upon.",
+        "Use statutory subsection-specific language and verify current classification/penalty provisions in the official text."
+      ],
+      "related": [
+        "8-1567a",
+        "8-1013"
+      ]
+    },
+    "8-262": {
+      "title": "Driving while license canceled, suspended or revoked; criminal penalty; fine; confinement required in certain circumstances; extension of time of suspension or revocation.",
+      "requirements": [
+        "Except as provided in subsections (a)(3), (a)(4) and (c), a person who drives a motor vehicle on a highway when the person's privilege to drive is canceled, suspended or revoked, or while the privilege to obtain a driver's license is suspended or revoked under K.S.A. 8-252a, violates this section.",
+        "The statute provides classifications and minimum fines that vary by conviction history and circumstances; verify the applicable subsection."
+      ],
+      "exceptions": [
+        "No conviction under this section if the person was entitled at the time of arrest, under K.S.A. 8-257, to return of the person's driver's license.",
+        "Other exceptions appear in subsections (a)(3), (a)(4) and (c); review the official text for applicability."
+      ],
+      "documentation": [
+        "Record the driving privilege status at the time of operation, the source/notice of suspension or revocation, and facts bearing on any claimed 8-257 or subsection exception."
+      ],
+      "related": [
+        "8-235",
+        "8-257",
+        "8-252a"
+      ]
+    },
+    "8-235": {
+      "title": "Drivers' licenses required; exercise of privileges granted licensees; city license, when; appeal from denial of license; penalty; motorized bicycle driver's license.",
+      "requirements": [
+        "Except those expressly exempted, no person shall drive a motor vehicle upon a highway in Kansas unless the person has a valid driver's license.",
+        "A person operating a motor vehicle must hold a driver's license classified for that operation; a person operating a Kansas-registered motorcycle must hold a class M license.",
+        "Motorized bicycle operators must satisfy the license/age/examination conditions in subsection (d)."
+      ],
+      "exceptions": [
+        "Express statutory exemptions apply.",
+        "City licensing provisions for taxicabs/municipally franchised transit are addressed in subsection (b)."
+      ],
+      "documentation": [
+        "Verify license status, class and any claimed exemption; distinguish no-license operation from driving while suspended/revoked under K.S.A. 8-262."
+      ],
+      "related": [
+        "8-262"
+      ]
+    },
+    "40-3104": {
+      "title": "Motor vehicle liability insurance coverage required; prohibited vehicle operation; verification; self-insurance; display of proof of financial security; penalties for failure to maintain financial security; reinstatement fees.",
+      "requirements": [
+        "Every owner must provide motor vehicle liability insurance coverage under the act for every motor vehicle owned, unless an exception in subsection (a) applies.",
+        "An owner of an uninsured motor vehicle shall not permit its operation on a highway or property open to public use unless expressly exempted.",
+        "No person shall knowingly drive an uninsured motor vehicle on a highway or property open to public use, as provided in subsection (c)."
+      ],
+      "exceptions": [
+        "Subsection (a) lists exceptions including approved self-insurance, certain driver-training vehicles, qualified out-of-state self-insurance filed under K.S.A. 40-3106, and expressly exempted vehicles.",
+        "Verify the remaining subsections and definitions in the official text."
+      ],
+      "documentation": [
+        "Record owner/operator relationship, insurance period/coverage status, claimed exemption or self-insurance, and facts bearing on knowledge where subsection (c) is alleged."
+      ],
+      "related": [
+        "40-3106",
+        "40-3107"
+      ]
+    },
+    "8-1528": {
+      "title": "Stop signs and yield signs; duties of drivers.",
+      "requirements": [
+        "At a stop sign, except when directed to proceed by a police officer, the driver must stop at a clearly marked stop line; if none, before entering the crosswalk on the near side; if none, at the point nearest the intersecting roadway where the driver has a view of approaching traffic before entering.",
+        "After stopping, the driver must yield the right-of-way to any vehicle in the intersection or approaching so closely as to constitute an immediate hazard, and to pedestrians within an adjacent crosswalk.",
+        "At a yield sign, the driver must slow to a speed reasonable for conditions and, if required for safety, stop at the marked line/crosswalk/point nearest the intersection, then yield as stated."
+      ],
+      "exceptions": [
+        "A police officer directing traffic to proceed is addressed in subsection (b)."
+      ],
+      "documentation": [
+        "Identify the sign type, stop line/crosswalk/intersection layout, whether the vehicle stopped and where, and any hazard or pedestrian present."
+      ],
+      "related": [
+        "8-1508",
+        "8-1526",
+        "8-1529"
+      ]
+    },
+    "8-1508": {
+      "title": "Traffic-control signal legend.",
+      "requirements": [
+        "Steady red indication: vehicular traffic facing a steady circular red or red arrow alone must stop at the marked stop line, else before the near-side crosswalk, else before entering the intersection, and remain standing until an indication to proceed is shown, except for turns authorized by paragraphs (2), (3) and (4).",
+        "Turns permitted after a steady red stop are governed by K.S.A. 8-1545 and require yielding as provided.",
+        "Steady yellow warns that the green movement is ending and a red indication will follow; vehicular traffic shall not enter the intersection once red is exhibited. Green indications authorize movement subject to yielding to lawful traffic and pedestrians."
+      ],
+      "exceptions": [
+        "Right or left turns on red may be permitted unless a sign prohibits the turn, after stopping and yielding as required; verify the specific paragraph and any sign."
+      ],
+      "documentation": [
+        "Record the signal color/arrow, stop-line/crosswalk position, movement/turn direction, any prohibiting sign, and yielding observations."
+      ],
+      "related": [
+        "8-1509",
+        "8-1545",
+        "8-1528"
+      ]
+    },
+    "8-1558": {
+      "title": "Maximum speed limits.",
+      "requirements": [
+        "Except as provided in subsection (b), and except when a special hazard requires a lower speed under K.S.A. 8-1557, maximum lawful speeds include: 30 mph in an urban district; 75 mph on a designated separated multilane highway; 55 mph on a county or township highway; and 65 mph on all other highways.",
+        "No person shall operate a vehicle in excess of the applicable maximum limit.",
+        "School buses operated to or from school/functions are subject to subsection (b) limits and board policies."
+      ],
+      "exceptions": [
+        "Maximum limits may be altered as authorized by K.S.A. 8-1559 and 8-1560; lower speed may be required by a special hazard under K.S.A. 8-1557."
+      ],
+      "documentation": [
+        "Identify road classification and posted limits, speed measurement method, and any special hazard or altered limit."
+      ],
+      "related": [
+        "8-1557",
+        "8-1559",
+        "8-1560"
+      ]
+    },
+    "8-2503": {
+      "title": "Same; wearing of seat belt required; exceptions; educational program; evaluation of effectiveness of act; enforcement.",
+      "requirements": [
+        "Except as provided in subsection (b), each occupant of a passenger car manufactured with safety belts or an autocycle who is 18 years of age or older must have a safety belt properly fastened about the person's body at all times when the passenger car is in motion.",
+        "Each occupant of such a passenger car or autocycle at least 14 years of age but less than 18 years of age must have a safety belt properly fastened at all times when the vehicle is in motion."
+      ],
+      "exceptions": [
+        "Written statement from a licensed physician that the occupant is unable for medical reasons to wear a safety belt system.",
+        "Carriers of United States mail actually engaged in delivery/collection along specified routes.",
+        "Newspaper delivery persons actually engaged in delivery along specified routes."
+      ],
+      "documentation": [
+        "Record occupant age, seating position, vehicle type/model year if relevant, whether belt was properly fastened, and any claimed statutory exception."
+      ],
+      "related": [
+        "8-1344",
+        "8-1345"
+      ]
+    },
+    "21-5801": {
+      "title": "Theft.",
+      "requirements": [
+        "Theft requires intent to permanently deprive the owner of possession, use or benefit of property or services and one of the acts in subsection (a): obtaining/exerting unauthorized control; obtaining control by deception; obtaining control by threat; obtaining control of stolen property knowing or having reason to know it was stolen; or dispensing motor fuel at retail and leaving without payment.",
+        "Subsection (b) grades theft by value, property type, prior theft convictions, and other statutory factors; do not assume one severity level or fine applies."
+      ],
+      "exceptions": [
+        "Value thresholds and special property categories in subsection (b) modify grading; verify current values and subsection."
+      ],
+      "documentation": [
+        "Record ownership/interest, property/services and value, the specific act(s), intent facts, and any prior-conviction or special-property facts relevant to grading."
+      ],
+      "related": [
+        "21-5802",
+        "21-5803"
+      ]
+    },
+    "21-5413": {
+      "title": "Battery; aggravated battery; battery against certain persons; aggravated battery against certain persons.",
+      "requirements": [
+        "Battery is (a)(1) knowingly or recklessly causing bodily harm to another person, or (a)(2) knowingly causing physical contact with another person in a rude, insulting or angry manner.",
+        "Aggravated battery in subsection (b) includes knowingly/ recklessly causing great bodily harm or disfigurement, battery with a deadly weapon or in a manner whereby great bodily harm/disfigurement/death can be inflicted, and DUI-related injury provisions.",
+        "Special victim/status provisions and enhanced penalties appear in subsections (c) and following; verify the applicable subsection."
+      ],
+      "exceptions": [
+        "The mental state and injury/contact elements differ among battery, aggravated battery, and protected-victim provisions."
+      ],
+      "documentation": [
+        "Document the specific physical contact or injury, mental state facts, any weapon/manner of harm, victim status, and injury severity."
+      ],
+      "related": [
+        "21-5412",
+        "21-5414",
+        "21-5415"
+      ]
+    },
+    "21-5412": {
+      "title": "Assault; aggravated assault; assault of a law enforcement officer; aggravated assault of a law enforcement officer.",
+      "requirements": [
+        "Assault is knowingly placing another person in reasonable apprehension of immediate bodily harm.",
+        "Aggravated assault is assault committed with a deadly weapon, while disguised to conceal identity, or with intent to commit a felony.",
+        "Assault of a law enforcement officer and aggravated assault of a law enforcement officer are defined in subsections (c) and (d) with protected status/duty requirements."
+      ],
+      "exceptions": [
+        "Assault requires apprehension of immediate bodily harm; it does not require physical contact."
+      ],
+      "documentation": [
+        "Document the threat or conduct, the other person's apprehension and immediacy, apparent ability, any weapon, concealment or felony intent, and officer identification/duty status where applicable."
+      ],
+      "related": [
+        "21-5413",
+        "21-5415"
+      ]
+    },
+    "21-5415": {
+      "title": "Criminal threat; aggravated criminal threat.",
+      "requirements": [
+        "A criminal threat is any threat to commit violence communicated with intent to place another in fear, or to cause evacuation/lockdown/disruption of a building, place of assembly or transportation facility, or in reckless disregard of the risk of causing such fear or disruption.",
+        "It also includes threats to adulterate/contaminate food, agricultural commodities, beverages, drugs, animal feed, plants or public water supply; or to expose an animal to contagious/infectious disease.",
+        "Aggravated criminal threat requires that a public/commercial/industrial building, place of assembly or transportation facility was evacuated, locked down or disrupted as a result of the threat."
+      ],
+      "exceptions": [
+        "The statute defines \"threat\" to include a statement that one has committed an action described by subsection (a)."
+      ],
+      "documentation": [
+        "Record the communication, its content, intent or reckless disregard facts, the listener's response, and any evacuation/lockdown/disruption."
+      ],
+      "related": [
+        "21-5412",
+        "21-5413"
+      ]
+    },
+    "21-5808": {
+      "title": "Criminal trespass.",
+      "requirements": [
+        "Criminal trespass includes entering or remaining on land, structures, vehicles, aircraft or watercraft knowing the person is not authorized or privileged to do so and doing so in defiance of a personally communicated order, on posted/locked/fenced/enclosed/secured property, or in defiance of a personally served restraining order as specified.",
+        "It also covers interference with access to/from a health care facility in the circumstances stated in subsection (a)(2)."
+      ],
+      "exceptions": [
+        "The statute specifies posting under K.S.A. 32-1013 and particular restraining-order statutes; verify the applicable notice/order requirement."
+      ],
+      "documentation": [
+        "Document the property type/location, notice or posting/lock/fence, knowledge and defiance, and any restraining order and personal service."
+      ],
+      "related": [
+        "32-1013",
+        "60-3105",
+        "60-31a05"
+      ]
+    },
+    "21-5813": {
+      "title": "Criminal damage to property; aggravated criminal damage to property.",
+      "requirements": [
+        "Criminal damage to property, by means other than fire or explosive, is knowingly damaging, destroying, defacing or substantially impairing the use of property in which another has an interest without consent, or damaging property with intent to injure or defraud an insurer or lienholder.",
+        "Aggravated criminal damage to property includes subsection (a)(1) damage exceeding $5,000 with specified intent/property targets in subsection (b) (e.g., currency from a remote service unit, regulated scrap metal from listed places)."
+      ],
+      "exceptions": [
+        "Fire or explosive means are excluded from this section; value and special-target requirements govern aggravated grading."
+      ],
+      "documentation": [
+        "Document the property and owner's interest, damage and estimated value, lack of consent or intent to injure/defraud an insurer/lienholder, and any special target facts."
+      ],
+      "related": [
+        "21-5812",
+        "21-5801"
+      ]
+    }
+  }
+}
