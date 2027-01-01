@@ -1,7 +1,11 @@
 {
-  "id": "c50beb6e7a8e",
+  "id": "2e2e5d250877",
   "title": "KSA Lookup",
   "items": [
-    "Legislative and statute database updates were synced."
+    "Legislative and statute database updates were synced.",
+    "chore(ci): sync marketing workflow live-check update to default branch",
+    "chore(ci): sync cophub-marketing.yml to default branch for scheduled/manual CopHub automation (source statewide-expansion)",
+    "chore(ci): sync cophub-legal-sync.yml to default branch for scheduled/manual CopHub automation (source statewide-expansion)",
+    "chore(ci): sync cloudflare-beta.yml to default branch for scheduled/manual CopHub automation (source statewide-expansion)"
   ]
 }
