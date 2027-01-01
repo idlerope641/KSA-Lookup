@@ -1,74 +1,69 @@
 {
  "schema": 1,
- "generatedAt": "2027-01-01T01:51:10.858Z",
+ "generatedAt": "2027-01-01T01:25:02.573Z",
  "note": "generatedAt is when this status report was generated, not a data-source sync timestamp. Each source reports its own lastAttemptAt/lastSuccessAt. Failed refreshes keep their previous lastSuccessAt and ok:false.",
  "overall": {
-  "ok": false,
+  "ok": true,
   "sourcesTotal": 12,
-  "sourcesOk": 8,
-  "failedSources": [
-   "karFull",
-   "karAgency115",
-   "karMonitorSosProposed",
-   "karMonitorRegister"
-  ],
-  "latestAnySourceSuccessAt": "2027-01-01T01:50:58.813Z",
-  "oldestSourceSuccessAt": "2026-12-31T02:27:41.560Z"
+  "sourcesOk": 12,
+  "failedSources": [],
+  "latestAnySourceSuccessAt": "2027-01-01T01:24:43.006Z",
+  "oldestSourceSuccessAt": "2026-12-31T02:24:22.385Z"
  },
  "sources": {
   "ksaTracked": {
    "name": "K.S.A. tracked statutes (ksrevisor.gov)",
    "ok": true,
-   "lastAttemptAt": "2027-01-01T01:51:10.858Z",
-   "lastSuccessAt": "2027-01-01T01:49:17.645Z",
+   "lastAttemptAt": "2027-01-01T01:25:02.573Z",
+   "lastSuccessAt": "2026-12-31T02:24:22.385Z",
    "detail": "512/512 tracked sections fetched",
    "error": ""
   },
   "ksaFull": {
    "name": "Complete K.S.A. corpus (89 chapters, official Revisor pages)",
    "ok": true,
-   "lastAttemptAt": "2027-01-01T01:49:21.543Z",
-   "lastSuccessAt": "2027-01-01T01:49:21.543Z",
+   "lastAttemptAt": "2026-12-31T15:35:40.964Z",
+   "lastSuccessAt": "2026-12-31T15:35:40.964Z",
    "detail": "89/89 chapters complete; 45013 records (30981 active, 14032 repealed/inactive)",
    "error": ""
   },
   "karFull": {
    "name": "All-agency K.A.R. corpus (117 agencies, rules.ks.gov API)",
-   "ok": false,
-   "lastAttemptAt": "2027-01-01T01:49:35.797Z",
+   "ok": true,
+   "lastAttemptAt": "2026-12-31T03:23:40.352Z",
    "lastSuccessAt": "2026-12-31T03:23:40.352Z",
    "detail": "117/117 agencies; 18934 policies",
-   "error": "KAR full refresh failed; prior verified data preserved"
+   "error": ""
   },
   "karAgency115": {
    "name": "K.A.R. Agency 115 (KDWP) regulations",
-   "ok": false,
-   "lastAttemptAt": "2027-01-01T01:49:41.778Z",
+   "ok": true,
+   "lastAttemptAt": "2026-12-31T02:27:41.560Z",
    "lastSuccessAt": "2026-12-31T02:27:41.560Z",
    "detail": "220 policies",
-   "error": "Agency 115 KAR refresh failed; prior verified data preserved"
+   "error": ""
   },
   "karMonitorSosProposed": {
    "name": "Kansas Secretary of State — proposed K.A.R. open for comment",
-   "ok": false,
-   "lastAttemptAt": "2027-01-01T01:50:20.724Z",
+   "ok": true,
+   "lastAttemptAt": "2026-12-31T15:10:40.664Z",
    "lastSuccessAt": "2026-12-31T15:10:40.664Z",
    "detail": "3 proposed bundles",
-   "error": "HTTP 403"
+   "error": ""
   },
   "karMonitorRegister": {
    "name": "Kansas Register regulations/notices (rules.ks.gov policy library)",
-   "ok": false,
-   "lastAttemptAt": "2027-01-01T01:50:20.724Z",
+   "ok": true,
+   "lastAttemptAt": "2026-12-31T15:10:40.664Z",
    "lastSuccessAt": "2026-12-31T15:10:40.664Z",
    "detail": "159 documents across 54 issues",
-   "error": "HTTP 405 [https://rules.ks.gov/api/policy-library-public/collections/29b1a920-facc-44b1-89b2-a5ef675bf1bc]"
+   "error": ""
   },
   "kdwp": {
    "name": "KDWP regulations, seasons, forecasts and notice snapshots",
    "ok": true,
-   "lastAttemptAt": "2027-01-01T01:49:46.296Z",
-   "lastSuccessAt": "2027-01-01T01:49:46.296Z",
+   "lastAttemptAt": "2026-12-31T15:34:03.685Z",
+   "lastSuccessAt": "2026-12-31T15:34:03.685Z",
    "detail": "19 documents (16 web pages refreshed, 0 preserved stale)",
    "error": "",
    "staleDocuments": []
@@ -76,40 +71,40 @@
   "federal": {
    "name": "Selected federal references (govinfo.gov / ecfr.gov)",
    "ok": true,
-   "lastAttemptAt": "2027-01-01T01:50:19.376Z",
-   "lastSuccessAt": "2027-01-01T01:50:19.376Z",
+   "lastAttemptAt": "2026-12-31T03:25:49.316Z",
+   "lastSuccessAt": "2026-12-31T03:25:49.316Z",
    "detail": "28 official sources (19 U.S.C. / 9 C.F.R.)",
    "error": ""
   },
   "legislativeNews": {
    "name": "Kansas Legislature bills & governor actions (official API)",
    "ok": true,
-   "lastAttemptAt": "2027-01-01T01:50:58.813Z",
-   "lastSuccessAt": "2027-01-01T01:50:58.813Z",
+   "lastAttemptAt": "2027-01-01T01:24:43.006Z",
+   "lastSuccessAt": "2027-01-01T01:24:43.006Z",
    "detail": "25 items from 1483 bills / 305 governor actions",
    "error": ""
   },
   "caseLaw": {
    "name": "Kansas appellate case law (official snapshot + CourtListener mirror)",
    "ok": true,
-   "lastAttemptAt": "2027-01-01T01:50:32.998Z",
-   "lastSuccessAt": "2027-01-01T01:50:32.998Z",
-   "detail": "106 decisions; official source HTTP 403; mirror available",
+   "lastAttemptAt": "2026-12-31T15:10:27.492Z",
+   "lastSuccessAt": "2026-12-31T15:10:27.492Z",
+   "detail": "70 decisions; official source HTTP 403; mirror available",
    "error": ""
   },
   "references": {
    "name": "Searchable legal reference index",
    "ok": true,
-   "lastAttemptAt": "2027-01-01T01:50:58.636Z",
-   "lastSuccessAt": "2027-01-01T01:50:58.636Z",
-   "detail": "1646 references (198 KAR, 560 KDWP, 106 case law, 782 federal)",
+   "lastAttemptAt": "2026-12-31T15:40:13.397Z",
+   "lastSuccessAt": "2026-12-31T15:40:13.397Z",
+   "detail": "1610 references (198 KAR, 560 KDWP, 70 case law, 782 federal)",
    "error": ""
   },
   "legalDatabaseMeta": {
    "name": "Legal Database official chapter/agency metadata",
    "ok": true,
-   "lastAttemptAt": "2027-01-01T01:50:19.497Z",
-   "lastSuccessAt": "2027-01-01T01:50:19.497Z",
+   "lastAttemptAt": "2026-12-31T13:11:24.103Z",
+   "lastSuccessAt": "2026-12-31T13:11:24.103Z",
    "detail": "89 chapters / 117 agencies",
    "error": ""
   }
