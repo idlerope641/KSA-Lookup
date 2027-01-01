@@ -123,9 +123,10 @@ function PageInner() {
   const [newsSync, setNewsSync] = useState<NewsSyncState>({})
   const [lastNewsCheckedAt, setLastNewsCheckedAt] = useState('')
   const [newsRefreshing, setNewsRefreshing] = useState(false)
+  const [newsRefreshFeedback, setNewsRefreshFeedback] = useState('')
   const [syncWarnings, setSyncWarnings] = useState<string[]>([])
   const lastNewsCheckRef = useRef(0)
-  const newsPullRef = useRef<(() => Promise<void>) | null>(null)
+  const newsPullRef = useRef<(() => Promise<string | undefined>) | null>(null)
   const [swiped, setSwiped] = useState<{ id: string; dx: number } | null>(null)
   const drag = useRef<{ id: string; x: number; dx: number } | null>(null)
   const [q, setQ] = useState('')
@@ -609,12 +610,16 @@ function PageInner() {
     setSeen(seenIds())
     setNewsSync(newsSyncState())
     const pull = async (force = false) => {
-      if (!alive || pulling) return
+      if (!alive) return
+      if (pulling) return 'A news check is already in progress.'
       if (!force && document.hidden) return
       if (!force && typeof navigator !== 'undefined' && navigator.onLine === false) return
       pulling = true
       try {
+        const previousIds = new Set([...bundled, ...cachedNews()].map((item) => item.id))
         const fetched = await loadNews()
+        const newCount = new Set(fetched.filter((item) => !previousIds.has(item.id)).map((item) => item.id)).size
+        const result = newsSyncState()
         if (!alive) return
         setNews(mergeNews(fetched))
         setSeen(seenIds())
@@ -631,6 +636,7 @@ function PageInner() {
         } catch {
           /* offline: keep bundled value */
         }
+        return result.lastError ? 'Unable to refresh. Showing saved news.' : result.sourceFailures?.length ? (newCount ? `${newCount} new ${newCount === 1 ? 'update' : 'updates'} found. Some sources are unavailable.` : 'Latest published news loaded. Some sources are unavailable.') : newCount ? `${newCount} new ${newCount === 1 ? 'update' : 'updates'} found.` : 'News is up to date.'
       } finally {
         pulling = false
       }
@@ -727,7 +733,10 @@ function PageInner() {
   async function refreshNewsNow() {
     if (newsRefreshing) return
     setNewsRefreshing(true)
-    try { await newsPullRef.current?.() } finally { setNewsRefreshing(false) }
+    setNewsRefreshFeedback('')
+    try { setNewsRefreshFeedback(await newsPullRef.current?.() || 'News check is not ready. Try again shortly.') }
+    catch { setNewsRefreshFeedback('Unable to refresh. Showing saved news.') }
+    finally { setNewsRefreshing(false) }
   }
 
   const toggleFav = (k: string) => {
@@ -1605,6 +1614,7 @@ function PageInner() {
           </div>
         </div>
 
+        {newsRefreshFeedback && <p role="status" aria-live="polite" className="mb-2 text-[12px] leading-snug" style={{ color: 'var(--text-primary)' }}>{newsRefreshFeedback}</p>}
         {newsPrefs.allNews && (
           <p className="mb-2 rounded-xl border border-blue-500/40 bg-blue-600/10 px-3 py-2 text-[11px] leading-snug text-blue-100" data-news-all-override>
             All News override is ON — showing every statewide category, including categories disabled in News Preferences.
