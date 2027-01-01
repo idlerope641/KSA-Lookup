@@ -403,7 +403,7 @@ export function CourtCalendarPanel({
     const type = draft.type
     return {
       ...draft,
-      title: (draft.title || '').trim() || appointmentTypeLabel(type, draft.customType),
+      title: (draft.courthouse || '').trim() || appointmentTypeLabel(type, draft.customType),
       recurrence: rec,
       state: 'ks',
       timezone: selectedPreset?.timezone || draft.timezone || CALENDAR_DEFAULT_TIMEZONE,
@@ -746,7 +746,6 @@ export function CourtCalendarPanel({
                       </select>
                     </label>
                     {draft.type === 'custom' && <label className="cal-field"><span>Custom type</span><input aria-label="Custom type" value={draft.customType} onChange={(e) => patchDraft({ customType: e.target.value })} placeholder="e.g. Diversion review" className="cal-input" /></label>}
-                    <label className="cal-field cal-span-2"><span>Appointment title</span><input aria-label="Appointment title" value={draft.title} onChange={(e) => patchDraft({ title: e.target.value })} placeholder={appointmentTypeLabel(draft.type, draft.customType)} className="cal-input" /></label>
                   </div>
                 </section>
 
@@ -773,7 +772,6 @@ export function CourtCalendarPanel({
                     )}
                     {scheduleNote && <p className="cal-schedule-note cal-span-2" data-regular-schedule>{scheduleNote}</p>}
                     <label className="cal-field"><span>Court address</span><input aria-label="Court address" value={draft.address} onChange={(e) => patchDraft({ address: e.target.value })} placeholder="Optional" className="cal-input" /></label>
-                    <label className="cal-field"><span>Courtroom</span><input aria-label="Courtroom" value={draft.courtroom} onChange={(e) => patchDraft({ courtroom: e.target.value })} placeholder="Optional" className="cal-input" /></label>
                     {courthouseChoice === '__other__' && department && !editContext && (
                       <label className="cal-check-row cal-span-2 cal-save-preset"><input type="checkbox" checked={saveOtherPreset} onChange={(e) => setSaveOtherPreset(e.target.checked)} /><span>Save this courthouse as a reusable {department.shortName || department.name} preset</span></label>
                     )}
@@ -790,7 +788,6 @@ export function CourtCalendarPanel({
                       </div>
                     </label>
                     <label className="cal-field"><span>Start time</span><input aria-label="Start time" type="time" required value={draft.startTime} onChange={(e) => patchDraft({ startTime: e.target.value })} className="cal-input cal-time-input" /></label>
-                    <label className="cal-field"><span>End time (optional)</span><input aria-label="End time (optional)" type="time" value={draft.endTime} onChange={(e) => patchDraft({ endTime: e.target.value })} className="cal-input cal-time-input" /></label>
                     <label className="cal-field"><span>Reminder</span>
                       <select aria-label="Reminder" value={draft.reminderMinutes === null ? 'none' : String(draft.reminderMinutes)} onChange={(e) => patchDraft({ reminderMinutes: e.target.value === 'none' ? null : Number(e.target.value) })} className="cal-input">
                         {REMINDER_OPTIONS.map((r) => <option key={String(r.value)} value={r.value === null ? 'none' : String(r.value)}>{r.label}</option>)}
@@ -887,7 +884,6 @@ export function CourtCalendarPanel({
             <fieldset className="cal-fieldset">
               <legend>Information to include</legend>
               <p className="cal-empty compact">Default: scheduling information only. Sensitive details are excluded unless you explicitly select them.</p>
-              <label className="cal-check-row"><input type="checkbox" checked={exportOptions.includeTitle !== false} onChange={(e) => setExportOptions((o) => ({ ...o, includeTitle: e.target.checked }))} /><span>Appointment title</span></label>
               <label className="cal-check-row"><input type="checkbox" checked={!!exportOptions.includeCaseNumber} onChange={(e) => setExportOptions((o) => ({ ...o, includeCaseNumber: e.target.checked }))} /><span>Case number (sensitive identifier)</span></label>
               <label className="cal-check-row"><input type="checkbox" checked={!!exportOptions.includeCitationIds} onChange={(e) => setExportOptions((o) => ({ ...o, includeCitationIds: e.target.checked }))} /><span>Linked citation identifiers</span></label>
               <label className="cal-check-row"><input type="checkbox" checked={!!exportOptions.includeContact} onChange={(e) => setExportOptions((o) => ({ ...o, includeContact: e.target.checked }))} /><span>Contact information</span></label>
