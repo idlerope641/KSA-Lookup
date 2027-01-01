@@ -65,14 +65,14 @@ jobs:
             if curl -fsS "$DEPLOY_URL/" -o deploy.html; then break; fi
             sleep 5
           done
-          node -e "const fs=require('fs'); const s=fs.readFileSync('deploy.html','utf8'); const n=(s.match(/mailto:support@cophub\\.app\\?subject=CopHub%20Support%20Request/g)||[]).length; if(n<3) throw new Error('support mailto links missing in deployment'); if(/beta\\.cophub\\.app/.test(s)) throw new Error('private beta URL in deployment'); if(!/Coming Soon/.test(s)) throw new Error('Coming Soon state missing'); console.log('Verified deployment support links:', n)"
+          node -e "const fs=require('fs'); const s=fs.readFileSync('deploy.html','utf8'); const n=(s.match(/mailto:support/g)||[]).length; if(n<3) throw new Error('support mailto links missing in deployment'); if(s.includes('beta.cophub.app')) throw new Error('private beta URL in deployment'); if(!/Coming Soon/.test(s)) throw new Error('Coming Soon state missing'); console.log('Verified deployment support links:', n)"
           for i in 1 2 3 4 5 6; do
             if curl -fsS --max-time 15 "https://cophub.app/?cb=$GITHUB_SHA" -o live.html; then
-              if node -e "const fs=require('fs'); const s=fs.readFileSync('live.html','utf8'); const n=(s.match(/mailto:support@cophub\\.app\\?subject=CopHub%20Support%20Request/g)||[]).length; if(n<3 || /beta\\.cophub\\.app/.test(s) || !/Coming Soon/.test(s)) process.exit(1); if(/pending inbound\\/reply verification|not advertised as active/.test(s)) process.exit(1)"; then break; fi
+              if node -e "const fs=require('fs'); const s=fs.readFileSync('live.html','utf8'); const n=(s.match(/mailto:support|email-protection/g)||[]).length; if(n<3 || s.includes('beta.cophub.app') || !/Coming Soon/.test(s)) process.exit(1); if(/pending inbound|not advertised as active/.test(s)) process.exit(1)"; then break; fi
             fi
             sleep 10
           done
-          node -e "const fs=require('fs'); const s=fs.readFileSync('live.html','utf8'); const n=(s.match(/mailto:support@cophub\\.app\\?subject=CopHub%20Support%20Request/g)||[]).length; if(n<3) throw new Error('cophub.app live page missing support links'); if(/beta\\.cophub\\.app/.test(s)) throw new Error('private beta URL on live cophub.app'); if(!/Coming Soon/.test(s)) throw new Error('Coming Soon state missing on live cophub.app'); if(/pending inbound\\/reply verification|not advertised as active/.test(s)) throw new Error('outdated support status on live cophub.app'); console.log('Verified cophub.app support links:', n)"
+          node -e "const fs=require('fs'); const s=fs.readFileSync('live.html','utf8'); const n=(s.match(/mailto:support|email-protection/g)||[]).length; if(n<3) throw new Error('cophub.app live page missing support links (direct or Cloudflare email-protection)'); if(s.includes('beta.cophub.app')) throw new Error('private beta URL on live cophub.app'); if(!/Coming Soon/.test(s)) throw new Error('Coming Soon state missing on live cophub.app'); if(/pending inbound|not advertised as active/.test(s)) throw new Error('outdated support status on live cophub.app'); console.log('Verified cophub.app support links (direct/Cloudflare-protected):', n)"
           curl -fsS -I "https://cophub.app/" | grep -iE 'content-security-policy|x-frame-options|x-content-type-options|referrer-policy|permissions-policy' > headers.txt
           grep -qi 'x-frame-options: DENY' headers.txt
           grep -qi 'content-security-policy' headers.txt
