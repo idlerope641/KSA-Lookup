@@ -15,7 +15,8 @@ const ENV =
     ? 'beta'
     : 'prod'
 const CACHE_PREFIX = `cophub-${ENV}-`
-const CACHE = `${CACHE_PREFIX}v17`
+const CACHE = `${CACHE_PREFIX}v18`
+const calendarFiles = new Map()
 // Pre-isolation legacy workers used unscoped kslaw cache names. Each
 // environment owns only the legacy caches it actually created.
 const LEGACY_CACHES = [
@@ -123,11 +124,26 @@ self.addEventListener('activate', (event) => {
 
 self.addEventListener('message', (event) => {
   if (event.data?.type === 'SKIP_WAITING') self.skipWaiting()
+  if (event.data?.type === 'LOCAL_CALENDAR_FILE' && event.ports[0]) {
+    const { id, content } = event.data
+    if (!/^[a-f0-9-]{36}$/.test(id) || typeof content !== 'string' || content.length > 65536) return
+    calendarFiles.set(id, { content, expires: Date.now() + 60000 })
+    for (const [key, value] of calendarFiles) if (value.expires < Date.now()) calendarFiles.delete(key)
+    event.ports[0].postMessage(true)
+  }
 })
 
 self.addEventListener('fetch', (event) => {
   const req = event.request
   if (req.method !== 'GET' || new URL(req.url).origin !== location.origin) return
+  const path = new URL(req.url).pathname
+  const calendarMatch = path.match(/\/local-calendar\/([a-f0-9-]{36})\.ics$/)
+  if (calendarMatch) {
+    const file = calendarFiles.get(calendarMatch[1])
+    calendarFiles.delete(calendarMatch[1])
+    event.respondWith(Promise.resolve(file && file.expires >= Date.now() ? new Response(file.content, { headers: { 'Content-Type': 'text/calendar; charset=utf-8', 'Content-Disposition': 'inline; filename="court-appearance.ics"', 'Cache-Control': 'no-store' } }) : new Response('Calendar file expired. Return to CopHub and try again.', { status: 404, headers: { 'Cache-Control': 'no-store' } })))
+    return
+  }
   event.respondWith(
     fetch(req)
       .then((res) => {
