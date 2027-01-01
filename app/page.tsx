@@ -95,7 +95,6 @@ function PageInner() {
   const [calendarAppointmentId, setCalendarAppointmentId] = useState<string | null>(null)
   const [cloudSession, setCloudSession] = useState<CloudSession | null>(null)
   const [adminVerified, setAdminVerified] = useState(false)
-  const [navRoleReady, setNavRoleReady] = useState(false)
   const [entitlementClaims, setEntitlementClaims] = useState<EntitlementClaims | null>(null)
   const [entitlementChecked, setEntitlementChecked] = useState(false)
   const [proNotice, setProNotice] = useState('')
@@ -326,7 +325,7 @@ function PageInner() {
     }
     const check = async (forceRefresh = false) => {
       if (!isCloudConfigured()) {
-        if (alive) { setCloudSession(null); setAdminVerified(false); setNavRoleReady(true); setEntitlementClaims(null); setEntitlementChecked(true) }
+        if (alive) { setCloudSession(null); setAdminVerified(false); setEntitlementClaims(null); setEntitlementChecked(true) }
         return
       }
       const redirect = await consumeAuthRedirectFromUrl().catch(() => null)
@@ -339,7 +338,6 @@ function PageInner() {
       if (!alive) return
       setCloudSession(s)
       setAdminVerified(admin)
-      setNavRoleReady(true)
       await refreshTier(s, forceRefresh)
     }
     void syncCached()
@@ -1678,7 +1676,7 @@ function PageInner() {
 
       </div>
 
-      <nav className="nav-tabs app-tabbar" aria-label="Main navigation" data-tabbar style={{ visibility: navRoleReady && !navHidden ? undefined : 'hidden' }} aria-hidden={!navRoleReady || navHidden} data-hidden={navHidden ? 'true' : 'false'}>
+      <nav className="nav-tabs app-tabbar" aria-label="Main navigation" data-tabbar data-hidden={navHidden ? 'true' : 'false'}>
         {(['lookup', 'sheet', 'citation', 'news'] as Tab[]).map((t) => (
           <button key={t} type="button" aria-pressed={tab === t} onClick={() => setTab(t)} className="nav-tab" data-tab={t}>
             <TabIcon tab={t} />
