@@ -2,7 +2,7 @@
 const ROOT=path.resolve(__dirname,'../..');
 const ts=require(path.join(ROOT,'node_modules/typescript'));
 const outDir=fs.mkdtempSync(path.join(os.tmpdir(),'ksa-core-test-'));
-const files=['lib/app-env.ts','lib/types.ts','lib/branding.ts','lib/calendar.ts','lib/states/registry.ts','lib/entitlement.ts','lib/citations.ts','lib/citations-backup.ts','lib/share-app.ts'];
+const files=['lib/app-env.ts','lib/types.ts','lib/branding.ts','lib/dates.ts','lib/calendar.ts','lib/states/registry.ts','lib/entitlement.ts','lib/citations.ts','lib/citations-backup.ts','lib/share-app.ts'];
 for(const f of files){ const src=fs.readFileSync(path.join(ROOT,f),'utf8'); const js=ts.transpileModule(src,{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2020,esModuleInterop:true}}).outputText; const out=path.join(outDir,f.replace(/\.ts$/,'.js')); fs.mkdirSync(path.dirname(out),{recursive:true}); fs.writeFileSync(out,js); }
 fs.writeFileSync(path.join(outDir,'package.json'),'{"type":"commonjs"}');
 const cal=require(path.join(outDir,'lib/calendar.js'));
