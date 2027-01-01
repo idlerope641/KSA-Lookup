@@ -253,6 +253,7 @@ const uploadPlan = {
   objects: [
     ...packages.map((p) => ({ key: p.key, local: path.relative(ROOT, path.join(objectsDir, p.key)), sha256: p.sha256, bytes: p.bytes, contentAddressed: true, skipIfPresent: true })),
     { key: `manifests/releases/${releaseId}.json`, local: path.relative(ROOT, releaseManifestPath), sha256: manifestSha, bytes: Buffer.byteLength(manifestText) },
+    ...(fs.existsSync(previousPath) ? [{ key: 'manifests/previous.json', local: path.relative(ROOT, previousPath), sha256: sha256(fs.readFileSync(previousPath)), bytes: fs.statSync(previousPath).size }] : []),
     { key: 'manifests/current.json', local: path.relative(ROOT, currentPath), sha256: manifestSha, bytes: Buffer.byteLength(manifestText), activatesRelease: true },
   ],
 }

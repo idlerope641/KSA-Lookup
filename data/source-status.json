@@ -1,20 +1,20 @@
 {
  "schema": 1,
- "generatedAt": "2026-12-31T16:05:49.305Z",
+ "generatedAt": "2027-01-01T01:25:02.573Z",
  "note": "generatedAt is when this status report was generated, not a data-source sync timestamp. Each source reports its own lastAttemptAt/lastSuccessAt. Failed refreshes keep their previous lastSuccessAt and ok:false.",
  "overall": {
   "ok": true,
   "sourcesTotal": 12,
   "sourcesOk": 12,
   "failedSources": [],
-  "latestAnySourceSuccessAt": "2026-12-31T15:40:13.397Z",
+  "latestAnySourceSuccessAt": "2027-01-01T01:24:43.006Z",
   "oldestSourceSuccessAt": "2026-12-31T02:24:22.385Z"
  },
  "sources": {
   "ksaTracked": {
    "name": "K.S.A. tracked statutes (ksrevisor.gov)",
    "ok": true,
-   "lastAttemptAt": "2026-12-31T16:05:49.305Z",
+   "lastAttemptAt": "2027-01-01T01:25:02.573Z",
    "lastSuccessAt": "2026-12-31T02:24:22.385Z",
    "detail": "512/512 tracked sections fetched",
    "error": ""
@@ -79,8 +79,8 @@
   "legislativeNews": {
    "name": "Kansas Legislature bills & governor actions (official API)",
    "ok": true,
-   "lastAttemptAt": "2026-12-31T14:21:47.930Z",
-   "lastSuccessAt": "2026-12-31T14:21:47.930Z",
+   "lastAttemptAt": "2027-01-01T01:24:43.006Z",
+   "lastSuccessAt": "2027-01-01T01:24:43.006Z",
    "detail": "25 items from 1483 bills / 305 governor actions",
    "error": ""
   },

@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-31T15:55:12.443Z",
+ "generatedAt": "2027-01-01T01:24:56.264Z",
  "items": [
   {
    "id": "ref-kar-agency115-220-198",
@@ -1055,8 +1055,8 @@
   {
    "id": "kar-mon-kar-register-054778-adopted-k-a-r-not-yet-effective-2027-01-01",
    "date": "2026-12-17",
-   "title": "Adopted K.A.R. — not yet effective (2027-01-01) — Kansas Department of Wildlife and Parks: 115-2-1, 115-25-14, 115-18-12",
-   "summary": "Permanent Kansas Administrative Regulations published in Kansas Register Vol. 45, Issue 51 (Doc. No. 054778): 115-2-1, 115-25-14, 115-18-12. The official text states an effective/amended date of 2027-01-01 (future — not yet effective; do not treat as currently enforceable). Verify current effective status and any later amendments on rules.ks.gov before enforcement.",
+   "title": "Adopted K.A.R. (2027-01-01) — Kansas Department of Wildlife and Parks: 115-2-1, 115-25-14, 115-18-12",
+   "summary": "Permanent Kansas Administrative Regulations published in Kansas Register Vol. 45, Issue 51 (Doc. No. 054778): 115-2-1, 115-25-14, 115-18-12. The official text states an effective/amended date of 2027-01-01. Verify current effective status and any later amendments on rules.ks.gov before enforcement.",
    "sourceUrl": "https://rules.ks.gov/browse/collections/29b1a920-facc-44b1-89b2-a5ef675bf1bc/policies/d5fc9117-939e-4b41-bc90-7ac0d6abce06",
    "sourceName": "Kansas Secretary of State / Kansas Register",
    "status": "administrative",
@@ -1070,7 +1070,7 @@
    "lastAction": "Kansas Register Vol. 45, Issue 51 (Doc. No. 054778)",
    "lastActionAt": "2026-12-17",
    "verifiedAt": "2026-12-31",
-   "severity": "watch",
+   "severity": "info",
    "regulation": {
     "type": "permanent",
     "agency": "Kansas Department of Wildlife and Parks",

@@ -52,10 +52,9 @@ Custom domain was attached via `POST /accounts/<account>/pages/projects/cophub-m
 - Wait for Pages custom domain status **Active** and HTTPS certificate **Active** (Google CA); verify `https://cophub.app/` and headers `X-Content-Type-Options`, `X-Frame-Options`, `Content-Security-Policy`, `Permissions-Policy`. Do not replace unrelated MX/TXT records.
 Automated marketing workflow: can be added analogous to `cloudflare-beta.yml` using `wrangler pages deploy marketing --project-name=cophub-marketing --branch=main` with GitHub environment approval; not yet added/executed (secrets blocked).
 
-## 4. Support email `support@cophub.app` (Cloudflare Email Routing — inbound only)
-1. Cloudflare dashboard → cophub.app → **Email → Email Routing → Destination addresses** → Add destination (owner-controlled support mailbox/alias, not private personal inbox), click verification link in that mailbox.
-2. **Routing rules → Create address** → Custom address `support@cophub.app` → action **Send to an email** → select verified destination → Save/Enable.
-3. Send a test from an external mailbox to `support@cophub.app`; confirm receipt. Test reply workflow: either configure “Send mail as” in the destination mailbox (SMTP alias) or provide a reply process; Cloudflare Email Routing is **inbound forwarding only** — outbound auth email uses Resend (`no-reply@auth.cophub.app`) and cannot be used as a support mailbox. Do not advertise `support@cophub.app` on the site until inbound delivery + reply workflow are verified (currently footer says pending verification). Do not expose `admin@cophub.app` or personal forwarding address.
+## 4. Support email `support@cophub.app` — operational (owner-verified)
+
+Owner confirmed on 2027-01-01: Cloudflare Email Routing forwards incoming support email; Resend verifies `cophub.app` and `auth.cophub.app`; a separate support sending API key and Gmail SMTP sender are configured and incoming/outgoing support mail was physically tested. App Settings → About & Support and the marketing footer/FAQ now offer Contact Support (`mailto:support@cophub.app?subject=CopHub%20Support%20Request`) plus Copy Email Address. Do not send confidential law enforcement information by email.
 
 ## 5. Environment separation / production note
 - Marketing Pages project is independent of `cophub-beta` and `cophub-production`; deployments to `marketing/` cannot alter app environments.

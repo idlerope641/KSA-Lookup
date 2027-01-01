@@ -1,7 +1,7 @@
 {
  "schema": 1,
- "generatedAt": "2026-12-31T14:21:47.930Z",
- "lastAttemptAt": "2026-12-31T14:21:47.930Z",
+ "generatedAt": "2027-01-01T01:24:43.006Z",
+ "lastAttemptAt": "2027-01-01T01:24:43.006Z",
  "status": "ok",
  "errors": [],
  "source": {
@@ -21,9 +21,8 @@
    "enacted-verify": 7,
    "under-consideration": 2,
    "vetoed": 4,
-   "enacted-not-effective": 1,
-   "proposed": 3,
-   "currently-effective": 1
+   "currently-effective": 2,
+   "proposed": 3
   }
  },
  "items": [
@@ -44,7 +43,7 @@
    "lastActionAt": "2026-05-05",
    "sourceUrl": "https://kslegislature.gov/b2025_26/bills/HB2006/",
    "sourceName": "Kansas Legislature",
-   "verifiedAt": "2026-12-31T14:21:47.930Z",
+   "verifiedAt": "2027-01-01T01:24:43.006Z",
    "severity": "watch",
    "versions": [
     {
@@ -71,7 +70,7 @@
    "lastActionAt": "2026-05-05",
    "sourceUrl": "https://kslegislature.gov/b2025_26/bills/HB2008/",
    "sourceName": "Kansas Legislature",
-   "verifiedAt": "2026-12-31T14:21:47.930Z",
+   "verifiedAt": "2027-01-01T01:24:43.006Z",
    "severity": "watch",
    "versions": [
     {
@@ -98,7 +97,7 @@
    "lastActionAt": "2026-05-05",
    "sourceUrl": "https://kslegislature.gov/b2025_26/bills/HB2010/",
    "sourceName": "Kansas Legislature",
-   "verifiedAt": "2026-12-31T14:21:47.930Z",
+   "verifiedAt": "2027-01-01T01:24:43.006Z",
    "severity": "watch",
    "versions": [
     {
@@ -125,7 +124,7 @@
    "lastActionAt": "2026-05-05",
    "sourceUrl": "https://kslegislature.gov/b2025_26/bills/HB2023/",
    "sourceName": "Kansas Legislature",
-   "verifiedAt": "2026-12-31T14:21:47.930Z",
+   "verifiedAt": "2027-01-01T01:24:43.006Z",
    "severity": "watch",
    "versions": [
     {
@@ -152,7 +151,7 @@
    "lastActionAt": "2026-05-05",
    "sourceUrl": "https://kslegislature.gov/b2025_26/bills/HB2076/",
    "sourceName": "Kansas Legislature",
-   "verifiedAt": "2026-12-31T14:21:47.930Z",
+   "verifiedAt": "2027-01-01T01:24:43.006Z",
    "severity": "watch",
    "versions": [
     {
@@ -179,7 +178,7 @@
    "lastActionAt": "2026-05-05",
    "sourceUrl": "https://kslegislature.gov/b2025_26/bills/HB2078/",
    "sourceName": "Kansas Legislature",
-   "verifiedAt": "2026-12-31T14:21:47.930Z",
+   "verifiedAt": "2027-01-01T01:24:43.006Z",
    "severity": "watch",
    "versions": [
     {
@@ -205,7 +204,7 @@
    "effective": "This act shall take effect and be in force from and after its publication in the statute book.",
    "sourceUrl": "https://kslegislature.gov/b2025_26/bills/SB300/",
    "sourceName": "Kansas Legislature",
-   "verifiedAt": "2026-12-31T14:21:47.930Z",
+   "verifiedAt": "2027-01-01T01:24:43.006Z",
    "severity": "watch",
    "amendment": {
     "fromVersion": "As introduced",
@@ -248,7 +247,7 @@
    "lastActionAt": "2026-04-17",
    "sourceUrl": "https://kslegislature.gov/b2025_26/bills/SB300/",
    "sourceName": "Kansas Legislature",
-   "verifiedAt": "2026-12-31T14:21:47.930Z",
+   "verifiedAt": "2027-01-01T01:24:43.006Z",
    "severity": "info",
    "versions": [
     {
@@ -290,7 +289,7 @@
    "lastActionAt": "2026-04-17",
    "sourceUrl": "https://kslegislature.gov/b2025_26/bills/SB430/",
    "sourceName": "Kansas Legislature",
-   "verifiedAt": "2026-12-31T14:21:47.930Z",
+   "verifiedAt": "2027-01-01T01:24:43.006Z",
    "severity": "info",
    "versions": [
     {
@@ -337,7 +336,7 @@
    "lastActionAt": "2026-04-17",
    "sourceUrl": "https://kslegislature.gov/b2025_26/bills/SB82/",
    "sourceName": "Kansas Legislature",
-   "verifiedAt": "2026-12-31T14:21:47.930Z",
+   "verifiedAt": "2027-01-01T01:24:43.006Z",
    "severity": "info",
    "versions": [
     {
@@ -379,7 +378,7 @@
    "lastActionAt": "2026-04-10",
    "sourceUrl": "https://kslegislature.gov/b2025_26/bills/HB2731/",
    "sourceName": "Kansas Legislature",
-   "verifiedAt": "2026-12-31T14:21:47.930Z",
+   "verifiedAt": "2027-01-01T01:24:43.006Z",
    "severity": "info",
    "versions": [
     {
@@ -426,7 +425,7 @@
    "lastActionAt": "2026-04-09",
    "sourceUrl": "https://kslegislature.gov/b2025_26/bills/HB2004/",
    "sourceName": "Kansas Legislature",
-   "verifiedAt": "2026-12-31T14:21:47.930Z",
+   "verifiedAt": "2027-01-01T01:24:43.006Z",
    "severity": "info",
    "versions": [
     {
@@ -473,7 +472,7 @@
    "lastActionAt": "2026-04-09",
    "sourceUrl": "https://kslegislature.gov/b2025_26/bills/HB2329/",
    "sourceName": "Kansas Legislature",
-   "verifiedAt": "2026-12-31T14:21:47.930Z",
+   "verifiedAt": "2027-01-01T01:24:43.006Z",
    "severity": "info",
    "versions": [
     {
@@ -530,7 +529,7 @@
    "lastActionAt": "2026-04-09",
    "sourceUrl": "https://kslegislature.gov/b2025_26/bills/HB2372/",
    "sourceName": "Kansas Legislature",
-   "verifiedAt": "2026-12-31T14:21:47.930Z",
+   "verifiedAt": "2027-01-01T01:24:43.006Z",
    "severity": "info",
    "versions": [
     {
@@ -577,7 +576,7 @@
    "lastActionAt": "2026-04-09",
    "sourceUrl": "https://kslegislature.gov/b2025_26/bills/HB2164/",
    "sourceName": "Kansas Legislature",
-   "verifiedAt": "2026-12-31T14:21:47.930Z",
+   "verifiedAt": "2027-01-01T01:24:43.006Z",
    "severity": "watch",
    "versions": [
     {
@@ -609,7 +608,7 @@
    "lastActionAt": "2026-04-08",
    "sourceUrl": "https://kslegislature.gov/b2025_26/bills/HB2587/",
    "sourceName": "Kansas Legislature",
-   "verifiedAt": "2026-12-31T14:21:47.930Z",
+   "verifiedAt": "2027-01-01T01:24:43.006Z",
    "severity": "watch",
    "versions": [
     {
@@ -656,7 +655,7 @@
    "lastActionAt": "2026-04-08",
    "sourceUrl": "https://kslegislature.gov/b2025_26/bills/HB2651/",
    "sourceName": "Kansas Legislature",
-   "verifiedAt": "2026-12-31T14:21:47.930Z",
+   "verifiedAt": "2027-01-01T01:24:43.006Z",
    "severity": "watch",
    "versions": [
     {
@@ -708,7 +707,7 @@
    "lastActionAt": "2026-03-26",
    "sourceUrl": "https://kslegislature.gov/b2025_26/bills/HB2527/",
    "sourceName": "Kansas Legislature",
-   "verifiedAt": "2026-12-31T14:21:47.930Z",
+   "verifiedAt": "2027-01-01T01:24:43.006Z",
    "severity": "watch",
    "versions": [
     {
@@ -729,16 +728,16 @@
    ]
   },
   {
-   "id": "bill-HB2702-enacted-not-effective-2026-03-24",
+   "id": "bill-HB2702-currently-effective-2026-03-24",
    "date": "2026-03-24",
-   "title": "Enacted—Not Yet Effective: HB2702 — Providing that applicants for a physician assistant license submit to a criminal record check, providing for the collaboration between physicians and physician assistants and requiring the revocation of a physician assis",
+   "title": "Currently Effective: HB2702 — Providing that applicants for a physician assistant license submit to a criminal record check, providing for the collaboration between physicians and physician assistants and requiring the revocation of a physician assis",
    "summary": "Official last action: Approved by Governor on Friday, April 3, 2026. Providing that applicants for a physician assistant license submit to a criminal record check, providing for the collaboration between physicians and physician assistants and requiring the revocation of a physician assis. Effective-date text: This act shall take effect and be in force from and after January 1, 2027, and its publication in the statute book.",
-   "status": "enacted-not-effective",
-   "statusCode": "enacted-not-effective",
-   "statusLabel": "Enacted—Not Yet Effective",
-   "category": "upcoming",
+   "status": "currently-effective",
+   "statusCode": "currently-effective",
+   "statusLabel": "Currently Effective",
+   "category": "new",
    "proposed": false,
-   "enforceable": false,
+   "enforceable": true,
    "bill": "HB2702",
    "effective": "2027-01-01",
    "effectiveDate": "2027-01-01",
@@ -746,8 +745,8 @@
    "lastActionAt": "2026-03-24",
    "sourceUrl": "https://kslegislature.gov/b2025_26/bills/HB2702/",
    "sourceName": "Kansas Legislature",
-   "verifiedAt": "2026-12-31T14:21:47.930Z",
-   "severity": "watch",
+   "verifiedAt": "2027-01-01T01:24:43.006Z",
+   "severity": "info",
    "versions": [
     {
      "version": "Enrolled",
@@ -788,7 +787,7 @@
    "lastActionAt": "2026-03-06",
    "sourceUrl": "https://kslegislature.gov/b2025_26/bills/HCR5033/",
    "sourceName": "Kansas Legislature",
-   "verifiedAt": "2026-12-31T14:21:47.930Z",
+   "verifiedAt": "2027-01-01T01:24:43.006Z",
    "severity": "watch",
    "versions": [
     {
@@ -820,7 +819,7 @@
    "lastActionAt": "2025-04-10",
    "sourceUrl": "https://kslegislature.gov/b2025_26/bills/SB79/",
    "sourceName": "Kansas Legislature",
-   "verifiedAt": "2026-12-31T14:21:47.930Z",
+   "verifiedAt": "2027-01-01T01:24:43.006Z",
    "severity": "watch",
    "versions": [
     {
@@ -862,7 +861,7 @@
    "lastActionAt": "2025-04-09",
    "sourceUrl": "https://kslegislature.gov/b2025_26/bills/HB2028/",
    "sourceName": "Kansas Legislature",
-   "verifiedAt": "2026-12-31T14:21:47.930Z",
+   "verifiedAt": "2027-01-01T01:24:43.006Z",
    "severity": "watch",
    "versions": [
     {
@@ -910,7 +909,7 @@
    "lastActionAt": "2025-03-25",
    "sourceUrl": "https://kslegislature.gov/b2025_26/bills/HB2359/",
    "sourceName": "Kansas Legislature",
-   "verifiedAt": "2026-12-31T14:21:47.930Z",
+   "verifiedAt": "2027-01-01T01:24:43.006Z",
    "severity": "info",
    "versions": [
     {
@@ -952,7 +951,7 @@
    "lastActionAt": "2025-02-14",
    "sourceUrl": "https://kslegislature.gov/b2025_26/bills/HR6006/",
    "sourceName": "Kansas Legislature",
-   "verifiedAt": "2026-12-31T14:21:47.930Z",
+   "verifiedAt": "2027-01-01T01:24:43.006Z",
    "severity": "watch",
    "versions": [
     {
@@ -979,7 +978,7 @@
    "lastActionAt": "2025-02-06",
    "sourceUrl": "https://kslegislature.gov/b2025_26/bills/SR1708/",
    "sourceName": "Kansas Legislature",
-   "verifiedAt": "2026-12-31T14:21:47.930Z",
+   "verifiedAt": "2027-01-01T01:24:43.006Z",
    "severity": "watch",
    "versions": [
     {

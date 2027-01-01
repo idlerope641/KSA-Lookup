@@ -44,9 +44,13 @@ if (fs.existsSync(uploadPlanPath)) {
   const plan = JSON.parse(fs.readFileSync(uploadPlanPath, 'utf8'))
   const objects = plan.objects
   ok('upload plan targets the CopHub beta bucket', plan.bucket === 'cophub-legal-beta')
-  ok('upload plan includes every package plus release + current manifest', objects.length === manifest.packages.length + 2)
+  const manifestEntries = objects.filter((o) => o.key.startsWith('manifests/'))
+ok('upload plan includes every package plus release/current (and optional previous) manifest', manifestEntries.some((o) => o.key === `manifests/releases/${manifest.releaseId}.json`) && manifestEntries.some((o) => o.key === 'manifests/current.json') && manifestEntries.every((o) => ['manifests/current.json','manifests/previous.json'].includes(o.key) || o.key === `manifests/releases/${manifest.releaseId}.json`) && objects.length === manifest.packages.length + manifestEntries.length)
   ok('atomic order: current.json is uploaded last and activates the release', objects[objects.length - 1].key === 'manifests/current.json' && objects[objects.length - 1].activatesRelease === true && objects.slice(0, -1).every((o) => !o.activatesRelease))
-  ok('upload plan release manifest precedes current.json', objects[objects.length - 2].key === `manifests/releases/${manifest.releaseId}.json` && objects[objects.length - 2].sha256 === manifestSha)
+  const relIdx = objects.findIndex((o) => o.key === `manifests/releases/${manifest.releaseId}.json`)
+const prevIdx = objects.findIndex((o) => o.key === 'manifests/previous.json')
+const curIdx = objects.findIndex((o) => o.key === 'manifests/current.json')
+ok('upload plan release/previous manifests precede current.json', relIdx >= 0 && objects[relIdx].sha256 === manifestSha && curIdx === objects.length - 1 && (prevIdx === -1 || (relIdx < prevIdx && prevIdx < curIdx)))
   ok('upload plan files exist locally', objects.every((o) => fs.existsSync(path.join(ROOT, o.local))))
   ok('package objects use shared content-addressed keys (no per-release duplication)', objects.filter((o) => !o.key.startsWith('manifests/')).every((o) => o.contentAddressed === true && o.skipIfPresent === true && manifest.packages.some((p) => p.key === o.key)))
 }

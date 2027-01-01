@@ -32,6 +32,7 @@ on:
 
 permissions:
   contents: read
+  issues: write
 
 concurrency:
   group: cophub-beta
@@ -51,21 +52,34 @@ jobs:
           if [ -n "$CF_TOKEN" ] && [ -n "$CF_ACCOUNT" ]; then
             echo "configured=true" >> "$GITHUB_OUTPUT"
           else
-            echo "configured=false" >> "$GITHUB_OUTPUT"
-            echo "::notice title=Cloudflare credentials required::Add CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID as GitHub Actions secrets (environment cophub-beta) to deploy beta.cophub.app. Existing GitHub Pages production/beta are unchanged."
+            echo "::error title=Cloudflare credentials required::Add CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID to environment cophub-beta (or repository secrets). The token needs Account Cloudflare Pages Edit and Workers R2 Storage Edit for account 3b4cbf33cef987b33801db0c2a037454. The prior live deployment is unchanged."
+            exit 1
           fi
 
   build:
     needs: prepare
     if: needs.prepare.outputs.configured == 'true'
     runs-on: ubuntu-latest
+    outputs:
+      build_id: ${{ steps.stamp.outputs.build_id }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event_name == 'workflow_dispatch' && 'statewide-expansion' || github.sha }}
       - uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: npm
       - run: npm ci
+      - name: TypeScript check
+        run: npx tsc --noEmit
+      - name: Security audit and regression checks
+        run: |
+          npm run security:audit
+          node scripts/smart/test.mjs
+          node scripts/test-news-fixtures.mjs
+          node scripts/infra/test-core.cjs
+          npm run sync:verify
       - name: Build CopHub beta static export
         env:
           NEXT_PUBLIC_BASE_PATH: ''
@@ -77,10 +91,13 @@ jobs:
           NEXT_PUBLIC_R2_PUBLIC_BASE_URL: ${{ vars.COPHUB_R2_PUBLIC_BASE_URL }}
         run: npm run build
       - name: Stamp runtime version metadata
+        id: stamp
         env:
           NEXT_PUBLIC_APP_ENV: beta
           NEXT_PUBLIC_DEPLOY_TARGET: cloudflare-beta
-        run: node scripts/infra/stamp-cloudflare.mjs --out out
+        run: |
+          node scripts/infra/stamp-cloudflare.mjs --out out
+          echo "build_id=$(node -p "require('./out/version.json').v")" >> "$GITHUB_OUTPUT"
       - name: Verify CopHub beta export and safety gates
         run: |
           node -e "const v=require('./out/version.json'); const m=require('./app-version.json'); if(!v.beta||v.appVersion!==m.version||v.appName!==m.name) throw new Error('CopHub beta metadata mismatch'); console.log(v)"
@@ -119,19 +136,30 @@ jobs:
       - name: Verify deployed version (deployment URL and beta.cophub.app)
         env:
           DEPLOY_URL: ${{ steps.pages.outputs.deployment-url }}
+          EXPECTED_BUILD: ${{ needs.build.outputs.build_id }}
         run: |
           echo "Cloudflare beta deployment: $DEPLOY_URL"
+          echo "Source commit: $GITHUB_SHA"
           test -n "$DEPLOY_URL"
+          test -n "$EXPECTED_BUILD"
           for i in 1 2 3 4 5; do
             if curl -fsS "$DEPLOY_URL/version.json" -o version.json; then break; fi
             sleep 6
           done
-          node -e "const v=require('./version.json'); if(!v.beta) throw new Error('deployed build is not marked beta'); console.log('Verified deployment', v.v, v.appVersion, v.appName)"
-          if curl -fsS --max-time 15 "https://beta.cophub.app/version.json" -o custom-version.json; then
-            node -e "const v=require('./custom-version.json'); if(!v.beta) throw new Error('custom domain build is not beta'); console.log('Verified beta.cophub.app', v.v, v.appVersion)"
-          else
-            echo "::warning title=Custom domain not ready::beta.cophub.app did not return version.json yet. Attach the custom domain to the cophub-beta Pages project (setup script/dashboard) and confirm DNS/HTTPS; deployment URL is verified."
-          fi
+          node -e "const v=require('./version.json'); if(!v.beta) throw new Error('deployed build is not marked beta'); if(v.v!==process.env.EXPECTED_BUILD) throw new Error('deployment build id mismatch: '+v.v+' expected '+process.env.EXPECTED_BUILD); console.log('Verified deployment', v.v, v.appVersion, v.appName)"
+          for i in 1 2 3 4 5; do
+            if curl -fsS --max-time 15 "https://beta.cophub.app/version.json?cb=$GITHUB_SHA" -o custom-version.json; then
+              if node -e "const v=require('./custom-version.json'); if(!v.beta||v.v!==process.env.EXPECTED_BUILD) process.exit(1)"; then break; fi
+            fi
+            sleep 8
+          done
+          node -e "const v=require('./custom-version.json'); if(!v.beta) throw new Error('custom domain build is not beta'); console.log('Verified beta.cophub.app', v.v, v.appVersion)"
+      - name: Report failure for owner visibility
+        if: failure()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh issue create --repo "$GITHUB_REPOSITORY" --title "CopHub beta deployment failed (run $GITHUB_RUN_ID)" --body "Automated beta deployment failed. Source commit: $GITHUB_SHA. Run: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID. The previous Cloudflare Pages deployment remains live and unchanged." || true
 
   publish-r2:
     needs: build

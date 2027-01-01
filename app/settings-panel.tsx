@@ -21,7 +21,7 @@ import { BUNDLED_SOURCE_STATUS, buildStatusRows, type SourceStatusFile } from '.
 
 type AppSettings = { theme: string; size: string; aliases: boolean; compact: boolean }
 
-function Icon({ kind }: { kind: 'book' | 'bell' | 'sun' | 'storage' | 'shield' | 'guide' | 'share' | 'info' }) {
+function Icon({ kind }: { kind: 'book' | 'bell' | 'sun' | 'storage' | 'shield' | 'guide' | 'share' | 'info' | 'envelope' }) {
   const paths: Record<string, string> = {
     book: 'M4 5.5A2.5 2.5 0 0 1 6.5 3H12v16H6.5A2.5 2.5 0 0 0 4 21.5v-16ZM20 5.5A2.5 2.5 0 0 0 17.5 3H12v16h5.5A2.5 2.5 0 0 1 20 21.5v-16Z',
     bell: 'M6 9a6 6 0 1 1 12 0c0 5 2 6 2 6H4s2-1 2-6ZM10 19a2 2 0 0 0 4 0',
@@ -31,6 +31,7 @@ function Icon({ kind }: { kind: 'book' | 'bell' | 'sun' | 'storage' | 'shield' |
     guide: 'M4 5.5A2.5 2.5 0 0 1 6.5 3H12v16H6.5A2.5 2.5 0 0 0 4 21.5v-16ZM20 5.5A2.5 2.5 0 0 0 17.5 3H12v16h5.5A2.5 2.5 0 0 1 20 21.5v-16Z',
     share: 'M12 15V3M8 7l4-4 4 4M5 13v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5',
     info: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18ZM12 10v6M12 7h.01',
+    envelope: 'M3.5 6.5h17v11h-17zM4.5 7.5l7.5 5.5 7.5-5.5',
   }
   return <svg viewBox="0 0 24 24" aria-hidden="true" className="h-6 w-6 shrink-0 fill-none stroke-blue-400 stroke-[1.7]"><path d={paths[kind]} strokeLinecap="round" strokeLinejoin="round" /></svg>
 }
@@ -119,6 +120,19 @@ export function SettingsPanel({
   const [shareOpen, setShareOpen] = useState(false)
   const [buildInfo, setBuildInfo] = useState<RuntimeBuildInfo | null>(null)
   const [sourceStatus, setSourceStatus] = useState<SourceStatusFile>(BUNDLED_SOURCE_STATUS)
+  const [supportCopied, setSupportCopied] = useState(false)
+
+  async function copySupportEmail() {
+    const email = 'support@cophub.app'
+    try {
+      if (navigator.clipboard?.writeText) { await navigator.clipboard.writeText(email); setSupportCopied(true); return }
+    } catch { /* fall back below */ }
+    try {
+      const ta = document.createElement('textarea')
+      ta.value = email; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0'
+      document.body.appendChild(ta); ta.select(); const ok = document.execCommand('copy'); ta.remove(); setSupportCopied(ok)
+    } catch { setSupportCopied(false) }
+  }
 
   useEffect(() => {
     if (readInviteTokenFromLocation()) setOpen((v) => (v.account ? v : { ...v, account: true }))
@@ -312,6 +326,29 @@ export function SettingsPanel({
             </span>
             <Chevron />
           </button>
+        </div>
+        <div data-support-section>
+          <a
+            href="mailto:support@cophub.app?subject=CopHub%20Support%20Request"
+            aria-label="Contact Support by email at support@cophub.app"
+            className="flex min-h-[60px] w-full items-center gap-3 px-4 py-3 text-left"
+            data-support-link
+          >
+            <Icon kind="envelope" />
+            <span className="min-w-0 grow">
+              <span className="block text-[16px] font-semibold text-blue-300">Contact Support</span>
+              <span className="mt-0.5 block truncate text-[13px] text-slate-400">support@cophub.app · Opens your email app</span>
+            </span>
+            <Chevron />
+          </a>
+          <div className="border-t border-slate-800 px-4 pb-3 pt-2.5">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <p className="min-w-0 text-[12px] leading-snug text-slate-400">Opens your default email app with the subject <b className="text-slate-300">CopHub Support Request</b>. No citation, case, account or device information is attached automatically.</p>
+              <button type="button" onClick={() => void copySupportEmail()} className="min-h-9 rounded-xl border border-slate-700 bg-slate-800 px-3 py-1.5 text-[13px] font-semibold text-slate-100" data-support-copy>{supportCopied ? 'Copied' : 'Copy Email Address'}</button>
+            </div>
+            {supportCopied && <p role="status" className="mt-1.5 text-[12px] text-slate-400" data-support-copied>Email address copied: support@cophub.app</p>}
+            <p role="note" className="mt-2 rounded-xl border border-amber-500/40 bg-amber-500/10 px-2.5 py-2 text-[12px] leading-snug text-amber-200"><b>Do not include confidential law enforcement information</b> in support email — no case numbers, citations, personal records, passwords, sign-in codes or sensitive agency data. Support email is not a secure records channel.</p>
+          </div>
         </div>
         <div>
           <button type="button" aria-label={`About ${BRAND.productName}`} aria-expanded={open.about} onClick={() => setOpen((v) => ({ ...v, about: !v.about }))} className="flex min-h-[60px] w-full items-center gap-3 px-4 py-3 text-left">

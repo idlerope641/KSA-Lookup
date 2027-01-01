@@ -1,15 +1,15 @@
 {
-  "generatedAt": "2026-12-31T17:39:29.871Z",
+  "generatedAt": "2027-01-01T01:25:03.326Z",
   "environment": "beta",
   "bucket": "cophub-legal-beta",
-  "releaseId": "2.1.0-20261231T173929Z",
+  "releaseId": "2.1.0-20270101T012503Z",
   "appVersion": "2.1.0",
   "counts": {
     "packages": 219,
     "statuteChapters": 89,
     "karAgencies": 117,
-    "bytes": 27608291,
-    "sourceBytes": 41122543,
+    "bytes": 27608185,
+    "sourceBytes": 41122329,
     "groups": 11
   },
   "groups": [
@@ -28,14 +28,14 @@
     {
       "group": "states/ks/manifests",
       "packages": 3,
-      "bytes": 10088,
-      "sourceBytes": 47908
+      "bytes": 10092,
+      "sourceBytes": 47876
     },
     {
       "group": "states/ks/news",
       "packages": 2,
-      "bytes": 20152,
-      "sourceBytes": 172324
+      "bytes": 20042,
+      "sourceBytes": 172142
     },
     {
       "group": "states/ks/references",
@@ -46,7 +46,7 @@
     {
       "group": "states/ks/regulations",
       "packages": 2,
-      "bytes": 191795,
+      "bytes": 191794,
       "sourceBytes": 1350220
     },
     {
@@ -64,7 +64,7 @@
     {
       "group": "states/ks/statutes",
       "packages": 1,
-      "bytes": 2066,
+      "bytes": 2067,
       "sourceBytes": 12332
     },
     {
@@ -80,18 +80,18 @@
       "sourceBytes": 956616
     }
   ],
-  "manifestSha256": "1bd88b17603476a88acc0912dd33278d4fb7f2a11d2dd1de84ef9841df97d822",
+  "manifestSha256": "870daf138e1cb8d7c4b9f90e08111db6f4476eed93e1d5c19311ae9b6f3c61f3",
   "objectsDir": "dist-r2\\objects",
-  "manifestPath": "dist-r2\\manifests\\2.1.0-20261231T173929Z.json",
+  "manifestPath": "dist-r2\\manifests\\2.1.0-20270101T012503Z.json",
   "uploadPlan": "dist-r2\\upload-plan.json",
-  "localNewObjects": 0,
+  "localNewObjects": 4,
   "upload": {
     "requested": true,
     "dryRun": false,
     "performed": true,
-    "uploaded": 221,
-    "skipped": 0,
-    "reason": "Published to cophub-legal-beta: 221 objects uploaded, 0 unchanged content-addressed objects skipped; release manifest and manifests/current.json uploaded last."
+    "uploaded": 7,
+    "skipped": 215,
+    "reason": "Published to cophub-legal-beta: 7 objects uploaded, 215 unchanged content-addressed objects skipped; release manifest and manifests/current.json uploaded last."
   },
   "notes": [
     "Sizes measured locally from verified Kansas public legal data; objects are gzip-compressed.",

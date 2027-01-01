@@ -1,12 +1,11 @@
 {
- "lastSuccessfulSyncAt": "2026-12-30T15:07:02.480Z",
+ "lastSuccessfulSyncAt": "2026-12-31T02:24:22.385Z",
+ "statusGeneratedAt": "2027-01-01T01:25:02.573Z",
  "tracked": 512,
  "fetched": 512,
- "amended": 0,
+ "amended": 1,
  "repealed": 0,
- "discovered": 15,
- "contentChanged": false,
- "years": [
-  "2026"
- ]
+ "sourcesOk": 12,
+ "sourcesTotal": 12,
+ "sourceWarnings": []
 }
