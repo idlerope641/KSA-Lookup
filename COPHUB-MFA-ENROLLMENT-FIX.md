@@ -1,8 +1,8 @@
 # CopHub™ — Administrator MFA Enrollment Flow Fix
 
 **Date:** 2027-01-01 UTC  
-**Live build:** `d1893f2a3f7b` — https://beta.cophub.app and https://cophub-beta.pages.dev  
-**Preview deployment:** https://23c01294.cophub-beta.pages.dev  
+**Live build:** `fda6ec44e6f6` (built `2027-01-01T00:31:48.400Z`) — https://beta.cophub.app and https://cophub-beta.pages.dev  
+**Preview deployment:** https://eeded9be.cophub-beta.pages.dev  
 **Source commit:** current `statewide-expansion` HEAD after this report  
 **Rollback checkpoint:** tag `pre-mfa-enrollment-fix-1c28f6b` (commit `1c28f6b`, live build `947b7d63d23d`)  
 **Scope:** beta.cophub.app only; no marketing changes, no new costs, no changes to the administrator account's membership/sessions/devices, citations or department settings.
@@ -36,7 +36,7 @@
 
 ## Tests (synthetic accounts only)
 
-**MFA flow suite (`mfa-flow-test.cjs`) on preview build `d1893f2a3f7b`: 22/22 PASS**
+**MFA flow suite (`mfa-flow-test.cjs`) on preview build and live beta build `fda6ec44e6f6`: 22/22 PASS**
 - AAL1 synthetic admin session; pre-created abandoned unverified factor detected from `/auth/v1/user` and Restart offered.
 - Restart removes abandoned factor, creates one fresh factor (different ID), raw SVG QR renders (data URL, naturalWidth 231, white background).
 - Manual setup key displayed (32 chars); Copy setup key copies exact key and shows “Copied”.
@@ -51,6 +51,10 @@
 - Admin `admin@cophub.app` rechecked after tests: 0 MFA factors, complimentary/admin-indefinite, 3 sessions, 2 devices.
 
 Screenshots: `C:\Users\dboll\AppData\Local\Temp\opencode\selftest\mfa-fix\` (`mfa-enroll-qr-light.png`, `mfa-enroll-ready-light.png`, `mfa-verified-status-light.png`, `mfa-verified-admin-light.png`).
+
+## Regression verification on final live build `fda6ec44e6f6`
+- Live UI security suite **29/29 PASS** (including My Devices 1 of 3; a missing device-list effect discovered during regression was restored before this build).
+- Live admin MFA-if-enrolled policy **3/3 PASS**; backend security suite **45/45 PASS** earlier on the MFA build.
 
 ## Remaining limitations / notes
 - Physical iPhone scanning of the QR code in Apple Passwords was **not** performed in this environment; browser emulation verified the QR is a decodable data-URL image with white background and the manual key copies correctly. Owner should re-test enrollment on the iPhone PWA.

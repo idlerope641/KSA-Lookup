@@ -92,6 +92,15 @@ export function AccountAccessSection() {
   const [devicesError, setDevicesError] = useState('')
   const [devicesStatus, setDevicesStatus] = useState('')
 
+  useEffect(() => {
+    let alive = true
+    if (!configured || !session) { setDevices(null); setDevicesError(''); setDevicesStatus(''); return }
+    void listMyDevices(session).then((res) => {
+      if (alive) { setDevices(res); setDevicesError('') }
+    }).catch(() => { if (alive) setDevicesError('Device list is temporarily unavailable.') })
+    return () => { alive = false }
+  }, [configured, session?.access_token])
+
   async function removeDevice(id: string) {
     if (!session || devicesBusy) return
     setDevicesBusy(id); setDevicesError(''); setDevicesStatus('')
