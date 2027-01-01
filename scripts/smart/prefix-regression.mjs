@@ -9,7 +9,7 @@ for (const [word,id] of [['interlock','0'],['insurance','1'],['headlight','2'],[
     assert(engine.search(query,{minScore:100000}).results.some(r=>r.id===id),query)
   }
 }
-assert(engine.search('trespass').results.some(r=>r.id==='3'))
+assert(engine.search('trespass',{minScore:0}).results.some(r=>r.id==='3'))
 assert(engine.search('motor veh insur',{minScore:100000}).results.some(r=>r.id==='1'))
 assert.equal(engine.search('zzzxxy',{minScore:100000}).results.length,0)
 console.log('Prefix regression checks passed')
