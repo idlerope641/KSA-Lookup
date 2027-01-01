@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type HTMLAttributes, type ReactNode } from 'react'
 import { createPillSearch } from '../lib/pill/search.mjs'
 import { decodeIndex } from '../lib/pill/codec.mjs'
+import { PillPhotoViewerButton } from './pill-photo-viewer'
 import {
   bytesLabel,
   downloadPillOffline,
@@ -157,11 +158,12 @@ function ExternalFallbackCard({ reason, compact = false }: { reason: string; com
 
 function PillPhotoPlaceholder({ record, large = false }: { record: PillRecord; large?: boolean }) {
   return (
-    <div className={large ? 'pill-photo-placeholder large' : 'pill-photo-placeholder'} role="note" aria-label="Reference photograph not redistributed; official external imagery link available">
+    <div className={large ? 'pill-photo-placeholder large' : 'pill-photo-placeholder'} role="note" aria-label="Photographs are online-only and not stored offline; use View Pill Photograph in medication details">
       <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="14" rx="2.5" /><path d="m5 16 4-4 3 3 2-2 5 5M8.5 9.5h.01" /></svg>
-      <span>{record.hasLabelMedia ? 'Photo not redistributed' : 'Photo not available'}</span>
+      <span>{large ? 'Photo not stored — online only' : 'Photo online only'}</span>
+      {large && <PillPhotoViewerButton record={record} />}
       {large && record.source?.dailyMedLabelUrl && (
-        <a href={record.source.dailyMedLabelUrl} target="_blank" rel="noopener noreferrer" className="pill-ext-link">{record.hasLabelMedia ? 'View official DailyMed label/imagery ↗' : 'View official DailyMed label ↗'}</a>
+        <a href={record.source.dailyMedLabelUrl} target="_blank" rel="noopener noreferrer" className="pill-ext-link">View official DailyMed label ↗</a>
       )}
     </div>
   )
@@ -341,9 +343,9 @@ function PillDetail({ item, sharedExactCount, onBack, onCopy, onViewOfficial, co
           <DetailRow label="Source published">{fmtDate(r.sourcePublishedDate)}</DetailRow>
           <DetailRow label="Historical reason">{r.historicalReason ? String(r.historicalReason).replace(/_/g, ' ') : 'Not applicable'}</DetailRow>
           <DetailRow label="Data flags">{(r.flags ?? []).length ? r.flags.map((f) => f.replace(/_/g, ' ')).join(' · ') : 'None'}</DetailRow>
-          <DetailRow label="Photograph status">{r.hasLabelMedia ? 'Photograph not redistributed — label-level media metadata available' : 'Photograph not available / not redistributed'}</DetailRow>
+          <DetailRow label="Photograph status">Online-only, on request — not stored offline or redistributed by CopHub</DetailRow>
         </dl>
-        <p className="pill-help">Photographs and logos are not redistributed because redistribution rights are not verified. Use the official DailyMed label or media link to view official imagery externally. Generic placeholders are not photographs of this medication.</p>
+        <p className="pill-help">Approved public-domain photographs load directly from the external provider only when View Pill Photograph is selected. CopHub does not store, proxy or redistribute photograph files. Providers with unresolved reuse permissions (including DailyMed labeler-submitted imagery) remain unavailable. The official DailyMed label/media links open externally for reference.</p>
         <div className="pill-links">
           {links.map((l) => <a key={l.url} href={l.url} target="_blank" rel="noopener noreferrer" className="pill-ext-link">{l.label} ↗</a>)}
           {r.source?.dailyMedLabelUrl && <button type="button" className="pill-btn small" onClick={onViewOfficial}>Open official DailyMed label / imagery ↗</button>}

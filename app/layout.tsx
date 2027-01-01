@@ -4,6 +4,7 @@ import './globals.css'
 import './brand.css'
 import './pill-identifier.css'
 import './lookup-redesign.css'
+import './pill-photo-viewer.css'
 
 export const metadata: Metadata = {
   metadataBase: new URL(BRAND.domains.beta),

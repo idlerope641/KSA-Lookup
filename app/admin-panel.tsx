@@ -30,6 +30,9 @@ import {
   adminSetDeviceLimit,
   adminSetMembership,
   adminStats,
+  adminGetPillPhotoConfig,
+  adminSetPillPhotoConfig,
+  type PillPhotoAdminConfig,
   CLOUD_CONFIG,
   isR2Configured,
   type AdminDeviceRow,
@@ -49,6 +52,8 @@ import {
   type SecurityEventRow,
 } from '../lib/cloud'
 import { entitlementLabel, type EntitlementTier } from '../lib/entitlement'
+import { PHOTO_PROVIDERS } from '../lib/pill/photos-registry.mjs'
+import { validatePhotoCatalog } from '../lib/pill/photos-registry.mjs'
 import { BRAND } from '../lib/branding'
 import { formatDateTime } from '../lib/dates'
 import { verifyR2Release, type R2VerifySummary } from '../lib/r2-client'
@@ -61,7 +66,8 @@ import {
   type DepartmentProvisioningSnapshot, type DepartmentProvisioningSummary,
 } from '../lib/department-provisioning'
 
-type AdminSection = 'statistics' | 'overview' | 'invitations' | 'requests' | 'users' | 'devices' | 'security' | 'legal' | 'states' | 'health'
+type AdminSection = 'statistics' | 'overview' | 'invitations' | 'requests' | 'users' | 'devices' | 'security' | 'legal' | 'states' | 'health' | 'pill-photos'
+type AdminPhotoCatalog = { generatedAt?: string; verifiedAt?: string; photos?: Array<{ id: string; productNdc?: string; name?: string; provider?: string; views?: unknown[]; matchMethod?: string; verifiedAt?: string }>; stats?: Record<string, unknown> }
 type StateRow = { state_id: string; availability: string; enabled: boolean; legal_database_version: string | null; notes: string | null }
 type AuditRow = { id: number; action: string; target_id: string | null; created_at: string; metadata: Record<string, unknown> }
 
@@ -254,6 +260,17 @@ function SwipeRevokedRow({ inv, open, disabled, onOpenChange, onDelete, onReissu
 
 export function AdminPanel({ session }: { session: CloudSession | null }) {
   const [section, setSection] = useState<AdminSection>('overview')
+  const [photoConfig, setPhotoConfig] = useState<PillPhotoAdminConfig | null>(null)
+  const [photoCatalog, setPhotoCatalog] = useState<AdminPhotoCatalog | null>(null)
+  const [photoConfigLoading, setPhotoConfigLoading] = useState(false)
+  const [photoConfigError, setPhotoConfigError] = useState('')
+  const [photoConfigNotice, setPhotoConfigNotice] = useState('')
+  const [photoSaving, setPhotoSaving] = useState(false)
+  const [photoDraftEnabled, setPhotoDraftEnabled] = useState(false)
+  const [photoDraftProvider, setPhotoDraftProvider] = useState(false)
+  const [photoDraftDisabledIds, setPhotoDraftDisabledIds] = useState<string[]>([])
+  const [photoDraftReason, setPhotoDraftReason] = useState('')
+  const [photoCatalogError, setPhotoCatalogError] = useState('')
   const [stats, setStats] = useState<AdminStats | null>(null)
   const [invitations, setInvitations] = useState<InvitationRow[]>([])
   const [profiles, setProfiles] = useState<ProfileRow[]>([])
@@ -349,6 +366,54 @@ export function AdminPanel({ session }: { session: CloudSession | null }) {
     if (section === 'requests' || section === 'invitations') refreshLocalDepartment()
   }, [section, requestDetail?.request.id, refreshLocalDepartment])
 
+  const applyPhotoConfig = useCallback((cfg: PillPhotoAdminConfig) => {
+    setPhotoConfig(cfg)
+    setPhotoDraftEnabled(!!cfg.enabled)
+    setPhotoDraftProvider(!!cfg.providers?.wikimedia_nlm)
+    setPhotoDraftDisabledIds(Array.isArray(cfg.disabledPhotoIds) ? [...cfg.disabledPhotoIds] : [])
+    setPhotoDraftReason(cfg.reason || '')
+  }, [])
+
+  const loadPillPhotos = useCallback(async () => {
+    if (!session) return
+    setPhotoConfigLoading(true); setPhotoConfigError(''); setPhotoCatalogError('')
+    try {
+      const [cfg, catRaw] = await Promise.all([
+        adminGetPillPhotoConfig(session),
+        fetch(new URL('./pill-identifier/photos/catalog.json', document.baseURI).href, { cache: 'no-store', credentials: 'same-origin' })
+          .then((r) => { if (!r.ok) throw new Error('Photo catalog metadata unavailable (HTTP ' + r.status + ').'); return r.json() }),
+      ])
+      applyPhotoConfig(cfg)
+      const cat = validatePhotoCatalog(catRaw) as AdminPhotoCatalog | null
+      setPhotoCatalog(cat)
+      if (!cat) setPhotoCatalogError('Photo catalog metadata is invalid.')
+    } catch (err) {
+      setPhotoConfigError((err as Error)?.message || 'Could not load Pill Photograph settings.')
+      setPhotoCatalogError((err as Error)?.message || 'Could not load photo catalog metadata.')
+    } finally { setPhotoConfigLoading(false) }
+  }, [session, applyPhotoConfig])
+
+  useEffect(() => { if (section === 'pill-photos') void loadPillPhotos() }, [section, loadPillPhotos])
+
+  async function savePillPhotoConfig() {
+    if (!session || photoSaving) return
+    setPhotoSaving(true); setPhotoConfigError(''); setPhotoConfigNotice('')
+    try {
+      const saved = await adminSetPillPhotoConfig(session, {
+        enabled: photoDraftEnabled,
+        providers: { wikimedia_nlm: photoDraftProvider },
+        disabledPhotoIds: photoDraftDisabledIds,
+        reason: photoDraftReason,
+      })
+      applyPhotoConfig(saved)
+      setPhotoConfigNotice(saved.enabled
+        ? 'Pill Photograph settings saved. Changes apply on the next photograph request immediately and in open photograph dialogs within about 4 seconds.'
+        : 'Pill photographs disabled. The kill switch applies on the next request immediately and open dialogs lose photograph access within about 4 seconds.')
+    } catch (err) {
+      setPhotoConfigError((err as Error)?.message || 'Could not save Pill Photograph settings.')
+    } finally { setPhotoSaving(false) }
+  }
+
   const loadLegal = useCallback(async () => {
     if (!session) return
     setLegalLoading(true); setLegalError('')
@@ -443,6 +508,7 @@ export function AdminPanel({ session }: { session: CloudSession | null }) {
 
   async function refreshAdmin() {
     await load()
+    if (section === 'pill-photos') await loadPillPhotos()
     if (section === 'requests' || requestDetail) {
       await loadRequests(requestFilter, requestSearchApplied)
       if (requestDetail) await reloadRequestDetail(requestDetail.request.id)
@@ -758,7 +824,7 @@ export function AdminPanel({ session }: { session: CloudSession | null }) {
       <div className="admin-head">
         <div>
           <p className="admin-eyebrow">Administrator</p>
-          <h2 className="admin-title">{section === 'overview' ? BRAND.productName + ' Admin' : ({ statistics: 'Detailed Statistics', invitations: 'Invitations', requests: 'Invitation Requests', users: 'Users & Memberships', devices: 'Registered Devices', security: 'Security', legal: 'Legal & Compliance', states: 'State Management', health: 'System Health' } as const)[section]}</h2>
+          <h2 className="admin-title">{section === 'overview' ? BRAND.productName + ' Admin' : ({ statistics: 'Detailed Statistics', invitations: 'Invitations', requests: 'Invitation Requests', users: 'Users & Memberships', devices: 'Registered Devices', security: 'Security', legal: 'Legal & Compliance', states: 'State Management', health: 'System Health', 'pill-photos': 'Pill Photographs' } as const)[section]}</h2>
           <p className="admin-sub">{session.user.email} · server-verified access</p>
         </div>
         <button type="button" onClick={() => void refreshAdmin()} disabled={loading || requestsLoading} className="admin-refresh">{loading || requestsLoading ? 'Loading…' : 'Refresh'}</button>
@@ -834,7 +900,7 @@ export function AdminPanel({ session }: { session: CloudSession | null }) {
           <button type="button" className="admin-primary" style={{ width: '100%', minHeight: 48 }} onClick={() => setSection('invitations')}>＋ Create Invitation</button>
           {([
             ['User management', [['invitations', 'Invitations', 'mail'], ['requests', 'Invitation Requests', 'mail'], ['users', 'Users & Memberships', 'users'], ['devices', 'Registered Devices', 'device']]],
-            ['System administration', [['security', 'Security', 'shield'], ['legal', 'Legal & Compliance', 'legal'], ['states', 'State Management', 'map'], ['health', 'System Health', 'health'], ['statistics', 'Detailed Statistics', 'chart']]],
+            ['System administration', [['security', 'Security', 'shield'], ['legal', 'Legal & Compliance', 'legal'], ['pill-photos', 'Pill Photographs', 'photo'], ['states', 'State Management', 'map'], ['health', 'System Health', 'health'], ['statistics', 'Detailed Statistics', 'chart']]],
           ] as Array<[string, Array<[AdminSection, string, string]>]>).map(([heading, rows]) => (
             <section key={heading} aria-label={heading}>
               <p className="admin-eyebrow" style={{ margin: '12px 0 8px' }}>{heading}</p>
@@ -842,7 +908,7 @@ export function AdminPanel({ session }: { session: CloudSession | null }) {
                 {rows.map(([key, label, icon], index) => (
                   <button key={key} type="button" data-admin-tab-button={key} onClick={() => { setSection(key); setRequestDetail(null) }} style={{ display: 'flex', alignItems: 'center', gap: 12, width: '100%', minHeight: 48, padding: '10px 0', border: 0, borderTop: index ? '1px solid var(--border)' : 'none', background: 'transparent', color: 'var(--text-primary)', textAlign: 'left', font: 'inherit', cursor: 'pointer' }} {...(key === 'requests' ? { 'data-admin-requests-overview-row': '' } : {})}>
                     <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#3895f8" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ flexShrink: 0 }}>
-                      <path d={({mail:'M3 5h18v14H3z M3 5l9 8 9-8',users:'M16 21v-3a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v3 M16 4a4 4 0 0 1 0 8 M22 21v-3a4 4 0 0 0-3-4 M13 8a4 4 0 1 1-8 0 4 4 0 0 1 8 0',device:'M7 2h10v20H7z M11 18h2',shield:'M12 2l9 4v6c0 5-9 10-9 10S3 17 3 12V6z M8 12l3 3 5-6',legal:'M5 3h14v18H5z M8 7h8 M8 11h8 M8 15h5',map:'M3 5l6-2 6 2 6-2v16l-6 2-6-2-6 2z M9 3v16 M15 5v16',health:'M2 12h5l3-8 4 16 3-8h5',chart:'M4 20V10 M12 20V4 M20 20V14 M2 22h20'} as Record<string,string>)[icon]} />
+                      <path d={({mail:'M3 5h18v14H3z M3 5l9 8 9-8',users:'M16 21v-3a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v3 M16 4a4 4 0 0 1 0 8 M22 21v-3a4 4 0 0 0-3-4 M13 8a4 4 0 1 1-8 0 4 4 0 0 1 8 0',device:'M7 2h10v20H7z M11 18h2',shield:'M12 2l9 4v6c0 5-9 10-9 10S3 17 3 12V6z M8 12l3 3 5-6',legal:'M5 3h14v18H5z M8 7h8 M8 11h8 M8 15h5',map:'M3 5l6-2 6 2 6-2v16l-6 2-6-2-6 2z M9 3v16 M15 5v16',health:'M2 12h5l3-8 4 16 3-8h5',chart:'M4 20V10 M12 20V4 M20 20V14 M2 22h20',photo:'M4 6h16v13H4z M8 10h.01 M4 17l5-4 3 3 3-3 5 4'} as Record<string,string>)[icon]} />
                     </svg>
                     <span style={{ flex: 1, minWidth: 0, overflowWrap: 'anywhere' }}>{label}</span>
                     {key === 'requests' && (requestCounts?.pending || 0) > 0 && <span className="admin-request-badge" data-admin-requests-overview-count>{requestCounts?.pending}</span>}
@@ -1432,6 +1498,131 @@ export function AdminPanel({ session }: { session: CloudSession | null }) {
                 ))}
               </div>
             )}
+          </div>
+        </div>
+      )}
+
+      {section === 'pill-photos' && (
+        <div className="admin-section" data-admin-section="pill-photos">
+          {photoConfigError && <p role="alert" className="admin-alert error" data-photo-config-error>{photoConfigError}</p>}
+          {photoConfigNotice && <p role="status" className="admin-alert info" data-photo-config-notice>{photoConfigNotice}</p>}
+          {photoConfigLoading && !photoConfig && <p className="admin-alert">Loading Pill Photograph settings…</p>}
+          {!photoConfig && !photoConfigLoading && (
+            <p className="admin-alert error" data-photo-fail-closed>Server photograph configuration could not be verified. Standard clients fail closed: photographs remain disabled until configuration is available.</p>
+          )}
+
+          <div className="admin-card" data-photo-emergency-controls>
+            <p className="admin-card-title">Emergency controls</p>
+            <p className="admin-note">Online-only photographs load directly from approved external providers only when a user selects View Pill Photograph. Disabling takes effect on the next request immediately; open photograph dialogs re-check server policy about every 4 seconds and stop displaying the photograph when disabled.</p>
+            {photoConfig ? (
+              <>
+                <label className="admin-check-row">
+                  <input type="checkbox" checked={photoDraftEnabled} onChange={(e) => setPhotoDraftEnabled(e.target.checked)} data-photo-global-enabled disabled={photoSaving} />
+                  <span><b>Photographs globally enabled</b><small>Global emergency kill switch. When off, no photograph is loaded or displayed for any user.</small></span>
+                </label>
+                <div className="admin-rows">
+                  <div><span>Currently effective on server</span><b data-photo-effective>{photoConfig.enabled ? 'Enabled' : 'Disabled (kill switch active)'}</b></div>
+                  <div><span>Server configuration updated</span><b>{photoConfig.updatedAt ? fmt(photoConfig.updatedAt) : '—'}{photoConfig.updatedBy ? ` · ${photoConfig.updatedBy}` : ''}</b></div>
+                  {photoConfig.reason ? <div><span>Last audit reason</span><b>{photoConfig.reason}</b></div> : null}
+                </div>
+              </>
+            ) : (
+              <p className="admin-note">Unavailable — standard clients default to disabled.</p>
+            )}
+          </div>
+
+          <div className="admin-card" data-photo-providers-card>
+            <p className="admin-card-title">Photograph providers</p>
+            <p className="admin-note">Only providers with documented compatible reuse permission can be enabled. Providers with unresolved permissions are locked off server-side and cannot be enabled even by manipulated requests.</p>
+            {PHOTO_PROVIDERS.map((provider) => {
+              const approved = provider.approved
+              const checked = provider.id === 'wikimedia_nlm' ? photoDraftProvider : false
+              return (
+                <div key={provider.id} className="admin-photo-provider" data-photo-provider={provider.id} data-photo-provider-status={provider.permissionStatus}>
+                  <label className="admin-check-row">
+                    <input
+                      type="checkbox"
+                      checked={approved ? checked : false}
+                      disabled={!approved || !photoConfig || photoSaving}
+                      onChange={(e) => { if (provider.id === 'wikimedia_nlm') setPhotoDraftProvider(e.target.checked) }}
+                      data-photo-provider-toggle={provider.id}
+                    />
+                    <span>
+                      <b>{provider.name}</b>
+                      <small>{approved ? provider.permissionSummary : `${provider.blockedReason} ${provider.permissionSummary}`}</small>
+                    </span>
+                  </label>
+                  <p className="admin-row-meta">
+                    Status: <b>{approved ? 'Approved' : 'Excluded'}</b> · {provider.permissionStatus}
+                    {provider.approved && photoConfig ? ` · effective: ${photoConfig.enabled && photoConfig.providers?.wikimedia_nlm ? 'enabled' : 'disabled'}` : ''}
+                    {provider.infoUrl ? <> · <a href={provider.infoUrl} target="_blank" rel="noopener noreferrer">Source policy ↗</a></> : null}
+                  </p>
+                </div>
+              )
+            })}
+          </div>
+
+          <div className="admin-card" data-photo-coverage-card>
+            <p className="admin-card-title">Coverage and verification</p>
+            <p className="admin-note">Metadata verification date: <b data-photo-verified-date>{photoCatalog?.verifiedAt || photoCatalog?.generatedAt ? fmt(photoCatalog.verifiedAt || photoCatalog.generatedAt || '') : (photoCatalogError || 'Unavailable')}</b></p>
+            {photoCatalog?.stats ? (() => {
+              const st = photoCatalog.stats
+              const num = (k: string) => typeof st[k] === 'number' ? Number(st[k]).toLocaleString('en-US') : String(st[k] ?? '—')
+              return (
+                <div className="admin-photo-stats" data-photo-stats>
+                  <div><span>Searchable medication records</span><b>{num('searchableRecords')}</b></div>
+                  <div><span>DailyMed label-media metadata records</span><b>{num('recordsWithDailyMedLabelMediaMetadata')}</b></div>
+                  <div><span>Records with approved verified photograph</span><b>{num('recordsWithApprovedVerifiedPhotograph')}</b></div>
+                  <div><span>Usable photograph coverage</span><b>{String(st.coveragePctOfSearchableRecords ?? '—')}%</b></div>
+                  <div><span>Approved photo references / views</span><b>{num('approvedPhotoReferences')} / {num('approvedPhotoViews')}</b></div>
+                  <div><span>Records with multiple views</span><b>{num('recordsWithMultipleApprovedPhotographViews')}</b></div>
+                  <div><span>DailyMed records with unresolved photo permissions</span><b>{num('recordsWithUnresolvedDailyMedPhotographPermissions')}</b></div>
+                  <div><span>Quarantined / rejected associations</span><b>{num('quarantinedOrRejectedAssociations')}</b></div>
+                  <div><span>Duplicate approved photo references</span><b>{num('duplicateApprovedPhotoReferences')}</b></div>
+                  <div><span>Average photo transfer size</span><b>{num('averagePhotoBytes')} bytes</b></div>
+                  <div><span>Photo files stored by CopHub</span><b>0 (online-only)</b></div>
+                  <div><span>Added recurring cost</span><b>$0</b></div>
+                </div>
+              )
+            })() : <p className="admin-note">{photoCatalogError || 'Coverage statistics unavailable.'}</p>}
+          </div>
+
+          <div className="admin-card" data-photo-references-card>
+            <p className="admin-card-title">Verified photograph references</p>
+            <p className="admin-note">Disable individual problematic references without redeployment. Disabled references are excluded from the public catalog lookup on the next request immediately.</p>
+            {photoCatalog?.photos?.length ? photoCatalog.photos.map((photo) => {
+              const disabled = photoDraftDisabledIds.includes(photo.id)
+              return (
+                <label key={photo.id} className="admin-check-row" data-photo-ref={photo.id}>
+                  <input
+                    type="checkbox"
+                    checked={!disabled}
+                    disabled={!photoConfig || photoSaving}
+                    onChange={(e) => {
+                      const enable = e.target.checked
+                      setPhotoDraftDisabledIds((prev) => enable ? prev.filter((x) => x !== photo.id) : [...new Set([...prev, photo.id])])
+                    }}
+                    data-photo-ref-toggle={photo.id}
+                  />
+                  <span>
+                    <b>{photo.name || 'Medication'} · NDC {photo.productNdc}</b>
+                    <small>{photo.provider} · {photo.views?.length || 0} view(s) · {photo.matchMethod || 'verified association'} · verified {photo.verifiedAt ? fmt(photo.verifiedAt) : '—'} · {disabled ? 'DISABLED' : 'available on request'}</small>
+                  </span>
+                </label>
+              )
+            }) : <p className="admin-note">No verified approved photograph references are present in the catalog.</p>}
+          </div>
+
+          <div className="admin-card" data-photo-save-card>
+            <p className="admin-card-title">Save photograph policy</p>
+            <label className="admin-field">Audit reason (optional)
+              <input className="admin-input" value={photoDraftReason} maxLength={500} onChange={(e) => setPhotoDraftReason(e.target.value)} placeholder="e.g., emergency disable, takedown request, provider outage" data-photo-reason disabled={!photoConfig || photoSaving} />
+            </label>
+            <div className="admin-btn-row">
+              <button type="button" className="admin-primary" disabled={!photoConfig || photoConfigLoading || photoSaving} onClick={() => void savePillPhotoConfig()} data-photo-save>{photoSaving ? 'Saving…' : 'Save photograph settings'}</button>
+              <button type="button" className="admin-secondary" disabled={photoConfigLoading || photoSaving} onClick={() => void loadPillPhotos()} data-photo-reload>{photoConfigLoading ? 'Reloading…' : 'Reload server configuration'}</button>
+            </div>
+            <p className="admin-note">All updates are enforced server-side by the existing authenticated administrator check (is_admin, including MFA when enrolled) and recorded in the administrative audit log. Standard users cannot modify this policy.</p>
           </div>
         </div>
       )}

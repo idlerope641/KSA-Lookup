@@ -1,0 +1,132 @@
+{
+  "schema": 1,
+  "notes": "Curated public-domain Wikimedia Commons uploads by NLM Pillbox. Only photographs with explicit Public domain (PD US NIH) license and verified NDC + full physical/ingredient association are listed. No photograph files are stored in CopHub.",
+  "photos": [
+    {
+      "id": "wikimedia_nlm_0603_5339_prednisone_20mg",
+      "provider": "wikimedia_nlm",
+      "productNdc": "0603-5339",
+      "name": "Prednisone",
+      "sourceTitle": "File:006035339lg Prednisone 20 MG Oral Tablet.jpg",
+      "sourcePageUrl": "https://commons.wikimedia.org/wiki/File:006035339lg_Prednisone_20_MG_Oral_Tablet.jpg",
+      "license": "Public domain",
+      "licenseCode": "pd",
+      "usageTerms": "Public domain",
+      "copyrighted": false,
+      "artist": "NLM",
+      "credit": "NLM Pillbox, http://pillbox.nlm.nih.gov/assets/large/006035339lg.jpg",
+      "archivedLabeler": "Qualitest Pharmaceuticals",
+      "archivedNdc": "0603-5339",
+      "sourceDate": "2010/2011",
+      "verificationNotes": [
+        "Product NDC 0603-5339 exact match (Pillbox image identifier 006035339 corresponds to NDC 0603-5339).",
+        "Published record matches archived Pillbox imprint 5092;V, color ORANGE, shape ROUND, size 10 mm, score 2, PREDNISONE 20 mg/1 and dosage form TABLET.",
+        "Pillbox archived Drug Label Author Qualitest Pharmaceuticals; the same NDC is now listed under Par Health USA, LLC after acquisition. Product characteristics are unchanged.",
+        "Photograph shows both sides of the tablet (imprint V on one side and scored 5092 on the reverse)."
+      ],
+      "expected": {
+        "imprint": "5092;V",
+        "imprintCompact": "5092V",
+        "colors": [
+          "ORANGE"
+        ],
+        "shapes": [
+          "ROUND"
+        ],
+        "sizeMm": 10,
+        "scoreValue": 2,
+        "strength": "PREDNISONE 20 mg/1",
+        "dosageForm": "TABLET",
+        "labelerName": "Par Health USA, LLC",
+        "activeIngredients": [
+          {
+            "name": "PREDNISONE",
+            "strength": "20 mg/1"
+          }
+        ]
+      },
+      "views": [
+        {
+          "id": "front-and-reverse",
+          "label": "Front and reverse",
+          "url": "https://upload.wikimedia.org/wikipedia/commons/0/0a/006035339lg_Prednisone_20_MG_Oral_Tablet.jpg",
+          "pageUrl": "https://commons.wikimedia.org/wiki/File:006035339lg_Prednisone_20_MG_Oral_Tablet.jpg",
+          "mime": "image/jpeg",
+          "width": 840,
+          "height": 560,
+          "bytes": 277665,
+          "attribution": "NLM Pillbox / National Library of Medicine — Public domain (PD US NIH)",
+          "license": "Public domain",
+          "licenseCode": "pd",
+          "artist": "NLM",
+          "credit": "NLM Pillbox (Wikimedia Commons PD US NIH upload)"
+        }
+      ]
+    },
+    {
+      "id": "wikimedia_nlm_0185_0277_benazepril_hctz_20_25mg",
+      "provider": "wikimedia_nlm",
+      "productNdc": "0185-0277",
+      "name": "Benazepril Hydrochloride and Hydrochlorothiazide",
+      "sourceTitle": "File:001850277lg Benazepril hydrochloride 20 MG Hydrochlorothiazide 25 MG Oral Tablet.jpg",
+      "sourcePageUrl": "https://commons.wikimedia.org/wiki/File:001850277lg_Benazepril_hydrochloride_20_MG_Hydrochlorothiazide_25_MG_Oral_Tablet.jpg",
+      "license": "Public domain",
+      "licenseCode": "pd",
+      "usageTerms": "Public domain",
+      "copyrighted": false,
+      "artist": "NLM",
+      "credit": "NLM Pillbox, http://pillbox.nlm.nih.gov/assets/large/001850277lg.jpg",
+      "archivedLabeler": "Eon Labs, Inc.",
+      "archivedNdc": "0185-0277",
+      "sourceDate": "2010/2011",
+      "verificationNotes": [
+        "Product NDC 0185-0277 exact match (Pillbox image identifier 001850277 corresponds to NDC 0185-0277).",
+        "Published record matches archived Pillbox imprint E277, color RED, shape OVAL, size 13 mm, score 2, BENAZEPRIL HYDROCHLORIDE 20 mg/1 + HYDROCHLOROTHIAZIDE 25 mg/1 and dosage form TABLET, FILM COATED.",
+        "Pillbox archived Drug Label Author Eon Labs, Inc.; the same NDC is now listed under Sandoz Inc after acquisition. Product characteristics are unchanged.",
+        "Photograph shows both sides of the film-coated tablet (imprint E277 on one side and scored reverse)."
+      ],
+      "expected": {
+        "imprint": "E277",
+        "imprintCompact": "E277",
+        "colors": [
+          "RED"
+        ],
+        "shapes": [
+          "OVAL"
+        ],
+        "sizeMm": 13,
+        "scoreValue": 2,
+        "strength": "BENAZEPRIL HYDROCHLORIDE 20 mg/1 + HYDROCHLOROTHIAZIDE 25 mg/1",
+        "dosageForm": "TABLET, FILM COATED",
+        "labelerName": "Sandoz Inc",
+        "activeIngredients": [
+          {
+            "name": "BENAZEPRIL HYDROCHLORIDE",
+            "strength": "20 mg/1"
+          },
+          {
+            "name": "HYDROCHLOROTHIAZIDE",
+            "strength": "25 mg/1"
+          }
+        ]
+      },
+      "views": [
+        {
+          "id": "front-and-reverse",
+          "label": "Front and reverse",
+          "url": "https://upload.wikimedia.org/wikipedia/commons/7/7a/001850277lg_Benazepril_hydrochloride_20_MG_Hydrochlorothiazide_25_MG_Oral_Tablet.jpg",
+          "pageUrl": "https://commons.wikimedia.org/wiki/File:001850277lg_Benazepril_hydrochloride_20_MG_Hydrochlorothiazide_25_MG_Oral_Tablet.jpg",
+          "mime": "image/jpeg",
+          "width": 840,
+          "height": 560,
+          "bytes": 307501,
+          "attribution": "NLM Pillbox / National Library of Medicine — Public domain (PD US NIH)",
+          "license": "Public domain",
+          "licenseCode": "pd",
+          "artist": "NLM",
+          "credit": "NLM Pillbox (Wikimedia Commons PD US NIH upload)"
+        }
+      ]
+    }
+  ]
+}

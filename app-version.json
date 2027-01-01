@@ -1,8 +1,18 @@
 {
   "name": "CopHub™",
-  "version": "2.3.0",
+  "version": "2.4.0",
   "releaseDate": "2027-01-01",
   "releases": [
+    {
+      "version": "2.4.0",
+      "date": "2027-01-01",
+      "title": "On-demand online-only pill photographs",
+      "items": [
+        "Added an explicit View Pill Photograph action in medication details with in-app loading, enlarge/fit, dismiss, multiple-view support, source attribution, privacy notice and supplemental photograph disclaimer.",
+        "Photographs load directly from approved external providers only on user request; no photograph files are stored, proxied, rehosted or added to offline caches/databases. DailyMed labeler photographs are excluded pending reuse permission; verified public-domain NLM Pillbox Wikimedia Commons examples are enabled.",
+        "Added administrator-only Pill Photographs controls with a server-enforced global kill switch, provider toggles, per-photograph reference disable, coverage/verification status, audit logging and automated metadata maintenance."
+      ]
+    },
     {
       "version": "2.3.0",
       "date": "2027-01-01",

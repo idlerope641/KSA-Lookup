@@ -1,0 +1,66 @@
+{
+  "schema": 1,
+  "checkedAt": "2027-01-01T22:38:48.658Z",
+  "catalogChanged": false,
+  "lastRemoteCheckAt": "2027-01-01T22:38:48.658Z",
+  "remoteCheck": {
+    "performed": true,
+    "dueAfterHours": 168,
+    "checkedAt": "2027-01-01T22:25:09.432Z",
+    "reason": "due",
+    "results": {
+      "wikimedia_nlm_0603_5339_prednisone_20mg": {
+        "status": "ok",
+        "license": "Public domain",
+        "url": "https://upload.wikimedia.org/wikipedia/commons/0/0a/006035339lg_Prednisone_20_MG_Oral_Tablet.jpg"
+      },
+      "wikimedia_nlm_0185_0277_benazepril_hctz_20_25mg": {
+        "status": "ok",
+        "license": "Public domain",
+        "url": "https://upload.wikimedia.org/wikipedia/commons/7/7a/001850277lg_Benazepril_hydrochloride_20_MG_Hydrochlorothiazide_25_MG_Oral_Tablet.jpg"
+      }
+    }
+  },
+  "sourcePhotos": 2,
+  "activePhotos": 2,
+  "quarantined": [],
+  "dataVersion": "fffda8e7caa5",
+  "recordsWithApprovedPhotograph": 2,
+  "coveragePctOfSearchableRecords": 0.0042,
+  "estimatedAveragePhotoBytes": 292583,
+  "photoFilesStored": 0,
+  "catalogMetadataBytes": 13563,
+  "catalogMetadataSha256": "16f95e8bb43928291e5a0e52882461f8d426bcd8d9663e69abb3f4eb24d0ce3d",
+  "stats": {
+    "totalRecords": 48514,
+    "recordsWithDailyMedSetId": 48144,
+    "uniqueDailyMedSetIds": 33678,
+    "recordsWithDailyMedLabelMediaMetadata": 48103,
+    "uniqueDailyMedSetIdsWithLabelMediaMetadata": 33651,
+    "totalLabelMediaReferences": 249622,
+    "uniqueLabelMediaReferences": 68377,
+    "duplicateLabelMediaReferences": 181245,
+    "recordsWithPotentialDailyMedPillFilenameHeuristic": 6104,
+    "potentialDailyMedPillFilenameReferencesHeuristic": 24268,
+    "heuristicNote": "Filename keyword heuristic only (tab/tablet/capsule/pill etc. excluding package/label/chem/figure/logo names). Not image-verified, includes packaging uncertainty, and DailyMed labeler photographs remain excluded because reuse/embedding permissions are unresolved.",
+    "searchableRecords": 48103,
+    "approvedProviderCount": 1,
+    "approvedPhotoReferences": 2,
+    "approvedPhotoViews": 2,
+    "recordsWithApprovedVerifiedPhotograph": 2,
+    "recordsWithMultipleApprovedPhotographViews": 0,
+    "recordsSupplementedByOtherApprovedProviders": 0,
+    "recordsWithoutApprovedPhotograph": 48101,
+    "recordsWithUnresolvedDailyMedPhotographPermissions": 48103,
+    "quarantinedOrRejectedAssociations": 0,
+    "duplicateApprovedPhotoReferences": 0,
+    "coveragePctOfSearchableRecords": 0.0042,
+    "averagePhotoBytes": 292583,
+    "minPhotoBytes": 277665,
+    "maxPhotoBytes": 307501,
+    "coverageNote": "Coverage reflects only photographs with an approved reuse license and verified NDC + physical/ingredient association. DailyMed label media metadata (48,103 records) is not counted as usable because permissions are unresolved and pill-photo associations are unverified.",
+    "catalogMetadataBytes": 13563,
+    "catalogMetadataSha256": "16f95e8bb43928291e5a0e52882461f8d426bcd8d9663e69abb3f4eb24d0ce3d"
+  },
+  "note": "Metadata-only maintenance. Photograph files are never downloaded or stored by CopHub; approved images load directly from the external provider on explicit user action."
+}
