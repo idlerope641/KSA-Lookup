@@ -554,11 +554,12 @@ export function CourtCalendarPanel({
 
   function openExport(occ: AppointmentOccurrence | { appointment: CourtAppointment; date: string; isRecurring?: boolean; isOverride?: boolean }) {
     const a = occ.appointment
-    const hasSeries = !!a.recurrence
-    setExportContext({ appointment: a, occurrenceDate: hasSeries ? occ.date : null, allowSeries: hasSeries })
-    setExportSeries(false)
-    setExportOptions({ includeTitle: true, includeCaseNumber: false, includeCitationIds: false, includeContact: false, includePrivateNotes: false })
-    setExportWarningAck(false); setExportStatus('')
+    const event = a.recurrence ? { ...a, date: occ.date, recurrence: null, exceptions: undefined } : a
+    const options: CalendarExportOptions = { includeTitle: true, includeCaseNumber: false, includeCitationIds: false, includeContact: false, includePrivateNotes: false }
+    const content = buildIcs([event], options)
+    void saveIcsFile(content, exportFileName(event)).then((result) => {
+      setStatusMessage(result === 'shared' ? 'Calendar file shared. Confirm the event in your calendar app.' : result === 'downloaded' ? 'Calendar file downloaded. Open it to add the event.' : 'Calendar export cancelled.')
+    }).catch(() => setStatusMessage('Calendar export failed. Please try again.'))
   }
   function closeExport() { setExportContext(null); setExportStatus(''); setExportWarningAck(false) }
 
