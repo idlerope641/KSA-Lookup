@@ -9,6 +9,7 @@ import {
   adminDeclineBetaRequest,
   adminDeleteAllRevokedInvitations,
   adminDeleteInvitation,
+  adminSendInvitation,
   adminExtendMembership,
   adminGetBetaRequest,
   adminLegalCompliance,
@@ -39,6 +40,9 @@ import {
   type BetaRequestCounts,
   type BetaRequestDetail,
   type CloudSession,
+  type CreatedInvitationResult,
+  type InvitationEmailDeliveryInfo,
+  type InvitationEmailDeliveryStatus,
   type InvitationRow,
   type MembershipRow,
   type ProfileRow,
@@ -122,6 +126,72 @@ function DepartmentProfilePreview({ summary }: { summary: DepartmentProvisioning
     </details>
   )
 }
+function invitationEmailStatusKey(status: string | null | undefined): InvitationEmailDeliveryStatus {
+  const valid: InvitationEmailDeliveryStatus[] = ['not_sent', 'sending', 'provider_accepted', 'delivered', 'delivery_delayed', 'bounced', 'failed', 'unknown']
+  return valid.includes(status as InvitationEmailDeliveryStatus) ? status as InvitationEmailDeliveryStatus : 'not_sent'
+}
+function invitationEmailStatusLabel(status: string | null | undefined): string {
+  switch (invitationEmailStatusKey(status)) {
+    case 'sending': return 'Sending'
+    case 'provider_accepted': return 'Accepted by Email Provider'
+    case 'delivered': return 'Delivered'
+    case 'delivery_delayed': return 'Delivery Delayed'
+    case 'bounced': return 'Bounced'
+    case 'failed': return 'Failed'
+    case 'unknown': return 'Delivery Unknown'
+    default: return 'Not Sent'
+  }
+}
+function invitationAccessLabel(inv: { access_kind: 'beta' | 'complimentary'; access_days: number | null }): string {
+  if (inv.access_kind === 'complimentary' || !inv.access_days) return 'Complimentary Pro · indefinite (no expiration)'
+  return `Beta Pro · ${inv.access_days} days`
+}
+function normalizeEmailDelivery(delivery: unknown, fallbackStatus?: string | null): InvitationEmailDeliveryInfo {
+  const d = (delivery && typeof delivery === 'object' ? delivery as Record<string, unknown> : {}) as Record<string, unknown>
+  const status = invitationEmailStatusKey((typeof d.status === 'string' ? d.status : fallbackStatus) as string | null | undefined)
+  return {
+    status,
+    accepted: d.accepted === true || status === 'provider_accepted' || status === 'delivered',
+    providerMessageId: typeof d.providerMessageId === 'string' ? d.providerMessageId : null,
+    providerAcceptedAt: typeof d.providerAcceptedAt === 'string' ? d.providerAcceptedAt : null,
+    error: typeof d.error === 'string' ? d.error : null,
+    confirmed: d.confirmed === true || status === 'delivered',
+    ambiguous: d.ambiguous === true || status === 'unknown',
+  }
+}
+function emailDeliveryResultMessage(delivery: InvitationEmailDeliveryInfo): { tone: 'info' | 'error'; text: string } {
+  switch (delivery.status) {
+    case 'provider_accepted': return { tone: 'info', text: 'Invitation sent. The email provider has accepted the invitation for delivery.' }
+    case 'delivered': return { tone: 'info', text: 'Invitation sent. The email provider has accepted the invitation for delivery. Delivery confirmed by recipient mail server.' }
+    case 'failed': return { tone: 'error', text: 'Invitation created, but the email could not be sent.' }
+    case 'unknown': return { tone: 'error', text: 'Invitation created, but the email delivery status is unknown.' }
+    case 'sending': return { tone: 'info', text: 'Invitation created; email delivery is in progress.' }
+    case 'not_sent': return { tone: 'info', text: 'Invitation created; email has not been sent.' }
+    default: return { tone: 'info', text: `Invitation created. Email status: ${invitationEmailStatusLabel(delivery.status)}.` }
+  }
+}
+type CreatedInvitationCard = {
+  id: string; link: string; recipientName: string; recipientEmail: string; agencyName?: string | null
+  accessKind: 'beta' | 'complimentary'; accessDays: number | null; redemptionExpiresAt: string; notes?: string | null
+  departmentProfileIncluded: boolean; departmentProfileName: string | null; redemptionDays: number
+  emailDelivery: InvitationEmailDeliveryInfo; alreadyExists?: boolean; emailAttemptCount?: number
+}
+function InvitationEmailTrackingLine({ inv }: { inv: InvitationRow }) {
+  const status = invitationEmailStatusKey(inv.email_delivery_status)
+  const errorRelevant = ['failed', 'bounced', 'unknown', 'delivery_delayed'].includes(status) && !!inv.email_delivery_error
+  return (
+    <p className="admin-row-meta" data-invite-email-tracking>
+      Email delivery: <b data-invite-email-status={status}>{invitationEmailStatusLabel(status)}</b>
+      {typeof inv.email_attempt_count === 'number' && inv.email_attempt_count > 0 ? ` · ${inv.email_attempt_count} attempt${inv.email_attempt_count === 1 ? '' : 's'}` : ''}
+      {inv.email_provider_accepted_at ? ` · Accepted ${fmt(inv.email_provider_accepted_at)}` : ''}
+      {inv.email_delivered_at ? ` · Delivered ${fmt(inv.email_delivered_at)}` : ''}
+      {inv.email_delivery_delayed_at && status === 'delivery_delayed' ? ` · Delayed ${fmt(inv.email_delivery_delayed_at)}` : ''}
+      {inv.email_bounced_at && status === 'bounced' ? ` · Bounced ${fmt(inv.email_bounced_at)}` : ''}
+      {inv.email_failed_at && status === 'failed' ? ` · Failed ${fmt(inv.email_failed_at)}` : ''}
+      {errorRelevant ? ` · ${inv.email_delivery_error}` : ''}
+    </p>
+  )
+}
 function requestDurationLabel(r: BetaInvitationRequestRow): string {
   if (!r.invitation_access_kind) return '—'
   if (r.invitation_access_kind === 'complimentary') return 'Indefinite complimentary Pro'
@@ -171,6 +241,7 @@ function SwipeRevokedRow({ inv, open, disabled, onOpenChange, onDelete, onReissu
           <p className="admin-row-title">{inv.recipient_name || inv.recipient_email || 'Unnamed invitation'} <span className="admin-pill">{inv.access_kind === 'complimentary' ? 'Complimentary · indefinite' : `Beta · ${inv.access_days} days`}</span></p>
           <p className="admin-row-meta">{inv.recipient_email ? `${inv.recipient_email} · ` : ''}{inv.agency_name ? `${inv.agency_name} · ` : ''}Created {fmt(inv.created_at)} · Link expires {fmt(inv.redemption_expires_at)}{inv.redeemed_at ? ` · Redeemed ${fmt(inv.redeemed_at)}` : ''}{inv.redeemed_by_email ? ` by ${inv.redeemed_by_email}` : ''}{inv.membership_expires_at ? ` · Membership until ${fmt(inv.membership_expires_at)}` : ''}</p>
           {inv.department_profile_included && <p className="admin-row-meta" data-invite-profile-status>Department profile: <b>{inv.department_profile_name || 'Included'}</b> · {provisioningStatusLabel(inv.department_profile_status)}{inv.department_profile_installed_at ? ` · ${fmt(inv.department_profile_installed_at)}` : ''}</p>}
+          <InvitationEmailTrackingLine inv={inv} />
           {inv.notes && <p className="admin-row-meta">Notes: {inv.notes}</p>}
         </div>
         <div className="admin-btn-row">
@@ -195,7 +266,17 @@ export function AdminPanel({ session }: { session: CloudSession | null }) {
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
-  const [created, setCreated] = useState<{ link: string; kind: string; days: number | null; expires: string } | null>(null)
+  const [created, setCreated] = useState<CreatedInvitationCard | null>(null)
+  const [inviteSending, setInviteSending] = useState(false)
+  const inviteSendingRef = useRef(false)
+  const inviteIdempotencyRef = useRef<{ key: string; signature: string } | null>(null)
+  const [createdResending, setCreatedResending] = useState(false)
+  const createdResendingRef = useRef(false)
+  const [selectedInvitation, setSelectedInvitation] = useState<InvitationRow | null>(null)
+  const [invitationSending, setInvitationSending] = useState(false)
+  const invitationSendingRef = useRef(false)
+  const [invitationActionError, setInvitationActionError] = useState('')
+  const [invitationActionResult, setInvitationActionResult] = useState<{ link: string; deadline: string; emailDelivery: InvitationEmailDeliveryInfo; attemptCount?: number } | null>(null)
   const [inviteForm, setInviteForm] = useState({
     recipientName: '', recipientEmail: '', agencyName: '', accessKind: 'beta' as 'beta' | 'complimentary',
     duration: '60', customDays: '', redemptionDays: '14', notes: '',
@@ -451,34 +532,150 @@ export function AdminPanel({ session }: { session: CloudSession | null }) {
     await copyLink(link)
   }
 
+  function buildCreatedCardFromResult(res: CreatedInvitationResult, fallback: Partial<CreatedInvitationCard> & { redemptionDays: number }): CreatedInvitationCard {
+    const inv = res.invitation || res
+    const token = typeof res.token === 'string' ? res.token : ''
+    return {
+      id: res.id || inv.id || fallback.id || '',
+      link: token ? inviteLink(token) : (fallback.link || ''),
+      recipientName: inv.recipientName ?? res.recipientName ?? fallback.recipientName ?? '',
+      recipientEmail: inv.recipientEmail ?? res.recipientEmail ?? fallback.recipientEmail ?? '',
+      agencyName: inv.agencyName ?? res.agencyName ?? fallback.agencyName ?? null,
+      accessKind: inv.accessKind || res.accessKind || fallback.accessKind || 'beta',
+      accessDays: inv.accessDays !== undefined ? inv.accessDays : (res.accessDays !== undefined ? res.accessDays : (fallback.accessDays ?? null)),
+      redemptionExpiresAt: inv.redemptionExpiresAt || res.redemptionExpiresAt || fallback.redemptionExpiresAt || '',
+      notes: inv.notes ?? res.notes ?? fallback.notes ?? null,
+      departmentProfileIncluded: inv.departmentProfileIncluded ?? res.departmentProfileIncluded ?? fallback.departmentProfileIncluded ?? false,
+      departmentProfileName: inv.departmentProfileName ?? res.departmentProfileName ?? fallback.departmentProfileName ?? null,
+      redemptionDays: fallback.redemptionDays,
+      emailDelivery: normalizeEmailDelivery(res.emailDelivery, res.emailDeliveryStatus),
+      alreadyExists: res.alreadyExists === true,
+      emailAttemptCount: inv.emailAttemptCount ?? res.emailAttemptCount ?? fallback.emailAttemptCount,
+    }
+  }
+
   async function submitInvite(e: FormEvent) {
-    e.preventDefault(); setError(''); setNotice(''); setCreated(null)
+    e.preventDefault()
+    if (inviteSendingRef.current) return
+    setError(''); setNotice(''); setCreated(null)
     const days = inviteForm.accessKind === 'complimentary' ? null : Number(inviteForm.duration === 'custom' ? inviteForm.customDays : inviteForm.duration)
+    const redemptionDays = Math.max(1, Number(inviteForm.redemptionDays) || 14)
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(inviteForm.recipientEmail.trim())) { setError('Enter the recipient email; invitations are restricted to that email address.'); return }
     if (inviteForm.accessKind === 'beta' && (!Number.isFinite(days) || Number(days) < 1)) { setError('Choose a beta access duration.'); return }
     if (includeDeptProfile && (!adminProvisioning.snapshot || !adminProvisioning.summary)) { setError(adminProvisioning.error || 'A valid department profile is required to include your department profile.'); return }
-    setLoading(true)
+    const signature = JSON.stringify({ recipientName: inviteForm.recipientName.trim(), recipientEmail: inviteForm.recipientEmail.trim().toLowerCase(), agencyName: inviteForm.agencyName.trim(), accessKind: inviteForm.accessKind, duration: inviteForm.duration, customDays: inviteForm.customDays, redemptionDays, notes: inviteForm.notes.trim(), includeDeptProfile })
+    const idempotencyKey = inviteIdempotencyRef.current?.signature === signature
+      ? inviteIdempotencyRef.current.key
+      : (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function' ? crypto.randomUUID() : 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (c) => { const r = Math.random() * 16 | 0; return (c === 'x' ? r : (r & 0x3 | 0x8)).toString(16) }))
+    inviteIdempotencyRef.current = { key: idempotencyKey, signature }
+    inviteSendingRef.current = true
+    setInviteSending(true)
     try {
       const res = await adminCreateInvitation(session, {
+        idempotencyKey,
         recipientName: inviteForm.recipientName, recipientEmail: inviteForm.recipientEmail, agencyName: inviteForm.agencyName,
-        stateId: 'ks', accessKind: inviteForm.accessKind, accessDays: days, redemptionDays: Math.max(1, Number(inviteForm.redemptionDays) || 14), notes: inviteForm.notes,
+        stateId: 'ks', accessKind: inviteForm.accessKind, accessDays: days, redemptionDays, notes: inviteForm.notes,
         includeDepartmentProfile: includeDeptProfile,
         ...(includeDeptProfile ? { profileSnapshot: adminProvisioning.snapshot } : {}),
       })
-      setCreated({ link: inviteLink(res.token), kind: res.accessKind, days: res.accessDays, expires: res.redemptionExpiresAt })
-      setNotice(`Invitation created${includeDeptProfile && adminProvisioning.summary ? ` with the ${adminProvisioning.summary.departmentName} department profile included` : ' without a department profile'}. Copy or share the link now — the plaintext token is not stored and cannot be recovered; regenerate a replacement link if it is lost.`)
-      setInviteForm({ ...inviteForm, recipientName: '', recipientEmail: '', agencyName: '', notes: '' }); setIncludeDeptProfile(false)
+      inviteIdempotencyRef.current = null
+      const card = buildCreatedCardFromResult(res, {
+        redemptionDays,
+        recipientName: inviteForm.recipientName, recipientEmail: inviteForm.recipientEmail, agencyName: inviteForm.agencyName,
+        accessKind: inviteForm.accessKind, accessDays: days, notes: inviteForm.notes,
+        departmentProfileIncluded: includeDeptProfile, departmentProfileName: adminProvisioning.summary?.departmentName ?? null,
+      })
+      setCreated(card)
+      if (res.alreadyExists) setNotice('This invitation was already created; no duplicate invitation or repeated email was sent. Open it in Invitation history or use Resend Invitation to send a new link.')
+      setInviteForm({ ...inviteForm, recipientName: '', recipientEmail: '', agencyName: '', notes: '' })
+      setIncludeDeptProfile(false)
       await load()
-    } catch (err) { setError((err as Error)?.message || 'Invitation could not be created.') } finally { setLoading(false) }
+    } catch (err) {
+      setError((err as Error)?.message || 'Invitation could not be created.')
+    } finally {
+      inviteSendingRef.current = false
+      setInviteSending(false)
+    }
+  }
+
+  async function resendCreatedInvitation() {
+    if (!created || createdResendingRef.current) return
+    const days = created.redemptionDays || 14
+    if (typeof window !== 'undefined' && !window.confirm(`Resend this invitation to ${created.recipientEmail}? A new secure link will replace the previous link, and the previous link will stop working immediately. Recipient, access duration, department profile and notes are preserved. New redemption deadline: ${days} days from now.`)) return
+    setError(''); setNotice(''); createdResendingRef.current = true; setCreatedResending(true)
+    try {
+      const res = await adminSendInvitation(session, created.id, days)
+      const card = buildCreatedCardFromResult(res, { ...created, redemptionDays: days })
+      setCreated(card)
+      await load()
+    } catch (err) {
+      setError((err as Error)?.message || 'Invitation could not be resent.')
+      await load()
+    } finally {
+      createdResendingRef.current = false
+      setCreatedResending(false)
+    }
+  }
+
+  function openInvitationDetail(inv: InvitationRow) {
+    setSelectedInvitation(inv)
+    setInvitationActionError('')
+    setInvitationActionResult(null)
+    setOpenRevokedSwipeId(null)
+  }
+
+  async function sendExistingInvitation(inv: InvitationRow) {
+    if (invitationSendingRef.current) return
+    if (inv.status !== 'pending') { setInvitationActionError('Only pending invitations can be sent. Redeemed, revoked and expired invitations cannot be resent.'); return }
+    const actionLabel = !inv.email_delivery_status || inv.email_delivery_status === 'not_sent' ? 'Send' : 'Resend'
+    if (typeof window !== 'undefined' && !window.confirm(`${actionLabel} invitation to ${inv.recipient_email || 'the recipient'}? A new secure link will be created and the previous invitation link will stop working immediately. Recipient, access duration, encrypted department profile and notes are preserved. New redemption deadline: 14 days from now.`)) return
+    setInvitationActionError(''); setInvitationActionResult(null); invitationSendingRef.current = true; setInvitationSending(true)
+    try {
+      const res = await adminSendInvitation(session, inv.id, 14)
+      const delivery = normalizeEmailDelivery(res.emailDelivery, res.emailDeliveryStatus)
+      const invResp = res.invitation || res
+      const token = typeof res.token === 'string' ? res.token : ''
+      const deadline = invResp.redemptionExpiresAt || res.redemptionExpiresAt || inv.redemption_expires_at
+      setInvitationActionResult({ link: token ? inviteLink(token) : '', deadline, emailDelivery: delivery, attemptCount: res.emailAttemptCount })
+      setSelectedInvitation({
+        ...inv,
+        redemption_expires_at: deadline,
+        email_delivery_status: invitationEmailStatusKey(delivery.status),
+        email_provider_id: delivery.providerMessageId,
+        email_provider_accepted_at: delivery.providerAcceptedAt,
+        email_delivery_error: delivery.error,
+        email_delivery_confirmed: delivery.confirmed,
+        email_attempt_count: res.emailAttemptCount ?? ((inv.email_attempt_count ?? 0) + 1),
+        email_last_attempt_at: new Date().toISOString(),
+        email_delivered_at: delivery.status === 'delivered' ? (inv.email_delivered_at || new Date().toISOString()) : inv.email_delivered_at,
+        email_failed_at: delivery.status === 'failed' ? new Date().toISOString() : inv.email_failed_at,
+        department_profile_included: invResp.departmentProfileIncluded ?? inv.department_profile_included,
+        department_profile_name: invResp.departmentProfileName ?? inv.department_profile_name,
+      })
+      await load()
+    } catch (err) {
+      setInvitationActionError((err as Error)?.message || 'Invitation could not be sent.')
+      await load()
+    } finally {
+      invitationSendingRef.current = false
+      setInvitationSending(false)
+    }
   }
 
   async function regenerate(id: string) {
-    if (typeof window !== 'undefined' && !window.confirm('Replace this invitation link? The previous link will stop working immediately.')) return
+    if (typeof window !== 'undefined' && !window.confirm('Replace this invitation link? The previous link will stop working immediately. No email is sent by this link-only action.')) return
+    const inv = invitations.find((x) => x.id === id) || null
     setError(''); setNotice(''); setCreated(null); setLoading(true)
     try {
       const res = await adminRegenerateInvitation(session, id)
-      setCreated({ link: inviteLink(res.token), kind: 'replacement', days: null, expires: res.redemptionExpiresAt })
-      setNotice('Replacement link created. The previous link is now invalid; the new token is shown only once.')
+      setCreated({
+        id, link: inviteLink(res.token), recipientName: inv?.recipient_name || '', recipientEmail: inv?.recipient_email || '',
+        agencyName: inv?.agency_name || null, accessKind: inv?.access_kind || 'beta', accessDays: inv?.access_days ?? null,
+        redemptionExpiresAt: res.redemptionExpiresAt, notes: inv?.notes || null,
+        departmentProfileIncluded: !!inv?.department_profile_included, departmentProfileName: inv?.department_profile_name || null,
+        redemptionDays: 14, emailDelivery: normalizeEmailDelivery(null, 'not_sent'), emailAttemptCount: inv?.email_attempt_count ?? 0,
+      })
+      setNotice('Replacement link created. The previous link is now invalid; the new token is shown only once and no email was sent. Use Resend Invitation to email it.')
       await load()
     } catch (err) { setError((err as Error)?.message || 'Could not regenerate invitation.') } finally { setLoading(false) }
   }
@@ -571,18 +768,61 @@ export function AdminPanel({ session }: { session: CloudSession | null }) {
       )}
       {error && <p role="alert" className="admin-alert error">{error}</p>}
       {notice && <p role="status" className="admin-alert info">{notice}</p>}
-      {created && (
-        <div className="admin-card admin-created" data-invite-created>
-          <p className="admin-card-title">One-time invitation link</p>
-          <p className="admin-note">Shown once. Only a SHA-256 hash is stored on the server. If lost, regenerate a replacement link.</p>
-          <code className="admin-link" data-invite-link>{created.link}</code>
-          <div className="admin-btn-row">
-            <button type="button" className="admin-primary" onClick={() => void shareLink(created.link, `${BRAND.productName} Beta invitation`)}>Share link</button>
-            <button type="button" className="admin-secondary" onClick={() => void copyLink(created.link)}>Copy link</button>
-            <button type="button" className="admin-secondary" onClick={() => setCreated(null)}>Dismiss</button>
+      {created && (() => {
+        const delivery = created.emailDelivery
+        const deliveryMessage = emailDeliveryResultMessage(delivery)
+        return (
+          <div className="admin-card admin-created" data-invite-created data-created-invitation-id={created.id}>
+            {(() => {
+              const success = !created.alreadyExists && (delivery.status === 'provider_accepted' || delivery.status === 'delivered')
+              const failure = delivery.status === 'failed' || delivery.status === 'unknown'
+              return (
+                <div className="admin-created-head">
+                  <span className={`admin-created-icon ${success ? 'success' : failure ? 'error' : 'pending'}`} aria-hidden="true">
+                    {success ? (
+                      <svg viewBox="0 0 24 24" width="22" height="22"><path d="M5 12.5l4.2 4.2L19 7" fill="none" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" /></svg>
+                    ) : failure ? (
+                      <svg viewBox="0 0 24 24" width="22" height="22"><path d="M7 7l10 10M17 7 7 17" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" /></svg>
+                    ) : (
+                      <svg viewBox="0 0 24 24" width="20" height="20"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" strokeWidth="2.2" /><path d="M12 7v6l4 2" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" /></svg>
+                    )}
+                  </span>
+                  <div className="min-w-0 grow">
+                    <p className="admin-card-title" data-created-title>{created.alreadyExists ? 'Existing invitation' : success ? 'Invitation sent' : 'Invitation created'}</p>
+                    {created.alreadyExists ? (
+                      <p className="admin-note admin-created-message info" data-created-already>This invitation was already created by an earlier submission with the same request key. It was not created again and no duplicate email was sent. Open it in Invitation history or use Resend Invitation to send a new link.</p>
+                    ) : (
+                      <p className={`admin-created-message ${deliveryMessage.tone}`} role={deliveryMessage.tone === 'error' ? 'alert' : 'status'} data-created-email-message>
+                        {deliveryMessage.text}{delivery.error ? <span data-created-email-error> {delivery.error}</span> : null}
+                      </p>
+                    )}
+                  </div>
+                </div>
+              )
+            })()}
+            <div className="admin-rows admin-created-rows">
+              <div><span>Recipient</span><b data-created-recipient>{created.recipientName ? `${created.recipientName} · ` : ''}{created.recipientEmail}</b></div>
+              <div><span>{created.accessKind === 'complimentary' ? 'Complimentary access' : 'Beta access'}</span><b data-created-access>{invitationAccessLabel({ access_kind: created.accessKind, access_days: created.accessDays })}</b></div>
+              <div><span>Redemption window</span><b data-created-window>{created.redemptionDays} days</b></div>
+              <div><span>Invitation redemption deadline</span><b data-created-deadline>{fmt(created.redemptionExpiresAt)}</b></div>
+              <div><span>Department profile</span><b data-created-profile>{created.departmentProfileIncluded ? `Included — ${created.departmentProfileName || 'Yes'}` : 'Not included'}</b></div>
+              <div><span>Email status</span><b data-created-email-status={delivery.status}>{invitationEmailStatusLabel(delivery.status)}</b></div>
+            </div>
+            {created.link && (
+              <>
+                <p className="admin-note">One-time invitation link. Shown once — only a SHA-256 hash is stored on the server. Use Resend Invitation to replace it with a new emailed link.</p>
+                <code className="admin-link" data-invite-link>{created.link}</code>
+              </>
+            )}
+            <div className="admin-btn-row admin-created-actions">
+              <button type="button" className="admin-primary" disabled={createdResending} onClick={() => void resendCreatedInvitation()} data-created-resend>{createdResending ? 'Sending Invitation…' : 'Resend Invitation'}</button>
+              {created.link && <button type="button" className="admin-secondary" onClick={() => void shareLink(created.link, `${BRAND.productName} invitation`)}>Share Link</button>}
+              {created.link && <button type="button" className="admin-secondary" onClick={() => void copyLink(created.link)}>Copy Link</button>}
+              <button type="button" className="admin-secondary" onClick={() => setCreated(null)}>Dismiss</button>
+            </div>
           </div>
-        </div>
-      )}
+        )
+      })()}
 
       {section === 'overview' && (
         <div className="admin-section" data-admin-section="overview">
@@ -904,8 +1144,9 @@ export function AdminPanel({ session }: { session: CloudSession | null }) {
                 {adminProvisioning.summary && <p className="admin-note">{includeDeptProfile ? 'Included with this invitation: the recipient will receive an independent local copy on redemption after the legal gate. Existing local profiles are never silently overwritten.' : 'Off by default. Enable to include your configured department profile and active fine schedule with this invitation.'}</p>}
               </div>
             </div>
-            <p className="admin-note">{inviteForm.accessKind === 'complimentary' ? 'Indefinite complimentary Pro: no membership expiration; the administrator can revoke it later. Email-bound: only the recipient email address can redeem it.' : 'The beta period begins when the officer redeems the link. Redemption expiry is separate from membership expiry. Single-use, hashed token, email-bound, server-validated.'}{includeDeptProfile && adminProvisioning.summary ? ' Department profile snapshot is encrypted server-side and attached to this invitation only; it is never placed in the invitation URL.' : ''}</p>
-            <button type="submit" disabled={loading} className="admin-primary">Generate invitation link</button>
+            <p className="admin-note">An invitation will be emailed to the recipient. Beta access begins when the invitation is redeemed.</p>
+            {includeDeptProfile && adminProvisioning.summary && <p className="admin-note">Department profile snapshot is encrypted server-side and attached to this invitation only; it is never placed in the invitation URL or email body.</p>}
+            <button type="submit" disabled={inviteSending || loading} className="admin-primary" data-invite-submit>{inviteSending ? 'Sending Invitation…' : 'Send Invitation'}</button>
           </form>
 
           {(['pending', 'redeemed', 'expired', 'revoked'] as const).map((key) => (
@@ -932,14 +1173,19 @@ export function AdminPanel({ session }: { session: CloudSession | null }) {
                     <p className="admin-row-title">{inv.recipient_name || inv.recipient_email || 'Unnamed invitation'} <span className="admin-pill">{inv.access_kind === 'complimentary' ? 'Complimentary · indefinite' : `Beta · ${inv.access_days} days`}</span></p>
                     <p className="admin-row-meta">{inv.recipient_email ? `${inv.recipient_email} · ` : ''}{inv.agency_name ? `${inv.agency_name} · ` : ''}Created {fmt(inv.created_at)} · Link expires {fmt(inv.redemption_expires_at)}{inv.redeemed_at ? ` · Redeemed ${fmt(inv.redeemed_at)}` : ''}{inv.redeemed_by_email ? ` by ${inv.redeemed_by_email}` : ''}{inv.membership_expires_at ? ` · Membership until ${fmt(inv.membership_expires_at)}` : ''}</p>
                     {inv.department_profile_included && <p className="admin-row-meta" data-invite-profile-status>Department profile: <b>{inv.department_profile_name || 'Included'}</b> · {provisioningStatusLabel(inv.department_profile_status)}{inv.department_profile_installed_at ? ` · ${fmt(inv.department_profile_installed_at)}` : ''}</p>}
+                    <InvitationEmailTrackingLine inv={inv} />
                     {inv.notes && <p className="admin-row-meta">Notes: {inv.notes}</p>}
                   </div>
-                  {inv.status !== 'redeemed' && (
+                  {inv.status === 'pending' ? (
                     <div className="admin-btn-row">
-                      {inv.status === 'pending' && <button type="button" className="admin-secondary danger" disabled={loading} onClick={() => void revokeInvite(inv.id)}>Revoke</button>}
-                      <button type="button" className="admin-secondary" disabled={loading} onClick={() => void regenerate(inv.id)}>{inv.status === 'pending' ? 'Replace link' : 'Reissue link'}</button>
+                      <button type="button" className="admin-primary admin-btn-sm" disabled={loading} onClick={() => openInvitationDetail(inv)} data-open-invitation={inv.id}>Open</button>
+                      <button type="button" className="admin-secondary danger" disabled={loading} onClick={() => void revokeInvite(inv.id)}>Revoke</button>
                     </div>
-                  )}
+                  ) : inv.status !== 'redeemed' ? (
+                    <div className="admin-btn-row">
+                      <button type="button" className="admin-secondary" disabled={loading} onClick={() => void regenerate(inv.id)}>Reissue link</button>
+                    </div>
+                  ) : null}
                 </div>
               ))}
             </div>
@@ -1227,6 +1473,88 @@ export function AdminPanel({ session }: { session: CloudSession | null }) {
           </div>
         </div>
       )}
+
+      {selectedInvitation && (() => {
+        const inv = selectedInvitation
+        const status = invitationEmailStatusKey(inv.email_delivery_status)
+        const actionLabel = status === 'not_sent' ? 'Send Invitation' : 'Resend Invitation'
+        const resultMessage = invitationActionResult ? emailDeliveryResultMessage(invitationActionResult.emailDelivery) : null
+        return (
+          <div className="legal-modal-overlay" role="presentation" onMouseDown={(e) => { if (e.target === e.currentTarget && !invitationSending) setSelectedInvitation(null) }} data-invitation-detail>
+            <section role="dialog" aria-modal="true" aria-labelledby="invitationDetailTitle" className="legal-report-card">
+              <div className="legal-modal-head">
+                <div className="min-w-0">
+                  <p className="legal-modal-kicker">Invitation history · email delivery</p>
+                  <h2 id="invitationDetailTitle" className="legal-modal-title">Invitation details</h2>
+                </div>
+                <button type="button" onClick={() => setSelectedInvitation(null)} disabled={invitationSending} className="legal-modal-close">Close</button>
+              </div>
+              <div className="admin-rows mt-2">
+                <div><span>Recipient</span><b data-detail-recipient>{inv.recipient_name ? `${inv.recipient_name} · ` : ''}{inv.recipient_email || '—'}</b></div>
+                {inv.agency_name && <div><span>Agency</span><b>{inv.agency_name}</b></div>}
+                <div><span>Access</span><b>{invitationAccessLabel(inv)}</b></div>
+                <div><span>Invitation status</span><b>{inv.status}</b></div>
+                <div><span>Created</span><b>{fmt(inv.created_at)}</b></div>
+                <div><span>Invitation redemption deadline</span><b data-detail-deadline>{fmt(inv.redemption_expires_at)}</b></div>
+                {inv.redeemed_at && <div><span>Redeemed</span><b>{fmt(inv.redeemed_at)}{inv.redeemed_by_email ? ` by ${inv.redeemed_by_email}` : ''}</b></div>}
+                <div><span>Department profile</span><b>{inv.department_profile_included ? `Included — ${inv.department_profile_name || 'Yes'}` : 'Not included'}</b></div>
+                {inv.notes && <div><span>Administrative notes</span><b>{inv.notes}</b></div>}
+              </div>
+              <div className="admin-card mt-2" data-invitation-delivery>
+                <p className="admin-card-title">Email delivery tracking</p>
+                <div className="admin-rows">
+                  <div><span>Email delivery status</span><b data-invitation-email-status={status} data-invitation-email-status-label>{invitationEmailStatusLabel(status)}</b></div>
+                  <div><span>Provider message ID</span><b className="admin-mono" data-invitation-provider-id>{inv.email_provider_id || '—'}</b></div>
+                  <div><span>Send attempts</span><b>{inv.email_attempt_count ?? 0}{inv.email_last_attempt_at ? ` · Last attempt ${fmt(inv.email_last_attempt_at)}` : ''}</b></div>
+                  <div><span>Accepted by email provider</span><b>{inv.email_provider_accepted_at ? fmt(inv.email_provider_accepted_at) : '—'}</b></div>
+                  <div><span>Recipient server delivery</span><b data-invitation-confirmed>{status === 'delivered' && inv.email_delivered_at ? `${fmt(inv.email_delivered_at)} · Confirmed` : 'Not confirmed (provider acceptance is not delivery confirmation)'}</b></div>
+                  {inv.email_delivery_delayed_at && <div><span>Delivery delayed</span><b>{fmt(inv.email_delivery_delayed_at)}</b></div>}
+                  {inv.email_bounced_at && <div><span>Bounced</span><b>{fmt(inv.email_bounced_at)}</b></div>}
+                  {inv.email_failed_at && <div><span>Failed</span><b>{fmt(inv.email_failed_at)}</b></div>}
+                  {inv.email_last_event_at && <div><span>Last provider event</span><b>{fmt(inv.email_last_event_at)}{inv.email_last_event_type ? ` · ${inv.email_last_event_type}` : ''}</b></div>}
+                  <div><span>Failure / delay detail</span><b data-invitation-delivery-error>{inv.email_delivery_error || '—'}</b></div>
+                </div>
+                <p className="admin-note">Delivered means the recipient mail server accepted the message, as reported by a signature-verified Resend delivery webhook. Provider acceptance alone is never shown as delivered.</p>
+              </div>
+              {invitationActionResult && resultMessage && (
+                <div className="admin-card mt-2" data-invitation-send-result data-invitation-send-status={invitationActionResult.emailDelivery.status}>
+                  <p className="admin-card-title">Latest send result</p>
+                  <p className={`admin-alert ${resultMessage.tone}`} role={resultMessage.tone === 'error' ? 'alert' : 'status'} data-invitation-send-message>
+                    {resultMessage.text}{invitationActionResult.emailDelivery.error ? <span data-invitation-send-error> {invitationActionResult.emailDelivery.error}</span> : null}
+                  </p>
+                  <div className="admin-rows">
+                    <div><span>New redemption deadline</span><b data-invitation-result-deadline>{fmt(invitationActionResult.deadline)}</b></div>
+                    <div><span>Email delivery status</span><b>{invitationEmailStatusLabel(invitationActionResult.emailDelivery.status)}</b></div>
+                    {typeof invitationActionResult.attemptCount === 'number' && <div><span>Attempt</span><b>{invitationActionResult.attemptCount}</b></div>}
+                  </div>
+                  {invitationActionResult.link && (
+                    <>
+                      <p className="admin-note">One-time replacement link (the previous link no longer works). Manual sharing remains available even if email delivery failed.</p>
+                      <code className="admin-link" data-invitation-result-link>{invitationActionResult.link}</code>
+                      <div className="admin-btn-row">
+                        <button type="button" className="admin-secondary admin-btn-sm" onClick={() => void shareLink(invitationActionResult.link, `${BRAND.productName} invitation`)}>Share Link</button>
+                        <button type="button" className="admin-secondary admin-btn-sm" onClick={() => void copyLink(invitationActionResult.link)}>Copy Link</button>
+                      </div>
+                    </>
+                  )}
+                </div>
+              )}
+              {invitationActionError && <p role="alert" className="admin-alert error mt-2" data-invitation-action-error>{invitationActionError}</p>}
+              {inv.status === 'pending' ? (
+                <div className="admin-card mt-2">
+                  <p className="admin-note">Send/Resend emails the recipient a new secure link and invalidates the previous link. The recipient, access duration, encrypted department profile and notes are preserved; a new 14-day redemption deadline is shown before and after sending. No duplicate invitation is created. Beta access begins only when the invitation is redeemed.</p>
+                  <div className="admin-btn-row mt-2">
+                    <button type="button" className="admin-primary" disabled={invitationSending || loading} onClick={() => void sendExistingInvitation(inv)} data-invitation-send>{invitationSending ? 'Sending Invitation…' : actionLabel}</button>
+                    <button type="button" className="admin-secondary" disabled={invitationSending} onClick={() => setSelectedInvitation(null)}>Cancel</button>
+                  </div>
+                </div>
+              ) : (
+                <p className="admin-note mt-2" data-invitation-send-unavailable>{inv.status === 'redeemed' ? 'Redeemed invitations cannot be resent.' : inv.status === 'revoked' ? 'Revoked invitations cannot be resent.' : 'Only unexpired pending invitations can be emailed. This invitation is expired or unavailable.'}</p>
+              )}
+            </section>
+          </div>
+        )
+      })()}
     </div>
   )
 }

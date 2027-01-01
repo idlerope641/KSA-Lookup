@@ -935,11 +935,58 @@ export async function callBetaRequestAdminAction<T = BetaRequestAdminActionResul
   return data as T
 }
 
+export type InvitationEmailDeliveryStatus = 'not_sent' | 'sending' | 'provider_accepted' | 'delivered' | 'delivery_delayed' | 'bounced' | 'failed' | 'unknown'
+export type InvitationEmailDeliveryInfo = {
+  status: InvitationEmailDeliveryStatus | string
+  accepted: boolean
+  providerMessageId: string | null
+  providerAcceptedAt: string | null
+  error: string | null
+  confirmed: boolean
+  ambiguous: boolean
+}
+export type CreatedInvitationResult = {
+  ok: boolean
+  alreadyExists?: boolean
+  id: string
+  token?: string
+  recipientName?: string | null
+  recipientEmail?: string | null
+  agencyName?: string | null
+  accessKind: 'beta' | 'complimentary'
+  accessDays: number | null
+  redemptionExpiresAt?: string
+  notes?: string | null
+  departmentProfileIncluded?: boolean
+  departmentProfileName?: string | null
+  emailAttemptCount?: number
+  emailDeliveryStatus?: string
+  invitation?: {
+    id: string; recipientName?: string | null; recipientEmail?: string | null; agencyName?: string | null
+    accessKind: 'beta' | 'complimentary'; accessDays: number | null; redemptionExpiresAt?: string | null; notes?: string | null
+    departmentProfileIncluded?: boolean; departmentProfileName?: string | null; emailAttemptCount?: number
+  }
+  emailDelivery?: InvitationEmailDeliveryInfo
+  error?: string | null
+}
 export type InvitationRow = {
   department_profile_included?: boolean
   department_profile_name?: string | null
   department_profile_status?: string | null
   department_profile_installed_at?: string | null
+  email_delivery_status?: InvitationEmailDeliveryStatus
+  email_provider_id?: string | null
+  email_last_attempt_at?: string | null
+  email_provider_accepted_at?: string | null
+  email_delivered_at?: string | null
+  email_delivery_delayed_at?: string | null
+  email_bounced_at?: string | null
+  email_failed_at?: string | null
+  email_last_event_at?: string | null
+  email_last_event_type?: string | null
+  email_delivery_error?: string | null
+  email_attempt_count?: number
+  email_delivery_confirmed?: boolean
   id: string
   recipient_name: string | null
   recipient_email: string | null
@@ -1043,6 +1090,7 @@ export async function adminListStates(session: CloudSession | null): Promise<Arr
   return selectRows('state_settings', 'select=*&order=state_id.asc', session)
 }
 export type CreateInvitationInput = {
+  idempotencyKey?: string
   includeDepartmentProfile?: boolean
   profileSnapshot?: unknown
   recipientName?: string
@@ -1054,32 +1102,27 @@ export type CreateInvitationInput = {
   redemptionDays?: number
   notes?: string
 }
-export async function adminCreateInvitation(session: CloudSession | null, input: CreateInvitationInput): Promise<{ id: string; token: string; accessKind: string; accessDays: number | null; redemptionExpiresAt: string; recipientEmail?: string; departmentProfileIncluded?: boolean; departmentProfileName?: string | null }> {
-  if (input.includeDepartmentProfile) {
-    const res = await callBetaRequestAdminAction<BetaRequestAdminActionResult & { id: string; token: string; accessKind: string; accessDays: number | null; redemptionExpiresAt: string; recipientEmail?: string; departmentProfileIncluded?: boolean; departmentProfileName?: string | null }>(session, {
-      action: 'admin_create_invitation',
-      include_department_profile: true,
-      profile_snapshot: input.profileSnapshot,
-      recipient_name: input.recipientName ?? null,
-      recipient_email: input.recipientEmail,
-      agency_name: input.agencyName ?? null,
-      access_kind: input.accessKind,
-      access_days: input.accessKind === 'beta' ? (input.accessDays ?? 60) : null,
-      redemption_days: input.redemptionDays ?? 14,
-      notes: input.notes ?? null,
-    })
-    return res
-  }
-  return callRpc('admin_create_invitation', {
-    p_recipient_name: input.recipientName ?? null,
-    p_recipient_email: input.recipientEmail,
-    p_agency_name: input.agencyName ?? null,
-    p_state_id: input.stateId ?? 'ks',
-    p_access_kind: input.accessKind,
-    p_access_days: input.accessKind === 'beta' ? (input.accessDays ?? 60) : null,
-    p_redemption_days: input.redemptionDays ?? 14,
-    p_notes: input.notes ?? null,
-  }, session)
+export async function adminCreateInvitation(session: CloudSession | null, input: CreateInvitationInput): Promise<CreatedInvitationResult> {
+  const idempotencyKey = input.idempotencyKey || (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function' ? crypto.randomUUID() : 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (c) => { const r = Math.random() * 16 | 0; return (c === 'x' ? r : (r & 0x3 | 0x8)).toString(16) }))
+  return callBetaRequestAdminAction<CreatedInvitationResult>(session, {
+    action: 'admin_create_invitation',
+    idempotency_key: idempotencyKey,
+    include_department_profile: input.includeDepartmentProfile === true,
+    ...(input.includeDepartmentProfile ? { profile_snapshot: input.profileSnapshot } : {}),
+    recipient_name: input.recipientName ?? null,
+    recipient_email: input.recipientEmail,
+    agency_name: input.agencyName ?? null,
+    state_id: input.stateId ?? 'ks',
+    access_kind: input.accessKind,
+    access_days: input.accessKind === 'beta' ? (input.accessDays ?? 60) : null,
+    redemption_days: input.redemptionDays ?? 14,
+    notes: input.notes ?? null,
+  })
+}
+export async function adminSendInvitation(session: CloudSession | null, invitationId: string, redemptionDays = 14): Promise<CreatedInvitationResult> {
+  return callBetaRequestAdminAction<CreatedInvitationResult>(session, {
+    action: 'admin_send_invitation', invitation_id: invitationId, redemption_days: redemptionDays,
+  })
 }
 export async function adminRegenerateInvitation(session: CloudSession | null, id: string): Promise<{ id: string; token: string; redemptionExpiresAt: string }> {
   return callRpc('admin_regenerate_invitation', { p_id: id }, session)

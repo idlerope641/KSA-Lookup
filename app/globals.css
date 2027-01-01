@@ -956,7 +956,20 @@ html[data-size='large'] .cal-input, html[data-size='large'] .cal-search { font-s
 .admin-pill { display: inline-flex; align-items: center; margin-left: 4px; padding: 2px 7px; border: 1px solid var(--accent-border); border-radius: 999px; background: var(--accent-bg); color: var(--accent); font-size: 10px; font-weight: 700; white-space: nowrap; }
 .admin-grant-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 .admin-grant-row .admin-input { flex: 1 1 110px; }
-.admin-created { border-color: var(--accent-border); background: var(--accent-soft); }
+.admin-created { border-color: var(--accent-border); background: var(--surface); gap: 12px; padding: 16px; }
+.admin-created-head { display: flex; align-items: center; gap: 12px; }
+.admin-created-icon { width: 34px; height: 34px; flex: 0 0 34px; border-radius: 999px; display: flex; align-items: center; justify-content: center; }
+.admin-created-icon.success { background: #166534; color: #fff; }
+.admin-created-icon.error { background: #b91c1c; color: #fff; }
+.admin-created-icon.pending { background: var(--accent-bg); color: var(--accent); }
+.admin-created-message { margin: 4px 0 0; font-size: 13px; line-height: 1.45; color: var(--text-secondary); }
+.admin-created-message.error { color: var(--danger-text); }
+.admin-created-rows { gap: 12px; padding: 2px 0; }
+.admin-created-rows > div { font-size: 14px; }
+.admin-created-rows b { font-weight: 500; }
+.admin-created-actions { margin-top: 2px; gap: 8px; }
+.admin-created-actions .admin-primary { flex: 1 1 100%; min-height: 46px; font-size: 15px; }
+.admin-created-actions .admin-secondary { flex: 1 1 44%; min-height: 44px; font-size: 14px; }
 .admin-link { display: block; padding: 9px 10px; border: 1px solid var(--border-strong); border-radius: 10px; background: var(--field-bg); color: var(--text-primary); font-size: 11.5px; line-height: 1.4; overflow-wrap: anywhere; user-select: all; }
 .admin-state-list { display: flex; flex-direction: column; gap: 7px; max-height: 420px; overflow-y: auto; }
 .admin-state-row { padding: 8px 0; border-top: 1px solid var(--divider); display: flex; flex-direction: column; gap: 4px; align-items: flex-start; }

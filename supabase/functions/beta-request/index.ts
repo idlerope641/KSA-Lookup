@@ -115,11 +115,13 @@ async function verifyChallenge(token: string, solution: string): Promise<{ ok: b
 
 type InvitationEmail = {
   id: string; access_kind: 'beta' | 'complimentary'; access_days: number | null;
-  redemption_expires_at: string; token: string; recipient_email: string; applicant_name: string;
+  redemption_expires_at: string; token: string; recipient_email: string; applicant_name?: string | null; recipient_name?: string | null;
   department_profile_included?: boolean; department_profile_name?: string | null;
+  source?: 'manual' | 'request';
 }
 function buildInvitationEmail(inv: InvitationEmail): { subject: string; text: string; html: string } {
-  const name = cleanText(inv.applicant_name, 120).value || 'there'
+  const source = inv.source === 'manual' ? 'manual' : 'request'
+  const name = cleanText(inv.applicant_name ?? inv.recipient_name ?? '', 120).value || 'there'
   const deadline = fmtUtc(inv.redemption_expires_at)
   const link = `https://beta.cophub.app/?invite=${encodeURIComponent(inv.token)}`
   const duration = inv.access_kind === 'complimentary' || !inv.access_days
@@ -130,10 +132,19 @@ function buildInvitationEmail(inv: InvitationEmail): { subject: string; text: st
   const departmentText = departmentName
     ? `Your invitation includes a preconfigured department profile for ${departmentName}. After redeeming your invitation, CopHub will automatically configure your department’s settings.`
     : ''
-  const subject = 'Your CopHub private beta invitation'
+  const subject = source === 'manual' ? 'Your CopHub invitation' : 'Your CopHub private beta invitation'
+  const introText = source === 'manual'
+    ? 'You have been invited to CopHub, an independent legal reference and professional productivity application for law enforcement.'
+    : 'Your CopHub private beta access request has been approved. You are invited to test CopHub, an independent legal reference and professional productivity application for law enforcement.'
+  const introHtml = source === 'manual'
+    ? 'You have been <b>invited</b> to CopHub, an independent legal reference and professional productivity application for law enforcement.'
+    : 'Your CopHub private beta access request has been <b>approved</b>. You are invited to test CopHub, an independent legal reference and professional productivity application for law enforcement.'
+  const footerText = source === 'manual'
+    ? 'This transactional email was sent because a CopHub administrator invited you.'
+    : 'This transactional email was sent because your beta access request was approved.'
   const text = [
     `Hello ${name},`, '',
-    'Your CopHub private beta access request has been approved. You are invited to test CopHub, an independent legal reference and professional productivity application for law enforcement.', '',
+    introText, '',
     `Complimentary access: ${duration}.`, `Invitation redemption deadline: ${deadline}.`,
     ...(departmentText ? [departmentText, ''] : []),
     'This invitation is single-use and restricted to the email address that received this message.', '',
@@ -146,13 +157,16 @@ function buildInvitationEmail(inv: InvitationEmail): { subject: string; text: st
     'CopHub LLC · https://cophub.app',
   ].join('\n')
   const departmentHtml = departmentName ? `<p style="margin:0 0 12px;font-size:13px;line-height:1.55;background:#eef5ff;border:1px solid #c9dcf7;border-radius:10px;padding:10px 12px">Your invitation includes a preconfigured department profile for <b>${escapeHtml(departmentName)}</b>. After redeeming your invitation, CopHub will automatically configure your department’s settings.</p>` : ''
-  const html = `<!doctype html><html><body style="margin:0;background:#f2f5fa;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif;color:#14233b"><div style="max-width:600px;margin:0 auto;padding:24px 14px"><div style="background:#0b1f3a;color:#fff;border-radius:16px 16px 0 0;padding:20px 24px"><h1 style="margin:0;font-size:22px;line-height:1.2">CopHub™ Private Beta Invitation</h1><p style="margin:6px 0 0;color:#cfe0ff;font-size:13px">Your One-Stop Shop for Law Enforcement.</p></div><div style="background:#fff;border:1px solid #dbe3ee;border-top:0;border-radius:0 0 16px 16px;padding:22px 24px"><p style="margin:0 0 12px;font-size:15px">Hello ${escapeHtml(name)},</p><p style="margin:0 0 12px;font-size:15px;line-height:1.55">Your CopHub private beta access request has been <b>approved</b>. You are invited to test CopHub, an independent legal reference and professional productivity application.</p><p style="margin:0 0 12px;font-size:14px;line-height:1.55"><b>Complimentary access:</b> ${durationHtml}.</p><p style="margin:0 0 12px;font-size:14px;line-height:1.55"><b>Invitation redemption deadline:</b> ${escapeHtml(deadline)}.</p>${departmentHtml}<p style="margin:0 0 16px;font-size:14px;line-height:1.55">This invitation is single-use and restricted to the email address that received this message.</p><p style="margin:0 0 18px"><a href="${escapeHtml(link)}" style="display:inline-block;background:#1d5fbf;color:#fff;text-decoration:none;font-weight:700;font-size:15px;padding:12px 20px;border-radius:10px">Redeem Your Invitation</a></p><p style="margin:0 0 12px;font-size:13px;line-height:1.5;color:#4d5d73">Or open this link: <a href="${escapeHtml(link)}" style="color:#1d5fbf;word-break:break-all">${escapeHtml(link)}</a></p><p style="margin:0 0 12px;font-size:13px;line-height:1.55;background:#f5f8fc;border:1px solid #dbe3ee;border-radius:10px;padding:10px 12px"><b>No payment information is required.</b> Beta access does not automatically convert into a paid subscription, and you will not be charged without your separate authorization.</p><h2 style="margin:18px 0 6px;font-size:16px">Install CopHub on iPhone or iPad</h2><ol style="margin:0 0 12px;padding-left:20px;font-size:13.5px;line-height:1.55"><li>Open the invitation link in Safari and sign in using the email address that received this invitation.</li><li>Follow the on-screen setup.</li><li>Tap the Share button, then choose <b>Add to Home Screen</b>.</li></ol><h2 style="margin:18px 0 6px;font-size:16px">Install CopHub on Android</h2><ol style="margin:0 0 12px;padding-left:20px;font-size:13.5px;line-height:1.55"><li>Open the invitation link in Chrome and sign in using the email address that received this invitation.</li><li>Follow the on-screen setup.</li><li>Tap the browser menu (three dots), then choose <b>Install app</b> or <b>Add to Home screen</b>.</li></ol><p style="margin:0 0 12px;font-size:13px;line-height:1.55">If the app presents legal agreements, review and accept the currently published documents to continue.</p><p style="margin:0;font-size:13px;line-height:1.55">Questions? Contact <a href="mailto:support@cophub.app" style="color:#1d5fbf">support@cophub.app</a>. Do not send confidential law enforcement information, citizen records, passwords, or authentication codes by email.</p></div><p style="margin:14px 4px 0;color:#68788f;font-size:11.5px;line-height:1.5">CopHub LLC · <a href="https://cophub.app" style="color:#68788f">cophub.app</a> · This transactional email was sent because your beta access request was approved.</p></div></body></html>`
+  const html = `<!doctype html><html><body style="margin:0;background:#f2f5fa;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif;color:#14233b"><div style="max-width:600px;margin:0 auto;padding:24px 14px"><div style="background:#0b1f3a;color:#fff;border-radius:16px 16px 0 0;padding:20px 24px"><h1 style="margin:0;font-size:22px;line-height:1.2">CopHub™ Private Beta Invitation</h1><p style="margin:6px 0 0;color:#cfe0ff;font-size:13px">Your One-Stop Shop for Law Enforcement.</p></div><div style="background:#fff;border:1px solid #dbe3ee;border-top:0;border-radius:0 0 16px 16px;padding:22px 24px"><p style="margin:0 0 12px;font-size:15px">Hello ${escapeHtml(name)},</p><p style="margin:0 0 12px;font-size:15px;line-height:1.55">${introHtml}</p><p style="margin:0 0 12px;font-size:14px;line-height:1.55"><b>Complimentary access:</b> ${durationHtml}.</p><p style="margin:0 0 12px;font-size:14px;line-height:1.55"><b>Invitation redemption deadline:</b> ${escapeHtml(deadline)}.</p>${departmentHtml}<p style="margin:0 0 16px;font-size:14px;line-height:1.55">This invitation is single-use and restricted to the email address that received this message.</p><p style="margin:0 0 18px"><a href="${escapeHtml(link)}" style="display:inline-block;background:#1d5fbf;color:#fff;text-decoration:none;font-weight:700;font-size:15px;padding:12px 20px;border-radius:10px">Redeem Your Invitation</a></p><p style="margin:0 0 12px;font-size:13px;line-height:1.5;color:#4d5d73">Or open this link: <a href="${escapeHtml(link)}" style="color:#1d5fbf;word-break:break-all">${escapeHtml(link)}</a></p><p style="margin:0 0 12px;font-size:13px;line-height:1.55;background:#f5f8fc;border:1px solid #dbe3ee;border-radius:10px;padding:10px 12px"><b>No payment information is required.</b> Beta access does not automatically convert into a paid subscription, and you will not be charged without your separate authorization.</p><h2 style="margin:18px 0 6px;font-size:16px">Install CopHub on iPhone or iPad</h2><ol style="margin:0 0 12px;padding-left:20px;font-size:13.5px;line-height:1.55"><li>Open the invitation link in Safari and sign in using the email address that received this invitation.</li><li>Follow the on-screen setup.</li><li>Tap the Share button, then choose <b>Add to Home Screen</b>.</li></ol><h2 style="margin:18px 0 6px;font-size:16px">Install CopHub on Android</h2><ol style="margin:0 0 12px;padding-left:20px;font-size:13.5px;line-height:1.55"><li>Open the invitation link in Chrome and sign in using the email address that received this invitation.</li><li>Follow the on-screen setup.</li><li>Tap the browser menu (three dots), then choose <b>Install app</b> or <b>Add to Home screen</b>.</li></ol><p style="margin:0 0 12px;font-size:13px;line-height:1.55">If the app presents legal agreements, review and accept the currently published documents to continue.</p><p style="margin:0;font-size:13px;line-height:1.55">Questions? Contact <a href="mailto:support@cophub.app" style="color:#1d5fbf">support@cophub.app</a>. Do not send confidential law enforcement information, citizen records, passwords, or authentication codes by email.</p></div><p style="margin:14px 4px 0;color:#68788f;font-size:11.5px;line-height:1.5">CopHub LLC · <a href="https://cophub.app" style="color:#68788f">cophub.app</a> · ${footerText}</p></div></body></html>`
   return { subject, text, html }
 }
-async function sendResend(to: string, subject: string, text: string, html?: string): Promise<{ ok: boolean; id?: string; error?: string }> {
-  if (!RESEND_API_KEY) return { ok: false, error: 'Email service is not configured.' }
+function sanitizeProviderError(value: unknown, max = 300): string {
+  return String(value || '').replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, max)
+}
+async function sendResend(to: string, subject: string, text: string, html?: string): Promise<{ ok: boolean; id?: string; error?: string; ambiguous?: boolean }> {
+  if (!RESEND_API_KEY) return { ok: false, error: 'Email service is not configured.', ambiguous: false }
   try {
-    const body: Record<string, unknown> = { from: BETA_FROM_EMAIL, to: [to], subject, text, reply_to: BETA_REPLY_TO }
+    const body: Record<string, unknown> = { from: BETA_FROM_EMAIL, to: [to], subject, text, reply_to: BETA_REPLY_TO, click_tracking: false, open_tracking: false }
     if (html) body.html = html
     const res = await fetch('https://api.resend.com/emails', {
       method: 'POST', headers: { Authorization: `Bearer ${RESEND_API_KEY}`, 'Content-Type': 'application/json' },
@@ -160,13 +174,16 @@ async function sendResend(to: string, subject: string, text: string, html?: stri
     })
     const data = await res.json().catch(() => null) as { id?: string; message?: string; error?: string } | null
     if (!res.ok) {
-      const msg = String(data?.message || data?.error || '').slice(0, 180)
-      return { ok: false, error: `Email provider rejected the message (HTTP ${res.status})${msg ? ': ' + msg : ''}` }
+      const msg = sanitizeProviderError(data?.message || data?.error || '', 180)
+      const ambiguous = res.status >= 500 || res.status === 408
+      return { ok: false, ambiguous, error: `Email provider rejected the message (HTTP ${res.status})${msg ? ': ' + msg : ''}` }
     }
-    if (!data?.id) return { ok: false, error: 'Email provider did not return a message id.' }
+    if (!data?.id) return { ok: false, ambiguous: true, error: 'Email provider response did not include a message id; delivery status is unknown.' }
     return { ok: true, id: String(data.id) }
   } catch (err) {
-    return { ok: false, error: `Email provider request failed (${String((err as Error)?.name || 'network error').slice(0, 80)}).` }
+    const name = String((err as Error)?.name || '')
+    const error = /timeout|abort/i.test(name) ? 'Email provider request timed out; delivery status is unknown.' : 'Email provider request failed; delivery status is unknown.'
+    return { ok: false, ambiguous: true, error }
   }
 }
 async function patchRequest(id: string, patch: Record<string, unknown>, queryExtra = ''): Promise<boolean> {
@@ -185,20 +202,41 @@ async function appendRequestEvent(requestId: string, action: string, metadata: R
     })
   } catch { /* best-effort history; request/delivery fields remain authoritative */ }
 }
-async function finalizeInvitationDelivery(requestId: string, inv: InvitationEmail): Promise<{ status: string; email_delivery_status: string; email_provider_id: string | null; email_delivery_error: string | null }> {
+type InvitationDeliveryResult = { status: string; accepted: boolean; providerMessageId: string | null; providerAcceptedAt: string | null; error: string | null; confirmed: boolean; ambiguous: boolean }
+async function deliverInvitationEmail(actorId: string | null, inv: InvitationEmail, requestId?: string): Promise<InvitationDeliveryResult> {
   const message = buildInvitationEmail(inv)
   const result = await sendResend(inv.recipient_email, message.subject, message.text, message.html)
+  const nowIso = new Date().toISOString()
   if (result.ok && result.id) {
-    const nowIso = new Date().toISOString()
-    await patchRequest(requestId, { email_delivery_status: 'provider_accepted', email_provider_id: result.id, email_delivery_error: null, email_provider_accepted_at: nowIso, email_delivery_confirmed: false }, '&status=in.(approved,invitation_sent)')
-    await patchRequest(requestId, { status: 'invitation_sent' }, '&status=in.(approved,invitation_sent)')
-    await appendRequestEvent(requestId, 'beta_request.email_provider_accepted', { delivery_status: 'provider_accepted', confirmed: false })
-    return { status: 'invitation_sent', email_delivery_status: 'provider_accepted', email_provider_id: result.id, email_delivery_error: null }
+    await servicePatch(`invitations?id=eq.${encodeURIComponent(inv.id)}`, {
+      email_delivery_status: 'provider_accepted', email_provider_id: result.id, email_delivery_error: null,
+      email_provider_accepted_at: nowIso, email_delivery_confirmed: false, email_failed_at: null,
+    })
+    if (requestId) {
+      await patchRequest(requestId, { email_delivery_status: 'provider_accepted', email_provider_id: result.id, email_delivery_error: null, email_provider_accepted_at: nowIso, email_delivery_confirmed: false }, '&status=in.(approved,invitation_sent)')
+      await patchRequest(requestId, { status: 'invitation_sent' }, '&status=in.(approved,invitation_sent)')
+      await appendRequestEvent(requestId, 'beta_request.email_provider_accepted', { delivery_status: 'provider_accepted', confirmed: false })
+    }
+    await appendAudit(actorId, 'invitation.email_provider_accepted', 'invitation', inv.id, { provider_message_id: result.id, source: inv.source || 'request', confirmed: false })
+    return { status: 'provider_accepted', accepted: true, providerMessageId: result.id, providerAcceptedAt: nowIso, error: null, confirmed: false, ambiguous: false }
   }
-  const errMsg = (result.error || 'Email delivery failed.').slice(0, 500)
-  await patchRequest(requestId, { status: 'approved', email_delivery_status: 'failed', email_delivery_error: errMsg, email_provider_id: null, email_provider_accepted_at: null }, '&status=in.(approved,invitation_sent)')
-  await appendRequestEvent(requestId, 'beta_request.email_failed', { delivery_status: 'failed' })
-  return { status: 'approved', email_delivery_status: 'failed', email_provider_id: null, email_delivery_error: errMsg }
+  const ambiguous = !!result.ambiguous
+  const status = ambiguous ? 'unknown' : 'failed'
+  const errMsg = sanitizeProviderError(result.error || 'Email delivery failed.', 500)
+  await servicePatch(`invitations?id=eq.${encodeURIComponent(inv.id)}`, {
+    email_delivery_status: status, email_delivery_error: errMsg, email_provider_id: null,
+    email_provider_accepted_at: null, email_delivery_confirmed: false, ...(status === 'failed' ? { email_failed_at: nowIso } : {}),
+  })
+  if (requestId) {
+    await patchRequest(requestId, { status: 'approved', email_delivery_status: 'failed', email_delivery_error: errMsg, email_provider_id: null, email_provider_accepted_at: null }, '&status=in.(approved,invitation_sent)')
+    await appendRequestEvent(requestId, 'beta_request.email_failed', { delivery_status: status, ambiguous })
+  }
+  await appendAudit(actorId, ambiguous ? 'invitation.email_unknown' : 'invitation.email_failed', 'invitation', inv.id, { delivery_status: status, ambiguous, error: errMsg.slice(0, 200) })
+  return { status, accepted: false, providerMessageId: null, providerAcceptedAt: null, error: errMsg, confirmed: false, ambiguous }
+}
+async function finalizeInvitationDelivery(requestId: string, inv: InvitationEmail): Promise<{ status: string; email_delivery_status: string; email_provider_id: string | null; email_delivery_error: string | null; emailDelivery: InvitationDeliveryResult }> {
+  const delivery = await deliverInvitationEmail(null, { ...inv, source: 'request' }, requestId)
+  return { status: delivery.accepted ? 'invitation_sent' : 'approved', email_delivery_status: delivery.accepted ? 'provider_accepted' : 'failed', email_provider_id: delivery.providerMessageId, email_delivery_error: delivery.error, emailDelivery: delivery }
 }
 async function readJsonBody(req: Request, maxBytes = 20000): Promise<{ ok: true; body: Record<string, unknown>; bytes: number } | { ok: false; status: number }> {
   const len = Number(req.headers.get('content-length') || 0)
@@ -496,36 +534,106 @@ Deno.serve(async (req) => {
     if (action === 'admin_create_invitation') {
       const auth = req.headers.get('Authorization') || ''
       if (!auth.startsWith('Bearer ')) return json(req, 401, { error: 'authentication_required', message: 'Administrator sign-in required.' })
-      if (body.include_department_profile !== true) return json(req, 400, { error: 'profile_required', message: 'Use the standard invitation flow when no department profile is included.' })
-      const validated = validateProvisioningSnapshot(body.profile_snapshot)
-      if (!validated.ok) return json(req, 400, { error: 'invalid_department_profile', message: validated.error })
+      const idempotencyKey = String(body.idempotency_key || '')
+      if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(idempotencyKey)) return json(req, 400, { error: 'invalid_idempotency_key', message: 'A valid idempotency key is required.' })
+      const includeProfile = body.include_department_profile === true
+      let profileFields: { name: string; ciphertext: string; iv: string; hash: string; size: number; bindingId: string } | null = null
+      if (includeProfile) {
+        const validated = validateProvisioningSnapshot(body.profile_snapshot)
+        if (!validated.ok) return json(req, 400, { error: 'invalid_department_profile', message: validated.error })
+        try {
+          const bindingId = crypto.randomUUID()
+          const encrypted = await encryptProvisioningSnapshot(validated.snapshot, bindingId)
+          profileFields = { name: String((validated.snapshot.profile as Record<string, unknown>).name || '').slice(0, 120), ...encrypted, bindingId }
+        } catch (err) {
+          console.error('department_profile_encryption_failed', String((err as Error)?.message || 'error').slice(0, 140))
+          return json(req, 503, { error: 'provisioning_unavailable', message: 'Department profile provisioning is temporarily unavailable.' })
+        }
+      }
       const accessKind = String(body.access_kind || 'beta')
       const accessDays = accessKind === 'complimentary' ? null : (body.access_days === null || body.access_days === undefined ? 60 : Number(body.access_days))
       const redemptionDays = body.redemption_days === null || body.redemption_days === undefined ? 14 : Number(body.redemption_days)
       if (accessKind !== 'beta' && accessKind !== 'complimentary') return json(req, 400, { error: 'invalid_access_kind', message: 'Invalid access kind.' })
       if (accessKind === 'beta' && (!Number.isInteger(accessDays) || accessDays < 1 || accessDays > 3650)) return json(req, 400, { error: 'invalid_duration', message: 'Choose a valid beta duration.' })
       if (!Number.isInteger(redemptionDays) || redemptionDays < 1 || redemptionDays > 365) return json(req, 400, { error: 'invalid_redemption_days', message: 'Redemption window must be between 1 and 365 days.' })
-      let encrypted: { ciphertext: string; iv: string; hash: string; size: number }; let bindingId = ''
-      try {
-        bindingId = crypto.randomUUID()
-        encrypted = await encryptProvisioningSnapshot(validated.snapshot, bindingId)
-      } catch (err) {
-        console.error('department_profile_encryption_failed', String((err as Error)?.message || 'error').slice(0, 140))
-        return json(req, 503, { error: 'provisioning_unavailable', message: 'Department profile provisioning is temporarily unavailable.' })
-      }
-      const snapshotName = String((validated.snapshot.profile as Record<string, unknown>).name || '').slice(0, 120)
-      const rpc = await callRpcAsUser<Record<string, unknown>>('admin_create_invitation_with_profile', auth, {
+      const actor = await getAuthUser(auth)
+      const actorId = actor && typeof actor.id === 'string' ? actor.id : null
+      const rpc = await callRpcAsUser<Record<string, unknown>>('admin_create_invitation_v2', auth, {
         p_recipient_name: typeof body.recipient_name === 'string' ? body.recipient_name : null,
         p_recipient_email: typeof body.recipient_email === 'string' ? body.recipient_email : '',
         p_agency_name: typeof body.agency_name === 'string' ? body.agency_name : null,
         p_state_id: 'ks', p_access_kind: accessKind, p_access_days: accessDays, p_redemption_days: redemptionDays,
-        p_notes: typeof body.notes === 'string' ? body.notes : null,
-        p_department_name: snapshotName, p_profile_ciphertext: encrypted.ciphertext, p_profile_iv: encrypted.iv,
-        p_profile_hash: encrypted.hash, p_profile_size: encrypted.size, p_binding_id: bindingId,
+        p_notes: typeof body.notes === 'string' ? body.notes : null, p_idempotency_key: idempotencyKey,
+        p_include_department_profile: includeProfile, p_department_name: profileFields?.name ?? null,
+        p_profile_ciphertext: profileFields?.ciphertext ?? null, p_profile_iv: profileFields?.iv ?? null,
+        p_profile_hash: profileFields?.hash ?? null, p_profile_size: profileFields?.size ?? null, p_binding_id: profileFields?.bindingId ?? null,
       })
       if (rpc.status === 401 || rpc.status === 403) return json(req, 403, { error: 'admin_required', message: 'Administrator access with verified MFA is required.' })
-      if (!rpc.ok || !rpc.data) return json(req, rpc.status === 400 ? 400 : 500, { error: 'invitation_create_failed', message: (rpc.message || 'Invitation could not be created.').slice(0, 300) })
-      return json(req, 200, { ok: true, ...rpc.data })
+      if (!rpc.ok || !rpc.data) return json(req, rpc.status === 400 ? 400 : 500, { error: 'invitation_create_failed', message: sanitizeProviderError(rpc.message || 'Invitation could not be created.', 300) })
+      const invData = rpc.data
+      if (invData.alreadyExists === true || !invData.token) return json(req, 200, { ok: true, alreadyExists: true, ...invData })
+      const invEmail: InvitationEmail = {
+        id: String(invData.id), access_kind: accessKind, access_days: accessDays, redemption_expires_at: String(invData.redemptionExpiresAt),
+        token: String(invData.token), recipient_email: String(invData.recipientEmail), recipient_name: typeof invData.recipientName === 'string' ? invData.recipientName : null,
+        department_profile_included: invData.departmentProfileIncluded === true,
+        department_profile_name: typeof invData.departmentProfileName === 'string' ? invData.departmentProfileName : null,
+        source: 'manual',
+      }
+      const delivery = await deliverInvitationEmail(actorId, invEmail)
+      const invitation = {
+        id: invEmail.id, recipientName: invData.recipientName ?? null, recipientEmail: invData.recipientEmail ?? null, agencyName: invData.agencyName ?? null,
+        accessKind, accessDays, redemptionExpiresAt: invData.redemptionExpiresAt ?? null, notes: invData.notes ?? null,
+        departmentProfileIncluded: invEmail.department_profile_included, departmentProfileName: invEmail.department_profile_name ?? null,
+        emailAttemptCount: typeof invData.emailAttemptCount === 'number' ? invData.emailAttemptCount : 1,
+      }
+      return json(req, 200, {
+        ok: true, alreadyExists: false, id: invEmail.id, token: invEmail.token, recipientName: invitation.recipientName, recipientEmail: invitation.recipientEmail,
+        agencyName: invitation.agencyName, accessKind, accessDays, redemptionExpiresAt: invitation.redemptionExpiresAt, notes: invitation.notes,
+        departmentProfileIncluded: invitation.departmentProfileIncluded, departmentProfileName: invitation.departmentProfileName,
+        emailAttemptCount: invitation.emailAttemptCount, invitation, emailDelivery: delivery,
+      })
+    }
+
+    if (action === 'admin_send_invitation') {
+      const auth = req.headers.get('Authorization') || ''
+      if (!auth.startsWith('Bearer ')) return json(req, 401, { error: 'authentication_required', message: 'Administrator sign-in required.' })
+      const invitationId = String(body.invitation_id || '')
+      if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(invitationId)) return json(req, 400, { error: 'invalid_invitation_id', message: 'Invalid invitation ID.' })
+      const redemptionDays = body.redemption_days === null || body.redemption_days === undefined ? 14 : Number(body.redemption_days)
+      if (!Number.isInteger(redemptionDays) || redemptionDays < 1 || redemptionDays > 365) return json(req, 400, { error: 'invalid_redemption_days', message: 'Redemption window must be between 1 and 365 days.' })
+      const actor = await getAuthUser(auth)
+      const actorId = actor && typeof actor.id === 'string' ? actor.id : null
+      const rpc = await callRpcAsUser<Record<string, unknown>>('admin_prepare_invitation_email_send', auth, { p_id: invitationId, p_redemption_days: redemptionDays })
+      if (rpc.status === 401 || rpc.status === 403) return json(req, 403, { error: 'admin_required', message: 'Administrator access with verified MFA is required.' })
+      if (!rpc.ok || !rpc.data?.token) return json(req, rpc.status === 400 ? 400 : 500, { error: 'send_failed', message: sanitizeProviderError(rpc.message || 'Invitation could not be prepared for sending.', 300) })
+      let requestId: string | undefined
+      try {
+        const reqs = await serviceSelect(`beta_invitation_requests?invitation_id=eq.${encodeURIComponent(invitationId)}&select=id,status`) as Array<Record<string, unknown>>
+        const linked = reqs.find((row) => row.status === 'approved' || row.status === 'invitation_sent')
+        if (linked?.id) requestId = String(linked.id)
+      } catch { /* linked request update is best effort */ }
+      const data = rpc.data
+      const invEmail: InvitationEmail = {
+        id: invitationId, access_kind: (data.accessKind === 'complimentary' ? 'complimentary' : 'beta'), access_days: typeof data.accessDays === 'number' ? data.accessDays : null,
+        redemption_expires_at: String(data.redemptionExpiresAt), token: String(data.token), recipient_email: String(data.recipientEmail),
+        recipient_name: typeof data.recipientName === 'string' ? data.recipientName : null,
+        department_profile_included: data.departmentProfileIncluded === true,
+        department_profile_name: typeof data.departmentProfileName === 'string' ? data.departmentProfileName : null,
+        source: requestId ? 'request' : 'manual',
+      }
+      const delivery = await deliverInvitationEmail(actorId, invEmail, requestId)
+      const invitation = {
+        id: invitationId, recipientName: data.recipientName ?? null, recipientEmail: data.recipientEmail ?? null, agencyName: data.agencyName ?? null,
+        accessKind: invEmail.access_kind, accessDays: invEmail.access_days, redemptionExpiresAt: data.redemptionExpiresAt ?? null, notes: data.notes ?? null,
+        departmentProfileIncluded: invEmail.department_profile_included, departmentProfileName: invEmail.department_profile_name ?? null,
+        emailAttemptCount: typeof data.emailAttemptCount === 'number' ? data.emailAttemptCount : 1,
+      }
+      return json(req, 200, {
+        ok: true, alreadyExists: false, id: invitationId, token: invEmail.token, recipientName: invitation.recipientName, recipientEmail: invitation.recipientEmail,
+        agencyName: invitation.agencyName, accessKind: invitation.accessKind, accessDays: invitation.accessDays, redemptionExpiresAt: invitation.redemptionExpiresAt,
+        notes: invitation.notes, departmentProfileIncluded: invitation.departmentProfileIncluded, departmentProfileName: invitation.departmentProfileName,
+        emailAttemptCount: invitation.emailAttemptCount, invitation, emailDelivery: delivery,
+      })
     }
 
     if (action === 'admin_approve' || action === 'admin_resend') {
@@ -565,7 +673,7 @@ Deno.serve(async (req) => {
         const inv = rpc.data.invitation
         if (!inv?.id || !inv?.token || !inv?.recipient_email) return json(req, 500, { error: 'approval_failed', message: 'Invitation could not be prepared.' })
         const delivery = await finalizeInvitationDelivery(requestId, inv)
-        return json(req, 200, { ok: true, alreadyApproved: false, request_id: requestId, status: delivery.status, email_status: delivery.email_delivery_status, email_provider_id: delivery.email_provider_id, error: delivery.email_delivery_error, department_profile_included: !!inv.department_profile_included, department_profile_name: inv.department_profile_name || null })
+        return json(req, 200, { ok: true, alreadyApproved: false, request_id: requestId, status: delivery.status, email_status: delivery.email_delivery_status, email_provider_id: delivery.email_provider_id, error: delivery.email_delivery_error, emailDelivery: delivery.emailDelivery, department_profile_included: !!inv.department_profile_included, department_profile_name: inv.department_profile_name || null })
       }
       const redemptionDays = body.redemption_days === null || body.redemption_days === undefined ? 14 : Number(body.redemption_days)
       if (!Number.isInteger(redemptionDays) || redemptionDays < 1 || redemptionDays > 365) return json(req, 400, { error: 'invalid_redemption_days', message: 'Redemption window must be between 1 and 365 days.' })
@@ -573,7 +681,7 @@ Deno.serve(async (req) => {
       if (rpc.status === 401 || rpc.status === 403) return json(req, 403, { error: 'admin_required', message: 'Administrator access with verified MFA is required.' })
       if (!rpc.ok || !rpc.data?.invitation?.token) return json(req, rpc.status === 400 ? 400 : 500, { error: 'resend_failed', message: (rpc.message || 'Invitation could not be reissued.').slice(0, 300) })
       const delivery = await finalizeInvitationDelivery(requestId, rpc.data.invitation)
-      return json(req, 200, { ok: true, request_id: requestId, status: delivery.status, email_status: delivery.email_delivery_status, email_provider_id: delivery.email_provider_id, error: delivery.email_delivery_error, department_profile_included: !!rpc.data.invitation.department_profile_included, department_profile_name: rpc.data.invitation.department_profile_name || null })
+      return json(req, 200, { ok: true, request_id: requestId, status: delivery.status, email_status: delivery.email_delivery_status, email_provider_id: delivery.email_provider_id, error: delivery.email_delivery_error, emailDelivery: delivery.emailDelivery, department_profile_included: !!rpc.data.invitation.department_profile_included, department_profile_name: rpc.data.invitation.department_profile_name || null })
     }
 
     if (action === 'profile_get') {

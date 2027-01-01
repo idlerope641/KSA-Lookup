@@ -40,3 +40,6 @@ verify_jwt = false
 
 [storage]
 enabled = false
+
+[functions.resend-webhook]
+verify_jwt = false
