@@ -440,6 +440,41 @@ html[data-theme='dark'] { --nav-selected-bg: #2c2c2e; --nav-selected-border: rgb
   }
 }
 
+/* Persistent footer is a normal grid row, not a fixed WebKit layer.
+   The content pane alone scrolls; the footer cannot drift on tab changes. */
+.app-shell {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  height: 100vh;
+  height: 100dvh;
+  min-height: 0;
+  overflow: hidden;
+}
+.app-shell > .app-main {
+  grid-row: 1;
+  width: 100%;
+  min-height: 0 !important;
+  height: 100%;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  padding-bottom: 16px !important;
+}
+.app-shell > .nav-tabs.app-tabbar {
+  grid-row: 2;
+  position: relative;
+  inset: auto;
+  transform: none;
+  margin: 0;
+  transition: none;
+}
+.app-shell > .nav-tabs.app-tabbar[data-hidden='true'] {
+  transform: none;
+  visibility: hidden;
+}
+.app-shell:has(.citation-dock) > .app-main {
+  padding-bottom: calc(330px + env(safe-area-inset-bottom, 0px)) !important;
+}
+
 /* Court appointment modal: header + scrollable body + persistent actions */
 .cal-modal-overlay {
   position: fixed; left: 0; right: 0; top: var(--app-offset-top, 0px);
