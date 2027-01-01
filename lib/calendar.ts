@@ -594,7 +594,8 @@ function eventLines(appt: CourtAppointment, options: CalendarExportOptions, occu
     `SUMMARY:${icsEscape(summaryTitle)}`,
     `DTSTART;TZID=${tz}:${compactDateTime(date, appt.startTime)}`,
   ]
-  if (appt.endTime) lines.push(`DTEND;TZID=${tz}:${compactDateTime(date, appt.endTime)}`)
+  if (appt.endTime && appt.endTime > appt.startTime) lines.push(`DTEND;TZID=${tz}:${compactDateTime(date, appt.endTime)}`)
+  else lines.push('DURATION:PT1H')
   if (isOverride) lines.push(`RECURRENCE-ID;TZID=${tz}:${compactDateTime(appt.occurrenceDate!, appt.startTime)}`)
   if (locationParts.length) lines.push(`LOCATION:${icsEscape(locationParts.join(', '))}`)
   if (descriptionLines.length) lines.push(`DESCRIPTION:${icsEscape(descriptionLines.join('\n'))}`)
