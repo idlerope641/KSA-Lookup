@@ -1,0 +1,67 @@
+# Permanent Pill Identifier validation gates for CopHub beta source changes.
+# Deploys are separately gated by cloudflare-beta.yml; failures here block merges/builds.
+name: Pill Identifier regression gates
+
+on:
+  push:
+    branches: [statewide-expansion, integrate/pill-identifier-beta]
+    paths:
+      - 'app/pill-identifier.tsx'
+      - 'app/pill-identifier.css'
+      - 'app/page.tsx'
+      - 'app/layout.tsx'
+      - 'lib/pill/**'
+      - 'public/pill-identifier/**'
+      - 'public/sw.js'
+      - 'data/pill-identifier/**'
+      - 'docs/pill-identifier/**'
+      - 'scripts/pill/**'
+      - 'scripts/audit-security.mjs'
+      - '.github/workflows/pill-identifier-validation.yml'
+      - '.github/workflows/pill-identifier-sync.yml'
+      - '.github/workflows/cloudflare-beta.yml'
+  pull_request:
+    paths:
+      - 'app/pill-identifier.tsx'
+      - 'app/pill-identifier.css'
+      - 'app/page.tsx'
+      - 'app/layout.tsx'
+      - 'lib/pill/**'
+      - 'public/pill-identifier/**'
+      - 'public/sw.js'
+      - 'data/pill-identifier/**'
+      - 'docs/pill-identifier/**'
+      - 'scripts/pill/**'
+      - 'scripts/audit-security.mjs'
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+jobs:
+  pill-gates:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: TypeScript check
+        run: npx tsc --noEmit
+      - name: Pill Identifier dataset, engine, classification, conflict, privacy tests
+        run: node scripts/pill/test.mjs
+      - name: 1,200-record integrated benchmark (600-record untouched holdout)
+        env:
+          BENCHMARK_VERIFY_SOURCE: '0'
+          BENCHMARK_OUT: /tmp/pill-benchmark-report.json
+        run: node scripts/pill/benchmark.mjs
+      - name: Security and privacy audit
+        run: node scripts/audit-security.mjs
+      - name: Existing search reliability regression gates
+        run: |
+          node scripts/smart/prefix-regression.mjs
+          node scripts/smart/test.mjs
+          node scripts/smart/eval.mjs

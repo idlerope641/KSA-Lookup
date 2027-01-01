@@ -1,0 +1,269 @@
+{
+  "schema": 2,
+  "generatedAt": "2027-01-01T20:05:13.766Z",
+  "syncDate": "2027-01-01",
+  "mode": "full-corpus-incremental",
+  "productsRequested": 48514,
+  "labelsRequested": 33677,
+  "labelsSucceeded": 33650,
+  "labelsFailed": 27,
+  "labelsFetchedThisRun": 0,
+  "counts": {
+    "totalRecords": 48514,
+    "currentRecords": 48339,
+    "historicalRecords": 175,
+    "searchablePillRecords": 48103,
+    "uniqueImprints": 13522,
+    "uniquePhysicalAppearances": 18606,
+    "uniqueNDCProducts": 48514,
+    "duplicateNdcs": 0,
+    "recordsWithConflicts": 65,
+    "totalConflicts": 65,
+    "recordsWithResolvedVariances": 4360,
+    "resolvedSourceVariances": 4408,
+    "unresolvedConflictsByField": {
+      "strength": 65
+    },
+    "resolvedSourceVariancesByField": {
+      "strength": 2303,
+      "brandName": 2105
+    },
+    "openFdaBuckets": {
+      "rx": 34354,
+      "otc": 9733,
+      "controlled": 4253,
+      "historical": 174
+    },
+    "federalLabelerAgreement": {
+      "both_not_listed": 44239,
+      "agree": 4265,
+      "labeler_missing": 9,
+      "legacy_prior_record": 1
+    },
+    "flags": {
+      "missing_imprint": 1155,
+      "missing_color": 411,
+      "missing_shape": 411,
+      "missing_size": 411,
+      "missing_physical_characteristics": 411,
+      "no_dailymed_physical_characteristics": 411,
+      "conflicting_sources": 65,
+      "dailymed_label_unavailable": 41,
+      "historical_record": 174
+    }
+  },
+  "coverage": {
+    "imprint": {
+      "count": 47359,
+      "pct": 97.6
+    },
+    "color": {
+      "count": 48103,
+      "pct": 99.2
+    },
+    "shape": {
+      "count": 48103,
+      "pct": 99.2
+    },
+    "size": {
+      "count": 48103,
+      "pct": 99.2
+    },
+    "strength": {
+      "count": 48514,
+      "pct": 100
+    },
+    "scoring": {
+      "count": 47815,
+      "pct": 98.6
+    },
+    "photoMetadata": {
+      "count": 48103,
+      "pct": 99.2
+    },
+    "rxcui": {
+      "count": 47214,
+      "pct": 97.3
+    },
+    "deaSchedule": {
+      "count": 4265,
+      "pct": 8.8
+    },
+    "kansasSchedule": {
+      "count": 4568,
+      "pct": 9.4
+    },
+    "officialSourceLink": {
+      "count": 48514,
+      "pct": 100
+    },
+    "federalScheduleVerified": {
+      "count": 4274,
+      "pct": 8.8
+    },
+    "kansasScheduleVerified": {
+      "count": 4568,
+      "pct": 9.4
+    },
+    "labelMediaRefs": {
+      "count": 48103,
+      "pct": 99.2
+    },
+    "verifiedPhotographsRedistributed": {
+      "count": 0,
+      "pct": 0
+    }
+  },
+  "population": {
+    "exportDate": "2027-01-01",
+    "totalOpenFdaNdcRecords": 139148,
+    "humanPrescriptionAndOtcRecords": 114943,
+    "finishedHumanOralSolidListings": 48641,
+    "duplicateProductNdcListingsDeduped": 128,
+    "uniqueEligibleProductNdcs": 48513,
+    "eligibleWithSplSetId": 48143,
+    "eligibleWithoutSplSetId": 370,
+    "uniqueRequiredSplSetIds": 33677,
+    "currentListingsNoEndDate": 47092,
+    "listingsWithFutureEndDate": 1247,
+    "historicalEndedListings": 174,
+    "splCacheLabelsUsable": 33693,
+    "splCacheLabelFetchFailures": 27,
+    "splProductMatched": 48102,
+    "splProductUnmatched": 0,
+    "labelsUnavailableOrFailed": 41,
+    "recordsWithoutSplSetId": 370,
+    "retainedPreviousCurrentAsHistorical": 0
+  },
+  "cloud": {
+    "provider": "GitHub Actions (ubuntu-latest, public-repository free minutes)",
+    "runId": "53192307168",
+    "runUrl": "https://github.com/idlerope641/cophub-pill-identifier-poc/actions/runs/53192307168",
+    "commit": "0bf4c477183024f5d64473dc3ac6aab676b61774",
+    "durationMs": 12893,
+    "fetchLimit": 0,
+    "concurrency": 6,
+    "refreshDays": 30,
+    "apiRequests": 2,
+    "openFdaRequests": 2,
+    "openFdaDownloadBytes": 28243976,
+    "openFdaExportRecords": 139148,
+    "dailyMedRequests": 0,
+    "dailyMedBytes": 0,
+    "setidsAttempted": 0,
+    "setidsSucceeded": 0,
+    "setidsFailed": 0,
+    "setidsMissingBefore": 27,
+    "setidsMissingAfter": 0,
+    "setidsNeverAttemptedAfter": 0,
+    "setidsUnavailableAfter": 27,
+    "setidsRetryDueAfter": 0,
+    "refreshBacklogAfter": 0,
+    "fetchComplete": true,
+    "pendingLabelSetIds": 0,
+    "rawFilesWritten": 0,
+    "rawFilesDeleted": 0,
+    "rawArchivePersisted": false,
+    "rawStorage": "runner temp directory; openFDA zip deleted after extraction; SPL XML deleted immediately after parse",
+    "failures": [],
+    "peakRssBytes": 1181417472,
+    "cacheBytes": 3781885
+  },
+  "controlledSources": {
+    "issueDate": "2026-12-28",
+    "ecfrUrl": "https://www.ecfr.gov/api/versioner/v1/full/2026-12-28/title-21.xml?part=1308",
+    "fetchedAt": "2027-01-01T20:05:21.345Z",
+    "federalSections": {
+      "CI": {
+        "section": "1308.11",
+        "extractedTerms": 261
+      },
+      "CII": {
+        "section": "1308.12",
+        "extractedTerms": 69
+      },
+      "CIII": {
+        "section": "1308.13",
+        "extractedTerms": 64
+      },
+      "CIV": {
+        "section": "1308.14",
+        "extractedTerms": 86
+      },
+      "CV": {
+        "section": "1308.15",
+        "extractedTerms": 36
+      }
+    },
+    "kansasSections": {
+      "CI": {
+        "citation": "K.S.A. 65-4105",
+        "extractedTerms": 149
+      },
+      "CII": {
+        "citation": "K.S.A. 65-4107",
+        "extractedTerms": 90
+      },
+      "CIII": {
+        "citation": "K.S.A. 65-4109",
+        "extractedTerms": 94
+      },
+      "CIV": {
+        "citation": "K.S.A. 65-4111",
+        "extractedTerms": 105
+      },
+      "CV": {
+        "citation": "K.S.A. 65-4113",
+        "extractedTerms": 30
+      }
+    },
+    "kansasUrls": {
+      "0005": {
+        "citation": "K.S.A. 65-4105",
+        "url": "https://www.ksrevisor.org/statutes/chapters/ch65/065_041_0005.html"
+      },
+      "0007": {
+        "citation": "K.S.A. 65-4107",
+        "url": "https://www.ksrevisor.org/statutes/chapters/ch65/065_041_0007.html"
+      },
+      "0009": {
+        "citation": "K.S.A. 65-4109",
+        "url": "https://www.ksrevisor.org/statutes/chapters/ch65/065_041_0009.html"
+      },
+      "0011": {
+        "citation": "K.S.A. 65-4111",
+        "url": "https://www.ksrevisor.org/statutes/chapters/ch65/065_041_0011.html"
+      },
+      "0013": {
+        "citation": "K.S.A. 65-4113",
+        "url": "https://www.ksrevisor.org/statutes/chapters/ch65/065_041_0013.html"
+      }
+    },
+    "federalTermCount": 484,
+    "kansasTermCount": 389
+  },
+  "expenses": {
+    "estimatedMonthlyUsd": 0,
+    "notes": "No paid APIs, subscriptions, ads, AI tokens or new infrastructure. openFDA/NLM APIs and official eCFR/Kansas statute sites are free public services; GitHub Actions public-repo minutes and GitHub Pages are within free allowances. Only compact normalized JSON is committed; raw archives are never committed or stored on personal devices by this pipeline."
+  },
+  "limitations": [
+    "This is the eligible current openFDA NDC finished human oral solid-dose population plus ended listings present in that export. openFDA NDC removes many older discontinued listings, so it is not a complete historical Pillbox archive; prior published records are retained separately as historical.",
+    "Reference photographs and manufacturer logos are not redistributed because redistribution rights are unresolved; only label-level media metadata coverage and official source links are provided.",
+    "Independent federal (21 CFR Part 1308) and Kansas (K.S.A. 65-4101 et seq.) classification is an automated name/rule match, not legal advice. Conditional combination rules are applied for common limited-quantity narcotic combinations; labeler-reported openFDA schedules are retained separately and discrepancies are flagged.",
+    "SPL imprint text is semicolon-delimited and may not identify which part appears on each side of the pill; side assignment is not fabricated.",
+    "The source data can contain labeler errors. Naming/formatting variances are resolved only with explicit rules; unresolved conflicts are retained and flagged.",
+    "This is a reference tool, not a forensic identification system; visual appearance cannot confirm chemical composition."
+  ],
+  "attribution": "This product uses publicly available data courtesy of the U.S. National Library of Medicine (NLM), National Institutes of Health, Department of Health and Human Services; NLM is not responsible for the product and does not endorse or recommend this or any other product. FDA openFDA NDC data is public domain under CC0 (excluding GMDN content). Federal schedule sources: 21 CFR Part 1308 (eCFR). Kansas schedule sources: Kansas Office of Revisor of Statutes, K.S.A. 65-4105 through 65-4113.",
+  "sizes": {
+    "currentBytes": 20651754,
+    "historicalBytes": 82043,
+    "searchIndexBytes": 20720169,
+    "searchIndexGzipBytes": 3971244,
+    "currentGzipBytes": 3955123,
+    "historicalGzipBytes": 21476,
+    "totalBytes": 41453966,
+    "totalGzipBytes": 7947843,
+    "dictionaryEntries": 24541
+  }
+}

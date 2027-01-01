@@ -1,8 +1,18 @@
 {
   "name": "CopHub™",
-  "version": "2.1.0",
-  "releaseDate": "2026-12-31",
+  "version": "2.2.0",
+  "releaseDate": "2027-01-01",
   "releases": [
+    {
+      "version": "2.2.0",
+      "date": "2027-01-01",
+      "title": "Pill Identifier beta integration",
+      "items": [
+        "Added the full-corpus Pill Identifier under Quick Tools with deterministic offline search, distinct unique/shared/approximate result handling, federal and Kansas controlled-substance classifications, conflict warnings, external verification resources and explicit safeguards.",
+        "Optional explicitly authorized offline pill database with versioned manifest, checksums, progress, cancellation, update and isolated removal; no automatic database download, no camera/AI/analytics, no new bottom navigation tab.",
+        "Added automated cloud validation and synchronization gates for pill data, benchmark holdout, classifications and existing CopHub regressions."
+      ]
+    },
     {
       "version": "2.1.0",
       "date": "2026-12-31",

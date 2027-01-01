@@ -1,0 +1,107 @@
+# Pill Identifier automated cloud maintenance for CopHub beta.
+# The standalone POC cloud workflow (FDA openFDA NDC + NLM DailyMed + eCFR +
+# Kansas Revisor) runs in its own public repository and publishes validated,
+# compact normalized JSON. This workflow re-validates, re-encodes with legacy
+# record reclassification, preserves unchanged-record timestamps, publishes a
+# SHA-256 manifest only after validation gates pass, and dispatches the existing
+# isolated CopHub beta build/deploy when data materially changes.
+# No raw pharmaceutical archives are handled here; no paid services are used.
+name: Pill Identifier data sync (beta)
+
+on:
+  schedule:
+    # Daily at 09:50 UTC, after the standalone POC cloud sync (09:17 UTC).
+    - cron: '50 9 * * *'
+  workflow_dispatch:
+    inputs:
+      force_deploy:
+        description: Redeploy beta even if the pill database did not materially change
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+  actions: write
+  issues: write
+
+concurrency:
+  group: cophub-pill-identifier-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out beta source branch
+        uses: actions/checkout@v4
+        with:
+          ref: statewide-expansion
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install locked dependencies
+        run: npm ci
+      - name: Clone validated POC normalized data read-only
+        run: |
+          set -euo pipefail
+          REF="${{ vars.PILL_UPSTREAM_REF || 'main' }}"
+          git clone --depth 1 --branch "$REF" https://github.com/idlerope641/cophub-pill-identifier-poc.git .pill-upstream
+          PILL_UPSTREAM_COMMIT=$(git -C .pill-upstream rev-parse HEAD)
+          echo "PILL_UPSTREAM_COMMIT=$PILL_UPSTREAM_COMMIT" >> "$GITHUB_ENV"
+          echo "Upstream POC commit: $PILL_UPSTREAM_COMMIT"
+      - name: Validate and publish versioned pill data/manifest (fail closed)
+        env:
+          PILL_UPSTREAM_DIR: .pill-upstream
+        run: |
+          set -euo pipefail
+          node scripts/pill/publish.mjs --source .pill-upstream --max-decline-pct 2 | tee /tmp/pill-publish-output.json
+      - name: Pill Identifier regression tests
+        run: node scripts/pill/test.mjs
+      - name: 1,200-record integrated benchmark with fresh official-source verification (cloud)
+        env:
+          BENCHMARK_VERIFY_SOURCE: '1'
+          BENCHMARK_OUT: /tmp/pill-integration-benchmark-report.json
+        run: node scripts/pill/benchmark.mjs
+      - name: Security and privacy audit
+        run: node scripts/audit-security.mjs
+      - name: Existing CopHub search reliability gates
+        run: |
+          node scripts/smart/prefix-regression.mjs
+          node scripts/smart/test.mjs
+          node scripts/smart/eval.mjs
+          npm run sync:verify
+      - name: Commit validated data, manifest, reports and sync status
+        id: commit
+        run: |
+          set -euo pipefail
+          git config user.name "CopHub Pill Sync Bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add public/pill-identifier data/pill-identifier docs/pill-identifier
+          if git diff --cached --quiet; then
+            echo "No pill data/status changes to commit."
+            echo "data_changed=false" >> "$GITHUB_OUTPUT"
+          else
+            DATA_CHANGED=$(git diff --cached --name-only | grep -E '^public/pill-identifier/(search-index\.json|manifest\.json)$' || true)
+            # [skip ci] prevents a duplicate push-triggered beta build; when data
+            # changed, the next step explicitly dispatches cloudflare-beta.yml.
+            git commit -m "chore(pill): validated Pill Identifier update $(date -u +%Y-%m-%d) [skip ci]"
+            git push origin HEAD:statewide-expansion
+            if [ -n "$DATA_CHANGED" ]; then echo "data_changed=true" >> "$GITHUB_OUTPUT"; else echo "data_changed=false" >> "$GITHUB_OUTPUT"; fi
+          fi
+      - name: Dispatch isolated CopHub beta build and deploy when data changed
+        if: steps.commit.outputs.data_changed == 'true' || inputs.force_deploy == true
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          gh workflow run cloudflare-beta.yml --ref statewide-expansion -f deploy_pages=true -f publish_r2=false
+          echo "Dispatched cloudflare-beta.yml for statewide-expansion; the build job runs pill gates before Pages deployment."
+      - name: Report sync failure without changing live data
+        if: failure()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh issue create --repo "$GITHUB_REPOSITORY" --title "Pill Identifier sync failed (run $GITHUB_RUN_ID)" --body "Pill Identifier sync/validation failed before publication. The previous validated manifest/data and live beta deployment are unchanged. Run: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" || true

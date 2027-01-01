@@ -62,6 +62,7 @@ import { BRAND } from '../lib/branding'
 import { LegalProvider } from './legal-provider'
 import { LegalAcceptanceGate, LegalSyncBanner } from './legal-acceptance-gate'
 import { LookupAccuracyNotice, ReportInaccuracyButton } from './feature-notice'
+import PillIdentifier from './pill-identifier'
 
 const FAV_KEY = 'kslaw.favorites'
 const EXACT_STATUTE_RE = /^(?:k\.?\s*s\.?\s*a\.?\s*)?\d{1,3}[a-z]?\s*[-\u2010-\u2015]\s*\d[\d,]*(?:[a-z]?)(?:\s*\([a-z0-9]+\))*\s*\.?$/i
@@ -88,7 +89,7 @@ function PageInner() {
   const [department, setDepartment] = useState<DepartmentProfile | null>(null)
   const [activeFines, setActiveFines] = useState<ActiveFine[]>([])
   const [welcomeOpen, setWelcomeOpen] = useState(false)
-  const [screen, setScreen] = useState<'main' | 'settings' | 'database' | 'news-prefs'>('main')
+  const [screen, setScreen] = useState<'main' | 'settings' | 'database' | 'news-prefs' | 'pill'>('main')
   const [departmentLoaded, setDepartmentLoaded] = useState(false)
   const [deptPromptOpen, setDeptPromptOpen] = useState(false)
   const [departmentInitialExpand, setDepartmentInitialExpand] = useState<'name' | 'import' | null>(null)
@@ -1198,6 +1199,10 @@ function PageInner() {
     return withLegalGate(<LegalDatabaseSettings prefs={legalPrefs} onChange={updateLegalPrefs} onBack={() => setScreen('settings')} />)
   }
 
+  if (screen === 'pill') {
+    return withLegalGate(<PillIdentifier onBack={() => setScreen('main')} />)
+  }
+
   if (screen === 'news-prefs') {
     return withLegalGate(<NewsPreferencesSettings prefs={newsPrefs} onChange={updateNewsPrefs} onBack={() => setScreen('settings')} />)
   }
@@ -1293,7 +1298,8 @@ function PageInner() {
               </div>
             </div>
             {searchMode === 'all' && <p className="lookup-mode-note">All Laws applies to this search only. Your saved Legal Database profile is unchanged.</p>}
-            <div className="lookup-shortcuts" aria-label="Lookup shortcuts">
+            <p className="quick-tools-label" data-quick-tools-label>Quick Tools</p>
+            <div className="lookup-shortcuts quick-tools-grid" aria-label="Quick Tools" data-quick-tools>
               <button type="button" aria-pressed={filter === 'Favorites'} onClick={() => setFilter(filter === 'Favorites' ? 'All' : 'Favorites')} className="lookup-shortcut">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3.6 2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8L3.5 9.8l5.9-.9L12 3.6Z" strokeLinecap="round" strokeLinejoin="round" /></svg>
                 <span>Favorites</span>
@@ -1301,6 +1307,10 @@ function PageInner() {
               <button type="button" aria-pressed={filter === 'Speeding'} onClick={() => setFilter(filter === 'Speeding' ? 'All' : 'Speeding')} className="lookup-shortcut">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.2 17.5a8.5 8.5 0 1 1 15.6 0M12 13.2l3.7-3.8M7.2 17.5h9.6" strokeLinecap="round" strokeLinejoin="round" /></svg>
                 <span>Speeding</span>
+              </button>
+              <button type="button" onClick={() => { setScreen('pill'); window.scrollTo({ top: 0, behavior: 'instant' }) }} className="lookup-shortcut pill-shortcut" aria-label="Open Pill Identifier" data-open-pill-identifier>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 15.5 15.5 8.5M6.2 17.8a4.2 4.2 0 0 1 0-6l5.6-5.6a4.2 4.2 0 0 1 6 6l-5.6 5.6a4.2 4.2 0 0 1-6 0Z" strokeLinecap="round" strokeLinejoin="round" /></svg>
+                <span>Pill Identifier</span>
               </button>
             </div>
           </div>

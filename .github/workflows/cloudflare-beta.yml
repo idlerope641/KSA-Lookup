@@ -30,6 +30,8 @@ on:
       - 'data/search-meta.json'
       - 'wrangler.jsonc'
       - 'app-version.json'
+      - 'data/pill-identifier/**'
+      - 'docs/pill-identifier/**'
       - '.github/workflows/cloudflare-beta.yml'
 
 permissions:
@@ -84,6 +86,10 @@ jobs:
           node scripts/infra/test-core.cjs
           node scripts/legal/test-legal.mjs
           npm run sync:verify
+      - name: Pill Identifier regression gates (dataset, engine, conflicts, privacy, benchmark)
+        run: |
+          node scripts/pill/test.mjs
+          BENCHMARK_VERIFY_SOURCE=0 BENCHMARK_OUT=/tmp/pill-benchmark-report.json node scripts/pill/benchmark.mjs
       - name: Build CopHub beta static export
         env:
           NEXT_PUBLIC_BASE_PATH: ''

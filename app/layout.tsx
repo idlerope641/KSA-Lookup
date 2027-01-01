@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from 'next'
 import { BRAND } from '../lib/branding'
 import './globals.css'
 import './brand.css'
+import './pill-identifier.css'
 
 export const metadata: Metadata = {
   metadataBase: new URL(BRAND.domains.beta),
