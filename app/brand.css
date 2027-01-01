@@ -679,3 +679,7 @@ select.cal-input { background-image: url("data:image/svg+xml,%3Csvg xmlns='http:
 html[data-size='large'] .legal-gate-text, html[data-size='large'] .legal-gate-check, html[data-size='large'] .legal-markdown, html[data-size='large'] .legal-privacy-note, html[data-size='large'] .legal-feature-notice { font-size: 15px; }
 html[data-size='large'] .legal-gate-doc-title { font-size: 15.5px; }
 html[data-size='large'] .legal-markdown h2 { font-size: 19px; }
+
+/* Layout hint only: authorization remains server verified. */
+.nav-tabs.app-tabbar [data-admin-layout][data-verified='false'] { display: none; }
+html[data-nav-layout='five'] .nav-tabs.app-tabbar [data-admin-layout][data-verified='false'] { display: flex; opacity: 1; }
