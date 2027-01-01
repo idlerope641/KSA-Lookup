@@ -1,0 +1,85 @@
+name: CopHub Marketing Website (Cloudflare Pages)
+
+# Deploys ONLY the static marketing website in marketing/ to the existing
+# cophub-marketing Cloudflare Pages project (cophub.app). Independent from
+# application and routine legal-database deployments.
+on:
+  workflow_dispatch:
+  push:
+    branches: [statewide-expansion]
+    paths:
+      - 'marketing/**'
+      - 'scripts/infra/validate-marketing.mjs'
+      - '.github/workflows/cophub-marketing.yml'
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: cophub-marketing
+  cancel-in-progress: false
+
+jobs:
+  deploy-marketing:
+    runs-on: ubuntu-latest
+    environment: cophub-beta
+    timeout-minutes: 15
+    steps:
+      - name: Check Cloudflare credentials
+        env:
+          CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CF_ACCOUNT: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          if [ -n "$CF_TOKEN" ] && [ -n "$CF_ACCOUNT" ]; then
+            echo "configured=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::error title=Cloudflare credentials required::Add CLOUDFLARE_API_TOKEN to environment cophub-beta (or repository secrets). The token needs Account Cloudflare Pages Edit for account 3b4cbf33cef987b33801db0c2a037454. The last live cophub.app deployment remains unchanged."
+            exit 1
+          fi
+        id: creds
+
+      - uses: actions/checkout@v4
+        with:
+          ref: statewide-expansion
+
+      - name: Validate marketing site (Coming Soon, support email, links/assets, no private beta URLs)
+        run: node scripts/infra/validate-marketing.mjs marketing
+
+      - name: Publish marketing site to Cloudflare Pages (cophub-marketing)
+        id: pages
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy marketing --project-name=cophub-marketing --branch=main
+
+      - name: Verify deployment and cophub.app support links / launch state
+        env:
+          DEPLOY_URL: ${{ steps.pages.outputs.deployment-url }}
+        run: |
+          echo "Marketing deployment: $DEPLOY_URL"
+          echo "Source commit: $GITHUB_SHA"
+          test -n "$DEPLOY_URL"
+          for i in 1 2 3 4 5; do
+            if curl -fsS "$DEPLOY_URL/" -o deploy.html; then break; fi
+            sleep 5
+          done
+          node -e "const fs=require('fs'); const s=fs.readFileSync('deploy.html','utf8'); const n=(s.match(/mailto:support@cophub\\.app\\?subject=CopHub%20Support%20Request/g)||[]).length; if(n<3) throw new Error('support mailto links missing in deployment'); if(/beta\\.cophub\\.app/.test(s)) throw new Error('private beta URL in deployment'); if(!/Coming Soon/.test(s)) throw new Error('Coming Soon state missing'); console.log('Verified deployment support links:', n)"
+          for i in 1 2 3 4 5 6; do
+            if curl -fsS --max-time 15 "https://cophub.app/?cb=$GITHUB_SHA" -o live.html; then
+              if node -e "const fs=require('fs'); const s=fs.readFileSync('live.html','utf8'); const n=(s.match(/mailto:support@cophub\\.app\\?subject=CopHub%20Support%20Request/g)||[]).length; if(n<3 || /beta\\.cophub\\.app/.test(s) || !/Coming Soon/.test(s)) process.exit(1); if(/pending inbound\\/reply verification|not advertised as active/.test(s)) process.exit(1)"; then break; fi
+            fi
+            sleep 10
+          done
+          node -e "const fs=require('fs'); const s=fs.readFileSync('live.html','utf8'); const n=(s.match(/mailto:support@cophub\\.app\\?subject=CopHub%20Support%20Request/g)||[]).length; if(n<3) throw new Error('cophub.app live page missing support links'); if(/beta\\.cophub\\.app/.test(s)) throw new Error('private beta URL on live cophub.app'); if(!/Coming Soon/.test(s)) throw new Error('Coming Soon state missing on live cophub.app'); if(/pending inbound\\/reply verification|not advertised as active/.test(s)) throw new Error('outdated support status on live cophub.app'); console.log('Verified cophub.app support links:', n)"
+          curl -fsS -I "https://cophub.app/" | grep -iE 'content-security-policy|x-frame-options|x-content-type-options|referrer-policy|permissions-policy' > headers.txt
+          grep -qi 'x-frame-options: DENY' headers.txt
+          grep -qi 'content-security-policy' headers.txt
+
+      - name: Report marketing deployment failure for owner visibility
+        if: failure()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh issue create --repo "$GITHUB_REPOSITORY" --title "CopHub marketing deployment failed (run $GITHUB_RUN_ID)" --body "Automated marketing deployment failed. Source commit: $GITHUB_SHA. Run: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID. The previous cophub.app deployment remains live and unchanged." || true
