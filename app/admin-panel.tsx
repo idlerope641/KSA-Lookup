@@ -40,7 +40,7 @@ import { verifyR2Release, type R2VerifySummary } from '../lib/r2-client'
 import { LegalDocumentModal, type LegalViewerDocument } from './legal-viewer'
 import { effectiveDateLabel } from '../lib/legal'
 
-type AdminSection = 'overview' | 'invitations' | 'users' | 'devices' | 'security' | 'legal' | 'states' | 'health'
+type AdminSection = 'statistics' | 'overview' | 'invitations' | 'users' | 'devices' | 'security' | 'legal' | 'states' | 'health'
 type StateRow = { state_id: string; availability: string; enabled: boolean; legal_database_version: string | null; notes: string | null }
 type AuditRow = { id: number; action: string; target_id: string | null; created_at: string; metadata: Record<string, unknown> }
 
@@ -285,18 +285,14 @@ export function AdminPanel({ session }: { session: CloudSession | null }) {
       <div className="admin-head">
         <div>
           <p className="admin-eyebrow">Administrator</p>
-          <h2 className="admin-title">{BRAND.productName} Admin</h2>
+          <h2 className="admin-title">{section === 'overview' ? BRAND.productName + ' Admin' : ({ statistics: 'Detailed Statistics', invitations: 'Invitations', users: 'Users & Memberships', devices: 'Registered Devices', security: 'Security', legal: 'Legal & Compliance', states: 'State Management', health: 'System Health' } as const)[section]}</h2>
           <p className="admin-sub">{session.user.email} · server-verified access</p>
         </div>
         <button type="button" onClick={() => void load()} disabled={loading} className="admin-refresh">{loading ? 'Loading…' : 'Refresh'}</button>
       </div>
-      <div className="segmented-control admin-tabs" role="tablist" aria-label="Administration sections">
-        {(['overview', 'invitations', 'users', 'devices', 'security', 'legal', 'states', 'health'] as AdminSection[]).map((s) => (
-          <button key={s} type="button" role="tab" aria-selected={section === s} className="segment-button" onClick={() => setSection(s)} data-admin-tab-button={s}>
-            {s === 'overview' ? 'Summary' : s === 'invitations' ? 'Invites' : s === 'users' ? 'Users' : s === 'devices' ? 'Devices' : s === 'security' ? 'Security' : s === 'legal' ? 'Legal' : s === 'states' ? 'States' : 'Health'}
-          </button>
-        ))}
-      </div>
+      {section !== 'overview' && (
+        <button type="button" className="admin-secondary" style={{ alignSelf: 'flex-start', minHeight: 44 }} onClick={() => setSection('overview')} data-admin-tab-button="overview">‹ Admin overview</button>
+      )}
       {error && <p role="alert" className="admin-alert error">{error}</p>}
       {notice && <p role="status" className="admin-alert info">{notice}</p>}
       {created && (
@@ -314,6 +310,35 @@ export function AdminPanel({ session }: { session: CloudSession | null }) {
 
       {section === 'overview' && (
         <div className="admin-section" data-admin-section="overview">
+          <div className="admin-stat-grid" style={{ gridTemplateColumns: 'repeat(2, minmax(0, 1fr))' }}>
+            {([['Registered users', stats?.registeredUsers], ['Active beta testers', stats?.activeBetaTesters], ['Pending invitations', stats?.pendingInvitations], ['Pro subscribers', stats?.activePro]] as const).map(([label, value]) => (
+              <div key={label} className="admin-stat" style={{ minWidth: 0, padding: 12 }}><span>{label}</span><b>{value ?? '—'}</b></div>
+            ))}
+          </div>
+          <button type="button" className="admin-primary" style={{ width: '100%', minHeight: 48 }} onClick={() => setSection('invitations')}>＋ Create Invitation</button>
+          {([
+            ['User management', [['invitations', 'Invitations', 'mail'], ['users', 'Users & Memberships', 'users'], ['devices', 'Registered Devices', 'device']]],
+            ['System administration', [['security', 'Security', 'shield'], ['legal', 'Legal & Compliance', 'legal'], ['states', 'State Management', 'map'], ['health', 'System Health', 'health'], ['statistics', 'Detailed Statistics', 'chart']]],
+          ] as Array<[string, Array<[AdminSection, string, string]>]>).map(([heading, rows]) => (
+            <section key={heading} aria-label={heading}>
+              <p className="admin-eyebrow" style={{ margin: '12px 0 8px' }}>{heading}</p>
+              <div className="admin-card" style={{ overflow: 'hidden' }}>
+                {rows.map(([key, label, icon], index) => (
+                  <button key={key} type="button" data-admin-tab-button={key} onClick={() => setSection(key)} style={{ display: 'flex', alignItems: 'center', gap: 12, width: '100%', minHeight: 48, padding: '10px 0', border: 0, borderTop: index ? '1px solid var(--border)' : 'none', background: 'transparent', color: 'var(--text-primary)', textAlign: 'left', font: 'inherit', cursor: 'pointer' }}>
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#3895f8" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ flexShrink: 0 }}>
+                      <path d={({mail:'M3 5h18v14H3z M3 5l9 8 9-8',users:'M16 21v-3a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v3 M16 4a4 4 0 0 1 0 8 M22 21v-3a4 4 0 0 0-3-4 M13 8a4 4 0 1 1-8 0 4 4 0 0 1 8 0',device:'M7 2h10v20H7z M11 18h2',shield:'M12 2l9 4v6c0 5-9 10-9 10S3 17 3 12V6z M8 12l3 3 5-6',legal:'M5 3h14v18H5z M8 7h8 M8 11h8 M8 15h5',map:'M3 5l6-2 6 2 6-2v16l-6 2-6-2-6 2z M9 3v16 M15 5v16',health:'M2 12h5l3-8 4 16 3-8h5',chart:'M4 20V10 M12 20V4 M20 20V14 M2 22h20'} as Record<string,string>)[icon]} />
+                    </svg>
+                    <span style={{ flex: 1, minWidth: 0, overflowWrap: 'anywhere' }}>{label}</span><span aria-hidden="true" style={{ opacity: .55, fontSize: 22 }}>›</span>
+                  </button>
+                ))}
+              </div>
+            </section>
+          ))}
+        </div>
+      )}
+
+      {section === 'statistics' && (
+        <div className="admin-section" data-admin-section="statistics">
           <div className="admin-stat-grid">
             {([
               ['Registered users', stats?.registeredUsers, 'Anonymous users are not tracked or identified.'],
