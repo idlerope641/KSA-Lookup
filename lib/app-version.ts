@@ -3,6 +3,7 @@
 // identifier and deployment date are generated automatically by stamp.mjs.
 import meta from '../app-version.json'
 import { APP_ENV } from './app-env'
+import { formatDateTime, formatMonthDayYear } from './dates'
 
 export type AppRelease = {
   version: string
@@ -41,7 +42,6 @@ export function versionLabel(info?: RuntimeBuildInfo | null): string {
 
 export function formatUpdateDate(iso?: string | null): string {
   if (!iso) return 'Not available offline'
-  const d = new Date(iso)
-  if (Number.isNaN(d.getTime())) return String(iso)
-  return d.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric', timeZone: 'UTC' })
+  if (/^\d{4}-\d{2}-\d{2}$/.test(iso.trim())) return formatMonthDayYear(iso)
+  return formatDateTime(iso, { fallback: String(iso) })
 }

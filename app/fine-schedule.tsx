@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useMemo, useRef, useState, type ChangeEvent } from 'react'
+import { formatDateTime } from '../lib/dates'
 import { importFineFiles } from '../lib/fine-import'
 import {
   activationBlockers,
@@ -421,7 +422,7 @@ export function FineSchedulePanel({ onActiveChange }: { onActiveChange?: (fines:
                     <span className="font-mono text-slate-200">{f.mustAppear ? 'M/A' : (f.fine || 'No fine')}{f.surcharge ? ` + surcharge ${f.surcharge}` : ''}{!f.noCourtCost && f.courtCost ? ` + court ${f.courtCost}` : f.noCourtCost ? ' · no court cost' : ''}</span>
                   </div>
                   <p className="mt-0.5 font-mono text-[11px] text-blue-200">{f.statute || f.ordinance || 'No citation'}{f.statute && f.ordinance ? ` · ${f.ordinance}` : ''}{f.statuteTitle ? ` · ${f.statuteTitle}` : ''}{f.speedBand ? ` · ${f.speedBand}` : ''}</p>
-                  <p className="mt-0.5 text-[11px] text-slate-500">{sourceLabel(f)} · activated {f.activatedAt.slice(0, 10)}</p>
+                  <p className="mt-0.5 text-[11px] text-slate-500">{sourceLabel(f)} · activated {formatDateTime(f.activatedAt)}</p>
                   {!!f.flaggedAtActivation.length && <p className="mt-1 text-[11px] text-amber-200/80">Flags at activation: {f.flaggedAtActivation.join('; ')}</p>}
                   <div className="mt-1.5 flex gap-2">
                     <button type="button" onClick={() => reopenActive(f)} className={smallButton}>Copy to queue</button>

@@ -3,6 +3,7 @@
 // public/source-status.json at runtime. Failed attempts are never displayed as
 // successful sync dates.
 import raw from '../data/source-status.json'
+import { formatDateTime } from './dates'
 
 export type SourceEntry = {
   name?: string
@@ -49,9 +50,7 @@ const NEWEST = (values: Array<string | null | undefined>): string => {
 }
 const time = (iso?: string | null) => {
   if (!iso) return 'never'
-  const d = new Date(iso)
-  if (Number.isNaN(d.getTime())) return String(iso)
-  return d.toISOString().slice(0, 16).replace('T', ' ') + ' UTC'
+  return formatDateTime(iso, { fallback: String(iso) })
 }
 
 export function buildStatusRows(file: SourceStatusFile | null | undefined): StatusRow[] {

@@ -238,7 +238,7 @@ export function parseAppointment(raw: unknown, fallbackId?: string): { ok: true;
       ...(recurrence && Object.keys(exceptions).length ? { exceptions } : {}),
       state,
       jurisdiction: cleanStr(o.jurisdiction, 120) || stateCfg.terminology.courtSystem,
-      timezone: CALENDAR_DEFAULT_TIMEZONE,
+      timezone: (() => { const t = cleanStr(o.timezone, 80); if (!t) return CALENDAR_DEFAULT_TIMEZONE; try { new Intl.DateTimeFormat('en-US', { timeZone: t }).format(new Date()); return t } catch { return CALENDAR_DEFAULT_TIMEZONE } })(),
       createdAt: typeof o.createdAt === 'string' && !Number.isNaN(Date.parse(o.createdAt)) ? o.createdAt : now,
       updatedAt: typeof o.updatedAt === 'string' && !Number.isNaN(Date.parse(o.updatedAt)) ? o.updatedAt : now,
       ...(status === 'completed' ? { completedAt: typeof o.completedAt === 'string' ? o.completedAt : now } : {}),
@@ -615,6 +615,40 @@ function eventLines(appt: CourtAppointment, options: CalendarExportOptions, occu
 }
 
 /** Generate standards-compliant iCalendar text (CRLF, folded lines, VTIMEZONE, RRULE, VALARM). */
+function tzOffsetMinutes(tz: string, at: Date): number {
+  try {
+    const parts = new Intl.DateTimeFormat('en-US', { timeZone: tz, timeZoneName: 'longOffset' }).formatToParts(at)
+    const name = parts.find((p) => p.type === 'timeZoneName')?.value || 'GMT+0'
+    const m = name.match(/GMT([+-])(\d{2}):?(\d{2})?/)
+    if (!m) return 0
+    const sign = m[1] === '-' ? -1 : 1
+    return sign * (Number(m[2]) * 60 + Number(m[3] || '0'))
+  } catch { return 0 }
+}
+function offsetText(min: number): string {
+  const sign = min < 0 ? '-' : '+'
+  const abs = Math.abs(min)
+  return sign + String(Math.floor(abs / 60)).padStart(2, '0') + String(abs % 60).padStart(2, '0')
+}
+function vtimezoneLines(tz: string): string[] {
+  if (tz === CALENDAR_DEFAULT_TIMEZONE) return [
+    'BEGIN:VTIMEZONE', 'TZID:' + tz,
+    'BEGIN:STANDARD', 'DTSTART:19701101T020000', 'RRULE:FREQ=YEARLY;BYMONTH=11;BYDAY=1SU', 'TZOFFSETFROM:-0500', 'TZOFFSETTO:-0600', 'TZNAME:CST', 'END:STANDARD',
+    'BEGIN:DAYLIGHT', 'DTSTART:19700308T020000', 'RRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=2SU', 'TZOFFSETFROM:-0600', 'TZOFFSETTO:-0500', 'TZNAME:CDT', 'END:DAYLIGHT',
+    'END:VTIMEZONE',
+  ]
+  const year = new Date().getUTCFullYear()
+  const jan = tzOffsetMinutes(tz, new Date(Date.UTC(year, 0, 1, 12)))
+  const jul = tzOffsetMinutes(tz, new Date(Date.UTC(year, 6, 1, 12)))
+  if (jan === jul) {
+    const off = offsetText(jan)
+    return ['BEGIN:VTIMEZONE', 'TZID:' + tz, 'BEGIN:STANDARD', 'DTSTART:19700101T000000', 'TZOFFSETFROM:' + off, 'TZOFFSETTO:' + off, 'TZNAME:LOCAL', 'END:STANDARD', 'END:VTIMEZONE']
+  }
+  const stdMin = Math.min(jan, jul), dstMin = Math.max(jan, jul)
+  return ['BEGIN:VTIMEZONE', 'TZID:' + tz,
+    'BEGIN:STANDARD', 'DTSTART:19701101T020000', 'TZOFFSETFROM:' + offsetText(dstMin), 'TZOFFSETTO:' + offsetText(stdMin), 'END:STANDARD',
+    'BEGIN:DAYLIGHT', 'DTSTART:19700308T020000', 'TZOFFSETFROM:' + offsetText(stdMin), 'TZOFFSETTO:' + offsetText(dstMin), 'END:DAYLIGHT', 'END:VTIMEZONE']
+}
 export function buildIcs(appointments: CourtAppointment[], options: CalendarExportOptions = {}): string {
   const now = options.generatedAt ?? new Date()
   const tz = CALENDAR_DEFAULT_TIMEZONE
@@ -626,23 +660,7 @@ export function buildIcs(appointments: CourtAppointment[], options: CalendarExpo
     'METHOD:PUBLISH',
     `X-WR-CALNAME:${icsEscape(`${BRAND.productName} Court Calendar`)}`,
     `X-WR-TIMEZONE:${tz}`,
-    'BEGIN:VTIMEZONE',
-    `TZID:${tz}`,
-    'BEGIN:STANDARD',
-    'DTSTART:19701101T020000',
-    'RRULE:FREQ=YEARLY;BYMONTH=11;BYDAY=1SU',
-    'TZOFFSETFROM:-0500',
-    'TZOFFSETTO:-0600',
-    'TZNAME:CST',
-    'END:STANDARD',
-    'BEGIN:DAYLIGHT',
-    'DTSTART:19700308T020000',
-    'RRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=2SU',
-    'TZOFFSETFROM:-0600',
-    'TZOFFSETTO:-0500',
-    'TZNAME:CDT',
-    'END:DAYLIGHT',
-    'END:VTIMEZONE',
+    ...vtimezoneLines(tz),
   ]
   const seen = new Set<string>()
   for (const appt of appointments) {

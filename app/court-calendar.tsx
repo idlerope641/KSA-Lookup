@@ -14,6 +14,7 @@ import {
   deleteAppointment,
   exportFileName,
   formatYmd,
+  isValidYmd,
   listAppointments,
   makeOccurrenceOverride,
   monthWindow,
@@ -26,6 +27,7 @@ import {
   upcomingOccurrences,
   weekWindow,
   weekdayYmd,
+  CALENDAR_DEFAULT_TIMEZONE,
   type AppointmentOccurrence,
   type AppointmentStatus,
   type AppointmentType,
@@ -36,8 +38,26 @@ import {
 } from '../lib/calendar'
 import type { CitationRecord } from '../lib/citations'
 import { BRAND } from '../lib/branding'
+import {
+  DEFAULT_COURT_TIMEZONE,
+  presetScheduleNote,
+  type CourthousePreset,
+  type DepartmentProfile,
+} from '../lib/departments'
+import {
+  formatMonthDayYear,
+  formatMonthYear,
+  formatPreferredDays,
+  formatTime12,
+  formatWeekday,
+  weekdayIndexForDate,
+  weekdayShortForDate,
+} from '../lib/dates'
 
 export type CalendarViewMode = 'month' | 'week'
+
+type CourthouseAutoField = 'courthouse' | 'address' | 'startTime' | 'endTime' | 'type' | 'reminder'
+type AutoFieldValues = Partial<Record<CourthouseAutoField, string | number | null>>
 
 type EditContext = {
   record: CourtAppointment
@@ -51,24 +71,19 @@ type ExportContext = {
 }
 
 function monthTitle(ymd: string): string {
-  const { y, m } = parseYmd(ymd)
-  return new Date(Date.UTC(y, m - 1, 1)).toLocaleDateString('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' })
+  return formatMonthYear(ymd)
 }
 
 function longDate(ymd: string): string {
-  const { y, m, d } = parseYmd(ymd)
-  return new Date(Date.UTC(y, m - 1, d)).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' })
+  return formatMonthDayYear(ymd)
 }
 function shortDate(ymd: string): string {
-  const { y, m, d } = parseYmd(ymd)
-  return new Date(Date.UTC(y, m - 1, d)).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' })
+  return formatMonthDayYear(ymd)
 }
-function time12(hm: string): string {
-  if (!hm || !hm.includes(':')) return ''
-  const [h, m] = hm.split(':').map(Number)
-  const ampm = h >= 12 ? 'PM' : 'AM'
-  const hour = h % 12 === 0 ? 12 : h % 12
-  return `${hour}:${String(m).padStart(2, '0')} ${ampm}`
+function monthDayChip(ymd: string): { month: string; day: string } {
+  const { y, m, d } = parseYmd(ymd)
+  const month = new Intl.DateTimeFormat('en-US', { month: 'short', timeZone: 'UTC' }).format(new Date(Date.UTC(y, m - 1, d)))
+  return { month, day: String(d) }
 }
 function reminderLabel(v: number | null): string {
   if (v === null) return 'No reminder'
@@ -79,7 +94,18 @@ function reminderLabel(v: number | null): string {
 function citationLabel(c: CitationRecord): string {
   const who = c.personName ? ` — ${c.personName}` : ''
   const num = c.caseNumber ? `#${c.caseNumber}` : 'No case #'
-  return `${num}${who} · ${c.date}`
+  return `${num}${who} · ${formatMonthDayYear(c.date)}`
+}
+function normalizeAuto(value: string | number | null | undefined): string {
+  return value === null || value === undefined ? '' : String(value)
+}
+function presetForCourthouse(presets: CourthousePreset[], courthouse: string): CourthousePreset | null {
+  const needle = courthouse.trim().toLowerCase()
+  if (!needle) return null
+  return presets.find((p) => p.name.trim().toLowerCase() === needle) ?? presets.find((p) => (p.menuLabel || '').trim().toLowerCase() === needle) ?? null
+}
+function slugify(value: string): string {
+  return value.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40) || 'court'
 }
 function notifyCalendarChanged() {
   try { window.dispatchEvent(new CustomEvent('ksa-calendar-changed')) } catch {}
@@ -97,11 +123,19 @@ export function CourtCalendarPanel({
   onOpenCitation,
   initialCitationId,
   onConsumedInitialCitation,
+  initialAppointmentId,
+  onConsumedInitialAppointment,
+  department,
+  onDepartmentChange,
 }: {
   citations: CitationRecord[]
   onOpenCitation?: (id: string) => void
   initialCitationId?: string | null
   onConsumedInitialCitation?: () => void
+  initialAppointmentId?: string | null
+  onConsumedInitialAppointment?: () => void
+  department?: DepartmentProfile | null
+  onDepartmentChange?: (profile: DepartmentProfile | null) => void
 }) {
   const today = centralDateInput()
   const [appointments, setAppointments] = useState<CourtAppointment[]>([])
@@ -123,7 +157,14 @@ export function CourtCalendarPanel({
   const [exportSeries, setExportSeries] = useState(false)
   const [exportWarningAck, setExportWarningAck] = useState(false)
   const [exportStatus, setExportStatus] = useState('')
+  const [courthouseChoice, setCourthouseChoice] = useState('')
+  const [autoFields, setAutoFields] = useState<AutoFieldValues>({})
+  const [baselineFields, setBaselineFields] = useState<AutoFieldValues>({})
+  const [presetTouched, setPresetTouched] = useState(false)
+  const [saveOtherPreset, setSaveOtherPreset] = useState(false)
   const dialogRef = useRef<HTMLDivElement>(null)
+  const courtPresets = department?.courtPresets ?? []
+  const selectedPreset = courthouseChoice && courthouseChoice !== '__other__' ? courtPresets.find((p) => p.id === courthouseChoice) ?? null : null
 
   async function refresh() {
     try {
@@ -144,10 +185,23 @@ export function CourtCalendarPanel({
 
   useEffect(() => {
     if (!initialCitationId || !loaded) return
-    openNew({ citationIds: [initialCitationId] })
+    const linked = citations.find((c) => c.id === initialCitationId)
+    // Scheduling from a saved citation never pre-fills a court date (incident
+    // date or today); the officer must explicitly choose the court date.
+    openNew({ citationIds: [initialCitationId], caseNumber: linked?.caseNumber ?? '', date: '', startTime: '', reminderMinutes: null })
     onConsumedInitialCitation?.()
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [initialCitationId, loaded])
+
+  useEffect(() => {
+    if (!initialAppointmentId || !loaded) return
+    const appt = appointments.find((a) => a.id === initialAppointmentId)
+    if (appt) {
+      openEdit({ key: `${appt.id}:${appt.date}`, appointment: appt, date: appt.date, occurrenceDate: appt.occurrenceDate || appt.date, isRecurring: !!appt.recurrence, isOverride: !!appt.seriesId })
+    }
+    onConsumedInitialAppointment?.()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [initialAppointmentId, loaded])
 
   useEffect(() => {
     if (!formOpen && !exportContext) return
@@ -156,6 +210,15 @@ export function CourtCalendarPanel({
     return () => window.removeEventListener('keydown', onKey)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [formOpen, exportContext, saving])
+
+  // Lock background scrolling while a court modal is open so the page and
+  // bottom navigation do not jump or scroll behind the dialog.
+  useEffect(() => {
+    if (!formOpen && !exportContext) return
+    const previous = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    return () => { document.body.style.overflow = previous }
+  }, [formOpen, exportContext])
 
   const monthOccurrences = useMemo(() => {
     const { start, end } = monthWindow(monthAnchor)
@@ -216,7 +279,8 @@ export function CourtCalendarPanel({
 
   function openNew(partial: Partial<CourtAppointment> = {}) {
     setEditContext(null); setEditScope('occurrence'); setFormError('')
-    setDraft(blankAppointmentDraft({ date: selectedDate, ...partial }))
+    setDraft(blankAppointmentDraft({ date: selectedDate, startTime: '', reminderMinutes: null, ...partial }))
+    setCourthouseChoice(''); setAutoFields({}); setBaselineFields({}); setPresetTouched(false); setSaveOtherPreset(false)
     setFormOpen(true)
   }
 
@@ -225,15 +289,107 @@ export function CourtCalendarPanel({
     setEditContext({ record: a, occurrence: occ })
     setEditScope(a.recurrence && !occ.isOverride && occ.occurrenceDate !== a.date ? 'occurrence' : 'series')
     setDraft({ ...a, date: occ.date, exceptions: undefined })
+    const matched = presetForCourthouse(courtPresets, a.courthouse)
+    setCourthouseChoice(matched ? matched.id : a.courthouse ? '__other__' : '')
+    // Existing saved information is treated as manual until the officer
+    // deliberately changes the courthouse. Presets never overwrite it on open.
+    setAutoFields({})
+    setBaselineFields({ courthouse: a.courthouse, address: a.address, startTime: a.startTime, endTime: a.endTime, type: a.type, reminder: a.reminderMinutes })
+    setPresetTouched(false); setSaveOtherPreset(false)
     setFormError('')
     setFormOpen(true)
   }
 
   function closeForm() {
-    setFormOpen(false); setEditContext(null); setFormError('')
+    setFormOpen(false); setEditContext(null); setFormError(''); setCourthouseChoice('')
+    setAutoFields({}); setBaselineFields({}); setPresetTouched(false); setSaveOtherPreset(false)
   }
 
   function patchDraft(patch: Partial<CourtAppointment>) { setDraft((d) => ({ ...d, ...patch })) }
+
+  function handleCourthouseChange(next: string) {
+    if (next === courthouseChoice) return
+    setFormError('')
+    const prevAuto = autoFields
+    const prevChoice = courthouseChoice
+    const current: AutoFieldValues = {
+      courthouse: draft.courthouse, address: draft.address, startTime: draft.startTime,
+      endTime: draft.endTime, type: draft.type, reminder: draft.reminderMinutes,
+    }
+    const preset = next && next !== '__other__' ? courtPresets.find((p) => p.id === next) ?? null : null
+    if (next && next !== '__other__' && !preset) return
+    // A more specific hearing type chosen by the officer is preserved.
+    const typeManual = prevChoice === ''
+      ? !(draft.type === 'municipal')
+      : (prevAuto.type !== undefined ? draft.type !== prevAuto.type : false)
+    let desired: Required<Pick<AutoFieldValues, 'courthouse' | 'address' | 'startTime' | 'endTime' | 'type'>> & { reminder: number | null }
+    const managed: CourthouseAutoField[] = ['courthouse', 'address', 'startTime', 'endTime', 'type']
+    if (preset) {
+      const desiredType = preset.appointmentType ? (typeManual ? draft.type : preset.appointmentType) : draft.type
+      desired = {
+        courthouse: preset.name,
+        address: preset.address,
+        startTime: preset.defaultStartTime,
+        endTime: preset.defaultEndTime,
+        type: desiredType,
+        reminder: preset.reminderMinutes,
+      }
+      if (preset.reminderMinutes !== null || prevAuto.reminder !== undefined) managed.push('reminder')
+    } else {
+      desired = {
+        courthouse: '',
+        address: '',
+        startTime: '',
+        endTime: '',
+        type: typeManual ? draft.type : 'other',
+        reminder: null,
+      }
+      if (prevAuto.reminder !== undefined) managed.push('reminder')
+    }
+    const protectedFields = managed.filter((field) => {
+      if (field === 'type') return typeManual
+      if (field in prevAuto) return normalizeAuto(current[field]) !== normalizeAuto(prevAuto[field])
+      if (!presetTouched && editContext && baselineFields[field] !== undefined && normalizeAuto(baselineFields[field]) !== '') return true
+      if (prevChoice === '') return normalizeAuto(current[field]) !== ''
+      return false
+    })
+    const differs = protectedFields.filter((field) => normalizeAuto(desired[field]) !== normalizeAuto(current[field]))
+    let replaceManual = false
+    if (differs.length && typeof window !== 'undefined') {
+      replaceManual = window.confirm('Some court location or scheduling fields were edited manually. Replace them with the selected courthouse defaults? Choose Cancel to keep your edits.')
+    }
+    const patch: Partial<CourtAppointment> = {}
+    const nextAuto: AutoFieldValues = { ...prevAuto }
+    const apply = (field: CourthouseAutoField) => {
+      if (field === 'courthouse') patch.courthouse = String(desired.courthouse)
+      else if (field === 'address') patch.address = String(desired.address)
+      else if (field === 'startTime') patch.startTime = String(desired.startTime)
+      else if (field === 'endTime') patch.endTime = String(desired.endTime)
+      else if (field === 'type') {
+        const nextType = desired.type as AppointmentType
+        if (nextType !== draft.type) {
+          const oldLabel = appointmentTypeLabel(draft.type, draft.customType)
+          patch.type = nextType
+          if (!draft.title.trim() || draft.title === oldLabel) patch.title = appointmentTypeLabel(nextType, draft.customType)
+        }
+      } else if (field === 'reminder') patch.reminderMinutes = desired.reminder
+    }
+    for (const field of managed) {
+      if (differs.includes(field) && !replaceManual) {
+        // Keep the officer's manual value and treat it as manual going forward.
+        delete nextAuto[field]
+        continue
+      }
+      apply(field)
+      nextAuto[field] = desired[field]
+    }
+    if (preset) patch.timezone = preset.timezone
+    setDraft((d) => ({ ...d, ...patch }))
+    setAutoFields(nextAuto)
+    setCourthouseChoice(next)
+    setPresetTouched(true)
+    if (next !== '__other__') setSaveOtherPreset(false)
+  }
 
   function recurrenceFromDraft(): CourtRecurrence | null {
     const rec = draft.recurrence
@@ -249,7 +405,7 @@ export function CourtCalendarPanel({
       title: (draft.title || '').trim() || appointmentTypeLabel(type, draft.customType),
       recurrence: rec,
       state: 'ks',
-      timezone: 'America/Chicago',
+      timezone: selectedPreset?.timezone || draft.timezone || CALENDAR_DEFAULT_TIMEZONE,
       endTime: draft.endTime || '',
       reminderMinutes: draft.reminderMinutes,
     }
@@ -259,6 +415,8 @@ export function CourtCalendarPanel({
     e.preventDefault()
     if (saving) return
     setFormError(''); setStatusMessage('')
+    if (!isValidYmd(draft.date)) { setFormError('Select a court date before saving.'); return }
+    if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(draft.startTime)) { setFormError('Enter a start time before saving.'); return }
     const candidate = normalizedDraft()
     if (candidate.recurrence?.endDate && candidate.recurrence.endDate < candidate.date) { setFormError('Recurrence end date cannot be before the appointment date.'); return }
     const parsed = parseAppointment(candidate)
@@ -269,6 +427,21 @@ export function CourtCalendarPanel({
       let saved: CourtAppointment = parsed.appointment
       if (!editContext) {
         saved = await saveAppointment({ ...saved, id: candidate.id, createdAt: now, updatedAt: now })
+        if (saveOtherPreset && courthouseChoice === '__other__' && department && draft.courthouse.trim()) {
+          const name = draft.courthouse.trim()
+          const baseId = 'court-' + slugify(name)
+          let id = baseId
+          let n = 2
+          const existing = department.courtPresets ?? []
+          while (existing.some((p) => p.id === id)) id = baseId + '-' + (n++)
+          const newPreset: CourthousePreset = {
+            id, name, menuLabel: name, appointmentType: draft.type,
+            address: draft.address.trim(), courtroom: draft.courtroom.trim(),
+            courtDays: [], defaultStartTime: draft.startTime || '', defaultEndTime: draft.endTime || '',
+            reminderMinutes: draft.reminderMinutes, timezone: draft.timezone || DEFAULT_COURT_TIMEZONE,
+          }
+          onDepartmentChange?.({ ...department, courtPresets: [...existing, newPreset], revision: now })
+        }
       } else {
         const record = editContext.record
         const occ = editContext.occurrence
@@ -434,7 +607,7 @@ export function CourtCalendarPanel({
 
       {upcomingForBanner.length > 0 && (
         <p className="cal-upcoming-indicator" data-upcoming-indicator>
-          <span className="cal-dot" aria-hidden="true" /> Next court: <b>{upcomingForBanner[0].appointment.title}</b> · {shortDate(upcomingForBanner[0].date)} at {time12(upcomingForBanner[0].appointment.startTime)}
+          <span className="cal-dot" aria-hidden="true" /> Next court: <b>{upcomingForBanner[0].appointment.title}</b> · {shortDate(upcomingForBanner[0].date)} at {formatTime12(upcomingForBanner[0].appointment.startTime)}
         </p>
       )}
 
@@ -483,7 +656,7 @@ export function CourtCalendarPanel({
               const isToday = ymd === today
               return (
                 <button key={ymd} type="button" onClick={() => selectDate(ymd)} className={`cal-week-day ${selected ? 'selected' : ''} ${isToday ? 'today' : ''}`}>
-                  <span className="cal-week-dow">{new Date(parseYmd(ymd).y, parseYmd(ymd).m - 1, parseYmd(ymd).d).toLocaleDateString('en-US', { weekday: 'short' })}</span>
+                  <span className="cal-week-dow">{weekdayShortForDate(ymd)}</span>
                   <span className="cal-week-date">{parseYmd(ymd).d}</span>
                   {occ.length > 0 && <span className="cal-week-count">{occ.length}</span>}
                 </button>
@@ -528,7 +701,7 @@ export function CourtCalendarPanel({
               {searchResults.slice(0, 50).map((a) => (
                 <li key={a.id} className={`cal-history-row ${a.status}`}>
                   <button type="button" onClick={() => { const occ = a.recurrence ? { key: `${a.id}:${a.date}`, appointment: a, date: a.date, occurrenceDate: a.date, isRecurring: true, isOverride: false } : { key: `${a.id}:${a.date}`, appointment: a, date: a.date, occurrenceDate: a.date, isRecurring: false, isOverride: false }; openEdit(occ) }} className="cal-history-btn">
-                    <span className="cal-history-main"><b>{a.title}</b><span>{longDate(a.date)} · {time12(a.startTime)} · {a.recurrence ? 'Recurring' : appointmentTypeLabel(a.type, a.customType)}</span></span>
+                    <span className="cal-history-main"><b>{a.title}</b><span>{longDate(a.date)} · {formatTime12(a.startTime)} · {a.recurrence ? 'Recurring' : appointmentTypeLabel(a.type, a.customType)}</span></span>
                     <span className={statusBadgeClass(a.status)}>{STATUS_LABELS[a.status]}</span>
                   </button>
                 </li>
@@ -544,90 +717,154 @@ export function CourtCalendarPanel({
 
       <p className="cal-storage-note">Court appointments, notes and citation links stay on this device in IndexedDB. They are not uploaded to cloud storage and are not a substitute for official court scheduling records. Exporting to an external calendar is a one-way snapshot; later changes here do not automatically update imported events.</p>
 
-      {formOpen && (
+      {formOpen && (() => {
+        const scheduleNote = presetScheduleNote(selectedPreset)
+        const preferredDays = formatPreferredDays(selectedPreset?.courtDays ?? [])
+        const selectedWeekday = draft.date && isValidYmd(draft.date) ? weekdayIndexForDate(draft.date) : null
+        const offRegularDay = !!(selectedPreset && selectedPreset.courtDays.length && selectedWeekday !== null && !selectedPreset.courtDays.includes(selectedWeekday))
+        const selectedWeekdayName = draft.date && isValidYmd(draft.date) ? formatWeekday(draft.date) : 'selected day'
+        return (
         <div className="cal-modal-overlay" onMouseDown={(e) => { if (e.target === e.currentTarget && !saving) closeForm() }}>
           <div ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby="calFormTitle" className="cal-modal">
             <div className="cal-modal-head">
               <h2 id="calFormTitle" className="cal-modal-title">{editContext ? 'Edit Court Appearance' : 'Add Court Appearance'}</h2>
               <button type="button" onClick={closeForm} aria-label="Close court appearance form" className="cal-close-btn">✕</button>
             </div>
-            {formError && <p role="alert" className="cal-alert error">{formError}</p>}
-            <form onSubmit={(e) => void submitForm(e)} className="cal-form">
-              <div className="cal-field-grid">
-                <label className="cal-field"><span>Appointment type</span>
-                  <select value={draft.type} onChange={(e) => { const type = e.target.value as AppointmentType; patchDraft({ type, title: draft.title || appointmentTypeLabel(type, draft.customType) }) }} className="cal-input">
-                    {APPOINTMENT_TYPES.map((t) => <option key={t.id} value={t.id}>{t.label}</option>)}
-                  </select>
-                </label>
-                {draft.type === 'custom' && <label className="cal-field"><span>Custom type</span><input value={draft.customType} onChange={(e) => patchDraft({ customType: e.target.value })} placeholder="e.g. Diversion review" className="cal-input" /></label>}
-                <label className="cal-field cal-span-2"><span>Appointment title</span><input value={draft.title} onChange={(e) => patchDraft({ title: e.target.value })} placeholder={appointmentTypeLabel(draft.type, draft.customType)} className="cal-input" /></label>
-                <label className="cal-field"><span>Date</span><input type="date" required value={draft.date} onChange={(e) => patchDraft({ date: e.target.value })} className="cal-input" /></label>
-                <label className="cal-field"><span>Start time</span><input type="time" required value={draft.startTime} onChange={(e) => patchDraft({ startTime: e.target.value })} className="cal-input" /></label>
-                <label className="cal-field"><span>End time (optional)</span><input type="time" value={draft.endTime} onChange={(e) => patchDraft({ endTime: e.target.value })} className="cal-input" /></label>
-                <label className="cal-field"><span>Reminder</span>
-                  <select value={draft.reminderMinutes === null ? 'none' : String(draft.reminderMinutes)} onChange={(e) => patchDraft({ reminderMinutes: e.target.value === 'none' ? null : Number(e.target.value) })} className="cal-input">
-                    {REMINDER_OPTIONS.map((r) => <option key={String(r.value)} value={r.value === null ? 'none' : String(r.value)}>{r.label}</option>)}
-                  </select>
-                </label>
-                <label className="cal-field"><span>Courthouse</span><input value={draft.courthouse} onChange={(e) => patchDraft({ courthouse: e.target.value })} placeholder="e.g. Atchison County Courthouse" className="cal-input" /></label>
-                <label className="cal-field"><span>Courtroom</span><input value={draft.courtroom} onChange={(e) => patchDraft({ courtroom: e.target.value })} placeholder="Optional" className="cal-input" /></label>
-                <label className="cal-field cal-span-2"><span>Court address</span><input value={draft.address} onChange={(e) => patchDraft({ address: e.target.value })} placeholder="Optional" className="cal-input" /></label>
-                <label className="cal-field"><span>Case number (optional)</span><input value={draft.caseNumber} onChange={(e) => patchDraft({ caseNumber: e.target.value })} placeholder="Optional — excluded from exports by default" className="cal-input" /></label>
-                <label className="cal-field"><span>Contact (optional)</span><input value={draft.contact} onChange={(e) => patchDraft({ contact: e.target.value })} placeholder="Court clerk / phone" className="cal-input" /></label>
-                <label className="cal-field cal-span-2"><span>Private notes (optional)</span><textarea value={draft.privateNotes} onChange={(e) => patchDraft({ privateNotes: e.target.value })} rows={2} placeholder="Stored only on this device; excluded from calendar exports by default" className="cal-input cal-textarea" /></label>
-                <label className="cal-field"><span>Recurrence</span>
-                  <select value={draft.recurrence?.frequency ?? 'none'} onChange={(e) => {
-                    const f = e.target.value as RecurrenceFrequency | 'none'
-                    patchDraft({ recurrence: f === 'none' ? null : { frequency: f, interval: f === 'biweekly' ? 2 : 1 } })
-                  }} className="cal-input">
-                    <option value="none">Does not repeat</option>
-                    <option value="weekly">Weekly</option>
-                    <option value="biweekly">Every 2 weeks</option>
-                    <option value="monthly">Monthly</option>
-                  </select>
-                </label>
-                {draft.recurrence && <>
-                  {draft.recurrence.frequency !== 'biweekly' && <label className="cal-field"><span>Repeat every ({draft.recurrence.frequency === 'monthly' ? 'months' : 'weeks'})</span><input type="number" min={1} max={12} value={draft.recurrence.interval} onChange={(e) => patchDraft({ recurrence: { ...draft.recurrence!, interval: Math.max(1, Math.min(12, Number(e.target.value) || 1)) } })} className="cal-input" /></label>}
-                  <label className="cal-field"><span>Repeat until (optional — blank = no expiration)</span><input type="date" value={draft.recurrence.endDate ?? ''} onChange={(e) => patchDraft({ recurrence: { ...draft.recurrence!, ...(e.target.value ? { endDate: e.target.value } : { endDate: undefined }) } })} className="cal-input" /></label>
-                </>}
+            <form onSubmit={(e) => void submitForm(e)} className="cal-form" noValidate>
+              <div className="cal-modal-body">
+                {formError && <p role="alert" className="cal-alert error">{formError}</p>}
+
+                <section className="cal-form-section" aria-label="Appointment Details">
+                  <h3 className="cal-form-section-title">Appointment Details</h3>
+                  <div className="cal-field-grid">
+                    <label className="cal-field"><span>Appointment type</span>
+                      <select aria-label="Appointment type" value={draft.type} onChange={(e) => { const type = e.target.value as AppointmentType; patchDraft({ type, title: !draft.title.trim() || draft.title === appointmentTypeLabel(draft.type, draft.customType) ? appointmentTypeLabel(type, draft.customType) : draft.title }) }} className="cal-input">
+                        {APPOINTMENT_TYPES.map((t) => <option key={t.id} value={t.id}>{t.label}</option>)}
+                      </select>
+                    </label>
+                    {draft.type === 'custom' && <label className="cal-field"><span>Custom type</span><input aria-label="Custom type" value={draft.customType} onChange={(e) => patchDraft({ customType: e.target.value })} placeholder="e.g. Diversion review" className="cal-input" /></label>}
+                    <label className="cal-field cal-span-2"><span>Appointment title</span><input aria-label="Appointment title" value={draft.title} onChange={(e) => patchDraft({ title: e.target.value })} placeholder={appointmentTypeLabel(draft.type, draft.customType)} className="cal-input" /></label>
+                  </div>
+                </section>
+
+                <section className="cal-form-section" aria-label="Court Location">
+                  <h3 className="cal-form-section-title">Court Location</h3>
+                  <div className="cal-field-grid">
+                    <label className="cal-field cal-span-2"><span>Courthouse</span>
+                      <select aria-label="Courthouse" value={courthouseChoice} onChange={(e) => handleCourthouseChange(e.target.value)} className="cal-input cal-select">
+                        <option value="">Select Courthouse</option>
+                        {courtPresets.map((p) => <option key={p.id} value={p.id}>{p.menuLabel || p.name}</option>)}
+                        <option value="__other__">Other Courthouse</option>
+                      </select>
+                    </label>
+                    {selectedPreset && (
+                      <div className="cal-courthouse-display cal-span-2" data-courthouse-populated>
+                        <span>Courthouse</span>
+                        <b>{draft.courthouse}</b>
+                      </div>
+                    )}
+                    {courthouseChoice === '__other__' && (
+                      <label className="cal-field cal-span-2" data-other-courthouse><span>Courthouse name</span>
+                        <input aria-label="Courthouse name" value={draft.courthouse} onChange={(e) => patchDraft({ courthouse: e.target.value })} placeholder="Enter courthouse name" className="cal-input" />
+                      </label>
+                    )}
+                    {scheduleNote && <p className="cal-schedule-note cal-span-2" data-regular-schedule>{scheduleNote}</p>}
+                    <label className="cal-field"><span>Court address</span><input aria-label="Court address" value={draft.address} onChange={(e) => patchDraft({ address: e.target.value })} placeholder="Optional" className="cal-input" /></label>
+                    <label className="cal-field"><span>Courtroom</span><input aria-label="Courtroom" value={draft.courtroom} onChange={(e) => patchDraft({ courtroom: e.target.value })} placeholder="Optional" className="cal-input" /></label>
+                    {courthouseChoice === '__other__' && department && !editContext && (
+                      <label className="cal-check-row cal-span-2 cal-save-preset"><input type="checkbox" checked={saveOtherPreset} onChange={(e) => setSaveOtherPreset(e.target.checked)} /><span>Save this courthouse as a reusable {department.shortName || department.name} preset</span></label>
+                    )}
+                  </div>
+                </section>
+
+                <section className="cal-form-section" aria-label="Date and Time">
+                  <h3 className="cal-form-section-title">Date and Time</h3>
+                  <div className="cal-field-grid">
+                    <label className="cal-field"><span>Court Date</span>
+                      <div className={'cal-date-wrap' + (draft.date ? ' has-value' : '')}>
+                        <input id="cal-court-date" type="date" required value={draft.date} onChange={(e) => patchDraft({ date: e.target.value })} className="cal-input cal-date-input" aria-label="Court Date" />
+                        {!draft.date && <span className="cal-date-placeholder" aria-hidden="true">Select Court Date</span>}
+                      </div>
+                    </label>
+                    <label className="cal-field"><span>Start time</span><input aria-label="Start time" type="time" required value={draft.startTime} onChange={(e) => patchDraft({ startTime: e.target.value })} className="cal-input cal-time-input" /></label>
+                    <label className="cal-field"><span>End time (optional)</span><input aria-label="End time (optional)" type="time" value={draft.endTime} onChange={(e) => patchDraft({ endTime: e.target.value })} className="cal-input cal-time-input" /></label>
+                    <label className="cal-field"><span>Reminder</span>
+                      <select aria-label="Reminder" value={draft.reminderMinutes === null ? 'none' : String(draft.reminderMinutes)} onChange={(e) => patchDraft({ reminderMinutes: e.target.value === 'none' ? null : Number(e.target.value) })} className="cal-input">
+                        {REMINDER_OPTIONS.map((r) => <option key={String(r.value)} value={r.value === null ? 'none' : String(r.value)}>{r.label}</option>)}
+                      </select>
+                    </label>
+                    {offRegularDay && selectedPreset && (
+                      <p className="cal-day-warning cal-span-2" role="status" data-court-day-warning>
+                        {selectedWeekdayName} is not a regular {selectedPreset.menuLabel || selectedPreset.name} day ({preferredDays}). You can still schedule this appearance for a holiday, reschedule or special hearing.
+                      </p>
+                    )}
+                    <p className="cal-form-note cal-span-2">Reminders are shown in CopHub and exported in calendar files; background push notifications are not supported.</p>
+                  </div>
+                </section>
+
+                <section className="cal-form-section" aria-label="Additional Information">
+                  <h3 className="cal-form-section-title">Additional Information</h3>
+                  <div className="cal-field-grid">
+                    <label className="cal-field"><span>Case number (optional)</span><input aria-label="Case number (optional)" value={draft.caseNumber} onChange={(e) => patchDraft({ caseNumber: e.target.value })} placeholder="Optional — excluded from exports" className="cal-input" /></label>
+                    <label className="cal-field"><span>Contact (optional)</span><input aria-label="Contact (optional)" value={draft.contact} onChange={(e) => patchDraft({ contact: e.target.value })} placeholder="Court clerk / phone" className="cal-input" /></label>
+                    <label className="cal-field cal-span-2"><span>Private notes (optional)</span><textarea aria-label="Private notes (optional)" value={draft.privateNotes} onChange={(e) => patchDraft({ privateNotes: e.target.value })} rows={2} placeholder="Stored only on this device; excluded from calendar exports by default" className="cal-input cal-textarea" /></label>
+                    <label className="cal-field"><span>Recurrence</span>
+                      <select aria-label="Recurrence" value={draft.recurrence?.frequency ?? 'none'} onChange={(e) => {
+                        const f = e.target.value as RecurrenceFrequency | 'none'
+                        patchDraft({ recurrence: f === 'none' ? null : { frequency: f, interval: f === 'biweekly' ? 2 : 1 } })
+                      }} className="cal-input">
+                        <option value="none">Does not repeat</option>
+                        <option value="weekly">Weekly</option>
+                        <option value="biweekly">Every 2 weeks</option>
+                        <option value="monthly">Monthly</option>
+                      </select>
+                    </label>
+                    {draft.recurrence && <>
+                      {draft.recurrence.frequency !== 'biweekly' && <label className="cal-field"><span>Repeat every ({draft.recurrence.frequency === 'monthly' ? 'months' : 'weeks'})</span><input aria-label="Repeat interval" type="number" min={1} max={12} value={draft.recurrence.interval} onChange={(e) => patchDraft({ recurrence: { ...draft.recurrence!, interval: Math.max(1, Math.min(12, Number(e.target.value) || 1)) } })} className="cal-input" /></label>}
+                      <label className="cal-field"><span>Repeat until (optional — blank = no expiration)</span><input aria-label="Repeat until" type="date" value={draft.recurrence.endDate ?? ''} onChange={(e) => patchDraft({ recurrence: { ...draft.recurrence!, ...(e.target.value ? { endDate: e.target.value } : { endDate: undefined }) } })} className="cal-input" /></label>
+                    </>}
+                  </div>
+
+                  <fieldset className="cal-fieldset">
+                    <legend>Linked citations (optional)</legend>
+                    {citations.length === 0 ? <p className="cal-empty compact">No saved citations yet. You can create a standalone court appointment.</p> : (
+                      <div className="cal-citation-options">
+                        {citations.slice(0, 60).map((c) => {
+                          const checked = draft.citationIds.includes(c.id)
+                          return (
+                            <label key={c.id} className="cal-check-row">
+                              <input type="checkbox" checked={checked} onChange={() => patchDraft({ citationIds: checked ? draft.citationIds.filter((x) => x !== c.id) : [...draft.citationIds, c.id] })} />
+                              <span>{citationLabel(c)}</span>
+                            </label>
+                          )
+                        })}
+                      </div>
+                    )}
+                  </fieldset>
+
+                  {editContext?.record.recurrence && editContext.occurrence?.isRecurring && !editContext.occurrence.isOverride && (
+                    <fieldset className="cal-fieldset">
+                      <legend>Apply changes to</legend>
+                      <label className="cal-radio-row"><input type="radio" name="cal-edit-scope" checked={editScope === 'occurrence'} onChange={() => setEditScope('occurrence')} /><span>This occurrence only</span></label>
+                      {editContext.occurrence.occurrenceDate > editContext.record.date && <label className="cal-radio-row"><input type="radio" name="cal-edit-scope" checked={editScope === 'future'} onChange={() => setEditScope('future')} /><span>This and future occurrences</span></label>}
+                      <label className="cal-radio-row"><input type="radio" name="cal-edit-scope" checked={editScope === 'series'} onChange={() => setEditScope('series')} /><span>Entire recurring series</span></label>
+                    </fieldset>
+                  )}
+
+                  <div className="cal-form-note">State: Kansas · {appointmentTypeLabel(draft.type, draft.customType)} · Dates are officer-entered; verify with the court before relying on them.</div>
+                </section>
               </div>
 
-              <fieldset className="cal-fieldset">
-                <legend>Linked citations (optional)</legend>
-                {citations.length === 0 ? <p className="cal-empty compact">No saved citations yet. You can create a standalone court appointment.</p> : (
-                  <div className="cal-citation-options">
-                    {citations.slice(0, 60).map((c) => {
-                      const checked = draft.citationIds.includes(c.id)
-                      return (
-                        <label key={c.id} className="cal-check-row">
-                          <input type="checkbox" checked={checked} onChange={() => patchDraft({ citationIds: checked ? draft.citationIds.filter((x) => x !== c.id) : [...draft.citationIds, c.id] })} />
-                          <span>{citationLabel(c)}</span>
-                        </label>
-                      )
-                    })}
-                  </div>
-                )}
-              </fieldset>
-
-              {editContext?.record.recurrence && editContext.occurrence?.isRecurring && !editContext.occurrence.isOverride && (
-                <fieldset className="cal-fieldset">
-                  <legend>Apply changes to</legend>
-                  <label className="cal-radio-row"><input type="radio" name="cal-edit-scope" checked={editScope === 'occurrence'} onChange={() => setEditScope('occurrence')} /><span>This occurrence only</span></label>
-                  {editContext.occurrence.occurrenceDate > editContext.record.date && <label className="cal-radio-row"><input type="radio" name="cal-edit-scope" checked={editScope === 'future'} onChange={() => setEditScope('future')} /><span>This and future occurrences</span></label>}
-                  <label className="cal-radio-row"><input type="radio" name="cal-edit-scope" checked={editScope === 'series'} onChange={() => setEditScope('series')} /><span>Entire recurring series</span></label>
-                </fieldset>
-              )}
-
-              <div className="cal-form-note">State: Kansas · {appointmentTypeLabel(draft.type, draft.customType)} · Dates are officer-entered; verify with the court before relying on them.</div>
               <div className="cal-form-actions">
                 {editContext && <button type="button" onClick={() => void removeRecord()} className="cal-danger-btn">Delete</button>}
                 <button type="button" onClick={closeForm} disabled={saving} className="cal-secondary-btn">Cancel</button>
-                <button type="submit" disabled={saving} className="cal-primary-btn">{saving ? 'Saving…' : editContext ? 'Save Changes' : 'Add Appearance'}</button>
+                <button type="submit" disabled={saving} className="cal-primary-btn">{saving ? 'Saving…' : editContext ? 'Save Changes' : 'Save Appointment'}</button>
               </div>
             </form>
           </div>
         </div>
-      )}
+        )
+      })()}
 
       {exportContext && (
         <div className="cal-modal-overlay" onMouseDown={(e) => { if (e.target === e.currentTarget) closeExport() }}>
@@ -636,7 +873,7 @@ export function CourtCalendarPanel({
               <h2 id="calExportTitle" className="cal-modal-title">Add to Calendar (.ics)</h2>
               <button type="button" onClick={closeExport} aria-label="Close calendar export" className="cal-close-btn">✕</button>
             </div>
-            <p className="cal-export-lead"><b>{exportContext.appointment.title}</b> · {time12(exportContext.appointment.startTime)}</p>
+            <p className="cal-export-lead"><b>{exportContext.appointment.title}</b> · {formatTime12(exportContext.appointment.startTime)}</p>
             {exportContext.allowSeries && (
               <fieldset className="cal-fieldset">
                 <legend>Recurring appointment</legend>
@@ -674,19 +911,19 @@ export function CourtCalendarPanel({
     return (
       <li key={occ.key} className={`cal-item status-${a.status}`} data-calendar-occurrence={occ.key}>
         <div className="cal-item-main">
-          <div className="cal-date-chip"><span>{shortDate(occ.date).split(' ')[0]}</span><b>{parseYmd(occ.date).d}</b></div>
+          <div className="cal-date-chip"><span>{monthDayChip(occ.date).month}</span><b>{monthDayChip(occ.date).day}</b></div>
           <div className="min-w-0 grow">
             <div className="cal-item-title-row">
               <button type="button" onClick={() => openEdit(occ)} className="cal-item-title">{a.title}</button>
               <span className={statusBadgeClass(a.status)}>{STATUS_LABELS[a.status]}</span>
               {occ.isRecurring && <span className="cal-badge recurring">{occ.isOverride ? 'Recurring · edited' : 'Recurring'}</span>}
             </div>
-            <p className="cal-item-meta">{time12(a.startTime)}{a.endTime ? `–${time12(a.endTime)}` : ''}{a.courthouse ? ` · ${a.courthouse}` : ''}{a.courtroom ? ` · ${a.courtroom}` : ''}</p>
-            <p className="cal-item-sub">{appointmentTypeLabel(a.type, a.customType)}{a.recurrence ? ` · ${a.recurrence.frequency === 'monthly' ? `Every ${a.recurrence.interval} month${a.recurrence.interval === 1 ? '' : 's'}` : a.recurrence.frequency === 'biweekly' || (a.recurrence.frequency === 'weekly' && a.recurrence.interval > 1) ? `Every ${a.recurrence.interval === 2 ? '2 weeks' : `${a.recurrence.interval} weeks`}` : 'Weekly'}${a.recurrence.endDate ? ` until ${a.recurrence.endDate}` : ''}` : ''}{a.reminderMinutes !== null ? ` · ${reminderLabel(a.reminderMinutes)}` : ''}</p>
+            <p className="cal-item-meta">{formatMonthDayYear(occ.date)} · {formatTime12(a.startTime)}{a.endTime ? `–${formatTime12(a.endTime)}` : ''}{a.courthouse ? ` · ${a.courthouse}` : ''}{a.courtroom ? ` · ${a.courtroom}` : ''}</p>
+            <p className="cal-item-sub">{appointmentTypeLabel(a.type, a.customType)}{a.recurrence ? ` · ${a.recurrence.frequency === 'monthly' ? `Every ${a.recurrence.interval} month${a.recurrence.interval === 1 ? '' : 's'}` : a.recurrence.frequency === 'biweekly' || (a.recurrence.frequency === 'weekly' && a.recurrence.interval > 1) ? `Every ${a.recurrence.interval === 2 ? '2 weeks' : `${a.recurrence.interval} weeks`}` : 'Weekly'}${a.recurrence.endDate ? ` until ${formatMonthDayYear(a.recurrence.endDate)}` : ''}` : ''}{a.reminderMinutes !== null ? ` · ${reminderLabel(a.reminderMinutes)}` : ''}</p>
             {linked.length > 0 && (
               <div className="cal-linked">
                 {linked.slice(0, 3).map(({ id, citation }) => citation && onOpenCitation ? (
-                  <button key={id} type="button" onClick={() => onOpenCitation(id)} className="cal-citation-chip">{citation.caseNumber || 'Citation'} · {citation.date}</button>
+                  <button key={id} type="button" onClick={() => onOpenCitation(id)} className="cal-citation-chip">{citation.caseNumber || 'Citation'} · {formatMonthDayYear(citation.date)}</button>
                 ) : <span key={id} className="cal-citation-chip missing">{citation ? (citation.caseNumber || 'Citation') : 'Linked citation unavailable'}</span>)}
                 {linked.length > 3 && <span className="cal-citation-chip">+{linked.length - 3} more</span>}
                 {missing > 0 && <span className="cal-citation-chip missing">{missing} unavailable citation link{missing === 1 ? '' : 's'}</span>}

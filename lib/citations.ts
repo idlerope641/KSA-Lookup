@@ -1,6 +1,7 @@
 import { CITATIONS_DB_NAME, CITATIONS_DB_VERSION, type AppEnvironment } from './app-env'
 import { BRAND } from './branding'
 import { COURT_COST, type FineTier, type Offense } from './types'
+import { formatDateTime, formatMonthDayYear } from './dates'
 
 export type CitationCharge = {
   key: string
@@ -155,7 +156,7 @@ export function citationLabel(record: Pick<CitationRecord, 'caseNumber' | 'perso
   if (num) return `Citation ${num}`
   const name = (record.personName ?? '').trim()
   if (name) return `Citation — ${name}`
-  return record.date ? `Citation ${record.date}` : 'Citation record'
+  return record.date ? `Citation ${formatMonthDayYear(record.date)}` : 'Citation record'
 }
 
 export function formatStoredDate(value: string): string {
@@ -165,14 +166,8 @@ export function formatStoredDate(value: string): string {
 }
 
 export function formatTimestamp(value: string): string {
-  if (!value) return ''
-  try {
-    const d = new Date(value)
-    if (Number.isNaN(d.getTime())) return value
-    return `${d.toISOString().slice(0, 19).replace('T', ' ')} UTC`
-  } catch {
-    return value
-  }
+  // User-facing display only: stored ISO/UTC timestamps are never rewritten.
+  return formatDateTime(value)
 }
 
 /** Default editable date for the template, in Kansas Central Time. */
@@ -236,7 +231,7 @@ export function citationSummary(record: CitationRecord, courtCost = COURT_COST):
   const lines: string[] = [citationLabel(record)]
   if (record.caseNumber?.trim()) lines.push(`Case number: ${record.caseNumber.trim()}`)
   if (record.personName?.trim()) lines.push(`Person: ${record.personName.trim()}`)
-  if (record.date?.trim()) lines.push(`Date: ${record.date.trim()}`)
+    if (record.date?.trim()) lines.push(`Incident Date: ${formatMonthDayYear(record.date.trim())}`)
   if (record.infractions?.trim()) lines.push('', 'Charges:', record.infractions.trim())
   if (record.officerNotes?.trim()) lines.push('', 'Officer notes:', record.officerNotes.trim())
   lines.push('', 'Linked charges:')

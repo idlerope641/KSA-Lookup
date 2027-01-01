@@ -46,5 +46,35 @@
     "criminal": "Ord. 6666"
   },
   "notes": "Default department profile bundled with CopHub.",
-  "revision": "2026-12-30"
+  "revision": "2026-12-30",
+  "courtPresets": [
+    {
+      "id": "atchison-municipal-court",
+      "name": "Atchison Municipal Court",
+      "menuLabel": "Municipal Court",
+      "appointmentType": "municipal",
+      "address": "515 Kansas Ave.",
+      "courtroom": "",
+      "courtDays": [
+        3
+      ],
+      "defaultStartTime": "07:30",
+      "defaultEndTime": "",
+      "reminderMinutes": null,
+      "timezone": "America/Chicago"
+    },
+    {
+      "id": "atchison-county-district-court",
+      "name": "Atchison County District Court",
+      "menuLabel": "District Court",
+      "appointmentType": "district",
+      "address": "423 N. 5th St.",
+      "courtroom": "",
+      "courtDays": [],
+      "defaultStartTime": "",
+      "defaultEndTime": "",
+      "reminderMinutes": null,
+      "timezone": "America/Chicago"
+    }
+  ]
 }

@@ -31,6 +31,7 @@ import {
   type MyDevice,
 } from '../lib/cloud'
 import { effectiveTierFromClaims, entitlementLabel, isPremiumTier, type EntitlementClaims, type EntitlementTier } from '../lib/entitlement'
+import { formatDateTime } from '../lib/dates'
 
 export function readInviteTokenFromLocation(): string {
   try {
@@ -55,10 +56,8 @@ function clearInviteTokenFromLocation() {
 }
 
 function fmt(iso: string | null | undefined): string {
-  if (!iso) return 'No expiration'
-  const t = Date.parse(iso)
-  if (Number.isNaN(t)) return iso
-  return new Date(t).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' })
+  if (!iso) return ''
+  return formatDateTime(iso, { fallback: '' })
 }
 
 export function AccountAccessSection() {

@@ -1,4 +1,5 @@
 import statutes from '../data/statutes.json'
+import { formatDateTime } from './dates'
 import syncStatus from '../data/sync-status.json'
 import legislative from '../data/legislative.json'
 import type { NewsItem } from './news'
@@ -39,6 +40,5 @@ export function statuteFor(code: string | null | undefined): Statute | undefined
 export function lastSyncedLabel(): string {
   const t = sync.lastSyncedAt
   if (!t) return 'never'
-  const d = new Date(t)
-  return isNaN(d.getTime()) ? t : d.toISOString().slice(0, 10) + ' ' + d.toISOString().slice(11, 16) + ' UTC'
+  return formatDateTime(t, { fallback: t })
 }

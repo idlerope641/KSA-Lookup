@@ -16,6 +16,7 @@ import type { DepartmentProfile } from '../lib/departments'
 import type { CitationRecord } from '../lib/citations'
 import { APP_META, formatUpdateDate, isBetaDeployment, type RuntimeBuildInfo } from '../lib/app-version'
 import { BRAND } from '../lib/branding'
+import { formatMonthDayYear } from '../lib/dates'
 import { BUNDLED_SOURCE_STATUS, buildStatusRows, type SourceStatusFile } from '../lib/source-status'
 
 type AppSettings = { theme: string; size: string; aliases: boolean; compact: boolean }
@@ -339,7 +340,7 @@ export function SettingsPanel({
               <div className="about-details-body">
                 {APP_META.releases.map((release) => (
                   <section key={release.version} className="about-release">
-                    <p className="about-release-head"><b>{release.title}</b><span>Version {release.version} · {release.date}</span></p>
+                    <p className="about-release-head"><b>{release.title}</b><span>Version {release.version} · {formatMonthDayYear(release.date)}</span></p>
                     <ul>
                       {release.items.map((item) => <li key={item}>{item}</li>)}
                     </ul>

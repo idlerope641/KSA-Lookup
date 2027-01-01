@@ -53,6 +53,8 @@ const themeBoot = `(function(){try{
   document.documentElement.dataset.theme=dark?'dark':'light';
   if(s&&s.size) document.documentElement.dataset.size=s.size;
   document.documentElement.style.backgroundColor=dark?'${BRAND.pwa.backgroundColor}':'${BRAND.colors.lightBg}';
+  var syncVp=function(){try{var vv=window.visualViewport;var h=vv?vv.height:window.innerHeight;var top=vv?vv.offsetTop:0;var b=window.innerHeight-h-top;var r=document.documentElement;r.style.setProperty('--app-height',Math.round(Math.max(0,h))+'px');r.style.setProperty('--app-offset-top',Math.round(top)+'px');r.style.setProperty('--app-bottom-offset',Math.round(b)+'px')}catch(e){}};
+  syncVp();window.addEventListener('resize',syncVp);window.addEventListener('orientationchange',syncVp);if(window.visualViewport){window.visualViewport.addEventListener('resize',syncVp);window.visualViewport.addEventListener('scroll',syncVp)}
 }catch(e){}})();`
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

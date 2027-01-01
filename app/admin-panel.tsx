@@ -30,6 +30,7 @@ import {
 } from '../lib/cloud'
 import { entitlementLabel, type EntitlementTier } from '../lib/entitlement'
 import { BRAND } from '../lib/branding'
+import { formatDateTime } from '../lib/dates'
 import { verifyR2Release, type R2VerifySummary } from '../lib/r2-client'
 
 type AdminSection = 'overview' | 'invitations' | 'users' | 'devices' | 'security' | 'states' | 'health'
@@ -37,10 +38,8 @@ type StateRow = { state_id: string; availability: string; enabled: boolean; lega
 type AuditRow = { id: number; action: string; target_id: string | null; created_at: string; metadata: Record<string, unknown> }
 
 function fmt(iso: string | null | undefined): string {
-  if (!iso) return '—'
-  const t = Date.parse(iso)
-  if (Number.isNaN(t)) return iso
-  return new Date(t).toLocaleString('en-US', { month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' })
+  if (!iso) return ''
+  return formatDateTime(iso, { fallback: '' })
 }
 function memberStatus(m: MembershipRow | undefined): string {
   if (!m) return 'Free'

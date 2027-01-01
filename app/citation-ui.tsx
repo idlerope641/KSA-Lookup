@@ -26,13 +26,15 @@ import { importCitationRecords, listCitationRecords } from '../lib/citations'
 import { collectPersonalExtras, restorePersonalExtras } from '../lib/personal-backup'
 import { COURT_COST } from '../lib/types'
 import { enrichChargesText } from '../lib/citation-statutes'
+import { formatMonthDayYear, formatTime12 } from '../lib/dates'
+import { appointmentTypeLabel, listAppointments, type CourtAppointment } from '../lib/calendar'
 
 const fieldClass = 'cit-field'
 
 const FIELD_LABELS: Record<keyof CitationFields, string> = {
   caseNumber: 'Case number',
   personName: "Person's name",
-  date: 'Date',
+  date: 'Incident Date',
   infractions: 'Charges',
   officerNotes: 'Officer notes',
 }
@@ -152,8 +154,8 @@ function monthLabel(monthKey: string): string {
 
 function abbreviatedDate(record: Pick<CitationRecord, 'date' | 'createdAt'>): string {
   const info = recordDate(record)
-  if (!info.date) return ''
-  return new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' }).format(info.date)
+  if (!info.ymd) return ''
+  return formatMonthDayYear(info.ymd)
 }
 
 function stripInfractionCode(value: string): string {
@@ -181,6 +183,7 @@ function recordSearchHaystack(record: CitationRecord): string {
     record.personName,
     record.date,
     abbreviatedDate(record),
+    formatMonthDayYear(record.date),
     record.infractions,
     enrichChargesText(record.infractions),
     record.officerNotes,
@@ -262,7 +265,7 @@ function CitationFieldsInputs({
         </label>
       </div>
       <label className="block min-w-0 overflow-hidden">
-        <span className="cit-field-label">Date (Central)</span>
+        <span className="cit-field-label">Incident Date</span>
         <input
           id={`${idPrefix}-date`}
           type="date"
@@ -567,6 +570,7 @@ function CitationDetail({
   onEdit,
   onDelete,
   onAddToCalendar,
+  onOpenAppointment,
   courtCost = COURT_COST,
 }: {
   record: CitationRecord
@@ -574,12 +578,29 @@ function CitationDetail({
   onEdit: () => void
   onDelete: (id: string) => Promise<void>
   onAddToCalendar?: () => void
+  onOpenAppointment?: (appointmentId: string) => void
   courtCost?: number
 }) {
   const [confirming, setConfirming] = useState(false)
   const [deleting, setDeleting] = useState(false)
   const [error, setError] = useState('')
   const [shareNote, setShareNote] = useState('')
+  const [linkedAppointments, setLinkedAppointments] = useState<CourtAppointment[]>([])
+
+  useEffect(() => {
+    let alive = true
+    const load = () => {
+      void listAppointments()
+        .then((rows) => { if (alive) setLinkedAppointments(rows.filter((a) => a.citationIds.includes(record.id) && a.status !== 'cancelled')) })
+        .catch(() => { if (alive) setLinkedAppointments([]) })
+    }
+    load()
+    const onChange = () => load()
+    const onVisible = () => { if (!document.hidden) load() }
+    window.addEventListener('ksa-calendar-changed', onChange)
+    document.addEventListener('visibilitychange', onVisible)
+    return () => { alive = false; window.removeEventListener('ksa-calendar-changed', onChange); document.removeEventListener('visibilitychange', onVisible) }
+  }, [record.id])
 
   async function remove() {
     if (deleting) return
@@ -629,7 +650,7 @@ function CitationDetail({
   const meta: Array<[string, string]> = [
     ['Case number', record.caseNumber],
     ["Person's name", record.personName],
-    ['Date', record.date],
+    ['Incident Date', record.date ? formatMonthDayYear(record.date) : ''],
   ]
   const chargesText = enrichChargesText(record.infractions) || (record.charges.length ? infractionsFromCharges(record.charges) : '')
 
@@ -701,6 +722,23 @@ function CitationDetail({
           </div>
         )}
 
+        {linkedAppointments.length > 0 && (
+          <div className="cit-detail-block" data-linked-appointments>
+            <p className="cit-detail-block-label">Linked court appearances</p>
+            <ul className="mt-1 space-y-2">
+              {linkedAppointments.map((a) => (
+                <li key={a.id} className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[color:var(--cit-border)] p-2 text-[.82rem]">
+                  <span>
+                    <b>{formatMonthDayYear(a.date)}</b>{a.startTime ? ' at ' + formatTime12(a.startTime) : ''} · {appointmentTypeLabel(a.type, a.customType)}{a.courthouse ? ' · ' + a.courthouse : ''}
+                  </span>
+                  {onOpenAppointment && <button type="button" className="cit-link-btn" onClick={() => onOpenAppointment(a.id)}>View court appearance</button>}
+                </li>
+              ))}
+            </ul>
+            <p className="mt-1 text-[.75rem] text-[color:var(--cit-tertiary)]">Selecting Court date still lets you intentionally schedule an additional appearance.</p>
+          </div>
+        )}
+
         <div className="cit-detail-history">
           <p className="cit-section-title">Edit history · {record.history.length}</p>
           {record.history.length ? (
@@ -712,7 +750,7 @@ function CitationDetail({
                     {h.changes.map((c, j) => (
                       <li key={`${c.field}-${j}`}>
                         <span className="font-semibold">{FIELD_LABELS[c.field] ?? c.field}:</span>{' '}
-                        <span className="text-[color:var(--cit-tertiary)]">{c.from || '(blank)'}</span> → {c.to || '(blank)'}
+                        <span className="text-[color:var(--cit-tertiary)]">{c.field === 'date' ? (c.from ? formatMonthDayYear(c.from) : '(blank)') : (c.from || '(blank)')}</span> → {c.field === 'date' ? (c.to ? formatMonthDayYear(c.to) : '(blank)') : (c.to || '(blank)')}
                       </li>
                     ))}
                   </ul>
@@ -776,6 +814,7 @@ export function CitationsPanel({
   courtCost = COURT_COST,
   newCitationRequest = 0,
   onAddToCalendar,
+  onOpenAppointment,
 }: {
   records: CitationRecord[]
   loaded: boolean
@@ -791,6 +830,7 @@ export function CitationsPanel({
   courtCost?: number
   newCitationRequest?: number
   onAddToCalendar?: (citationId: string) => void
+  onOpenAppointment?: (appointmentId: string) => void
 }) {
   const [view, setView] = useState<CitationView>('new')
   const [query, setQuery] = useState('')
@@ -888,6 +928,7 @@ export function CitationsPanel({
           }}
           onEdit={() => setEditingId(selected.id)}
           onAddToCalendar={onAddToCalendar ? () => onAddToCalendar(selected.id) : undefined}
+          onOpenAppointment={onOpenAppointment}
           courtCost={courtCost}
           onDelete={async (id) => {
             restoreScrollRef.current = null

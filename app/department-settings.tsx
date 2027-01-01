@@ -10,22 +10,27 @@ import {
   markDepartmentPromptSeen,
   parseDepartmentProfile,
   saveDepartmentProfile,
+  type CourthousePreset,
   type DepartmentProfile,
   type SpeedBand,
+  DEFAULT_COURT_TIMEZONE,
 } from '../lib/departments'
 import { createDepartmentShareFile, parseDepartmentShareFile, type ParsedDepartmentShare } from '../lib/department-backup'
 import { saveBackupFile } from '../lib/citations-backup'
 import { loadActiveFines, saveActiveFines, type ActiveFine } from '../lib/fine-schedule'
+import { APPOINTMENT_TYPES, REMINDER_OPTIONS, type AppointmentType } from '../lib/calendar'
+import { WEEKDAY_NAMES, formatDateTime, formatMonthDayYear, formatTime12 } from '../lib/dates'
 
 const inputClass = 'mt-1 w-full rounded-xl border border-slate-700 bg-slate-800 px-3 py-2 text-[16px] text-slate-100 outline-none placeholder:text-slate-500'
 const inlineInput = 'w-full rounded-lg border border-slate-700 bg-slate-800 px-2 py-1.5 text-[14px] text-slate-100 outline-none placeholder:text-slate-500'
 const primaryButton = 'min-h-11 w-full rounded-xl border border-blue-500 bg-blue-600 px-3 py-2.5 text-sm font-semibold text-white disabled:opacity-40'
 const secondaryButton = 'min-h-10 rounded-xl border border-slate-700 bg-slate-800 px-3 py-2 text-sm font-semibold text-slate-100 disabled:opacity-40'
 
-type SectionKey = 'name' | 'courtCost' | 'fineSchedule' | 'speeding' | 'schoolZone' | 'ordinances' | 'additional' | 'share' | 'import' | 'remove'
+type SectionKey = 'name' | 'courtCost' | 'courtScheduling' | 'fineSchedule' | 'speeding' | 'schoolZone' | 'ordinances' | 'additional' | 'share' | 'import' | 'remove'
 const SECTIONS: Array<{ key: SectionKey; label: string }> = [
   { key: 'name', label: 'Department Name' },
   { key: 'courtCost', label: 'Court Costs' },
+  { key: 'courtScheduling', label: 'Court Scheduling Defaults' },
   { key: 'fineSchedule', label: 'Fine Schedule' },
   { key: 'speeding', label: 'Speeding Fines' },
   { key: 'schoolZone', label: 'School-Zone Penalties' },
@@ -48,14 +53,16 @@ type DepartmentDraft = {
   ordinancesCriminal: string
   notes: string
   speedBands: DraftBand[]
+  courtPresets: CourthousePreset[]
 }
 
 function draftFromDepartment(p: DepartmentProfile | null): DepartmentDraft {
-  if (!p) return { name: '', shortName: '', city: '', state: 'KS', courtCost: '', schoolZoneAdd: '0', ordinancesTraffic: '', ordinancesCriminal: '', notes: '', speedBands: [] }
+  if (!p) return { name: '', shortName: '', city: '', state: 'KS', courtCost: '', schoolZoneAdd: '0', ordinancesTraffic: '', ordinancesCriminal: '', notes: '', speedBands: [], courtPresets: [] }
   return {
     name: p.name, shortName: p.shortName, city: p.city, state: p.state, courtCost: String(p.courtCost), schoolZoneAdd: String(p.schoolZoneAdd),
     ordinancesTraffic: p.ordinances.traffic, ordinancesCriminal: p.ordinances.criminal, notes: p.notes,
     speedBands: p.speedBands.map((b) => ({ band: b.band, fine: b.fine })),
+    courtPresets: (p.courtPresets ?? []).map((c) => ({ ...c, courtDays: [...c.courtDays] })),
   }
 }
 
@@ -65,9 +72,7 @@ function slug(value: string): string {
 
 function revisionLabel(value?: string): string {
   if (!value) return 'Original profile'
-  const d = new Date(value)
-  if (Number.isNaN(d.getTime())) return value
-  return d.toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' })
+  return formatDateTime(value, { fallback: value })
 }
 
 function formatCheckSummary(profile: DepartmentProfile, fines: ActiveFine[]): string[] {
@@ -76,7 +81,8 @@ function formatCheckSummary(profile: DepartmentProfile, fines: ActiveFine[]): st
   const exceptions = fines.filter((f) => f.noCourtCost).length
   const overrides = fines.filter((f) => !f.noCourtCost && f.courtCost).length
   return [
-    `Court costs: $${profile.courtCost.toFixed(2)}`,
+    `Court costs: ${profile.courtCost.toFixed(2)}`,
+    `Courthouse presets: ${profile.courtPresets?.length ?? 0} configured`,
     `Fine schedules: ${fines.length} ${fines.length === 1 ? 'entry' : 'entries'}${surcharges ? ` · ${surcharges} surcharge${surcharges === 1 ? '' : 's'}` : ''}${mandatory ? ` · ${mandatory} mandatory appearance${mandatory === 1 ? '' : 's'}` : ''}${exceptions ? ` · ${exceptions} court-cost exception${exceptions === 1 ? '' : 's'}` : ''}${overrides ? ` · ${overrides} override${overrides === 1 ? '' : 's'}` : ''}`,
     `Speeding fines: ${profile.speedBands.length} ${profile.speedBands.length === 1 ? 'band' : 'bands'}`,
     `School-zone penalties: +$${profile.schoolZoneAdd.toFixed(2)}`,
@@ -104,7 +110,7 @@ export function DepartmentProfileSettings({
 }) {
   const [openMain, setOpenMain] = useState(false)
   const [open, setOpen] = useState<Record<SectionKey, boolean>>({
-    name: false, courtCost: false, fineSchedule: false, speeding: false, schoolZone: false, ordinances: false,
+    name: false, courtCost: false, courtScheduling: false, fineSchedule: false, speeding: false, schoolZone: false, ordinances: false,
     additional: false, share: false, import: false, remove: false,
   })
   const [draft, setDraft] = useState<DepartmentDraft>(() => draftFromDepartment(department))
@@ -125,6 +131,8 @@ export function DepartmentProfileSettings({
   const [importError, setImportError] = useState('')
   const [confirmReplace, setConfirmReplace] = useState(false)
   const [importing, setImporting] = useState(false)
+  const [presetEditor, setPresetEditor] = useState<CourthousePreset | null>(null)
+  const [presetError, setPresetError] = useState('')
 
   const summary = useMemo(() => formatCheckSummary(department ?? DEFAULT_DEPARTMENT, activeFines), [department, activeFines])
   const exceptionCount = activeFines.filter((f) => f.noCourtCost).length
@@ -214,6 +222,7 @@ export function DepartmentProfileSettings({
       speedBands: bands,
       ordinances: { traffic: next.ordinancesTraffic.trim(), criminal: next.ordinancesCriminal.trim() },
       notes: next.notes.trim().slice(0, 300),
+      courtPresets: next.courtPresets.map((c) => ({ ...c, courtDays: [...c.courtDays] })),
       revision: new Date().toISOString(),
     }
     const parsed = parseDepartmentProfile(profile)
@@ -309,6 +318,40 @@ export function DepartmentProfileSettings({
     setStatus('Department profile removed. No department defaults are active.')
   }
 
+  function newPresetTemplate(): CourthousePreset {
+    return { id: '', name: '', menuLabel: '', appointmentType: '', address: '', courtroom: '', courtDays: [], defaultStartTime: '', defaultEndTime: '', reminderMinutes: null, timezone: DEFAULT_COURT_TIMEZONE }
+  }
+
+  function savePresetEditor() {
+    if (!presetEditor) return
+    const name = presetEditor.name.trim()
+    if (!name) { setPresetError('Enter a courthouse display name.'); return }
+    const timeRe = /^([01]\d|2[0-3]):[0-5]\d$/
+    if (presetEditor.defaultStartTime && !timeRe.test(presetEditor.defaultStartTime)) { setPresetError('Enter a valid default start time or leave it blank.'); return }
+    if (presetEditor.defaultEndTime && !timeRe.test(presetEditor.defaultEndTime)) { setPresetError('Enter a valid default end time or leave it blank.'); return }
+    const tz = presetEditor.timezone.trim() || DEFAULT_COURT_TIMEZONE
+    try { new Intl.DateTimeFormat('en-US', { timeZone: tz }).format(new Date()) } catch { setPresetError('Enter a valid IANA time zone, such as America/Chicago.'); return }
+    const existing = draft.courtPresets.filter((p) => p.id !== presetEditor.id)
+    let id = presetEditor.id || 'court-' + slug(name)
+    let n = 2
+    while (existing.some((p) => p.id === id)) id = 'court-' + slug(name) + '-' + (n++)
+    const preset: CourthousePreset = {
+      ...presetEditor, id, name, menuLabel: presetEditor.menuLabel.trim(),
+      address: presetEditor.address.trim(), courtroom: presetEditor.courtroom.trim(),
+      courtDays: Array.from(new Set(presetEditor.courtDays)).sort((a, b) => a - b), timezone: tz,
+    }
+    const next = presetEditor.id ? draft.courtPresets.map((p) => (p.id === presetEditor.id ? preset : p)) : [...draft.courtPresets, preset]
+    updateDraft({ courtPresets: next })
+    setPresetError('')
+    setPresetEditor(null)
+  }
+
+  function removePreset(id: string) {
+    if (typeof window !== 'undefined' && !window.confirm('Remove this courthouse preset? Saved court appointments and their addresses are not changed.')) return
+    updateDraft({ courtPresets: draft.courtPresets.filter((p) => p.id !== id) })
+    if (presetEditor?.id === id) setPresetEditor(null)
+  }
+
   return (
     <section className="rounded-2xl border border-slate-800 bg-slate-900/70" aria-label="Department Profile">
       <button
@@ -381,6 +424,91 @@ export function DepartmentProfileSettings({
                       </ul>
                     </div>
                   )}
+                  {key === 'courtScheduling' && (
+                    <div data-court-scheduling-defaults>
+                      <p className="mb-2 text-[12px] leading-snug text-slate-400">Configure this department&apos;s courthouse presets and court scheduling preferences. Values here are owner-provided department preferences, not independently verified official court information. Presets are included in profile sharing, import/export, encrypted backups and restore, and work offline.</p>
+                      {presetError && <p role="alert" className="mb-2 rounded-xl border border-red-500/40 bg-red-500/10 p-2 text-[12px] text-red-200">{presetError}</p>}
+                      {!draft.courtPresets.length && !presetEditor && <p className="mb-2 text-[12px] text-slate-500">No courthouse presets configured. Add a courthouse to make it available in the Court Appointment dropdown.</p>}
+                      <div className="space-y-2">
+                        {draft.courtPresets.map((p) => (
+                          <div key={p.id} className="rounded-xl border border-slate-700 bg-slate-900/60 p-3" data-court-preset={p.id}>
+                            <p className="text-[14px] font-semibold text-slate-100">{p.name}</p>
+                            <p className="mt-0.5 text-[11px] leading-snug text-slate-400">
+                              {p.menuLabel && p.menuLabel !== p.name ? 'Menu label: ' + p.menuLabel + ' · ' : ''}
+                              {p.appointmentType ? APPOINTMENT_TYPES.find((t) => t.id === p.appointmentType)?.label || p.appointmentType : 'No default appointment type'}
+                              {p.courtDays.length ? ' · ' + p.courtDays.map((d) => WEEKDAY_NAMES[d]).join(', ') : ''}
+                              {p.defaultStartTime ? ' · ' + formatTime12(p.defaultStartTime) : ''}
+                              {p.defaultEndTime ? '–' + formatTime12(p.defaultEndTime) : ''}
+                              {p.reminderMinutes !== null ? ' · Reminder ' + (p.reminderMinutes === 1440 ? '1 day before' : p.reminderMinutes === 60 ? '1 hour before' : p.reminderMinutes + ' min before') : ''}
+                              {' · ' + p.timezone}
+                            </p>
+                            {p.address && <p className="mt-0.5 text-[12px] text-slate-300">{p.address}{p.courtroom ? ' · ' + p.courtroom : ''}</p>}
+                            <div className="mt-2 flex gap-2">
+                              <button type="button" onClick={() => { setPresetError(''); setPresetEditor({ ...p, courtDays: [...p.courtDays] }) }} className={`${secondaryButton} min-h-9 flex-1 text-[13px]`}>Edit</button>
+                              <button type="button" onClick={() => removePreset(p.id)} className="min-h-9 flex-1 rounded-xl border border-red-500/40 bg-red-500/10 px-3 py-1.5 text-[13px] font-semibold text-red-200">Remove</button>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                      {presetEditor && (
+                        <div className="mt-2 rounded-xl border border-blue-500/40 bg-slate-900/70 p-3" data-preset-editor>
+                          <p className="mb-2 text-[12px] font-semibold uppercase tracking-wide text-slate-400">{presetEditor.id ? 'Edit courthouse preset' : 'Add courthouse preset'}</p>
+                          <div className="grid gap-2">
+                            <label className="block text-[11px] font-semibold uppercase tracking-wide text-slate-500">Courthouse display name
+                              <input aria-label="Courthouse display name" value={presetEditor.name} onChange={(e) => setPresetEditor({ ...presetEditor, name: e.target.value })} className={inputClass} placeholder="e.g. Atchison Municipal Court" />
+                            </label>
+                            <label className="block text-[11px] font-semibold uppercase tracking-wide text-slate-500">Dropdown label (optional)
+                              <input aria-label="Courthouse dropdown label" value={presetEditor.menuLabel} onChange={(e) => setPresetEditor({ ...presetEditor, menuLabel: e.target.value })} className={inputClass} placeholder="e.g. Municipal Court" />
+                            </label>
+                            <label className="block text-[11px] font-semibold uppercase tracking-wide text-slate-500">Appointment type
+                              <select aria-label="Courthouse appointment type" value={presetEditor.appointmentType} onChange={(e) => setPresetEditor({ ...presetEditor, appointmentType: e.target.value as AppointmentType | '' })} className={inputClass}>
+                                <option value="">No default (keep officer&apos;s selection)</option>
+                                {APPOINTMENT_TYPES.map((t) => <option key={t.id} value={t.id}>{t.label}</option>)}
+                              </select>
+                            </label>
+                            <label className="block text-[11px] font-semibold uppercase tracking-wide text-slate-500">Court address
+                              <input aria-label="Courthouse address" value={presetEditor.address} onChange={(e) => setPresetEditor({ ...presetEditor, address: e.target.value })} className={inputClass} placeholder="Optional" />
+                            </label>
+                            <label className="block text-[11px] font-semibold uppercase tracking-wide text-slate-500">Courtroom
+                              <input aria-label="Courthouse courtroom" value={presetEditor.courtroom} onChange={(e) => setPresetEditor({ ...presetEditor, courtroom: e.target.value })} className={inputClass} placeholder="Optional" />
+                            </label>
+                            <fieldset className="rounded-xl border border-slate-800 p-2">
+                              <legend className="px-1 text-[11px] font-semibold uppercase tracking-wide text-slate-500">Preferred court day(s)</legend>
+                              <div className="flex flex-wrap gap-1.5">
+                                {WEEKDAY_NAMES.map((name, idx) => {
+                                  const checked = presetEditor.courtDays.includes(idx)
+                                  return <label key={idx} className={`inline-flex min-h-9 items-center gap-1 rounded-lg border px-2 text-[12px] ${checked ? 'border-blue-500/60 bg-blue-500/15 text-blue-100' : 'border-slate-700 text-slate-300'}`}><input type="checkbox" checked={checked} onChange={() => setPresetEditor({ ...presetEditor, courtDays: checked ? presetEditor.courtDays.filter((d) => d !== idx) : [...presetEditor.courtDays, idx] })} />{name.slice(0, 3)}</label>
+                                })}
+                              </div>
+                            </fieldset>
+                            <div className="grid grid-cols-1 gap-2 min-[380px]:grid-cols-2">
+                              <label className="block min-w-0 text-[11px] font-semibold uppercase tracking-wide text-slate-500">Default start time
+                                <input aria-label="Courthouse default start time" type="time" value={presetEditor.defaultStartTime} onChange={(e) => setPresetEditor({ ...presetEditor, defaultStartTime: e.target.value })} className={inputClass} />
+                              </label>
+                              <label className="block min-w-0 text-[11px] font-semibold uppercase tracking-wide text-slate-500">Default end time (optional)
+                                <input aria-label="Courthouse default end time" type="time" value={presetEditor.defaultEndTime} onChange={(e) => setPresetEditor({ ...presetEditor, defaultEndTime: e.target.value })} className={inputClass} />
+                              </label>
+                            </div>
+                            <label className="block text-[11px] font-semibold uppercase tracking-wide text-slate-500">Default reminder (optional)
+                              <select aria-label="Courthouse default reminder" value={presetEditor.reminderMinutes === null ? 'none' : String(presetEditor.reminderMinutes)} onChange={(e) => setPresetEditor({ ...presetEditor, reminderMinutes: e.target.value === 'none' ? null : Number(e.target.value) })} className={inputClass}>
+                                {REMINDER_OPTIONS.map((r) => <option key={String(r.value)} value={r.value === null ? 'none' : String(r.value)}>{r.value === null ? 'No default reminder' : r.label}</option>)}
+                              </select>
+                            </label>
+                            <label className="block text-[11px] font-semibold uppercase tracking-wide text-slate-500">Time zone
+                              <input aria-label="Courthouse time zone" value={presetEditor.timezone} onChange={(e) => setPresetEditor({ ...presetEditor, timezone: e.target.value })} className={inputClass} placeholder="America/Chicago" />
+                            </label>
+                          </div>
+                          <div className="mt-2 flex gap-2">
+                            <button type="button" onClick={() => { setPresetError(''); setPresetEditor(null) }} className={`${secondaryButton} flex-1`}>Cancel</button>
+                            <button type="button" onClick={savePresetEditor} className={`${primaryButton} flex-1`}>Save Courthouse Preset</button>
+                          </div>
+                        </div>
+                      )}
+                      {!presetEditor && (
+                        <button type="button" onClick={() => { setPresetError(''); setPresetEditor(newPresetTemplate()) }} className={`${secondaryButton} mt-2 w-full`}>Add Courthouse Preset</button>
+                      )}
+                    </div>
+                  )}
                   {key === 'fineSchedule' && (
                     <div>
                       <p className="mb-3 text-[12px] leading-snug text-slate-400">Import or manage your department&apos;s fine schedule.</p>
@@ -446,6 +574,7 @@ export function DepartmentProfileSettings({
                             <li>✓ Speeding fines ({department.speedBands.length} bands)</li>
                             <li>✓ School-zone penalties</li>
                             <li>✓ Local ordinances</li>
+                            <li>✓ Courthouse presets &amp; court scheduling defaults ({department.courtPresets?.length ?? 0})</li>
                           </ul>
                           <div className="mt-3 flex items-start justify-between gap-3 border-t border-slate-800 pt-3">
                             <div>

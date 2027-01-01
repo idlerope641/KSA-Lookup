@@ -6,10 +6,10 @@ import { isLegalReference, caseLawReferences, legalReferenceCounts } from '../li
 import { referenceNews } from '../lib/reference-news'
 import { legislativeNewsItems, legislativeNewsMeta } from '../lib/legislative-news'
 import { type Filter, type FineTier, type Offense, type Tab } from '../lib/types'
-import { loadDepartmentProfile, type DepartmentProfile } from '../lib/departments'
+import { clearDepartmentProfile, loadDepartmentProfile, saveDepartmentProfile, type DepartmentProfile } from '../lib/departments'
 import { ago, cached as cachedNews, codesFor, dismiss, hiddenIds, isProposedStatus, isUpcoming, load as loadNews, markAllRead, markSeen, matchesLegalScope, matchesNewsView, newsSyncState, passesNewsPreferences, seenIds, statusLabel, NEWS_VIEW_FILTERS, type NewsItem, type NewsSyncState, type NewsViewFilter } from '../lib/news'
 import { legislativeItems, lastSyncedLabel, statuteFor, statutesByCode, sync } from '../lib/statutes'
-import { isFuture, isReached } from '../lib/dates'
+import { formatDateTime, formatMonthDayYear, formatTime12, isFuture, isReached } from '../lib/dates'
 import {
   applyCitationEdit,
   chargeFromOffense,
@@ -87,6 +87,7 @@ export default function Page() {
   const [selectedCitationId, setSelectedCitationId] = useState<string | null>(null)
   const [citationView, setCitationView] = useState<'citations' | 'calendar'>('citations')
   const [calendarCitationId, setCalendarCitationId] = useState<string | null>(null)
+  const [calendarAppointmentId, setCalendarAppointmentId] = useState<string | null>(null)
   const [cloudSession, setCloudSession] = useState<CloudSession | null>(null)
   const [adminVerified, setAdminVerified] = useState(false)
   const [entitlementClaims, setEntitlementClaims] = useState<EntitlementClaims | null>(null)
@@ -383,10 +384,40 @@ export default function Page() {
       if (vv.height > maxH * 0.9) maxH = Math.max(window.innerHeight, vv.height)
       const keyboardOpen = vv.height < maxH * 0.72
       if (keyboardOpen) setNavHidden(true)
-      else if (!(document.activeElement instanceof HTMLInputElement || document.activeElement instanceof HTMLTextAreaElement)) setNavHidden(false)
+      else setNavHidden(false)
     }
     vv.addEventListener('resize', onResize)
     return () => vv.removeEventListener('resize', onResize)
+  }, [])
+
+  useEffect(() => {
+    // Keep fixed bottom navigation and modals anchored to the visible
+    // viewport using visualViewport (iOS standalone/Safari, keyboard, rotation).
+    const root = document.documentElement
+    let frame = 0
+    const syncViewport = () => {
+      const vv = window.visualViewport
+      const height = vv ? vv.height : window.innerHeight
+      const top = vv ? vv.offsetTop : 0
+      const bottom = window.innerHeight - height - top
+      root.style.setProperty('--app-height', Math.round(Math.max(0, height)) + 'px')
+      root.style.setProperty('--app-offset-top', Math.round(top) + 'px')
+      root.style.setProperty('--app-bottom-offset', Math.round(bottom) + 'px')
+    }
+    const schedule = () => { cancelAnimationFrame(frame); frame = requestAnimationFrame(syncViewport) }
+    syncViewport()
+    window.addEventListener('resize', schedule)
+    window.addEventListener('orientationchange', schedule)
+    const vv = window.visualViewport
+    vv?.addEventListener('resize', schedule)
+    vv?.addEventListener('scroll', schedule)
+    return () => {
+      cancelAnimationFrame(frame)
+      window.removeEventListener('resize', schedule)
+      window.removeEventListener('orientationchange', schedule)
+      vv?.removeEventListener('resize', schedule)
+      vv?.removeEventListener('scroll', schedule)
+    }
   }, [])
 
   useEffect(() => {
@@ -944,7 +975,7 @@ export default function Page() {
             {n.bill && <span className="rounded-full border border-slate-600 bg-slate-800/70 px-2 py-0.5 font-mono text-[10px] text-slate-300">{n.bill}</span>}
           </div>
           <p className="mt-1.5 text-[11px] text-slate-500">
-            {ago(n.date)} · {n.date}
+            {formatMonthDayYear(n.date)}
             {n.sourceName ? ` · ${n.sourceName}` : ''}
           </p>
           <h2 className="mt-0.5 text-[15px] font-bold leading-snug">{n.title}</h2>
@@ -956,23 +987,23 @@ export default function Page() {
           )}
           {(n.effectiveDate || n.effective) && (
             <p className="mt-2 text-[11px] leading-snug text-slate-400">
-              <b className="text-slate-300">Effective:</b> {n.effectiveDate ? `${n.effectiveDate} (explicit calendar date)` : n.effective}
+              <b className="text-slate-300">Effective:</b> {n.effectiveDate ? `${formatMonthDayYear(n.effectiveDate)} (explicit calendar date)` : n.effective}
             </p>
           )}
           {n.lastAction && (
-            <p className="mt-1 text-[11px] leading-snug text-slate-500"><b>Last official action:</b> {n.lastAction}{n.lastActionAt ? ` (${n.lastActionAt})` : ''}</p>
+            <p className="mt-1 text-[11px] leading-snug text-slate-500"><b>Last official action:</b> {n.lastAction}{n.lastActionAt ? ` (${formatMonthDayYear(n.lastActionAt)})` : ''}</p>
           )}
           {n.regulation && (
             <div className="mt-2 rounded-xl border border-slate-800 bg-slate-900/50 p-2 text-[11px] leading-snug text-slate-400">
               {n.regulation.agency && <p><b className="text-slate-300">Agency:</b> {n.regulation.agency}</p>}
               {!!n.regulation.citations?.length && <p className="mt-0.5"><b className="text-slate-300">K.A.R.:</b> {n.regulation.citations.slice(0, 12).join(', ')}{n.regulation.citations.length > 12 ? ' …' : ''}</p>}
-              {n.regulation.hearingDate && <p className="mt-0.5"><b className="text-slate-300">Public hearing:</b> {n.regulation.hearingDate} — proposed, not in effect</p>}
+              {n.regulation.hearingDate && <p className="mt-0.5"><b className="text-slate-300">Public hearing:</b> {formatMonthDayYear(n.regulation.hearingDate)} — proposed, not in effect</p>}
               {n.regulation.registerCitation && <p className="mt-0.5"><b className="text-slate-300">Source:</b> {n.regulation.registerCitation}</p>}
             </div>
           )}
           {n.freshness && (
             <p className="mt-2 rounded-lg border border-amber-500/40 bg-amber-500/10 px-2 py-1.5 text-[11px] leading-snug text-amber-100">
-              <b>Official snapshot, not a confirmed live closure feed.</b> Page updated: {n.freshness.contentUpdatedAt || 'not published'}; snapshot fetched: {n.freshness.fetchedAt ? n.freshness.fetchedAt.slice(0, 10) : 'unknown'}. {n.freshness.stale ? 'Last refresh failed; verify the official page before relying on this information.' : 'Verify current seasons, emergency closures and area restrictions on ksoutdoors.gov before enforcement.'}
+              <b>Official snapshot, not a confirmed live closure feed.</b> Page updated: {n.freshness.contentUpdatedAt ? formatDateTime(n.freshness.contentUpdatedAt) : 'not published'}; snapshot fetched: {n.freshness.fetchedAt ? formatDateTime(n.freshness.fetchedAt) : 'unknown'}. {n.freshness.stale ? 'Last refresh failed; verify the official page before relying on this information.' : 'Verify current seasons, emergency closures and area restrictions on ksoutdoors.gov before enforcement.'}
             </p>
           )}
           {n.amendment && (
@@ -1032,7 +1063,7 @@ export default function Page() {
                   Official source ↗
                 </a>
               )}
-              {n.verifiedAt && <span className="text-[10px] text-slate-500">Verified {n.verifiedAt.slice(0, 10)}</span>}
+              {n.verifiedAt && <span className="text-[10px] text-slate-500">Verified {formatMonthDayYear(n.verifiedAt)}</span>}
             </div>
             {!isRead ? (
               <button type="button" onClick={() => markItemRead(n.id)} className="min-h-8 rounded-full border border-slate-600 bg-slate-800 px-3 py-1 text-[11px] font-semibold text-slate-100">Mark Read</button>
@@ -1129,7 +1160,8 @@ export default function Page() {
   }
 
   return (
-    <div className={`app-main mx-auto flex min-h-dvh max-w-2xl flex-col px-4 pt-[calc(env(safe-area-inset-top)+14px)] ${charged ? "pb-[calc(env(safe-area-inset-bottom)+330px)]" : "pb-[calc(env(safe-area-inset-bottom)+16px)]"}`} data-nav-hidden={navHidden ? 'true' : 'false'}>
+    <div className="app-shell" data-nav-hidden={navHidden ? 'true' : 'false'}>
+      <div className={`app-main mx-auto flex min-h-dvh max-w-2xl flex-col px-4 pt-[calc(env(safe-area-inset-top)+14px)] ${charged ? "pb-[calc(env(safe-area-inset-bottom)+330px)]" : "pb-[calc(env(safe-area-inset-bottom)+16px)]"}`}>
       <header className="brand-header app-header mb-2 flex items-center justify-between gap-2 pr-1">
         <div className="brand-lockup">
           <img src="./icons/cophub-emblem.svg" alt="" className="brand-mark" width={40} height={44} />
@@ -1378,7 +1410,15 @@ export default function Page() {
             courtCost={department?.courtCost ?? 0}
             newCitationRequest={newCitationRequest}
             onAddToCalendar={(citationId) => {
+              setCalendarAppointmentId(null)
               setCalendarCitationId(citationId)
+              setCitationView('calendar')
+              setTab('citation')
+              window.scrollTo(0, 0)
+            }}
+            onOpenAppointment={(appointmentId) => {
+              setCalendarCitationId(null)
+              setCalendarAppointmentId(appointmentId)
               setCitationView('calendar')
               setTab('citation')
               window.scrollTo(0, 0)
@@ -1390,6 +1430,14 @@ export default function Page() {
             citations={savedCitations}
             initialCitationId={calendarCitationId}
             onConsumedInitialCitation={() => setCalendarCitationId(null)}
+            initialAppointmentId={calendarAppointmentId}
+            onConsumedInitialAppointment={() => setCalendarAppointmentId(null)}
+            department={proAccess ? department : null}
+            onDepartmentChange={(profile) => {
+              setDepartment(profile)
+              if (profile) saveDepartmentProfile(profile)
+              else clearDepartmentProfile()
+            }}
             onOpenCitation={(id) => {
               setSelectedCitationId(id)
               setCitationView('citations')
@@ -1525,7 +1573,7 @@ export default function Page() {
         )}
         {newsSync.lastError && (
           <p className="mb-2 rounded-xl border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-[11px] leading-snug text-amber-100" role="status" data-news-stale>
-            News source check failed ({newsSync.lastError}). Showing last verified items; nothing was discarded. {newsSync.lastSuccessAt ? `Last successful check: ${newsSync.lastSuccessAt.slice(0, 16).replace('T', ' ')} UTC.` : ''}
+            News source check failed ({newsSync.lastError}). Showing last verified items; nothing was discarded. {newsSync.lastSuccessAt ? `Last successful check: ${formatDateTime(newsSync.lastSuccessAt)}.` : ''}
           </p>
         )}
         {!!legislativeNewsMeta.errors?.length && (
@@ -1576,12 +1624,14 @@ export default function Page() {
           </>
         )}
         <p className="mt-4 text-[11px] leading-snug text-slate-500">
-          In-app News checks run when the app opens, every 15 minutes during active sessions, on reconnect and on return to the app. Manual Refresh News is available above. Background push notifications are intentionally excluded. Last successful News check: {newsSync.lastSuccessAt ? newsSync.lastSuccessAt.slice(0, 16).replace('T', ' ') + ' UTC' : (lastNewsCheckedAt ? lastNewsCheckedAt.slice(0, 16).replace('T', ' ') + ' UTC (bundled/offline check)' : 'bundled verified data')}. Proposed or pending bills/regulations are never treated as enforceable law. Open the official source and verify current text before enforcement.
+          In-app News checks run when the app opens, every 15 minutes during active sessions, on reconnect and on return to the app. Manual Refresh News is available above. Background push notifications are intentionally excluded. Last successful News check: {newsSync.lastSuccessAt ? formatDateTime(newsSync.lastSuccessAt) : (lastNewsCheckedAt ? formatDateTime(lastNewsCheckedAt) + ' (bundled/offline check)' : 'bundled verified data')}. Proposed or pending bills/regulations are never treated as enforceable law. Open the official source and verify current text before enforcement.
           <br />
-          Legislative source: Kansas Legislature official API ({legislativeNewsMeta.biennium ?? 'current biennium'}; bundled {legislativeNewsMeta.generatedAt ? legislativeNewsMeta.generatedAt.slice(0, 10) : 'unknown'}). Statute text synced from ksrevisor.gov · last {lastSyncAt ? lastSyncAt.slice(0, 16).replace('T', ' ') : lastSyncedLabel()}.
+          Legislative source: Kansas Legislature official API ({legislativeNewsMeta.biennium ?? 'current biennium'}; bundled {legislativeNewsMeta.generatedAt ? formatDateTime(legislativeNewsMeta.generatedAt) : 'unknown'}). Statute text synced from ksrevisor.gov · last {lastSyncAt ? formatDateTime(lastSyncAt) : lastSyncedLabel()}.
         </p>
       </div>
       )}
+
+      </div>
 
       <nav className="nav-tabs app-tabbar" aria-label="Main navigation" data-tabbar data-hidden={navHidden ? 'true' : 'false'}>
         {(['lookup', 'sheet', 'citation', 'news'] as Tab[]).map((t) => (
@@ -1734,7 +1784,7 @@ function FreeRecordsView({ citations }: { citations: CitationRecord[] }) {
           {citations.map((c) => (
             <li key={c.id} className="rounded-xl border border-slate-800 bg-slate-900/70 p-3 text-[13px] text-slate-300" data-readonly-citation>
               <b className="text-slate-100">{citationLabel(c)}</b>
-              <p className="mt-0.5 text-[12px] text-slate-400">{c.date || (c.createdAt || '').slice(0, 10)}{c.infractions ? ` · ${c.infractions.slice(0, 180)}` : ''}</p>
+              <p className="mt-0.5 text-[12px] text-slate-400">{formatMonthDayYear(c.date || c.createdAt)}{c.infractions ? ` · ${c.infractions.slice(0, 180)}` : ''}</p>
             </li>
           ))}
         </ul>
@@ -1747,7 +1797,7 @@ function FreeRecordsView({ citations }: { citations: CitationRecord[] }) {
           {appointments.map((a) => (
             <li key={a.id} className="rounded-xl border border-slate-800 bg-slate-900/70 p-3 text-[13px] text-slate-300" data-readonly-appointment>
               <b className="text-slate-100">{a.title || a.caseNumber || 'Court appointment'}</b>
-              <p className="mt-0.5 text-[12px] text-slate-400">{a.date}{a.startTime ? ` ${a.startTime}` : ''}{a.caseNumber ? ` · ${a.caseNumber}` : ''}{a.status ? ` · ${a.status}` : ''}</p>
+              <p className="mt-0.5 text-[12px] text-slate-400">{formatMonthDayYear(a.date)}{a.startTime ? ' at ' + formatTime12(a.startTime) : ''}{a.caseNumber ? ` · ${a.caseNumber}` : ''}{a.status ? ` · ${a.status}` : ''}</p>
             </li>
           ))}
         </ul>
@@ -1918,7 +1968,7 @@ const Card = memo(function Card({ o, fav, onFav, showAliases, compact, inBasket,
         )}
         {!st?.repealed && st?.effectiveDate && isFuture(st.effectiveDate) && (
           <span className="rounded-full border border-amber-500/40 bg-amber-500/10 px-2 py-0.5 font-semibold text-amber-300">
-            Effective {st.effectiveDate}
+            Effective {formatMonthDayYear(st.effectiveDate)}
           </span>
         )}
         {!st?.repealed && st?.warningUntil && (
@@ -2224,7 +2274,7 @@ function CheatSheet({ department, activeFines }: { department: DepartmentProfile
             {watchStatutes.slice(0, 12).map((s) => (
               <li key={s.code} className="border-b border-slate-800/60 pb-1.5 last:border-0">
                 <span className="font-mono font-semibold text-blue-200">{s.code}</span>{' '}
-                <span>{s.warningUntil ? `watch until ${s.warningUntil}` : `effective ${s.effectiveDate}`} — {s.title}</span>
+                <span>{s.warningUntil ? `watch until ${formatMonthDayYear(s.warningUntil)}` : `effective ${formatMonthDayYear(s.effectiveDate)}`} — {s.title}</span>
               </li>
             ))}
           </ul>
