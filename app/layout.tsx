@@ -47,6 +47,7 @@ export const viewport: Viewport = {
 }
 
 const themeBoot = `(function(){try{
+  document.documentElement.dataset.navLayout=localStorage.getItem('cophub.beta.nav-layout')==='five'?'five':'four';
   var s=JSON.parse(localStorage.getItem('ksa.settings')||'null');
   var t=s&&s.theme?s.theme:'dark';
   var dark=t==='dark'||(t==='system'&&matchMedia('(prefers-color-scheme: dark)').matches);
@@ -64,7 +65,7 @@ function sample(reason){
  if(!nav||!shell)return;
  if(!probe){probe=document.createElement('div');probe.style.cssText='position:fixed;visibility:hidden;pointer-events:none;padding-bottom:env(safe-area-inset-bottom);height:100lvh;width:1px';document.body.appendChild(probe)}
  var v=window.visualViewport,r=nav.getBoundingClientRect(),s=shell.getBoundingClientRect(),cs=getComputedStyle(nav);
- var data={build:'viewport-diag-01',screen:[screen.width,screen.height],dpr:devicePixelRatio,standalone:!!navigator.standalone,inner:[innerWidth,innerHeight],root:document.documentElement.clientHeight,visual:v?[v.height,v.offsetTop,v.scale]:null,large:probe.getBoundingClientRect().height,safe:getComputedStyle(probe).paddingBottom,shell:[s.top,s.bottom,s.height],nav:[r.top,r.bottom,r.height],padding:cs.paddingBottom,position:cs.position,hidden:nav.dataset.hidden,main:main?main.getBoundingClientRect().bottom:null,scroll:scrollY};
+ var data={build:'viewport-diag-02',screen:[screen.width,screen.height],dpr:devicePixelRatio,standalone:!!navigator.standalone,inner:[innerWidth,innerHeight],root:document.documentElement.clientHeight,visual:v?[v.height,v.offsetTop,v.scale]:null,large:probe.getBoundingClientRect().height,safe:getComputedStyle(probe).paddingBottom,shell:[s.top,s.bottom,s.height],nav:[r.top,r.bottom,r.height],padding:cs.paddingBottom,position:cs.position,hidden:nav.dataset.hidden,main:main?main.getBoundingClientRect().bottom:null,scroll:scrollY};
  var str=JSON.stringify(data);if(str!==last){last=str;history.push({reason:reason,data:data});if(history.length>30)history.shift()}
  if(!panel){panel=document.createElement('button');panel.type='button';panel.style.cssText='position:fixed;top:calc(env(safe-area-inset-top) + 2px);right:4px;z-index:9999;font:11px monospace;background:#ffe082;color:#111;padding:5px;border-radius:5px';panel.textContent='Layout diagnostic';panel.onclick=function(){sample('manual');var report=JSON.stringify(history,null,2);if(navigator.clipboard){navigator.clipboard.writeText(report).then(function(){panel.textContent='Copied diagnostic'},function(){prompt('Copy diagnostic',report)})}else prompt('Copy diagnostic',report)};document.body.appendChild(panel)}
 }
