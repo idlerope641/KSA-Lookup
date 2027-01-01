@@ -15,7 +15,7 @@ const ENV =
     ? 'beta'
     : 'prod'
 const CACHE_PREFIX = `cophub-${ENV}-`
-const CACHE = `${CACHE_PREFIX}v19`
+const CACHE = `${CACHE_PREFIX}v20`
 const calendarFiles = new Map()
 // Pre-isolation legacy workers used unscoped kslaw cache names. Each
 // environment owns only the legacy caches it actually created.
@@ -148,7 +148,10 @@ self.addEventListener('fetch', (event) => {
   event.respondWith(
     fetch(req)
       .then((res) => {
-        const datasetRequest = /\/(?:ksa-full|kar-full)\//.test(new URL(req.url).pathname)
+        // Pill Identifier data is explicitly managed by the feature's own
+        // environment-scoped optional offline Cache Storage and must never be
+        // auto-cached when someone merely opens CopHub or the Pill Identifier.
+        const datasetRequest = /\/(?:ksa-full|kar-full|pill-identifier)\//.test(new URL(req.url).pathname)
         if (res && res.ok && !datasetRequest) {
           const copy = res.clone()
           caches.open(CACHE).then((c) => c.put(req, copy)).catch(() => undefined)

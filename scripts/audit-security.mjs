@@ -141,5 +141,15 @@ if (existsSync(P('out'))) {
   console.log(`Security audit build: ${outFiles.length} files scanned`)
 }
 
+// Pill Identifier isolation / privacy gates.
+const pillStorage = readFileSync(P('lib/pill/storage.ts'), 'utf8')
+const pillUi = readFileSync(P('app/pill-identifier.tsx'), 'utf8')
+if (!pillStorage.includes("PILL_CACHE_PREFIX = `cophub-pill-${APP_ENV}-v1`") || !pillStorage.includes("PILL_OFFLINE_KEY = `cophub.pill.offline.${APP_ENV}`")) warn('Pill Identifier offline storage is not environment-scoped')
+if (!sw.includes("pill-identifier") || !sw.includes('const datasetRequest')) warn('service worker does not opt Pill Identifier database out of automatic caching')
+if (pillUi.includes('getUserMedia') || pillUi.includes('mediaDevices') || pillStorage.includes('getUserMedia')) warn('camera API found in Pill Identifier feature')
+if (!pillUi.includes('Pill identification results are provided for preliminary reference only.')) warn('Pill Identifier disclaimer missing')
+if (/https:\/\/www\.drugs\.com[^'"`]*\$\{/.test(pillUi) || /dailymed[^'"`]*\$\{/.test(pillUi)) warn('external verification link appends query data')
+for (const f of ['public/pill-identifier/manifest.json','public/pill-identifier/search-index.json']) if (!existsSync(P(f))) warn('missing Pill Identifier published asset: ' + f)
+
 if (fail) { console.log('SECURITY AUDIT FAILED'); process.exit(1) }
 console.log('SECURITY AUDIT OK — no camera/mic/AI/analytics code, no external parser endpoints, no unapproved model assets, environment isolation intact')

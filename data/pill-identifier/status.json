@@ -1,0 +1,74 @@
+{
+  "schema": 1,
+  "lastCheckedAt": "2027-01-01T20:49:42.724Z",
+  "dataChanged": false,
+  "manifestChanged": false,
+  "version": "fffda8e7caa5",
+  "bytes": 20720112,
+  "gzipBytes": 3971200,
+  "sha256": "fffda8e7caa511d21c372ad3f5b201832d78f7f0057510ba6b83928ac60bd0c6",
+  "upstream": {
+    "generatedAt": "2027-01-01T20:05:13.766Z",
+    "syncDate": "2027-01-01",
+    "runId": "53192307168",
+    "upstreamCommit": null,
+    "records": 48514
+  },
+  "counts": {
+    "totalRecords": 48514,
+    "currentRecords": 48339,
+    "historicalRecords": 175,
+    "searchablePillRecords": 48103,
+    "uniqueImprints": 13522,
+    "uniquePhysicalAppearances": 18606,
+    "duplicateNdcs": 0,
+    "recordsWithConflicts": 65,
+    "totalUnresolvedConflicts": 65,
+    "resolvedSourceVariances": 4408,
+    "federalVerified": 4274,
+    "kansasVerified": 4568,
+    "kansasStateOnly": 300,
+    "labelerAgreement": {
+      "both_not_listed": 44240,
+      "agree": 4265,
+      "labeler_missing": 9
+    },
+    "unresolvedConflictsByField": {
+      "strength": 65
+    }
+  },
+  "coverage": {
+    "imprint": {
+      "count": 47359,
+      "pct": 97.6
+    },
+    "color": {
+      "count": 48103,
+      "pct": 99.2
+    },
+    "shape": {
+      "count": 48103,
+      "pct": 99.2
+    },
+    "sizeMm": {
+      "count": 48103,
+      "pct": 99.2
+    },
+    "strength": {
+      "count": 48514,
+      "pct": 100
+    },
+    "labelMediaMetadata": {
+      "count": 48103,
+      "pct": 99.2
+    }
+  },
+  "validation": {
+    "passed": true,
+    "benchmarkRecords": 1200,
+    "holdoutRecords": 600,
+    "exactMatchAccuracy": 1,
+    "falsePositiveExactMatches": 0
+  },
+  "note": "Published files are replaced only after all validation and integrity gates pass; unchanged semantic data keeps the existing published version."
+}
