@@ -427,6 +427,16 @@ html[data-theme='dark'] { --nav-selected-bg: #2c2c2e; --nav-selected-border: rgb
   .app-shell > .app-main { padding-bottom: calc(64px + env(safe-area-inset-bottom, 0px)) !important; }
 }
 
+/* Installed iOS PWAs: fixed positioning already uses the layout viewport.
+   Do not apply a second visualViewport correction to persistent chrome.
+   Keep visualViewport offsets for keyboard-sensitive modal overlays only. */
+@media (display-mode: standalone) {
+  .nav-tabs.app-tabbar { bottom: 0; }
+  .citation-dock, .install-banner {
+    bottom: calc(62px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+}
+
 /* Court appointment modal: header + scrollable body + persistent actions */
 .cal-modal-overlay {
   position: fixed; left: 0; right: 0; top: var(--app-offset-top, 0px);
