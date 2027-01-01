@@ -106,14 +106,14 @@ export function SearchBar({
         ref={inputRef}
         value={text}
         onChange={(e) => change(e.target.value)}
-        placeholder="Search statutes, keywords or situations"
+        placeholder="Search statutes, keywords or describe a situation."
         className="search-input h-12 grow bg-transparent text-[17px] outline-none"
         enterKeyHint="search"
         autoComplete="off"
         autoCorrect="off"
         autoCapitalize="off"
         spellCheck={false}
-        aria-label="Search statutes, keywords or situations"
+        aria-label="Search statutes, keywords or describe a situation."
         onFocus={() => {
           // iOS zooms a field under 16px and can leave the page scrolled
           // sideways; put it back once the keyboard settles.

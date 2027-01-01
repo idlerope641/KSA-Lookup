@@ -63,6 +63,8 @@ import { LegalProvider } from './legal-provider'
 import { LegalAcceptanceGate, LegalSyncBanner } from './legal-acceptance-gate'
 import { LookupAccuracyNotice, ReportInaccuracyButton } from './feature-notice'
 import PillIdentifier from './pill-identifier'
+import { LookupDashboard } from './lookup-dashboard'
+import { categoryById, categoryResultFilter, filterForCategory, isDashboardVisible, navTabs, shouldRestoreDashboardOnQueryChange, tabLabel, type LookupCategoryId } from '../lib/lookup-ui.mjs'
 
 const FAV_KEY = 'kslaw.favorites'
 const EXACT_STATUTE_RE = /^(?:k\.?\s*s\.?\s*a\.?\s*)?\d{1,3}[a-z]?\s*[-\u2010-\u2015]\s*\d[\d,]*(?:[a-z]?)(?:\s*\([a-z0-9]+\))*\s*\.?$/i
@@ -70,6 +72,13 @@ const EXACT_KAR_RE = /^(?:k\.?\s*a\.?\s*r\.?\s*)?\d+-\d+[a-z]?-\d+[a-z]?\s*\.?$/
 const EXACT_CITATION_TEST = (value: string) => EXACT_STATUTE_RE.test(value) || EXACT_KAR_RE.test(value)
 const INITIAL_RESULT_LIMIT = 25
 const RESULT_PAGE_SIZE = 30
+function categoryBrowseDescription(id: LookupCategoryId): string {
+  if (id === 'ksa-kar') return 'Kansas Statutes and Administrative Regulations. Use My Profile or All Laws to control coverage; type above to search all K.S.A. and K.A.R. content.'
+  if (id === 'kdwp') return 'Hunting, fishing, boating, wildlife and parks regulatory references from the existing KDWP source library.'
+  if (id === 'case-law') return 'Published Kansas and federal case law references already included in CopHub.'
+  return 'Local ordinances from your configured department profile and imported local fine schedule. Configure your department to add local codes.'
+}
+
 const TYPE_LABEL: Record<string, { text: string; cls: string }> = {
   I: { text: 'Infraction', cls: 'border-amber-500/40 bg-amber-500/10 text-amber-300' },
   M: { text: 'Misdemeanor', cls: 'border-red-500/40 bg-red-500/10 text-red-300' },
@@ -89,7 +98,8 @@ function PageInner() {
   const [department, setDepartment] = useState<DepartmentProfile | null>(null)
   const [activeFines, setActiveFines] = useState<ActiveFine[]>([])
   const [welcomeOpen, setWelcomeOpen] = useState(false)
-  const [screen, setScreen] = useState<'main' | 'settings' | 'database' | 'news-prefs' | 'pill'>('main')
+  const [screen, setScreen] = useState<'main' | 'database' | 'news-prefs' | 'pill'>('main')
+  const [browseCategory, setBrowseCategory] = useState<LookupCategoryId | null>(null)
   const [departmentLoaded, setDepartmentLoaded] = useState(false)
   const [deptPromptOpen, setDeptPromptOpen] = useState(false)
   const [departmentInitialExpand, setDepartmentInitialExpand] = useState<'name' | 'import' | null>(null)
@@ -142,10 +152,75 @@ function PageInner() {
   const [swiped, setSwiped] = useState<{ id: string; dx: number } | null>(null)
   const drag = useRef<{ id: string; x: number; dx: number } | null>(null)
   const [q, setQ] = useState('')
+  const prevQueryRef = useRef('')
   const [filter, setFilter] = useState<Filter>('All')
   const [favs, setFavs] = useState<string[]>([])
   const openFullKsa = useCallback(() => setFilter('Full KSA'), [])
   const openFullKar = useCallback(() => setFilter('K.A.R.'), [])
+
+  const scrollMainTop = useCallback(() => {
+    try { document.querySelector('.app-shell > .app-main')?.scrollTo(0, 0) } catch {}
+  }, [])
+
+  function openSettingsTab() {
+    setScreen('main')
+    setTab('settings')
+    scrollMainTop()
+  }
+
+  function resetLookup() {
+    setQ('')
+    setFilter('All')
+    setBrowseCategory(null)
+    setVisibleLimit(INITIAL_RESULT_LIMIT)
+    scrollMainTop()
+  }
+
+  function openCategory(id: LookupCategoryId) {
+    const next = browseCategory === id ? null : id
+    setBrowseCategory(next)
+    setFilter(next ? (filterForCategory(next) as Filter) : 'All')
+    setVisibleLimit(INITIAL_RESULT_LIMIT)
+    scrollMainTop()
+  }
+
+  function openSpeedingTool() {
+    setBrowseCategory(null)
+    setFilter('Speeding')
+    setQ('')
+    setVisibleLimit(INITIAL_RESULT_LIMIT)
+    scrollMainTop()
+  }
+
+  function openPillTool() {
+    setScreen('pill')
+    try { window.scrollTo({ top: 0, behavior: 'instant' }) } catch {}
+  }
+
+  function openDepartmentResources() {
+    setDepartmentInitialExpand('name')
+    setScreen('main')
+    setTab('settings')
+    scrollMainTop()
+  }
+
+  function toggleFavoritesView() {
+    if (filter === 'Favorites') { resetLookup(); return }
+    setBrowseCategory(null)
+    setFilter('Favorites')
+    setVisibleLimit(INITIAL_RESULT_LIMIT)
+    scrollMainTop()
+  }
+
+  useEffect(() => {
+    const prev = prevQueryRef.current
+    prevQueryRef.current = q
+    if (shouldRestoreDashboardOnQueryChange(prev, q)) {
+      setFilter('All')
+      setBrowseCategory(null)
+      setVisibleLimit(INITIAL_RESULT_LIMIT)
+    }
+  }, [q])
 
   // Smart Lookup: the conventional search above renders instantly; a local
   // Web Worker loads the versioned statute index and replaces the list when
@@ -173,7 +248,7 @@ function PageInner() {
   const reqIdRef = useRef(0)
   const reqContextRef = useRef<{ id: number; key: string } | null>(null)
   const legalScopeSignature = searchAllOverride ? 'all' : `${legalPrefs.chapters.join(',')}|${legalPrefs.agencies.join(',')}`
-  const smartContextKey = `${q}\u0000${filter}\u0000${favs.join('\u0001')}\u0000${legalScopeSignature}`
+  const smartContextKey = `${q}\u0000${filter}\u0000${browseCategory ?? ''}\u0000${favs.join('\u0001')}\u0000${legalScopeSignature}`
   const legalSummary = legalPrefsSummary(legalPrefs)
   const activeProfileLabel = legalPrefs.preset === 'custom'
     ? `Custom${legalPrefs.basePreset ? ` (from ${presetDefinition(legalPrefs.basePreset)?.label ?? 'preset'})` : ''}`
@@ -349,7 +424,7 @@ function PageInner() {
     }
     const check = async (forceRefresh = false) => {
       if (!isCloudConfigured()) {
-        if (alive) { setCloudSession(null); setAdminVerified(false); setEntitlementClaims(null); setEntitlementChecked(true); try { localStorage.removeItem('cophub.beta.nav-layout'); document.documentElement.dataset.navLayout = 'four' } catch {} }
+        if (alive) { setCloudSession(null); setAdminVerified(false); setEntitlementClaims(null); setEntitlementChecked(true); try { localStorage.removeItem('cophub.beta.nav-layout'); delete document.documentElement.dataset.navLayout } catch {} }
         return
       }
       const redirect = await consumeAuthRedirectFromUrl().catch(() => null)
@@ -358,11 +433,13 @@ function PageInner() {
         else if (redirect.error) setAuthNotice(redirect.error)
       }
       const s = await getValidSession().catch(() => null)
-      const admin = s ? await checkIsAdmin(s).catch(() => false) : false
+      const admin = s ? await checkIsAdmin(s, forceRefresh).catch(() => false) : false
       if (!alive) return
       setCloudSession(s)
       setAdminVerified(admin)
-      try { localStorage.setItem('cophub.beta.nav-layout', admin ? 'five' : 'four'); document.documentElement.dataset.navLayout = admin ? 'five' : 'four' } catch {}
+      // The Admin tab is rendered only from the server-verified result above;
+      // never persist or pre-seed a navigation layout hint in local storage.
+      try { localStorage.removeItem('cophub.beta.nav-layout'); delete document.documentElement.dataset.navLayout } catch {}
       await refreshTier(s, forceRefresh)
     }
     void syncCached()
@@ -487,7 +564,8 @@ function PageInner() {
   useEffect(() => {
     if (!readInviteTokenFromLocation()) return
     setWelcomeOpen(false)
-    setScreen('settings')
+    setScreen('main')
+    setTab('settings')
   }, [])
 
   // A restored migration backup may include department, fine-schedule, legal,
@@ -855,7 +933,16 @@ function PageInner() {
         return words.every((w) => hay.includes(w))
       })
     }
-    // Empty Lookup opens to a clean prompt instead of a default list.
+    // Redesigned category browsing (empty search): show real existing content
+    // for the selected legal category without running a keyword query.
+    if (!q.trim() && browseCategory === 'ksa-kar') {
+      const ksa = search('', 'All', favs).filter((o) => !o.reference_type && o.sub_category !== 'Atchison City Ordinances').slice(0, 12)
+      const kar = search('', 'K.A.R.', favs).slice(0, 8)
+      const seen = new Set(ksa.map(keyOf))
+      return [...ksa, ...kar.filter((o) => !seen.has(keyOf(o)))]
+    }
+    if (!q.trim() && (filter === 'KDWP' || filter === 'Case Law' || filter === 'City Ordinances' || filter === 'Federal')) return search('', filter, favs)
+    // Empty Lookup opens the redesigned dashboard instead of a default list.
     if (!q.trim() && filter === 'All') return []
     // The Smart worker handles normal keyword/reference searches off the main
     // thread. Never run the expensive conventional Fuse search on the main
@@ -865,7 +952,7 @@ function PageInner() {
     // Worker unavailable (legacy/error): debounced fallback. Exact citations
     // keep the fast deterministic path even while the worker initializes.
     return search(q, filter, favs)
-  }, [q, filter, favs, favoriteOffenses, smartReady, smartUnavailable, exactCitationQuery])
+  }, [q, filter, favs, favoriteOffenses, smartReady, smartUnavailable, exactCitationQuery, browseCategory])
   const activeTemplateGroup =
     saveGroup !== null && (citations[saveGroup]?.length ?? 0) > 0
       ? saveGroup
@@ -972,7 +1059,7 @@ function PageInner() {
       localStorage.setItem('ksa.welcome.v1', '1')
     } catch {}
     setWelcomeOpen(false)
-    if (openSettings) setScreen('settings')
+    if (openSettings) openSettingsTab()
   }
 
   function finishDepartmentSetup(action: 'setup' | 'import' | 'later') {
@@ -989,7 +1076,7 @@ function PageInner() {
     setDeptPromptOpen(false)
     if (action === 'later') { setScreen('main'); return }
     setDepartmentInitialExpand(action === 'setup' ? 'name' : 'import')
-    setScreen('settings')
+    openSettingsTab()
   }
 
   function handleImported(rows: CitationRecord[]) {
@@ -1162,15 +1249,23 @@ function PageInner() {
   const searching = searchPending || awaitingWorker
   const previousSmartResults = smartContext?.results ?? []
   const shown = activeSmart ? activeSmart.results : (awaitingWorker || searchPending) ? (smartReady ? previousSmartResults : results) : results
-  const scopedShown = useMemo(() => filterSearchResultsByScope(shown, legalPrefs, searchAllOverride || exactCitationQuery || filter === 'Favorites'), [shown, legalPrefs, searchAllOverride, exactCitationQuery, filter])
+  const scopedShown = useMemo(() => {
+    const scoped = filterSearchResultsByScope(shown, legalPrefs, searchAllOverride || exactCitationQuery || filter === 'Favorites')
+    return browseCategory ? scoped.filter((o) => categoryResultFilter(browseCategory, o)) : scoped
+  }, [shown, legalPrefs, searchAllOverride, exactCitationQuery, filter, browseCategory])
   const displayShown = useMemo(() => {
-    const enriched = scopedShown.map((o) => (o.reference_type || !proAccess ? o : applyActiveFine(o, activeFines)))
+    let enriched = scopedShown.map((o) => (o.reference_type || !proAccess ? o : applyActiveFine(o, activeFines)))
+    // City Ordinances must reflect the configured department: never present the
+    // built-in Atchison base sheet as another city's local code.
+    if (browseCategory === 'city' && department && !/atchison/i.test(`${department.city ?? ''} ${department.name ?? ''}`)) {
+      enriched = enriched.filter((o) => o.sub_category !== 'Atchison City Ordinances')
+    }
     const importedPool = !proAccess || filter === 'Favorites'
       ? []
       : (!q.trim() && filter === 'All' ? [] : searchImportedOffenses(importedOffenseCards, q, filter))
     const seen = new Set(enriched.map((o) => keyOf(o)))
     return [...enriched, ...importedPool.filter((o) => !seen.has(keyOf(o)))]
-  }, [scopedShown, activeFines, importedOffenseCards, q, filter, favs, proAccess])
+  }, [scopedShown, activeFines, importedOffenseCards, q, filter, favs, proAccess, browseCategory, department])
   const exactOutsideProfile = useMemo(() => {
     if (!exactCitationQuery || searchAllOverride || filter !== 'All' || !displayShown.length) return []
     return displayShown.filter((o) => filterSearchResultsByScope([o], legalPrefs, false).length === 0)
@@ -1188,15 +1283,24 @@ function PageInner() {
     setVisibleLimit(INITIAL_RESULT_LIMIT)
   }, [q, filter, searchMode])
 
+  const showDashboard = isDashboardVisible({ query: q, filter, browseCategory })
+  const activeCategoryInfo = categoryById(browseCategory)
+  const cityOrdinanceItems = useMemo(() => {
+    if (browseCategory !== 'city' || !department) return []
+    const isAtchisonDept = /atchison/i.test(`${department.city ?? ''} ${department.name ?? ''}`)
+    return displayShown.filter((o) => o.category === 'City Ordinance' || (isAtchisonDept && o.sub_category === 'Atchison City Ordinances'))
+  }, [browseCategory, department, displayShown])
+  const showCityEmpty = browseCategory === 'city' && (!department || (!q.trim() && cityOrdinanceItems.length === 0))
+
   const withLegalGate = (node: React.ReactNode) => (
     <>
       {node}
-      <LegalAcceptanceGate recordsMode={legalRecordsMode} onOpenRecords={() => { setLegalRecordsMode(true); setScreen('settings') }} onExitRecordsMode={() => setLegalRecordsMode(false)} />
+      <LegalAcceptanceGate recordsMode={legalRecordsMode} onOpenRecords={() => { setLegalRecordsMode(true); openSettingsTab() }} onExitRecordsMode={() => setLegalRecordsMode(false)} />
     </>
   )
 
   if (screen === 'database') {
-    return withLegalGate(<LegalDatabaseSettings prefs={legalPrefs} onChange={updateLegalPrefs} onBack={() => setScreen('settings')} />)
+    return withLegalGate(<LegalDatabaseSettings prefs={legalPrefs} onChange={updateLegalPrefs} onBack={() => setScreen('main')} />)
   }
 
   if (screen === 'pill') {
@@ -1204,50 +1308,7 @@ function PageInner() {
   }
 
   if (screen === 'news-prefs') {
-    return withLegalGate(<NewsPreferencesSettings prefs={newsPrefs} onChange={updateNewsPrefs} onBack={() => setScreen('settings')} />)
-  }
-
-  if (screen === 'settings') {
-    return withLegalGate(
-      <SettingsPanel
-        settings={settings}
-        setSettings={setSettings}
-        department={department}
-        onDepartmentChange={setDepartment}
-        activeFines={activeFines}
-        onActiveFinesChange={setActiveFines}
-        initialDepartmentExpand={departmentInitialExpand}
-        onConsumedDepartmentExpand={() => setDepartmentInitialExpand(null)}
-        legalPrefs={legalPrefs}
-        onOpenLegalDatabase={() => setScreen('database')}
-        newsPrefs={newsPrefs}
-        onOpenNewsPreferences={() => setScreen('news-prefs')}
-        onOpenWelcome={() => { setWelcomeOpen(true); setScreen('main') }}
-        onBack={() => setScreen('main')}
-        favoritesCount={favs.length}
-        onToggleFavoriteShortcut={() => {
-          const next = favs.length ? [] : Array.from(new Set(offenses.slice(0, 8).map(keyOf)))
-          setFavs(next)
-          try { localStorage.setItem(FAV_KEY, JSON.stringify(next)) } catch {}
-        }}
-        onResetAppearance={() => setSettings({ theme: 'dark', size: 'normal', aliases: true, compact: false })}
-        citationRecordCount={savedCitations.length}
-        citationsLoaded={citationsLoaded}
-        citationStorageError={citationsStorageError}
-        lastExportAt={lastExportAt}
-        persistState={persistState}
-        onCitationsImported={handleImported}
-        onCitationsExported={handleExported}
-        trackedStatutes={sync.tracked}
-        offenseCount={offenseCards.length}
-        legalReferenceCount={legalReferences.length}
-        lastSyncedLabel={lastSyncedLabel()}
-        lastSyncAt={lastSyncAt}
-        syncErrors={sync.errors.length}
-        syncWarnings={syncWarnings}
-        proAccess={proAccess}
-      />
-    )
+    return withLegalGate(<NewsPreferencesSettings prefs={newsPrefs} onChange={updateNewsPrefs} onBack={() => setScreen('main')} />)
   }
 
   return withLegalGate(
@@ -1255,20 +1316,18 @@ function PageInner() {
       <div className={`app-main mx-auto flex min-h-dvh max-w-2xl flex-col px-4 pt-[calc(env(safe-area-inset-top)+14px)] ${charged ? "pb-[calc(env(safe-area-inset-bottom)+330px)]" : "pb-[calc(env(safe-area-inset-bottom)+16px)]"}`}>
       <header className="brand-header app-header mb-2 flex items-center justify-between gap-2 pr-1">
         <div className="brand-lockup">
-          <img src="./icons/cophub-emblem.svg" alt="" className="brand-mark" width={40} height={44} />
+          <img src="./icons/cophub-emblem.svg" alt="" className="brand-mark" width={42} height={46} />
           <div className="brand-text">
             <h1 className="brand-wordmark" aria-label={BRAND.displayName}><span className="brand-cop">Cop</span><span className="brand-hub">Hub</span><sup className="brand-tm">™</sup></h1>
-            <p className="brand-tagline">{BRAND.slogan}</p>
+            <p className="brand-tagline">Law Enforcement Toolkit</p>
           </div>
         </div>
-        <div className="flex items-center gap-2">
-          <button onClick={() => setScreen('settings')} aria-label="Settings" className="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-slate-700 bg-slate-900/70">
-            <svg viewBox="0 0 24 24" className="h-4 w-4 fill-none stroke-slate-300 stroke-[1.7]">
-              <circle cx="12" cy="12" r="3.1" />
-              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" strokeLinejoin="round" />
-            </svg>
-          </button>
-        </div>
+        <button type="button" onClick={openSettingsTab} aria-label="Settings" className="settings-gear grid h-10 w-10 shrink-0 place-items-center rounded-full border border-slate-700 bg-slate-900/70" data-open-settings>
+          <svg viewBox="0 0 24 24" className="h-4 w-4 fill-none stroke-slate-300 stroke-[1.7]" aria-hidden="true">
+            <circle cx="12" cy="12" r="3.1" />
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" strokeLinejoin="round" />
+          </svg>
+        </button>
       </header>
 
       <LegalSyncBanner />
@@ -1279,42 +1338,70 @@ function PageInner() {
         </p>
       )}
 
-      <div hidden={tab !== 'lookup'} data-lookup-panel data-smart-ready={smartReady ? 'true' : 'false'} data-search-pending={searching ? 'true' : 'false'}>
+      <div hidden={tab !== 'lookup'} data-lookup-panel data-dashboard-visible={showDashboard ? 'true' : 'false'} data-smart-ready={smartReady ? 'true' : 'false'} data-search-pending={searching ? 'true' : 'false'}>
         <>
-          <h2 className="screen-title" data-screen-title>Lookup</h2>
+          <h2 className="screen-title lookup-screen-title" data-screen-title>Lookup</h2>
           <SearchBar committedQuery={q} onCommit={setQ} onPendingChange={setSearchPending} />
-          <LookupAccuracyNotice />
-
-          <div data-lookup-mode-control className="mb-3">
-            <div className="segmented-control" role="radiogroup" aria-label="Search coverage mode">
-              <button type="button" role="radio" aria-checked={searchMode === 'profile'} onClick={() => setSearchMode('profile')} className="segment-button">My Profile</button>
-              <button type="button" role="radio" aria-checked={searchMode === 'all'} onClick={() => setSearchMode('all')} className="segment-button">All Laws</button>
-            </div>
-            <div className="lookup-coverage" data-search-scope-banner data-search-mode={searchMode}>
-              <svg viewBox="0 0 24 24" aria-hidden="true" className="lookup-coverage-icon"><ellipse cx="12" cy="5.5" rx="7.5" ry="3" /><path d="M4.5 5.5v6c0 1.66 3.36 3 7.5 3s7.5-1.34 7.5-3v-6M4.5 11.5v6c0 1.66 3.36 3 7.5 3s7.5-1.34 7.5-3v-6" /></svg>
-              <div className="min-w-0 grow">
-                <p className="lookup-coverage-title">{searchMode === 'all' ? 'All Kansas Laws' : activeProfileLabel}</p>
-                <p className="lookup-coverage-summary">{searchMode === 'all' ? `${legalSummary.totalChapters} chapters · ${legalSummary.totalAgencies} regulatory agencies` : `${legalSummary.chapters} chapters · ${legalSummary.agencies} regulatory agencies`}</p>
+          {showDashboard ? (
+            <>
+              <LookupDashboard
+                activeCategory={browseCategory}
+                onSelectCategory={openCategory}
+                onOpenPill={openPillTool}
+                onOpenSpeeding={openSpeedingTool}
+                onOpenCitation={() => { setTab('citation'); scrollMainTop() }}
+                onOpenDepartment={openDepartmentResources}
+              />
+              <LookupAccuracyNotice compact />
+            </>
+          ) : (
+            <>
+              <div className="lookup-context-bar" data-lookup-context-bar>
+                <button type="button" onClick={resetLookup} className="lookup-back-dashboard" data-back-to-dashboard>‹ Lookup</button>
+                <p className="lookup-context-title" data-lookup-context-title>
+                  {activeCategoryInfo ? activeCategoryInfo.title : filter === 'Speeding' ? 'Speeding Calculator' : filter === 'Favorites' ? 'Favorites' : filter === 'Full KSA' ? 'Kansas Statutes' : filter === 'K.A.R.' ? 'Kansas Administrative Regulations' : 'Search Results'}
+                </p>
+                <span className="lookup-context-spacer" />
+                {filter !== 'Speeding' && filter !== 'Full KSA' && filter !== 'K.A.R.' && (
+                  <div className="lookup-mode-toggle" role="radiogroup" aria-label="Search coverage mode" data-lookup-mode-control>
+                    <button type="button" role="radio" aria-checked={searchMode === 'profile'} onClick={() => setSearchMode('profile')} className="segment-button">My Profile</button>
+                    <button type="button" role="radio" aria-checked={searchMode === 'all'} onClick={() => setSearchMode('all')} className="segment-button">All Laws</button>
+                  </div>
+                )}
+                {filter !== 'Speeding' && filter !== 'Full KSA' && filter !== 'K.A.R.' && (
+                  <button type="button" aria-pressed={filter === 'Favorites'} onClick={toggleFavoritesView} className="lookup-favorites-toggle" data-favorites-shortcut>
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3.6 2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8L3.5 9.8l5.9-.9L12 3.6Z" strokeLinecap="round" strokeLinejoin="round" /></svg>
+                    Favorites
+                  </button>
+                )}
               </div>
-            </div>
-            {searchMode === 'all' && <p className="lookup-mode-note">All Laws applies to this search only. Your saved Legal Database profile is unchanged.</p>}
-            <p className="quick-tools-label" data-quick-tools-label>Quick Tools</p>
-            <div className="lookup-shortcuts quick-tools-grid" aria-label="Quick Tools" data-quick-tools>
-              <button type="button" aria-pressed={filter === 'Favorites'} onClick={() => setFilter(filter === 'Favorites' ? 'All' : 'Favorites')} className="lookup-shortcut">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3.6 2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8L3.5 9.8l5.9-.9L12 3.6Z" strokeLinecap="round" strokeLinejoin="round" /></svg>
-                <span>Favorites</span>
-              </button>
-              <button type="button" aria-pressed={filter === 'Speeding'} onClick={() => setFilter(filter === 'Speeding' ? 'All' : 'Speeding')} className="lookup-shortcut">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.2 17.5a8.5 8.5 0 1 1 15.6 0M12 13.2l3.7-3.8M7.2 17.5h9.6" strokeLinecap="round" strokeLinejoin="round" /></svg>
-                <span>Speeding</span>
-              </button>
-              <button type="button" onClick={() => { setScreen('pill'); window.scrollTo({ top: 0, behavior: 'instant' }) }} className="lookup-shortcut pill-shortcut" aria-label="Open Pill Identifier" data-open-pill-identifier>
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 15.5 15.5 8.5M6.2 17.8a4.2 4.2 0 0 1 0-6l5.6-5.6a4.2 4.2 0 0 1 6 6l-5.6 5.6a4.2 4.2 0 0 1-6 0Z" strokeLinecap="round" strokeLinejoin="round" /></svg>
-                <span>Pill Identifier</span>
-              </button>
-            </div>
-          </div>
-
+              {searchMode === 'all' && !!q.trim() && <p className="lookup-mode-note">All Laws applies to this search only. Your saved Legal Database profile is unchanged.</p>}
+              {!q.trim() && activeCategoryInfo && (
+                <section className="lookup-category-intro" data-lookup-category-intro={activeCategoryInfo.id}>
+                  <h3>{activeCategoryInfo.heading}</h3>
+                  <p>{categoryBrowseDescription(activeCategoryInfo.id)}</p>
+                  {activeCategoryInfo.id === 'city' && department && (
+                    <div className="lookup-category-info" data-department-ordinances-info>
+                      <span><b>Department:</b> {department.name || 'Configured department'}{department.city ? ` · ${department.city}` : ''}</span>
+                      {department.ordinances?.traffic && <span><b>Traffic ordinance:</b> {department.ordinances.traffic}</span>}
+                      {department.ordinances?.criminal && <span><b>Criminal ordinance:</b> {department.ordinances.criminal}</span>}
+                    </div>
+                  )}
+                </section>
+              )}
+              {!(browseCategory === 'city' && !department) && <LookupAccuracyNotice compact />}
+              {showCityEmpty && (
+                <div className="lookup-category-empty" data-city-ordinances-empty>
+                  <span className="lookup-category-empty-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M12 21s7-5.4 7-11.2A7 7 0 1 0 5 9.8C5 15.6 12 21 12 21Z" /><circle cx="12" cy="9.8" r="2.5" /></svg>
+                  </span>
+                  <h3>{department ? 'No local ordinances configured' : 'No department configured'}</h3>
+                  <p>{department ? `No local ordinances are configured for ${department.name || department.city || 'this department'} yet. Add local schedule rows or local ordinance details in Settings.` : 'Connect a department profile to view applicable municipal ordinances, fine schedules, court costs and local exceptions. CopHub does not invent local code information.'}</p>
+                  <button type="button" className="lookup-empty-action" onClick={openDepartmentResources} data-configure-department>Configure Department</button>
+                </div>
+              )}
+              {!showCityEmpty && (
+                <>
           {filter === 'Speeding' ? (
             <Speeding department={calcDepartment} activeFines={calcFines} />
           ) : filter === 'Full KSA' ? (
@@ -1481,6 +1568,10 @@ function PageInner() {
             )}
             </>
           )}
+                </>
+              )}
+            </>
+          )}
         </>
       </div>
 
@@ -1576,6 +1667,49 @@ function PageInner() {
         </>
         )}
       </div>
+      )}
+
+      {visitedTabs.has('settings') && (
+        <div hidden={tab !== 'settings'} data-settings-panel>
+          <SettingsPanel
+            settings={settings}
+            setSettings={setSettings}
+            department={department}
+            onDepartmentChange={setDepartment}
+            activeFines={activeFines}
+            onActiveFinesChange={setActiveFines}
+            initialDepartmentExpand={departmentInitialExpand}
+            onConsumedDepartmentExpand={() => setDepartmentInitialExpand(null)}
+            legalPrefs={legalPrefs}
+            onOpenLegalDatabase={() => setScreen('database')}
+            newsPrefs={newsPrefs}
+            onOpenNewsPreferences={() => setScreen('news-prefs')}
+            onOpenWelcome={() => { setWelcomeOpen(true); setTab('lookup'); setScreen('main') }}
+            onBack={() => { setTab('lookup'); setScreen('main') }}
+            favoritesCount={favs.length}
+            onToggleFavoriteShortcut={() => {
+              const next = favs.length ? [] : Array.from(new Set(offenses.slice(0, 8).map(keyOf)))
+              setFavs(next)
+              try { localStorage.setItem(FAV_KEY, JSON.stringify(next)) } catch {}
+            }}
+            onResetAppearance={() => setSettings({ theme: 'dark', size: 'normal', aliases: true, compact: false })}
+            citationRecordCount={savedCitations.length}
+            citationsLoaded={citationsLoaded}
+            citationStorageError={citationsStorageError}
+            lastExportAt={lastExportAt}
+            persistState={persistState}
+            onCitationsImported={handleImported}
+            onCitationsExported={handleExported}
+            trackedStatutes={sync.tracked}
+            offenseCount={offenseCards.length}
+            legalReferenceCount={legalReferences.length}
+            lastSyncedLabel={lastSyncedLabel()}
+            lastSyncAt={lastSyncAt}
+            syncErrors={sync.errors.length}
+            syncWarnings={syncWarnings}
+            proAccess={proAccess}
+          />
+        </div>
       )}
 
       {visitedTabs.has('admin') && (
@@ -1761,20 +1895,26 @@ function PageInner() {
 
       </div>
 
-      <nav className="nav-tabs app-tabbar" aria-label="Main navigation" data-tabbar data-hidden={navHidden ? 'true' : 'false'}>
-        {(['lookup', 'sheet', 'citation', 'news'] as Tab[]).map((t) => (
-          <button key={t} type="button" aria-pressed={tab === t} onClick={() => setTab(t)} className="nav-tab" data-tab={t}>
+      <nav className="nav-tabs app-tabbar" aria-label="Main navigation" data-tabbar data-tab-count={navTabs(adminVerified).length} data-hidden={navHidden ? 'true' : 'false'}>
+        {(navTabs(adminVerified) as Tab[]).map((t) => (
+          <button
+            key={t}
+            type="button"
+            aria-pressed={tab === t}
+            onClick={() => { setTab(t); if (t === 'lookup' && tab === 'lookup') resetLookup() }}
+            className="nav-tab"
+            data-tab={t}
+            data-admin-layout={t === 'admin' ? '' : undefined}
+            data-verified={t === 'admin' ? 'true' : undefined}
+            data-admin-tab={t === 'admin' ? '' : undefined}
+          >
             <TabIcon tab={t} />
             <span className="nav-label">
-              {t === 'lookup' ? 'Lookup' : t === 'sheet' ? 'Cheat Sheet' : t === 'citation' ? 'Citations' : 'News'}
+              {tabLabel(t)}
               {t === 'news' && unread > 0 && <span className="nav-badge" aria-label={`${unread} unread`}>{unread > 99 ? '99+' : unread}</span>}
             </span>
           </button>
         ))}
-        <button type="button" aria-pressed={tab === 'admin'} disabled={!adminVerified} onClick={() => { if (adminVerified) setTab('admin') }} className="nav-tab" data-admin-layout data-verified={adminVerified ? 'true' : 'false'} data-admin-tab={adminVerified ? '' : undefined} data-tab="admin">
-          <TabIcon tab="admin" />
-          <span className="nav-label">Admin</span>
-        </button>
       </nav>
 
       {proNotice && (
@@ -1889,6 +2029,7 @@ function TabIcon({ tab }: { tab: Tab | 'admin' }) {
   if (tab === 'sheet') return <svg {...common}><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H12v16H6.5A2.5 2.5 0 0 0 4 21.5v-16ZM20 5.5A2.5 2.5 0 0 0 17.5 3H12v16h5.5a2.5 2.5 0 0 1 2.5 2.5v-16Z" /></svg>
   if (tab === 'citation') return <svg {...common}><rect x="5" y="3.5" width="14" height="17" rx="2.2" /><path d="M9 8h6M9 12h6M9 16h3.5" /></svg>
   if (tab === 'news') return <svg {...common}><path d="M5 19.5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h11a2 2 0 0 1 2 2v10.5a2 2 0 0 0 2 2H5Z" /><path d="M7.5 8.5h8M7.5 12h8M7.5 15.5h4.5" /></svg>
+  if (tab === 'settings') return <svg {...common}><circle cx="12" cy="12" r="3.1" /><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" strokeLinejoin="round" /></svg>
   return <svg {...common}><path d="M12 3 5 6v5c0 4.4 2.9 8.2 7 9.5 4.1-1.3 7-5.1 7-9.5V6l-7-3Z" /><path d="m9.3 12 1.9 1.9 3.6-3.8" /></svg>
 }
 

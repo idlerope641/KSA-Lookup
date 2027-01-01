@@ -1,6 +1,6 @@
 {
   "name": "cophub",
-  "version": "2.2.0",
+  "version": "2.3.0",
   "private": true,
   "scripts": {
     "dev": "next dev",
@@ -47,7 +47,8 @@
     "test:legal": "node scripts/legal/test-legal.mjs",
     "pill:publish": "node scripts/pill/publish.mjs",
     "pill:test": "node scripts/pill/test.mjs",
-    "pill:benchmark": "node scripts/pill/benchmark.mjs"
+    "pill:benchmark": "node scripts/pill/benchmark.mjs",
+    "test:ui": "node scripts/ui/test-lookup-redesign.mjs"
   },
   "dependencies": {
     "@tesseract.js-data/eng": "^1.0.0",

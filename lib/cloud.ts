@@ -716,7 +716,7 @@ export async function beginTotpEnrollment(session: CloudSession, friendlyName = 
   }
 }
 
-export async function checkIsAdmin(sessionOverride?: CloudSession | null): Promise<boolean> {
+export async function checkIsAdmin(sessionOverride?: CloudSession | null, force = false): Promise<boolean> {
   if (!isCloudConfigured()) return false
   const session = sessionOverride === undefined ? await getValidSession().catch(() => null) : sessionOverride
   if (!session) return false
@@ -724,14 +724,14 @@ export async function checkIsAdmin(sessionOverride?: CloudSession | null): Promi
   // Server-verified admin status is reused for a short window for the same
   // access token; ordinary navigation/visibility changes must not issue an
   // is_admin RPC every time. A different token or expiry triggers a new check.
-  if (adminCheckCache && adminCheckCache.token === session.access_token && now - adminCheckCache.at < ADMIN_CHECK_TTL_MS) return adminCheckCache.result
+  if (!force && adminCheckCache && adminCheckCache.token === session.access_token && now - adminCheckCache.at < ADMIN_CHECK_TTL_MS) return adminCheckCache.result
   try {
     const result = await callRpc<boolean>('is_admin', {}, session)
     const ok = result === true
     adminCheckCache = { token: session.access_token, result: ok, at: Date.now() }
     return ok
   } catch {
-    return adminCheckCache && adminCheckCache.token === session.access_token && now - adminCheckCache.at < ADMIN_CHECK_TTL_MS ? adminCheckCache.result : false
+    return !force && adminCheckCache && adminCheckCache.token === session.access_token && now - adminCheckCache.at < ADMIN_CHECK_TTL_MS ? adminCheckCache.result : false
   }
 }
 

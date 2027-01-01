@@ -67,8 +67,9 @@ jobs:
         run: node scripts/pill/benchmark.mjs
       - name: Security and privacy audit
         run: node scripts/audit-security.mjs
-      - name: Existing CopHub search reliability gates
+      - name: Existing CopHub search reliability and Lookup redesign gates
         run: |
+          node scripts/ui/test-lookup-redesign.mjs
           node scripts/smart/prefix-regression.mjs
           node scripts/smart/test.mjs
           node scripts/smart/eval.mjs
