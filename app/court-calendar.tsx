@@ -759,12 +759,6 @@ export function CourtCalendarPanel({
                         <option value="__other__">Other Courthouse</option>
                       </select>
                     </label>
-                    {selectedPreset && (
-                      <div className="cal-courthouse-display cal-span-2" data-courthouse-populated>
-                        <span>Courthouse</span>
-                        <b>{draft.courthouse}</b>
-                      </div>
-                    )}
                     {courthouseChoice === '__other__' && (
                       <label className="cal-field cal-span-2" data-other-courthouse><span>Courthouse name</span>
                         <input aria-label="Courthouse name" value={draft.courthouse} onChange={(e) => patchDraft({ courthouse: e.target.value })} placeholder="Enter courthouse name" className="cal-input" />
