@@ -71,6 +71,10 @@ if (!/<meta name="viewport"[^>]*width=device-width/.test(html)) fail('responsive
 if (!/@media\(max-width:\d+px\)/.test(html)) fail('responsive breakpoints missing')
 if (!/prefers-color-scheme:\s*dark/.test(html)) fail('dark appearance styles missing')
 if (!/id="lightbox"/.test(html) || !/data-shot="fine-schedule"/.test(html)) fail('screenshot gallery/lightbox missing')
+const carouselSlides = (html.match(/<article[^>]*data-carousel-slide/g) || []).length
+const carouselDots = (html.match(/data-carousel-dot="/g) || []).length
+if (!/data-carousel(?:\s|>)/.test(html) || !/data-carousel-prev/.test(html) || !/data-carousel-next/.test(html) || carouselSlides !== 8 || carouselDots !== 8) fail(`feature carousel incomplete (slides=${carouselSlides}, dots=${carouselDots})`)
+if (/<div class="shots">/.test(html)) fail('legacy screenshot grid should be replaced by feature carousel')
 if (!fs.existsSync(path.join(root, '_headers')) || !fs.existsSync(path.join(root, 'robots.txt')) || !fs.existsSync(path.join(root, 'sitemap.xml'))) fail('marketing _headers/robots/sitemap missing')
 if (fs.existsSync(path.join(root, '_next')) || fs.existsSync(path.join(root, 'out'))) fail('application build output must not be deployed to marketing')
 if (/__NEXT_DATA__|_next\/static/.test(html)) fail('application bundle references found in marketing HTML')

@@ -53,6 +53,50 @@ footer{background:var(--navy);color:#c9d6e7;padding:38px 0 30px;font-size:13px}f
 @media(max-width:620px){.beta-form-grid{grid-template-columns:1fr}.beta-form-grid .beta-span-2{grid-column:auto}}@media(max-width:860px){.hero-grid{grid-template-columns:1fr}.device{order:-1}.phone{max-width:230px}.g4,.shots{grid-template-columns:repeat(2,1fr)}.g3,.pricing{grid-template-columns:1fr}.g2{grid-template-columns:1fr}nav.links{display:none}.hero{padding:40px 0 38px}section{padding:46px 0}.table{font-size:12.5px}.table th,.table td{padding:9px 7px}}
 @media(max-width:620px){.shots{grid-template-columns:1fr!important;gap:22px;max-width:340px;margin-left:auto;margin-right:auto}}
 html{scroll-padding-top:78px}
+
+/* Feature highlight carousel */
+.feature-carousel{margin-top:20px;position:relative}
+.carousel-stage{display:flex;align-items:center;gap:12px}
+.carousel-viewport{flex:1 1 auto;min-width:0;overflow:hidden;border-radius:22px;outline:none}
+.carousel-viewport:focus-visible{box-shadow:0 0 0 3px var(--blue)}
+.carousel-track{display:flex;width:100%;transition:transform .38s cubic-bezier(.22,.61,.36,1);will-change:transform}
+.carousel-card{flex:0 0 100%;min-width:0;display:grid;grid-template-columns:minmax(0,220px) minmax(0,1fr);align-items:center;gap:clamp(18px,4vw,36px);padding:clamp(16px,3vw,28px);border:1px solid var(--line);border-radius:22px;background:var(--surface);box-sizing:border-box}
+.carousel-card[aria-hidden="true"]{pointer-events:none}
+.carousel-media{display:flex;justify-content:center;min-width:0}
+.carousel-media .shot-btn{max-width:220px;width:100%;cursor:zoom-in}
+.carousel-media .shot-frame{display:block;max-width:220px;margin:0 auto;border-width:5px;border-radius:27px;box-shadow:0 10px 24px rgba(0,0,0,.16)}
+.carousel-media .shot-frame img{display:block;width:100%;height:auto;aspect-ratio:390/844;object-fit:contain;background:#0a0a0c}
+.carousel-copy{min-width:0}
+.carousel-kicker{margin:0;color:var(--blue);font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
+.carousel-copy h3{font-size:clamp(24px,3.2vw,34px);line-height:1.1;letter-spacing:-.025em;margin:7px 0 8px;color:var(--ink)}
+.carousel-copy > p{color:var(--muted);font-size:15px;line-height:1.55;margin:0}
+.carousel-highlights{list-style:none;margin:14px 0 0;padding:0;display:flex;flex-direction:column;gap:7px}
+.carousel-highlights li{position:relative;padding-left:21px;color:var(--ink);font-size:13.5px;line-height:1.4}
+.carousel-highlights li::before{content:'✓';position:absolute;left:0;top:0;color:var(--blue);font-weight:800}
+.carousel-arrow{flex:0 0 46px;width:46px;height:46px;border-radius:50%;border:1px solid var(--line);background:var(--surface);color:var(--ink);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 4px 14px rgba(11,31,58,.08);transition:background .15s,color .15s,border-color .15s,transform .15s}
+.carousel-arrow:hover{background:var(--blue);color:#fff;border-color:var(--blue);transform:translateY(-1px)}
+.carousel-arrow:active{transform:translateY(0)}
+.carousel-arrow:focus-visible,.carousel-dot:focus-visible,.carousel-media .shot-btn:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.carousel-controls{display:flex;align-items:center;justify-content:center;gap:10px 14px;margin-top:11px;flex-wrap:wrap}
+.carousel-dots{display:flex;align-items:center;justify-content:center;gap:2px;flex-wrap:wrap}
+.carousel-dot{width:28px;height:28px;padding:0;border:0;border-radius:50%;background:transparent;display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
+.carousel-dot::before{content:'';width:8px;height:8px;border-radius:50%;background:var(--line);display:block;transition:transform .15s,background .15s}
+.carousel-dot[aria-current="true"]::before{background:var(--blue);transform:scale(1.4)}
+.carousel-status{margin:0;color:var(--muted);font-size:12px;font-weight:600;min-width:150px;text-align:center}
+@media(max-width:760px){
+  .carousel-card{grid-template-columns:1fr;gap:14px;padding:14px;border-radius:18px}
+  .carousel-media .shot-btn,.carousel-media .shot-frame{max-width:190px}
+  .carousel-copy h3{font-size:24px;margin-top:5px}
+  .carousel-copy > p{font-size:14px}
+  .carousel-highlights{margin-top:10px;gap:5px}
+  .carousel-highlights li{font-size:12.5px}
+  .carousel-arrow{flex-basis:40px;width:40px;height:40px}
+  .carousel-stage{gap:7px}
+  .carousel-status{font-size:11px;min-width:0}
+  .carousel-dot{width:24px;height:24px}
+  .carousel-controls{gap:6px 10px}
+}
+@media(prefers-reduced-motion:reduce){.carousel-track{transition:none}.carousel-arrow{transition:none}}
 </style>
 </head>
 <body>
@@ -90,15 +134,132 @@ html{scroll-padding-top:78px}
 <section class="alt"><div class="wrap">
   <p class="kicker">See it in action</p><h2>Built for quick glances and confident decisions.</h2>
   <p class="sub">Actual screens from the approved CopHub application. Demonstration screens contain no real citizen or officer data.</p>
-  <div class="shots">
-    <figure class="shot"><button type="button" class="shot-btn" data-shot="lookup" data-light="assets/lookup-light.fe0ae2a8.webp" data-dark="assets/lookup-dark.88abc616.webp" data-caption="Statute Lookup" aria-label="View larger: Statute Lookup"><span class="shot-frame"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/lookup-dark.88abc616.webp"><img loading="lazy" src="assets/lookup-light.fe0ae2a8.webp" width="540" height="1169" alt="Kansas statute search and Lookup home screen"></picture></span></button><figcaption>Statute Lookup</figcaption></figure>
-    <figure class="shot"><button type="button" class="shot-btn" data-shot="search-results" data-light="assets/search-results-light.f44d6c5e.webp" data-dark="assets/search-results-dark.30c9daf2.webp" data-caption="Search Results" aria-label="View larger: Search Results"><span class="shot-frame"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/search-results-dark.30c9daf2.webp"><img loading="lazy" src="assets/search-results-light.f44d6c5e.webp" width="540" height="1169" alt="CopHub statute search results"></picture></span></button><figcaption>Search Results</figcaption></figure>
-    <figure class="shot"><button type="button" class="shot-btn" data-shot="department" data-light="assets/department-light.6f3765dc.webp" data-dark="assets/department-dark.8264c4f6.webp" data-caption="Department Configuration" aria-label="View larger: Department Configuration"><span class="shot-frame"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/department-dark.8264c4f6.webp"><img loading="lazy" src="assets/department-light.6f3765dc.webp" width="540" height="1169" alt="CopHub Department Profile configuration"></picture></span></button><figcaption>Department Configuration</figcaption></figure>
-    <figure class="shot"><button type="button" class="shot-btn" data-shot="account" data-light="assets/account-light.3bae67c1.webp" data-dark="assets/account-dark.1c18ee12.webp" data-caption="Account & Membership" aria-label="View larger: Account & Membership"><span class="shot-frame"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/account-dark.1c18ee12.webp"><img loading="lazy" src="assets/account-light.3bae67c1.webp" width="540" height="1169" alt="CopHub Account and Access membership screen"></picture></span></button><figcaption>Account & Membership</figcaption></figure>
-    <figure class="shot"><button type="button" class="shot-btn" data-shot="citations" data-light="assets/citations-light.1f7df9c5.webp" data-dark="assets/citations-dark.bfddfbd8.webp" data-caption="Citations" aria-label="View larger: Citations"><span class="shot-frame"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/citations-dark.bfddfbd8.webp"><img loading="lazy" src="assets/citations-light.1f7df9c5.webp" width="540" height="1169" alt="CopHub Citations tools"></picture></span></button><figcaption>Citations</figcaption></figure>
-    <figure class="shot"><button type="button" class="shot-btn" data-shot="court-calendar" data-light="assets/court-calendar-light.fa8f3fb8.webp" data-dark="assets/court-calendar-dark.eada0fab.webp" data-caption="Court Calendar" aria-label="View larger: Court Calendar"><span class="shot-frame"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/court-calendar-dark.eada0fab.webp"><img loading="lazy" src="assets/court-calendar-light.fa8f3fb8.webp" width="540" height="1169" alt="CopHub Court Calendar month view"></picture></span></button><figcaption>Court Calendar</figcaption></figure>
-    <figure class="shot"><button type="button" class="shot-btn" data-shot="news" data-light="assets/news-light.7d0019e8.webp" data-dark="assets/news-dark.92e7df8a.webp" data-caption="Legislative News" aria-label="View larger: Legislative News"><span class="shot-frame"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/news-dark.92e7df8a.webp"><img loading="lazy" src="assets/news-light.7d0019e8.webp" width="540" height="1169" alt="CopHub legislative News updates"></picture></span></button><figcaption>Legislative News</figcaption></figure>
-    <figure class="shot"><button type="button" class="shot-btn" data-shot="fine-schedule" data-light="assets/fine-schedule-light.21a61e53.webp" data-dark="assets/fine-schedule-dark.701039e5.webp" data-caption="Fine Schedule Integration" aria-label="View larger: Fine Schedule Integration"><span class="shot-frame"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/fine-schedule-dark.701039e5.webp"><img loading="lazy" src="assets/fine-schedule-light.21a61e53.webp" width="540" height="1169" alt="CopHub fine schedule configuration"></picture></span></button><figcaption>Fine Schedule Integration</figcaption></figure>
+  <div class="feature-carousel" data-carousel aria-roledescription="carousel" aria-label="CopHub feature highlights">
+    <div class="carousel-stage">
+      <button type="button" class="carousel-arrow" data-carousel-prev aria-label="Previous feature card"><svg viewBox="0 0 24 24" aria-hidden="true" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 5-7 7 7 7"/></svg></button>
+      <div class="carousel-viewport" data-carousel-viewport tabindex="0" aria-label="Feature cards — use left and right arrow keys to browse">
+        <div class="carousel-track" data-carousel-track>
+      <article class="carousel-card" data-carousel-slide data-slide-index="0" data-title="All Laws at Your Fingertips" aria-hidden="false" aria-label="1 of 8: All Laws at Your Fingertips">
+        <div class="carousel-media">
+          <button type="button" class="shot-btn" data-shot="lookup" data-light="assets/lookup-light.fe0ae2a8.webp" data-dark="assets/lookup-dark.88abc616.webp" data-caption="All Laws at Your Fingertips" aria-label="View larger: All Laws at Your Fingertips">
+            <span class="shot-frame"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/lookup-dark.88abc616.webp"><img loading="eager" src="assets/lookup-light.fe0ae2a8.webp" width="540" height="1169" alt="Kansas statute search and Lookup home screen"></picture></span>
+          </button>
+        </div>
+        <div class="carousel-copy">
+          <p class="carousel-kicker">01 · Lookup</p>
+          <h3>All Laws at Your Fingertips</h3>
+          <p>Search Kansas statutes, administrative regulations and legal references from one fast, focused home screen.</p>
+          <ul class="carousel-highlights"><li>All laws lookup at your fingertips</li><li>My Profile or All Laws search modes</li><li>Favorites and Speeding shortcuts</li></ul>
+        </div>
+      </article>
+      <article class="carousel-card" data-carousel-slide data-slide-index="1" data-title="Citation Management" aria-hidden="true" aria-label="2 of 8: Citation Management">
+        <div class="carousel-media">
+          <button type="button" class="shot-btn" data-shot="citations" data-light="assets/citations-light.1f7df9c5.webp" data-dark="assets/citations-dark.bfddfbd8.webp" data-caption="Citation Management" aria-label="View larger: Citation Management">
+            <span class="shot-frame"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/citations-dark.bfddfbd8.webp"><img loading="lazy" src="assets/citations-light.1f7df9c5.webp" width="540" height="1169" alt="CopHub Citations tools"></picture></span>
+          </button>
+        </div>
+        <div class="carousel-copy">
+          <p class="carousel-kicker">02 · Productivity</p>
+          <h3>Citation Management</h3>
+          <p>Prepare citation templates, save drafts and keep searchable citation history — all in one local workflow.</p>
+          <ul class="carousel-highlights"><li>Create, save and search citation records</li><li>Encrypted backups and encrypted exports</li><li>Stored locally on your device — not a court e-filing system</li></ul>
+        </div>
+      </article>
+      <article class="carousel-card" data-carousel-slide data-slide-index="2" data-title="Court Calendar Integration" aria-hidden="true" aria-label="3 of 8: Court Calendar Integration">
+        <div class="carousel-media">
+          <button type="button" class="shot-btn" data-shot="court-calendar" data-light="assets/court-calendar-light.fa8f3fb8.webp" data-dark="assets/court-calendar-dark.eada0fab.webp" data-caption="Court Calendar Integration" aria-label="View larger: Court Calendar Integration">
+            <span class="shot-frame"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/court-calendar-dark.eada0fab.webp"><img loading="lazy" src="assets/court-calendar-light.fa8f3fb8.webp" width="540" height="1169" alt="CopHub Court Calendar month view"></picture></span>
+          </button>
+        </div>
+        <div class="carousel-copy">
+          <p class="carousel-kicker">03 · Organize</p>
+          <h3>Court Calendar Integration</h3>
+          <p>Track appearances in month or week views and send one-way .ics exports to the calendar apps you already use.</p>
+          <ul class="carousel-highlights"><li>Recurring appointments with exceptions</li><li>Link citations to court appearances</li><li>Export to Apple Calendar, Google Calendar or Outlook; verify with the court</li></ul>
+        </div>
+      </article>
+      <article class="carousel-card" data-carousel-slide data-slide-index="3" data-title="Share Department Profiles" aria-hidden="true" aria-label="4 of 8: Share Department Profiles">
+        <div class="carousel-media">
+          <button type="button" class="shot-btn" data-shot="department" data-light="assets/department-light.6f3765dc.webp" data-dark="assets/department-dark.8264c4f6.webp" data-caption="Share Department Profiles" aria-label="View larger: Share Department Profiles">
+            <span class="shot-frame"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/department-dark.8264c4f6.webp"><img loading="lazy" src="assets/department-light.6f3765dc.webp" width="540" height="1169" alt="CopHub Department Profile configuration"></picture></span>
+          </button>
+        </div>
+        <div class="carousel-copy">
+          <p class="carousel-kicker">04 · Local setup</p>
+          <h3>Share Department Profiles</h3>
+          <p>Configure your agency’s court costs, fine schedules and local ordinances, then share or import encrypted department profiles.</p>
+          <ul class="carousel-highlights"><li>Share department profiles with another officer</li><li>Encrypted share/import workflow with local files</li><li>User-supplied profiles — verify with your agency or court</li></ul>
+        </div>
+      </article>
+      <article class="carousel-card" data-carousel-slide data-slide-index="4" data-title="Statewide Search Results" aria-hidden="true" aria-label="5 of 8: Statewide Search Results">
+        <div class="carousel-media">
+          <button type="button" class="shot-btn" data-shot="search-results" data-light="assets/search-results-light.f44d6c5e.webp" data-dark="assets/search-results-dark.30c9daf2.webp" data-caption="Statewide Search Results" aria-label="View larger: Statewide Search Results">
+            <span class="shot-frame"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/search-results-dark.30c9daf2.webp"><img loading="lazy" src="assets/search-results-light.f44d6c5e.webp" width="540" height="1169" alt="CopHub statute search results"></picture></span>
+          </button>
+        </div>
+        <div class="carousel-copy">
+          <p class="carousel-kicker">05 · Research</p>
+          <h3>Statewide Search Results</h3>
+          <p>Review relevant Kansas statutes and legal references with plain-language summaries and clear legal-status labels.</p>
+          <ul class="carousel-highlights"><li>Proposed and future-effective laws clearly labeled</li><li>Official source links and effective dates</li><li>Legal references available offline</li></ul>
+        </div>
+      </article>
+      <article class="carousel-card" data-carousel-slide data-slide-index="5" data-title="Legislative News" aria-hidden="true" aria-label="6 of 8: Legislative News">
+        <div class="carousel-media">
+          <button type="button" class="shot-btn" data-shot="news" data-light="assets/news-light.7d0019e8.webp" data-dark="assets/news-dark.92e7df8a.webp" data-caption="Legislative News" aria-label="View larger: Legislative News">
+            <span class="shot-frame"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/news-dark.92e7df8a.webp"><img loading="lazy" src="assets/news-light.7d0019e8.webp" width="540" height="1169" alt="CopHub legislative News updates"></picture></span>
+          </button>
+        </div>
+        <div class="carousel-copy">
+          <p class="carousel-kicker">06 · Stay current</p>
+          <h3>Legislative News</h3>
+          <p>Follow legislative and regulatory updates with clear labels for proposed, enacted, upcoming and currently effective laws.</p>
+          <ul class="carousel-highlights"><li>Manual refresh and freshness warnings</li><li>Unread tracking and category preferences</li><li>No background push notifications</li></ul>
+        </div>
+      </article>
+      <article class="carousel-card" data-carousel-slide data-slide-index="6" data-title="Account & Membership" aria-hidden="true" aria-label="7 of 8: Account & Membership">
+        <div class="carousel-media">
+          <button type="button" class="shot-btn" data-shot="account" data-light="assets/account-light.3bae67c1.webp" data-dark="assets/account-dark.1c18ee12.webp" data-caption="Account & Membership" aria-label="View larger: Account & Membership">
+            <span class="shot-frame"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/account-dark.1c18ee12.webp"><img loading="lazy" src="assets/account-light.3bae67c1.webp" width="540" height="1169" alt="CopHub Account and Access membership screen"></picture></span>
+          </button>
+        </div>
+        <div class="carousel-copy">
+          <p class="carousel-kicker">07 · Optional account</p>
+          <h3>Account & Membership</h3>
+          <p>Sign in only if you want membership, invitations and device management. Core legal lookup works without an account.</p>
+          <ul class="carousel-highlights"><li>Free, Pro, beta and complimentary access</li><li>Registered devices and offline entitlement</li><li>No payment information required for beta requests</li></ul>
+        </div>
+      </article>
+      <article class="carousel-card" data-carousel-slide data-slide-index="7" data-title="Fine Schedule Integration" aria-hidden="true" aria-label="8 of 8: Fine Schedule Integration">
+        <div class="carousel-media">
+          <button type="button" class="shot-btn" data-shot="fine-schedule" data-light="assets/fine-schedule-light.21a61e53.webp" data-dark="assets/fine-schedule-dark.701039e5.webp" data-caption="Fine Schedule Integration" aria-label="View larger: Fine Schedule Integration">
+            <span class="shot-frame"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/fine-schedule-dark.701039e5.webp"><img loading="lazy" src="assets/fine-schedule-light.21a61e53.webp" width="540" height="1169" alt="CopHub fine schedule configuration"></picture></span>
+          </button>
+        </div>
+        <div class="carousel-copy">
+          <p class="carousel-kicker">08 · Calculations</p>
+          <h3>Fine Schedule Integration</h3>
+          <p>Import or enter local fine schedules and apply court costs, surcharges and multi-charge totals in the field.</p>
+          <ul class="carousel-highlights"><li>Photo, PDF, Excel and CSV import on-device</li><li>Review every imported row before activation</li><li>Verify against current official schedules</li></ul>
+        </div>
+      </article>
+        </div>
+      </div>
+      <button type="button" class="carousel-arrow" data-carousel-next aria-label="Next feature card"><svg viewBox="0 0 24 24" aria-hidden="true" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg></button>
+    </div>
+    <div class="carousel-controls">
+      <div class="carousel-dots" role="group" aria-label="Choose a feature card">
+        <button type="button" class="carousel-dot" data-carousel-dot="0" aria-label="Show card 1: All Laws at Your Fingertips" aria-current="true"></button>
+        <button type="button" class="carousel-dot" data-carousel-dot="1" aria-label="Show card 2: Citation Management"></button>
+        <button type="button" class="carousel-dot" data-carousel-dot="2" aria-label="Show card 3: Court Calendar Integration"></button>
+        <button type="button" class="carousel-dot" data-carousel-dot="3" aria-label="Show card 4: Share Department Profiles"></button>
+        <button type="button" class="carousel-dot" data-carousel-dot="4" aria-label="Show card 5: Statewide Search Results"></button>
+        <button type="button" class="carousel-dot" data-carousel-dot="5" aria-label="Show card 6: Legislative News"></button>
+        <button type="button" class="carousel-dot" data-carousel-dot="6" aria-label="Show card 7: Account & Membership"></button>
+        <button type="button" class="carousel-dot" data-carousel-dot="7" aria-label="Show card 8: Fine Schedule Integration"></button>
+      </div>
+      <p class="carousel-status" data-carousel-status aria-live="polite">1 of 8 · All Laws at Your Fingertips</p>
+    </div>
   </div>
   <p class="note">Installable web app for iPhone (Safari → Share → Add to Home Screen) and Android (Chrome → Install app / Add to Home screen). Not available in the Apple App Store or Google Play.</p>
 </div></section>
@@ -288,6 +449,47 @@ html{scroll-padding-top:78px}
         btn.disabled=false; btn.textContent=original;
       }
     });
+  })();
+
+  // Feature highlight carousel: arrows, dots, keyboard and touch swipe.
+  (function(){
+    var root=document.querySelector('[data-carousel]'); if(!root || root.dataset.bound) return; root.dataset.bound='1';
+    var track=root.querySelector('[data-carousel-track]'), viewport=root.querySelector('[data-carousel-viewport]');
+    var slides=Array.prototype.slice.call(root.querySelectorAll('[data-carousel-slide]'));
+    var dots=Array.prototype.slice.call(root.querySelectorAll('[data-carousel-dot]'));
+    var prev=root.querySelector('[data-carousel-prev]'), next=root.querySelector('[data-carousel-next]'), status=root.querySelector('[data-carousel-status]');
+    if(!track || !slides.length || !prev || !next) return;
+    var index=0, count=slides.length;
+    function render(){
+      index=((index%count)+count)%count;
+      track.style.transform='translateX(-'+(index*100)+'%)';
+      slides.forEach(function(slide,i){
+        var active=i===index;
+        slide.setAttribute('aria-hidden', active?'false':'true');
+        slide.classList.toggle('is-active', active);
+        if('inert' in slide) slide.inert=!active;
+        slide.querySelectorAll('button, a, input, select, textarea').forEach(function(el){
+          if(active){ if(el.dataset.carouselTabindex!==undefined){ el.tabIndex=Number(el.dataset.carouselTabindex); delete el.dataset.carouselTabindex; } }
+          else if(el.tabIndex!==-1){ el.dataset.carouselTabindex=String(el.tabIndex); el.tabIndex=-1; }
+        });
+      });
+      dots.forEach(function(dot,i){ if(i===index) dot.setAttribute('aria-current','true'); else dot.removeAttribute('aria-current'); });
+      if(status) status.textContent=(index+1)+' of '+count+' · '+(slides[index].getAttribute('data-title')||'Feature');
+    }
+    function go(delta){ index+=delta; render(); }
+    prev.addEventListener('click', function(){ go(-1); });
+    next.addEventListener('click', function(){ go(1); });
+    dots.forEach(function(dot,i){ dot.addEventListener('click', function(){ index=i; render(); }); });
+    root.addEventListener('keydown', function(e){
+      if(e.key==='ArrowLeft'){ e.preventDefault(); go(-1); }
+      else if(e.key==='ArrowRight'){ e.preventDefault(); go(1); }
+    });
+    var sx=0, sy=0, touching=false;
+    if(viewport){
+      viewport.addEventListener('touchstart', function(e){ if(e.touches.length!==1) return; sx=e.touches[0].clientX; sy=e.touches[0].clientY; touching=true; }, {passive:true});
+      viewport.addEventListener('touchend', function(e){ if(!touching) return; touching=false; var t=e.changedTouches[0]; var dx=t.clientX-sx, dy=t.clientY-sy; if(Math.abs(dx)>45 && Math.abs(dx)>Math.abs(dy)*1.2){ go(dx<0?1:-1); } }, {passive:true});
+    }
+    render();
   })();
 
   var lb=document.getElementById('lightbox'), lbm=document.getElementById('lb-media'), lbc=document.getElementById('lb-caption'), lbx=document.getElementById('lb-close');
