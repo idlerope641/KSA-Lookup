@@ -489,17 +489,106 @@ export function getSessionAal(session: CloudSession | null | undefined): 'aal1' 
   }
 }
 
-export type MfaFactor = { id: string; friendly_name?: string | null; factor_type?: string; status?: string }
+export type MfaFactor = {
+  id: string
+  friendly_name?: string | null
+  factor_type?: string
+  status?: string
+  created_at?: string
+  updated_at?: string
+  last_challenged_at?: string | null
+}
 
+export class MfaError extends Error {
+  code?: string
+  status?: number
+  constructor(message: string, code?: string, status?: number) {
+    super(message)
+    this.name = 'MfaError'
+    this.code = code
+    this.status = status
+  }
+}
+
+async function readMfaError(res: Response): Promise<MfaError> {
+  let body: Record<string, unknown> | null = null
+  try { body = await res.json() as Record<string, unknown> } catch { /* ignore */ }
+  const rawCode = String(body?.error_code || body?.code || '')
+  const raw = String(body?.msg || body?.message || body?.error_description || body?.error || '')
+  let code = rawCode
+  let message = raw || `Authenticator request failed (${res.status}).`
+  if (rawCode === 'mfa_factor_name_conflict' || /already exists/i.test(raw)) {
+    code = 'mfa_factor_name_conflict'
+    message = 'An unfinished or existing authenticator setup already uses this name. Restart MFA Setup to clear unfinished factors.'
+  } else if (rawCode === 'mfa_factor_not_found' || /challenge.*not found/i.test(raw)) {
+    if (/challenge/i.test(raw)) {
+      code = 'mfa_challenge_not_found'
+      message = 'The authenticator challenge expired or was replaced. A fresh challenge is needed; try entering the current code again.'
+    } else {
+      code = 'mfa_factor_missing'
+      message = 'This authenticator setup is no longer available. Restart MFA Setup to generate a new QR code.'
+    }
+  } else if (rawCode === 'mfa_verification_failed' || /invalid totp code/i.test(raw)) {
+    code = 'mfa_verification_failed'
+    message = 'That 6-digit code was not accepted. Check the time on this device and enter the newest code from your authenticator app.'
+  } else if (rawCode === 'mfa_challenge_expired' || /challenge.*expired/i.test(raw)) {
+    code = 'mfa_challenge_not_found'
+    message = 'The authenticator challenge expired. A fresh challenge is needed; try entering the current code again.'
+  } else if (res.status === 429) {
+    message = 'Too many authenticator attempts. Wait a moment and try again.'
+  } else if (res.status === 401) {
+    message = 'Your session expired. Reload CopHub and sign in again.'
+  } else if (rawCode === 'too_many_enrolled_mfa_factors') {
+    message = 'This account already has the maximum number of authenticator factors. Remove an unused factor before adding another.'
+  }
+  return new MfaError(message, code, res.status)
+}
+
+function parseMfaFactors(data: unknown): MfaFactor[] {
+  const obj = data as { factors?: unknown; totp?: unknown; all?: unknown } | null
+  const list = Array.isArray(obj?.factors) ? obj.factors
+    : Array.isArray(obj?.all) ? obj.all
+      : Array.isArray(obj?.totp) ? obj.totp
+        : Array.isArray(data) ? data : []
+  const factors: MfaFactor[] = []
+  for (const raw of list) {
+    if (!raw || typeof raw !== 'object') continue
+    const f = raw as Record<string, unknown>
+    const id = typeof f.id === 'string' ? f.id : ''
+    if (!id) continue
+    const type = String(f.factor_type || f.type || 'totp')
+    factors.push({
+      id,
+      friendly_name: typeof f.friendly_name === 'string' ? f.friendly_name : null,
+      factor_type: type === 'totp' || type === 'phone' ? type : type,
+      status: String(f.status || 'unverified'),
+      created_at: typeof f.created_at === 'string' ? f.created_at : undefined,
+      updated_at: typeof f.updated_at === 'string' ? f.updated_at : undefined,
+      last_challenged_at: typeof f.last_challenged_at === 'string' ? f.last_challenged_at : null,
+    })
+  }
+  return factors
+}
+
+/**
+ * Supabase GoTrue exposes enrolled factors on GET /auth/v1/user (the bare
+ * /auth/v1/factors endpoint only accepts POST enrollment and returns 405 for
+ * GET), so read the authoritative factor list from the user record.
+ */
 export async function listMfaFactors(session: CloudSession): Promise<MfaFactor[]> {
-  const res = await supabaseFetch('/auth/v1/factors', { token: session.access_token })
-  if (!res.ok) return []
-  const data = await res.json().catch(() => null) as unknown
-  if (Array.isArray(data)) return data as MfaFactor[]
-  const obj = data as { totp?: MfaFactor[]; all?: MfaFactor[] } | null
-  if (obj && Array.isArray(obj.all)) return obj.all
-  if (obj && Array.isArray(obj.totp)) return obj.totp
-  return []
+  const res = await supabaseFetch('/auth/v1/user', { token: session.access_token })
+  if (!res.ok) throw await readMfaError(res)
+  const data = await res.json().catch(() => null)
+  return parseMfaFactors(data)
+}
+
+/** Convert GoTrue's raw SVG qr_code string into a renderable data URL. */
+export function normalizeMfaQrCode(qr: string): string {
+  const value = (qr || '').trim()
+  if (!value) return ''
+  if (/^data:image\//i.test(value)) return value
+  if (value.startsWith('<')) return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(value)}`
+  return value
 }
 
 export async function enrollTotp(session: CloudSession, friendlyName = 'CopHub Admin'): Promise<{ factorId: string; qrCode: string; secret: string; uri?: string }> {
@@ -508,36 +597,122 @@ export async function enrollTotp(session: CloudSession, friendlyName = 'CopHub A
     token: session.access_token,
     body: JSON.stringify({ factor_type: 'totp', friendly_name: friendlyName }),
   })
-  if (!res.ok) throw new Error(await readError(res))
+  if (!res.ok) throw await readMfaError(res)
   const data = await res.json() as { id?: string; totp?: { qr_code?: string; secret?: string; uri?: string } }
-  if (!data.id || !data.totp?.secret) throw new Error('Authenticator enrollment response was invalid.')
-  return { factorId: data.id, qrCode: data.totp.qr_code || '', secret: data.totp.secret, uri: data.totp.uri }
+  if (!data.id || !data.totp?.secret) throw new MfaError('Authenticator enrollment response was invalid. Restart MFA Setup and try again.', 'invalid_enrollment')
+  return { factorId: data.id, qrCode: normalizeMfaQrCode(data.totp.qr_code || ''), secret: data.totp.secret, uri: data.totp.uri }
 }
 
 export async function challengeMfa(session: CloudSession, factorId: string): Promise<string> {
+  if (!factorId) throw new MfaError('Authenticator factor is missing. Restart MFA Setup.', 'mfa_factor_missing')
   const res = await supabaseFetch(`/auth/v1/factors/${encodeURIComponent(factorId)}/challenge`, {
     method: 'POST',
     token: session.access_token,
     body: '{}',
   })
-  if (!res.ok) throw new Error(await readError(res))
+  if (!res.ok) throw await readMfaError(res)
   const data = await res.json() as { id?: string }
-  if (!data.id) throw new Error('Authenticator challenge response was invalid.')
+  if (!data.id) throw new MfaError('Authenticator challenge response was invalid. Try again.', 'invalid_challenge')
   return data.id
 }
 
 export async function verifyMfaCode(session: CloudSession, factorId: string, challengeId: string, code: string): Promise<CloudSession> {
+  if (!factorId) throw new MfaError('Authenticator factor is missing. Restart MFA Setup.', 'mfa_factor_missing')
+  if (!challengeId) throw new MfaError('Authenticator challenge is missing. Try again.', 'invalid_challenge')
   const res = await supabaseFetch(`/auth/v1/factors/${encodeURIComponent(factorId)}/verify`, {
     method: 'POST',
     token: session.access_token,
-    body: JSON.stringify({ challenge_id: challengeId, code: code.trim() }),
+    body: JSON.stringify({ challenge_id: challengeId, code: code.replace(/\s+/g, '').trim() }),
   })
-  if (!res.ok) throw new Error(await readError(res))
+  if (!res.ok) throw await readMfaError(res)
   const data = await res.json().catch(() => null)
   const next = normalizeSession(data)
-  if (!next) throw new Error('Authenticator verification did not return a valid session.')
+  if (!next) throw new MfaError('Authenticator verification did not return a valid session. Reload CopHub and try again.', 'invalid_session')
   saveSession(next)
   return next
+}
+
+/**
+ * Always create a fresh challenge for the exact factor id and verify with it.
+ * If the challenge was expired/replaced, request one fresh challenge and retry
+ * the same code once. Invalid codes are not retried.
+ */
+export async function verifyMfaWithFreshChallenge(session: CloudSession, factorId: string, code: string): Promise<CloudSession> {
+  const cleanCode = String(code || '').replace(/\s+/g, '')
+  if (!/^\d{6}$/.test(cleanCode)) throw new MfaError('Enter the 6-digit code from your authenticator app.', 'invalid_code_input')
+  let lastError: MfaError | null = null
+  for (let attempt = 0; attempt < 2; attempt++) {
+    let challengeId = ''
+    try {
+      challengeId = await challengeMfa(session, factorId)
+    } catch (err) {
+      lastError = err as MfaError
+      if (attempt === 0 && lastError.code === 'mfa_challenge_not_found') continue
+      throw err
+    }
+    try {
+      return await verifyMfaCode(session, factorId, challengeId, cleanCode)
+    } catch (err) {
+      lastError = err as MfaError
+      const challengeProblem = lastError.code === 'mfa_challenge_not_found' || lastError.status === 410
+      if (attempt === 0 && challengeProblem) continue
+      throw err
+    }
+  }
+  throw lastError || new MfaError('Could not verify authenticator code. Try again.', 'mfa_verification_failed')
+}
+
+/** Delete a single unverified factor. Verified factors are never removed automatically. */
+export async function removeUnverifiedMfaFactor(session: CloudSession, factorId: string): Promise<boolean> {
+  const factors = await listMfaFactors(session)
+  const target = factors.find((f) => f.id === factorId)
+  if (!target) return false
+  if (target.status === 'verified') {
+    throw new MfaError('Verified authenticators cannot be removed automatically.', 'verified_factor_protected', 409)
+  }
+  const res = await supabaseFetch(`/auth/v1/factors/${encodeURIComponent(factorId)}`, {
+    method: 'DELETE',
+    token: session.access_token,
+  })
+  if (res.status === 404) return false
+  if (!res.ok) throw await readMfaError(res)
+  return true
+}
+
+/** Remove unfinished (unverified) factors owned by this account; never touches verified factors. */
+export async function cleanupUnverifiedMfaFactors(session: CloudSession): Promise<{ removed: number; factors: MfaFactor[]; verifiedTotp: MfaFactor | null }> {
+  const factors = await listMfaFactors(session)
+  const verifiedTotp = factors.find((f) => f.status === 'verified' && (!f.factor_type || f.factor_type === 'totp')) ?? null
+  const unverified = factors.filter((f) => f.status !== 'verified')
+  let removed = 0
+  for (const factor of unverified) {
+    const res = await supabaseFetch(`/auth/v1/factors/${encodeURIComponent(factor.id)}`, { method: 'DELETE', token: session.access_token })
+    if (res.status === 404) continue
+    if (!res.ok) throw await readMfaError(res)
+    removed++
+  }
+  const fresh = await listMfaFactors(session).catch(() => factors.filter((f) => !unverified.some((u) => u.id === f.id)))
+  return { removed, factors: fresh, verifiedTotp: fresh.find((f) => f.status === 'verified' && (!f.factor_type || f.factor_type === 'totp')) ?? verifiedTotp }
+}
+
+/** Safely start a fresh TOTP enrollment: refuse if verified factor exists, clean unfinished factors, prevent duplicate names. */
+export async function beginTotpEnrollment(session: CloudSession, friendlyName = 'CopHub Admin'): Promise<{ factorId: string; qrCode: string; secret: string; uri?: string }> {
+  const initial = await cleanupUnverifiedMfaFactors(session)
+  if (initial.verifiedTotp) {
+    throw new MfaError('A verified authenticator is already enrolled for this account. Enter a code below to verify this session.', 'already_enrolled', 409)
+  }
+  try {
+    return await enrollTotp(session, friendlyName)
+  } catch (err) {
+    const e = err as MfaError
+    if (e.code !== 'mfa_factor_name_conflict') throw err
+    // Another stale/unverified factor may have appeared or cleanup missed a race: refresh, remove unverified, retry once.
+    const retryCleanup = await cleanupUnverifiedMfaFactors(session)
+    if (retryCleanup.verifiedTotp) {
+      throw new MfaError('A verified authenticator is already enrolled for this account. Enter a code below to verify this session.', 'already_enrolled', 409)
+    }
+    return await enrollTotp(session, friendlyName)
+  }
 }
 
 export async function checkIsAdmin(sessionOverride?: CloudSession | null): Promise<boolean> {
