@@ -3,6 +3,7 @@ import { BRAND } from '../lib/branding'
 import './globals.css'
 import './brand.css'
 import './pill-identifier.css'
+import './lookup-redesign.css'
 
 export const metadata: Metadata = {
   metadataBase: new URL(BRAND.domains.beta),
@@ -48,7 +49,8 @@ export const viewport: Viewport = {
 }
 
 const themeBoot = `(function(){try{
-  document.documentElement.dataset.navLayout=localStorage.getItem('cophub.beta.nav-layout')==='five'?'five':'four';
+  localStorage.removeItem('cophub.beta.nav-layout');
+  delete document.documentElement.dataset.navLayout;
   var s=JSON.parse(localStorage.getItem('ksa.settings')||'null');
   var t=s&&s.theme?s.theme:'dark';
   var dark=t==='dark'||(t==='system'&&matchMedia('(prefers-color-scheme: dark)').matches);

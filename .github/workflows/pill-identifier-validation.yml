@@ -60,6 +60,8 @@ jobs:
         run: node scripts/pill/benchmark.mjs
       - name: Security and privacy audit
         run: node scripts/audit-security.mjs
+      - name: Lookup redesign, navigation and administrator security gates
+        run: node scripts/ui/test-lookup-redesign.mjs
       - name: Existing search reliability regression gates
         run: |
           node scripts/smart/prefix-regression.mjs

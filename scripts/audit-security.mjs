@@ -151,5 +151,13 @@ if (!pillUi.includes('Pill identification results are provided for preliminary r
 if (/https:\/\/www\.drugs\.com[^'"`]*\$\{/.test(pillUi) || /dailymed[^'"`]*\$\{/.test(pillUi)) warn('external verification link appends query data')
 for (const f of ['public/pill-identifier/manifest.json','public/pill-identifier/search-index.json']) if (!existsSync(P(f))) warn('missing Pill Identifier published asset: ' + f)
 
+// Lookup redesign / administrator navigation hardening.
+const lookupPage = readFileSync(P('app/page.tsx'), 'utf8')
+const lookupLayout = readFileSync(P('app/layout.tsx'), 'utf8')
+if (/setItem\(\s*['"]cophub\.beta\.nav-layout/.test(lookupPage) || lookupLayout.includes("getItem('cophub.beta.nav-layout')")) warn('administrator navigation relies on a persisted client-side layout flag')
+if (!lookupPage.includes('navTabs(adminVerified)') || !lookupPage.includes('{adminVerified && <AdminPanel')) warn('administrator navigation/panel is not gated by server-verified admin state')
+const lookupDashboard = existsSync(P('app/lookup-dashboard.tsx')) ? readFileSync(P('app/lookup-dashboard.tsx'), 'utf8') : ''
+if (!lookupPage.includes('Law Enforcement Toolkit') || !lookupDashboard.includes('data-lookup-dashboard')) warn('redesigned Lookup dashboard markers missing')
+
 if (fail) { console.log('SECURITY AUDIT FAILED'); process.exit(1) }
 console.log('SECURITY AUDIT OK — no camera/mic/AI/analytics code, no external parser endpoints, no unapproved model assets, environment isolation intact')

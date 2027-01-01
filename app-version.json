@@ -1,8 +1,18 @@
 {
   "name": "CopHub™",
-  "version": "2.2.0",
+  "version": "2.3.0",
   "releaseDate": "2027-01-01",
   "releases": [
+    {
+      "version": "2.3.0",
+      "date": "2027-01-01",
+      "title": "Lookup redesign and administrator navigation",
+      "items": [
+        "Redesigned the Lookup dashboard to match the law-enforcement toolkit layout: black/blue CopHub header with Law Enforcement Toolkit subtitle, unified search, four legal category cards (KSA / KAR, KDWP, Case Law, City Ordinances) and stacked Quick Tools cards (Pill Identifier, Speeding Calculator, Citation, Department Resources).",
+        "Added five-tab standard navigation (Lookup, Cheat Sheet, Citations, News, Settings) with Settings gear and tab sharing one interface; server-verified administrators automatically receive the additional Admin tab with six-tab responsive spacing.",
+        "Preserved My Profile / All Laws, Favorites, Smart Lookup reliability, Pill Identifier and all existing features; added department-aware City Ordinances empty/configured states and removed the client-side navigation layout hint."
+      ]
+    },
     {
       "version": "2.2.0",
       "date": "2027-01-01",
