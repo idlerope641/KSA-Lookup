@@ -644,10 +644,29 @@ function importMatchesQuery(o: Offense, term: string): boolean {
   const t = term.trim()
   if (!t) return true
   const q = normalizeCitation(t)
-  if (q && ((o.ksa_code && normalizeCitation(o.ksa_code) === q) || normalizeOrdinance(`${o.city_ordinance ?? ''} ${o.city_section ?? ''}`).includes(normalizeOrdinance(t)))) return true
-  const hay = `${o.ksa_code ?? ''} ${o.city_ordinance ?? ''} ${o.city_section ?? ''} ${o.title} ${o.imported_fine ?? ''}`.toLowerCase()
+  if (q && o.ksa_code) {
+    const code = normalizeCitation(o.ksa_code)
+    if (code === q) return true
+    // Partial statute number prefix ("8-17" -> 8-1703, etc.).
+    if (/^\d{1,3}[a-z]?-\d/.test(q) && code.startsWith(q)) return true
+  }
+  if (q && o.reference_citation && /^\d+-\d+(?:-\d+)?$/.test(q)) {
+    const cite = normalizeCitation(o.reference_citation)
+    if (cite.startsWith(q)) return true
+  }
+  if (o.city_ordinance || o.city_section) {
+    const ord = normalizeOrdinance(`${o.city_ordinance ?? ''} ${o.city_section ?? ''}`)
+    const ordQuery = normalizeOrdinance(t)
+    if (q && o.city_section && normalizeCitation(o.city_section) === q) return true
+    if (ordQuery.length >= 2 && ord.startsWith(ordQuery)) return true
+  }
+  const hayTokens = `${o.ksa_code ?? ''} ${o.city_ordinance ?? ''} ${o.city_section ?? ''} ${o.title} ${o.imported_fine ?? ''}`
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, ' ')
+    .split(' ')
+    .filter(Boolean)
   const words = t.toLowerCase().replace(/[^a-z0-9]+/g, ' ').split(' ').filter((w) => w.length > 1)
-  return words.length > 0 && words.every((w) => hay.includes(w))
+  return words.length > 0 && words.every((w) => hayTokens.some((h) => h === w || h.startsWith(w)))
 }
 
 export type ImportedSpeedBand = {

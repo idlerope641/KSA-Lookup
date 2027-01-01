@@ -51,6 +51,58 @@ export function evaluateDataset(cases) {
       if (c.exactUnknown && !r.unknownCitation) { row.ok = false; row.reasons.push('expected unknownCitation=true') }
       if (row.duplicates) { row.ok = false; row.reasons.push(`duplicate results ${row.duplicates}`) }
     }
+    // Incremental / prefix-search expectations (available on any scenario).
+    if (c.incomplete !== undefined && !!r.incomplete !== c.incomplete) {
+      row.ok = false
+      row.reasons.push(`expected incomplete=${c.incomplete}, got ${!!r.incomplete}`)
+    }
+    if (c.expectSuggestions && !(r.suggestions ?? []).length) {
+      row.ok = false
+      row.reasons.push('expected suggested completions')
+    }
+    for (const s of c.suggestionsInclude ?? []) {
+      if (!(r.suggestions ?? []).some((x) => String(x).toLowerCase().includes(String(s).toLowerCase()))) {
+        row.ok = false
+        row.reasons.push(`suggestions missing ${JSON.stringify(s)} (got ${JSON.stringify(r.suggestions ?? [])})`)
+      }
+    }
+    if (c.expectNonEmpty && !results.length) {
+      row.ok = false
+      row.reasons.push('expected at least one result')
+    }
+    if (c.top5Any && !results.slice(0, 5).some((x) => c.top5Any.some((ident) => matches(x, ident, engine.docs)))) {
+      row.ok = false
+      row.reasons.push(`top5 lacked any of ${c.top5Any.join(' | ')}`)
+    }
+    if (c.allCodePrefix) {
+      if (!results.length || !results.every((x) => String(x.code ?? '').startsWith(c.allCodePrefix))) {
+        row.ok = false
+        row.reasons.push(`expected all results with code prefix ${c.allCodePrefix}`)
+      }
+    }
+    if (c.allRefIdPrefix) {
+      if (!results.length || !results.every((x) => String(engine.docs[x.docIndex]?.id ?? x.id ?? '').startsWith(c.allRefIdPrefix))) {
+        row.ok = false
+        row.reasons.push(`expected all results with reference id prefix ${c.allRefIdPrefix}`)
+      }
+    }
+    if (c.allCity) {
+      const okCity = results.length > 0 && results.every((x) => {
+        const doc = engine.docs[x.docIndex]?.doc ?? {}
+        if (!doc.citySection) return false
+        if (c.allCity.ordinance && !String(doc.ordinance ?? '').toLowerCase().includes(c.allCity.ordinance.toLowerCase())) return false
+        if (c.allCity.sectionPrefix && !String(doc.citySection ?? '').toLowerCase().startsWith(c.allCity.sectionPrefix.toLowerCase())) return false
+        return true
+      })
+      if (!okCity) {
+        row.ok = false
+        row.reasons.push(`expected all results to be city ordinances matching ${JSON.stringify(c.allCity)}`)
+      }
+    }
+    if (row.duplicates && !c.top1?.length) {
+      row.ok = false
+      row.reasons.push(`duplicate results ${row.duplicates}`)
+    }
     rows.push(row)
   }
   const scorable = rows.filter((r) => !r.c.ambiguous && !r.c.none && r.c.top1?.length)
@@ -127,8 +179,16 @@ if (isMain) {
   console.log(`\nCritical K.S.A. 8-1703 headlight regression: ${criticalQueries.length - criticalFailures.length}/${criticalQueries.length} pass`)
   for (const f of criticalFailures) console.log(`  FAIL ${f}`)
 
+  const incCats = Object.entries(main.cats).filter(([k]) => k.startsWith('incremental-'))
+  const incTotal = incCats.reduce((n, [, v]) => n + v.total, 0)
+  const incPass = incCats.reduce((n, [, v]) => n + v.pass, 0)
+  console.log(`Incremental typing suite: ${incPass}/${incTotal} pass`)
+  const incFailures = main.rows.filter((r) => r.c.cat?.startsWith('incremental-') && !r.ok)
+  for (const f of incFailures.slice(0, 10)) console.log(`  FAIL ${JSON.stringify(f.c.q)}: ${f.reasons.join('; ')}`)
+
   // CI gate based on required engineering targets (main set only; held-out is reported transparently).
   const ok = criticalFailures.length === 0 &&
+    incFailures.length === 0 &&
     main.top1 / main.scorable >= 0.95 &&
     main.top5 / main.scorable >= 0.98 &&
     main.exactTop1 === main.exactTotal

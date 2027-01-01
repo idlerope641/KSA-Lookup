@@ -68,6 +68,110 @@ for (const c of AUTHORED) {
   }
 }
 
+// Incremental typed-query dataset: each meaningful intermediate stage is
+// checked. Early stages may legitimately return suggestions or broader
+// results; once a query is specific enough the directly relevant law must be
+// top-ranked. Expectations are tied to the official records in the index.
+function buildIncrementalCases() {
+  const cases = []
+  const add = (cat, q, extra = {}) => cases.push({ q, cat: `incremental-${cat}`, source: 'incremental-typing', ...extra })
+  const top = (cat, qs, top1, extra = {}) => qs.forEach((q) => add(cat, q, { top1: Array.isArray(top1) ? top1 : [top1], ...extra }))
+  const phase = (cat, qs, extra = {}) => qs.forEach((q) => add(cat, q, extra))
+
+  // Insurance — the original field failure and every intermediate keystroke.
+  phase('insurance', ['no'], { incomplete: true, expectSuggestions: true })
+  for (const q of ['no i', 'no in']) add('insurance', q, { incomplete: true, expectSuggestions: true, suggestionsInclude: ['no insurance'] })
+  for (const q of ['no ins', 'no insu', 'no insur', 'no insura', 'no insuran', 'no insuranc']) {
+    add('insurance', q, { top1: ['c:40-3104'], incomplete: true, suggestionsInclude: ['no insurance'] })
+  }
+  add('insurance', 'no insurance', { top1: ['c:40-3104'], incomplete: false })
+
+  // License — suspended and no-valid-license stages.
+  add('license', 'susp', { expectNonEmpty: true, incomplete: true, suggestionsInclude: ['suspended license'] })
+  add('license', 'susp l', { expectNonEmpty: true, incomplete: true, suggestionsInclude: ['suspended license'] })
+  top('license', ['susp li', 'susp lic', 'susp lice', 'susp licen', 'susp licens', 'susp license'], 'c:8-262', { incomplete: true })
+  top('license', ['suspended license'], 'c:8-262')
+  top('license', ['no va', 'no val', 'no vali', 'no valid'], 'c:8-235')
+  top('license', ['no valid d', 'no valid dr', 'no valid driver', 'no valid drivers license', 'no valid driver license'], 'c:8-235')
+
+  // Traffic headlights / signals / DUI.
+  add('traffic', 'fail', { expectNonEmpty: true, expectSuggestions: true, suggestionsInclude: ['failed to signal'] })
+  add('traffic', 'fail to', { incomplete: true, expectSuggestions: true })
+  add('traffic', 'fail to s', { expectNonEmpty: true, suggestionsInclude: ['failed to signal'] })
+  top('traffic', ['fail to si', 'fail to sig', 'fail to sign', 'fail to signa', 'fail to signal'], 'c:8-1548', { incomplete: true })
+  top('traffic', ['failure to signal'], 'c:8-1548')
+  top('traffic', ['fail to dim'], 'c:8-1725', { incomplete: true, suggestionsInclude: ['failure to dim headlights'] })
+  top('traffic', ['failure to dim', 'failure to dim head'], 'c:8-1725', { incomplete: true })
+  top('traffic', ['failure to dim headlights'], 'c:8-1725')
+  add('traffic', 'headl', { incomplete: true, expectSuggestions: true, top5Any: ['c:8-1801', 'c:8-1705', 'c:8-1726', 'c:8-1725'] })
+  add('traffic', 'headli', { incomplete: true, expectSuggestions: true, top5Any: ['c:8-1801', 'c:8-1705', 'c:8-1726', 'c:8-1725'] })
+  top('traffic', ['headlight'], 'c:8-1726', { expectSuggestions: true })
+  add('traffic', 'drunk', { expectNonEmpty: true, incomplete: true, suggestionsInclude: ['drunk driving'] })
+  add('traffic', 'drunk d', { expectNonEmpty: true, incomplete: true, suggestionsInclude: ['drunk driving'] })
+  add('traffic', 'drunk dr', { incomplete: true, expectSuggestions: true, suggestionsInclude: ['drunk driving'] })
+  top('traffic', ['drunk driv', 'driving under', 'driving under the infl'], 'c:8-1567', { incomplete: true })
+  top('traffic', ['driving under the influence'], 'c:8-1567')
+  top('traffic', ['driving while susp'], 'c:8-262')
+  top('traffic', ['driving without head'], 'c:8-1703')
+
+  // Criminal conduct.
+  add('criminal', 'crim', { expectNonEmpty: true, incomplete: true, suggestionsInclude: ['criminal trespass'] })
+  add('criminal', 'crim t', { expectNonEmpty: true, incomplete: true, suggestionsInclude: ['criminal trespass'] })
+  top('criminal', ['crim tr', 'crim tre', 'crim tres', 'criminal tres'], 'c:21-5808', { incomplete: true })
+  top('criminal', ['criminal trespass'], 'c:21-5808')
+  top('criminal', ['disord', 'disord c', 'disord co', 'disord con', 'disorderly con'], 'c:21-6203')
+  top('criminal', ['disorderly conduct'], 'c:21-6203')
+  top('criminal', ['shop lif', 'shop lift'], 'c:21-5801')
+  add('criminal', 'shop', { incomplete: true, expectSuggestions: true })
+  add('criminal', 'shop l', { incomplete: true, expectSuggestions: true })
+  top('criminal', ['shoplifting'], 'c:21-5801')
+  // Seatbelts (traffic) and alcohol conduct.
+  top('traffic', ['no se', 'no seat', 'no seatb', 'no seatbe', 'no seatbel'], 'c:8-2503', { incomplete: true, expectSuggestions: true })
+  top('traffic', ['no seatbelt'], 'c:8-2503')
+  top('alcohol', ['open con'], 'c:8-1599', { incomplete: true })
+  top('alcohol', ['open container'], 'c:8-1599')
+  top('alcohol', ['minor in poss'], 'c:21-5607', { incomplete: true, suggestionsInclude: ['minor in possession'] })
+
+  // Property, procedure and violent-conduct incomplete phrases.
+  add('property', 'crim dam', { incomplete: true, expectNonEmpty: true, top5Any: ['c:21-5813'] })
+  top('property', ['criminal damage', 'criminal damage to prop', 'criminal damage to property'], 'c:21-5813')
+  top('property', ['one-way gla'], 'c:8-1749a', { incomplete: true })
+  top('procedure', ['fail to app'], 'c:21-5915', { incomplete: true })
+  top('procedure', ['failure to appear'], 'c:21-5915')
+  top('violent', ['crim thr'], 'c:21-5415', { incomplete: true })
+  top('violent', ['criminal threat'], 'c:21-5415')
+  top('violent', ['assa', 'assau'], 'c:21-5412', { incomplete: true })
+  top('violent', ['batt', 'batte', 'battery'], 'c:21-5413')
+
+  // Wildlife / boating references.
+  add('wildlife', 'fish', { expectNonEmpty: true, expectSuggestions: true })
+  add('wildlife', 'fish l', { expectNonEmpty: true, suggestionsInclude: ['fishing license required'] })
+  add('wildlife', 'fish li', { expectNonEmpty: true, incomplete: true, suggestionsInclude: ['fishing license required'] })
+  top('wildlife', ['fish lic'], ['id:ref|kdwp:kdwp-fishing:9'], { incomplete: true, suggestionsInclude: ['fishing license required'] })
+  top('wildlife', ['fishing lic', 'fishing license'], ['id:ref|kdwp:kdwp-web-fishing-licenses:1', 'id:ref|kdwp:kdwp-fishing:9'], { top5Any: ['id:ref|kdwp:kdwp-fishing:9'] })
+  top('wildlife', ['fishing license requirements'], 'id:ref|kdwp:kdwp-fishing:9')
+  top('wildlife', ['hunt lic', 'hunting license'], 'id:ref|kdwp:kdwp-hunting:8')
+  add('boating', 'boat r', { expectNonEmpty: true, incomplete: true })
+  add('boating', 'boat re', { expectNonEmpty: true, incomplete: true })
+  top('boating', ['boat reg'], ['id:ref|kdwp:kdwp-boating:11', 'id:ref|kdwp:kdwp-boating:7'], { incomplete: true, suggestionsInclude: ['boat registration'] })
+  top('boating', ['boat registration', 'boat registration requirements'], ['id:ref|kdwp:kdwp-boating:11', 'id:ref|kdwp:kdwp-boating:7'])
+
+  // Partial statute / regulation / ordinance numbers.
+  add('numbers', '8-17', { top1: ['c:8-1701'], top5Any: ['c:8-1703'], allCodePrefix: '8-17' })
+  add('numbers', 'K.S.A. 8-17', { top1: ['c:8-1701'], allCodePrefix: '8-17' })
+  add('numbers', '8-170', { top1: ['c:8-1701'], top5Any: ['c:8-1703', 'c:8-1705'], allCodePrefix: '8-170' })
+  add('numbers', '8-1703', { top1: ['c:8-1703'] })
+  add('numbers', '115-30', { top1: ['id:ref|kar:115-30-1'], allRefIdPrefix: 'ref|kar:115-30' })
+  add('numbers', 'K.A.R. 115-30', { top1: ['id:ref|kar:115-30-1'], allRefIdPrefix: 'ref|kar:115-30' })
+  add('numbers', '115-30-3', { top1: ['id:ref|kar:115-30-3'] })
+  add('numbers', 'ord 666', { expectNonEmpty: true, allCity: { ordinance: '666' } })
+  add('numbers', 'ord 6667 14', { expectNonEmpty: true, allCity: { ordinance: '6667', sectionPrefix: '14' } })
+  add('numbers', '6667 14', { expectNonEmpty: true, allCity: { ordinance: '6667', sectionPrefix: '14' } })
+  add('numbers', '6667', { expectNonEmpty: true, allCity: { ordinance: '6667' } })
+
+  return cases
+}
+
 function normQ(q) { return String(q).toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim() }
 
 export function buildMainDataset(index, statutesRaw) {
@@ -84,6 +188,7 @@ export function buildMainDataset(index, statutesRaw) {
     if (c.none || c.ambiguous) { push({ ...c, source: 'authored-intent' }); continue }
     if (c.top1?.length) push({ ...c, source: 'authored-intent' })
   }
+  for (const c of buildIncrementalCases()) push(c)
   const statutes = statutesRaw ?? index.statutes
   // Exact statute citations for every indexed official statute.
   for (const code of Object.keys(statutes).sort()) {

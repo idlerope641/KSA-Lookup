@@ -121,6 +121,67 @@ function syntheticChecks() {
   // Conduct distinctions: other object matches must not hijack the primary conduct.
   check('Fishing/hunting/boating licensing distinguishes license from limits/season/safety', engine.search('fishing without a license', { limit: 5 }).results[0]?.id === 'ref|kdwp:kdwp-fishing:9' && engine.search('hunting without a license', { limit: 5 }).results[0]?.id === 'ref|kdwp:kdwp-hunting:8' && engine.search('boating under the influence', { limit: 5 }).results[0]?.code === '32-1131')
   check('Expired registration and wrong-plate concepts remain distinct', (() => { const r = engine.search('expired registration', { limit: 5 }); return r.concepts.includes('expired_tag') && !r.concepts.includes('wrong_plate') })())
+  // Incremental prefix matching / autocomplete regressions.
+  const insuranceStages = ['no ins', 'no insu', 'no insur', 'no insura', 'no insuran', 'no insuranc']
+  check('Incremental "no ins" / "no insur" stages return no-insurance statute 40-3104', insuranceStages.every((q) => {
+    const r = engine.search(q, { limit: 10 })
+    return r.results[0]?.code === '40-3104' && r.concepts.includes('no_insurance') && (r.suggestions ?? []).some((s) => /no insurance/i.test(s))
+  }), insuranceStages.map((q) => `${q}:${engine.search(q, { limit: 3 }).results[0]?.code ?? 'none'}`).join(', '))
+  check('Incremental search preserves negation for "no insur" (no_insurance concept only)', (() => {
+    const r = engine.search('no insur', { limit: 10 })
+    return r.results.length > 0 && r.results.every((x) => engine.docs[x.docIndex].concepts.has('no_insurance'))
+  })())
+  check('Very short incomplete prefixes return suggestions instead of definitive no-results', ['no', 'no i', 'no in'].every((q) => {
+    const r = engine.search(q, { limit: 5 })
+    return r.incomplete === true && (r.suggestions ?? []).length > 0
+  }))
+  check('Incremental examples across categories rank directly relevant law', (() => {
+    const cases = [
+      ['fail to sig', 'code', '8-1548'],
+      ['susp lic', 'code', '8-262'],
+      ['fail to dim', 'code', '8-1725'],
+      ['crim tres', 'code', '21-5808'],
+      ['disord con', 'code', '21-6203'],
+      ['fish lic', 'id', 'ref|kdwp:kdwp-fishing:9'],
+      ['hunt lic', 'id', 'ref|kdwp:kdwp-hunting:8'],
+      ['no valid', 'code', '8-235'],
+      ['no seat', 'code', '8-2503'],
+      ['open con', 'code', '8-1599'],
+      ['fail to app', 'code', '21-5915'],
+      ['driving without head', 'code', '8-1703'],
+    ]
+    return cases.every(([q, kind, expected]) => {
+      const first = engine.search(q, { limit: 3 }).results[0]
+      return first && (kind === 'code' ? first.code === expected : engine.docs[first.docIndex]?.id === expected)
+    })
+  })(), 'one or more incremental category examples failed')
+  check('Short prefix "headl" surfaces headlight-related statutes', (() => {
+    const r = engine.search('headl', { limit: 5 })
+    return r.incomplete === true && r.results.slice(0, 5).some((x) => ['8-1801', '8-1705', '8-1726', '8-1725'].includes(x.code))
+  })())
+  check('Abbreviated "boat reg" ranks boat registration requirements and suggests completion', (() => {
+    const r = engine.search('boat reg', { limit: 5 })
+    return ['ref|kdwp:kdwp-boating:11', 'ref|kdwp:kdwp-boating:7'].includes(engine.docs[r.results[0]?.docIndex]?.id ?? '') &&
+      (r.suggestions ?? []).some((s) => /boat registration/i.test(s))
+  })())
+  check('Partial statute number "8-17" returns only statutes beginning with 8-17', (() => {
+    const r = engine.search('8-17', { limit: 10 })
+    return r.results.length >= 5 && r.results.every((x) => String(x.code ?? '').startsWith('8-17')) && r.results[0]?.code === '8-1701' && !r.unknownCitation
+  })())
+  check('Partial K.A.R. number "115-30" returns 115-30-x regulations', (() => {
+    const r = engine.search('115-30', { limit: 10 })
+    return r.results.length >= 5 && r.results.every((x) => String(engine.docs[x.docIndex]?.id ?? '').startsWith('ref|kar:115-30'))
+  })())
+  check('Partial ordinance numbers match city sections without duplicating ids', (() => {
+    const r = engine.search('ord 6667 14', { limit: 10 })
+    const ids = r.results.map((x) => x.id)
+    return r.results.length > 0 && new Set(ids).size === ids.length && r.results.every((x) => {
+      const doc = engine.docs[x.docIndex]?.doc ?? {}
+      return /6667/.test(doc.ordinance ?? '') && String(doc.citySection ?? '').startsWith('14')
+    })
+  })())
+  check('Prefix matching does not override exact citation or complete exact keyword intent', engine.search('8-1703', { limit: 3 }).results[0]?.code === '8-1703' && engine.search('insurance', { limit: 3 }).results[0]?.code === '40-3104' && engine.search('no seatbelt', { limit: 3 }).results[0]?.code === '8-2503' && !engine.search('no insurance', { limit: 3 }).incomplete)
+  check('Unknown full citations are still reported unknown', engine.search('8-9999', { limit: 3 }).unknownCitation === true && engine.search('KSA 99-1234', { limit: 3 }).unknownCitation === true)
   // Index completeness/integrity: every official statute and reference must be indexed exactly once by id.
   const statuteCodes = Object.keys(index.statutes ?? {})
   const docCodes = new Set(index.docs.map((d) => d.ksaCode).filter(Boolean))

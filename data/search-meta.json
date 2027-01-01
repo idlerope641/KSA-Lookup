@@ -1,9 +1,9 @@
 {
  "schema": 1,
- "engineVersion": "smart-1",
- "lexiconVersion": 11,
- "terminologyVersion": 4,
- "dataVersion": "4a3f7fd51959a913",
+ "engineVersion": "smart-2",
+ "lexiconVersion": 12,
+ "terminologyVersion": 5,
+ "dataVersion": "6172a3fdaef470fe",
  "docCount": 2166,
  "statuteCount": 512,
  "referenceCount": 1610,

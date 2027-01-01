@@ -164,6 +164,9 @@ function PageInner() {
     unknownCitation: boolean
     exactCitation: boolean
     negated: boolean
+    incomplete: boolean
+    prefixQuery: boolean
+    suggestions: string[]
   } | null>(null)
   const workerRef = useRef<Worker | null>(null)
   const reqIdRef = useRef(0)
@@ -221,6 +224,9 @@ function PageInner() {
           unknownCitation: !!msg.unknownCitation,
           exactCitation: !!msg.exactCitation,
           negated: !!msg.negated,
+          incomplete: !!msg.incomplete,
+          prefixQuery: !!msg.prefixQuery,
+          suggestions: Array.isArray(msg.suggestions) ? msg.suggestions.filter((s: unknown): s is string => typeof s === 'string').slice(0, 4) : [],
         })
       }
     }
@@ -1354,6 +1360,22 @@ function PageInner() {
                     {displayShown.some((o) => isLegalReference(o)) && !displayShown.some((o) => !isLegalReference(o)) ? 'Potentially relevant legal references.' : 'Potentially relevant statutes.'}
                   </p>
                 )}
+                {!!activeSmart?.suggestions?.length && (activeSmart.incomplete || !displayShown.length) && (
+                  <div className="mb-2 flex flex-wrap items-center gap-1.5" data-search-suggestions aria-label="Suggested completions">
+                    <span className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">Suggested</span>
+                    {activeSmart.suggestions.map((s) => (
+                      <button
+                        key={s}
+                        type="button"
+                        onClick={() => setQ(s)}
+                        className="rounded-full border border-blue-500/40 bg-blue-600/15 px-2.5 py-1 text-[12px] font-medium text-blue-200"
+                        data-search-suggestion={s}
+                      >
+                        {s}
+                      </button>
+                    ))}
+                  </div>
+                )}
                 <p className="text-[11px] leading-snug text-slate-500">
                   Search results are provided for reference and do not establish grounds for enforcement.
                 </p>
@@ -1397,8 +1419,10 @@ function PageInner() {
                   No favorites yet. Tap the star on any offense card to save it here.
                 </li>
               ) : (
-                <li className="rounded-xl border border-slate-800 bg-slate-900/60 p-4 text-sm text-slate-400">
-                  {activeSmart ? (
+                <li className="rounded-xl border border-slate-800 bg-slate-900/60 p-4 text-sm text-slate-400" data-search-no-results>
+                  {activeSmart?.incomplete || (!activeSmart && q.trim().length > 0 && q.trim().length < 3) ? (
+                    <span data-search-incomplete>Keep typing — this partial query is still being narrowed.</span>
+                  ) : activeSmart ? (
                     <>
                       No relevant statute was found for “{q}”.
                       {activeSmart.unknownCitation && ' That statute number is not in the database.'}

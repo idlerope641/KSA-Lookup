@@ -16,7 +16,7 @@ import { TERMINOLOGY_VERSION } from '../../lib/smart/terminology.mjs'
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
 const p = (...parts) => path.join(ROOT, ...parts)
 const SCHEMA = 1
-const ENGINE_VERSION = 'smart-1'
+const ENGINE_VERSION = 'smart-2'
 
 const readJSON = (file) => JSON.parse(readFileSync(p(file), 'utf8'))
 const sha = (value) => createHash('sha256').update(value).digest('hex')

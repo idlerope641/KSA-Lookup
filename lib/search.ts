@@ -136,6 +136,13 @@ export function search(q: string, filter: string, favorites: string[]): Offense[
       .replace(/,/g, '')
     const exact = searchPool.filter((o) => (o.ksa_code ?? '').toLowerCase().replace(/,/g, '') === want)
     if (exact.length) return exact
+    // Incremental partial statute number ("8-17" -> 8-1703, 8-1704, ...).
+    if (/^\d{1,3}[a-z]?-\d/.test(want)) {
+      const prefixMatches = searchPool
+        .filter((o) => (o.ksa_code ?? '').toLowerCase().replace(/,/g, '').startsWith(want))
+        .sort((a, b) => String(a.ksa_code ?? '').localeCompare(String(b.ksa_code ?? ''), undefined, { numeric: true }))
+      if (prefixMatches.length) return prefixMatches
+    }
   }
 
   // Published case-law docket fast path: "128942" / "No. 128942".
@@ -150,6 +157,15 @@ export function search(q: string, filter: string, favorites: string[]): Offense[
   if (kar) {
     const exactRef = searchPool.filter((o) => o.reference_type === 'kar' && String(o.reference_id ?? '').toLowerCase() === `kar:${kar[1].toLowerCase()}`)
     if (exactRef.length) return exactRef
+  }
+  // Incremental partial K.A.R. number ("115-30" -> 115-30-1 ... 115-30-13).
+  const karPrefix = term.match(/^(?:k\.?\s*a\.?\s*r\.?\s*)?(\d{1,3}-\d{1,3}(?:-\d{1,4})?)\s*\.?$/i)
+  if (karPrefix) {
+    const want = `kar:${karPrefix[1].toLowerCase()}`
+    const refMatches = searchPool
+      .filter((o) => o.reference_type === 'kar' && String(o.reference_id ?? '').toLowerCase().startsWith(want))
+      .sort((a, b) => String(a.reference_citation ?? '').localeCompare(String(b.reference_citation ?? ''), undefined, { numeric: true }))
+    if (refMatches.length) return refMatches
   }
 
   const rel = (o: Offense) => `${o.ksa_code ?? ''} ${o.city_ordinance ?? ''} ${o.city_section ?? ''} ${o.title} ${o.reference_citation ?? ''} ${o.reference_heading ?? ''} ${o.reference_text ?? ''} ${o.aliases.join(' ')}`.toLowerCase()

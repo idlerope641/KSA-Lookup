@@ -2,7 +2,7 @@
 // Categories are deliberately explicit: each concept maps ordinary-language
 // conduct descriptions to official statutory/regulatory language without
 // unbounded synonym expansion. Pure data only (no DOM/Node APIs).
-export const TERMINOLOGY_VERSION = 4
+export const TERMINOLOGY_VERSION = 5
 
 export const CONCEPT_EXCLUSIONS = {
   // Specific licensing/equipment contexts must not be swallowed by generic
@@ -33,6 +33,8 @@ export const LEGAL_TERMINOLOGY = {
       brights: ['high beams', 'bright lights'],
       dws: ['driving while suspended', 'suspended license'],
       dwls: ['driving while suspended', 'suspended license'],
+      reg: ['registration', 'regulation'],
+      regs: ['registration', 'regulations'],
       dui: ['driving under the influence', 'impaired driving'],
       dwi: ['driving under the influence', 'impaired driving'],
       pfd: ['personal flotation device', 'life jacket'],

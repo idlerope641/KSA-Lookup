@@ -20,7 +20,7 @@ const CONCEPT_WEIGHT = 2.6
 const EXACT_SCORE = 1e6
 const DEFAULT_MIN_COVERAGE = 0.55
 const DEFAULT_MIN_SCORE = 5.5
-const REFERENCE_INTENT_PATTERN = /\b(?:hunt(?:ing)?|fish(?:ing)?|boating?|wildlife|deer|turkey|elk|antelope|quail|pheasant|prairie chicken|rabbit|squirrel|furbear\w*|furharvest\w*|trapping|season|bag limit|creel|possession limit|license|permit|k\.?\s*a\.?\s*r|kar|regulation|administrative|kdwp|kansas department of wildlife|case law|supreme court|court of appeals|published opinion|opinion|docket|appellant|appellee|reporter|state v|federal|u\.s\.c|c\.f\.r|united states code|color of law|deprivation of rights|migratory bird|hobbs act)\b/i
+const REFERENCE_INTENT_PATTERN = /\b(?:hunt(?:ing)?|fish(?:ing)?|boats?|boating?|vessels?|watercraft|wildlife|deer|turkey|elk|antelope|quail|pheasant|prairie chicken|rabbit|squirrel|furbear\w*|furharvest\w*|trapping|season|bag limit|creel|possession limit|license|permit|k\.?\s*a\.?\s*r|kar|regulation|administrative|kdwp|kansas department of wildlife|case law|supreme court|court of appeals|published opinion|opinion|docket|appellant|appellee|reporter|state v|federal|u\.s\.c|c\.f\.r|united states code|color of law|deprivation of rights|migratory bird|hobbs act)\b/i
 
 // ---------- text normalisation ------------------------------------------------
 
@@ -293,6 +293,7 @@ function makeConceptMatchers() {
   return ALL_CONCEPTS.map((c) => {
     const docStrings = new Set()
     const queryStrings = new Set()
+    const queryTokenPhrases = []
     const docRegexes = []
     const queryRegexes = []
     for (const p of c.docRegex ?? []) docRegexes.push(p)
@@ -312,18 +313,81 @@ function makeConceptMatchers() {
       if (p instanceof RegExp) queryRegexes.push(p)
       else {
         const n = normalizeText(p)
-        if (n) queryStrings.add(` ${n} `)
+        if (n) {
+          queryStrings.add(` ${n} `)
+          const toks = n.split(' ').filter(Boolean)
+          if (toks.length >= 2 && toks.length <= 10) queryTokenPhrases.push(toks)
+        }
       }
+    }
+    for (const s of queryStrings) {
+      const toks = s.trim().split(' ').filter(Boolean)
+      if (toks.length >= 2 && toks.length <= 10) queryTokenPhrases.push(toks)
     }
     return {
       id: c.id,
       docStrings: [...docStrings],
       queryStrings: [...queryStrings],
+      queryTokenPhrases,
       docRegexes,
       queryRegexes,
       docBoosts: Array.isArray(c.docBoosts) ? c.docBoosts : [],
     }
   })
+}
+
+// Align a query token sequence to a phrase. Phrase filler/stop words may be
+// skipped when the user omitted them; every query token must still match
+// exactly or as a controlled prefix. Used for deterministic incomplete-word
+// concept matching and suggestions (never for document concept detection).
+function alignQueryTokens(qTokens, pTokens, { minPrefix = 3, allowShortRest = false, allowStopwordOnly = false, requireStart = false } = {}) {
+  if (!qTokens.length || !pTokens.length) return null
+  let matchedContent = false
+  for (let start = 0; start < pTokens.length; start++) {
+    let qi = 0
+    let pi = start
+    let localContent = false
+    while (qi < qTokens.length && pi < pTokens.length) {
+      const qt = qTokens[qi]
+      const pt = pTokens[pi]
+      const minLen = qi > 0 && allowShortRest ? 1 : minPrefix
+      const tokenMatch = qt === pt || (qt.length >= minLen && pt.startsWith(qt))
+      if (tokenMatch) {
+        if (!STOPWORDS.has(qt) && qt.length >= 2) localContent = true
+        qi++
+        pi++
+      } else if (STOPWORDS.has(pt) && !qTokens.includes(pt)) {
+        pi++
+      } else {
+        break
+      }
+    }
+    if (qi === qTokens.length && (localContent || (allowStopwordOnly && start === 0))) {
+      if (requireStart && start !== 0) continue
+      matchedContent = matchedContent || localContent
+      return { start, end: pi, matchedContent }
+    }
+  }
+  return null
+}
+
+function matchConceptsPrefix(normText, matchers) {
+  const qTokens = normText.split(' ').filter(Boolean)
+  // Single partial tokens are handled by the lexical prefix index; requiring
+  // at least two query tokens keeps broad concept fan-out controlled.
+  if (qTokens.length < 2) return []
+  const out = []
+  for (const m of matchers) {
+    let hit = false
+    for (const phrase of m.queryTokenPhrases) {
+      if (alignQueryTokens(qTokens, phrase, { minPrefix: 2, requireStart: true })) {
+        hit = true
+        break
+      }
+    }
+    if (hit) out.push(m.id)
+  }
+  return out
 }
 
 function matchConcepts(normText, matchers, mode = 'query') {
@@ -429,6 +493,147 @@ function fuzzyCandidates(token, vocab, triIdx, limit = 3) {
   return scored.slice(0, limit).map((x) => x.w)
 }
 
+function lowerBoundPrefix(sorted, prefix) {
+  let lo = 0
+  let hi = sorted.length
+  while (lo < hi) {
+    const mid = (lo + hi) >>> 1
+    if (sorted[mid] < prefix) lo = mid + 1
+    else hi = mid
+  }
+  return lo
+}
+
+function prefixTermVariants(token, engine, limit = 48) {
+  if (!token || token.length < 3 || !engine.prefixTerms?.length) return []
+  const start = lowerBoundPrefix(engine.prefixTerms, token)
+  const byStem = new Map()
+  let scanned = 0
+  for (let i = start; i < engine.prefixTerms.length; i++) {
+    const raw = engine.prefixTerms[i]
+    if (!raw.startsWith(token)) break
+    if (++scanned > 2500) break
+    const s = engine.rawToStem.get(raw)
+    if (!s) continue
+    const ratio = token.length / raw.length
+    const weight = raw === token ? 1 : Math.min(0.95, 0.78 + 0.17 * ratio)
+    if (!byStem.has(s) || byStem.get(s) < weight) byStem.set(s, weight)
+  }
+  return [...byStem.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, limit)
+}
+
+function prefixSynonymVariants(token, engine, limit = 12) {
+  if (!token || token.length < 3 || !engine.synonymKeyTerms?.length) return []
+  const start = lowerBoundPrefix(engine.synonymKeyTerms, token)
+  const out = new Map()
+  let keys = 0
+  for (let i = start; i < engine.synonymKeyTerms.length; i++) {
+    const key = engine.synonymKeyTerms[i]
+    if (!key.startsWith(token)) break
+    if (++keys > 12) break
+    for (const stemVal of engine.synonymKeyTargets.get(key) ?? []) {
+      if (!out.has(stemVal)) out.set(stemVal, 0.55)
+    }
+  }
+  return [...out.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, limit)
+}
+
+function makeSuggestionIndex(docs) {
+  const byFirst = new Map()
+  const seen = new Set()
+  let order = 0
+  const add = (text, priority) => {
+    const norm = normalizeText(text)
+    const toks = norm.split(' ').filter(Boolean)
+    if (toks.length < 1 || toks.length > 8 || norm.length < 2 || norm.length > 60) return
+    if (seen.has(norm)) return
+    seen.add(norm)
+    const entry = { text: norm, tokens: toks, priority, order: order++ }
+    const first = toks[0]
+    if (!byFirst.has(first)) byFirst.set(first, [])
+    byFirst.get(first).push(entry)
+  }
+  // Concept language carries concise legal phrasing and controlled synonyms.
+  for (const c of ALL_CONCEPTS) {
+    for (const p of c.q ?? []) if (typeof p === 'string') add(p, 0)
+    for (const p of c.phrases ?? []) if (typeof p === 'string') add(p, 1)
+  }
+  for (const d of docs) {
+    for (const a of d.aliasNorms ?? []) add(a, 2)
+    const titleNorm = normalizeText(d.doc.title ?? '')
+    const titleToks = titleNorm.split(' ').filter(Boolean)
+    if (titleToks.length >= 2 && titleToks.length <= 8) add(titleNorm, 3)
+  }
+  const firstTokens = [...byFirst.keys()].sort()
+  return { byFirst, firstTokens }
+}
+
+function buildSuggestions(qNorm, qTokens, engine, resultDocs = []) {
+  if (!qNorm || qNorm.length < 2 || !qTokens.length || qTokens.length > 8) return []
+  const { byFirst, firstTokens } = engine.suggestionIndex ?? { byFirst: new Map(), firstTokens: [] }
+  const candidates = new Map()
+  const addCandidate = (text, score) => {
+    const norm = normalizeText(text)
+    if (!norm || norm === qNorm || norm.length > 60) return
+    const prev = candidates.get(norm)
+    if (!prev || score > prev.score) candidates.set(norm, { text: norm, score })
+  }
+  // Match phrases whose first token is compatible with the first query token
+  // (exact or prefix). Very short prefixes can match many phrases; all are
+  // scored deterministically and capped for compact suggestions.
+  const firstCandidates = new Set()
+  const firstQ = qTokens[0]
+  if (byFirst.has(firstQ)) for (const e of byFirst.get(firstQ)) firstCandidates.add(e)
+  if (firstQ.length >= 2) {
+    const start = lowerBoundPrefix(firstTokens, firstQ)
+    let scanned = 0
+    for (let i = start; i < firstTokens.length; i++) {
+      const t = firstTokens[i]
+      if (!t.startsWith(firstQ)) break
+      if (++scanned > 24) break
+      for (const e of byFirst.get(t) ?? []) firstCandidates.add(e)
+    }
+  }
+  for (const e of firstCandidates) {
+    if (e.tokens.length < qTokens.length) continue
+    const align = alignQueryTokens(qTokens, e.tokens, {
+      minPrefix: 3,
+      allowShortRest: qTokens.length >= 2,
+      allowStopwordOnly: true,
+      requireStart: true,
+    })
+    if (!align) continue
+    // Fewer extra words and higher concept priority rank first.
+    const extra = e.tokens.length - qTokens.length
+    const score = 100 - extra * 6 - e.priority * 4 + (align.matchedContent ? 0 : -8)
+    addCandidate(e.text, score)
+  }
+  // Derive a completion from a top result's title or aliases when the user's
+  // tokens match a contiguous prefix of that heading (e.g. "boat reg").
+  for (const d of resultDocs.slice(0, 6)) {
+    const texts = [normalizeText(d.doc.title ?? ''), ...(d.aliasNorms ?? [])]
+    for (const text of texts) {
+      const pTokens = text.split(' ').filter(Boolean)
+      if (pTokens.length < qTokens.length) continue
+      for (let start = 0; start + qTokens.length <= pTokens.length; start++) {
+        let ok = true
+        for (let j = 0; j < qTokens.length; j++) {
+          const qt = qTokens[j]
+          const pt = pTokens[start + j]
+          const match = qt === pt || (qt.length >= 3 && pt.startsWith(qt))
+          if (!match) { ok = false; break }
+        }
+        if (!ok) continue
+        const end = start + qTokens.length
+        const phrase = pTokens.slice(start, end).join(' ')
+        addCandidate(phrase, 60 - start)
+        break
+      }
+    }
+  }
+  return [...candidates.values()].sort((a, b) => b.score - a.score || a.text.length - b.text.length || a.text.localeCompare(b.text)).slice(0, 4).map((x) => x.text)
+}
+
 // ---------- query analysis --------------------------------------------------
 
 function curateConcepts(concepts, normText) {
@@ -446,7 +651,11 @@ function curateConcepts(concepts, normText) {
 function buildQuery(raw, engine) {
   const norm = normalizeText(raw)
   const normPadded = ` ${norm} `
-  let concepts = curateConcepts(matchConcepts(norm, engine.conceptMatchers, 'query'), norm)
+  const exactConcepts = matchConcepts(norm, engine.conceptMatchers, 'query')
+  // Prefix concepts only supplement when no exact concept matched; a stronger
+  // complete concept must never be displaced by a partial phrase expansion.
+  const prefixConcepts = exactConcepts.length ? [] : matchConceptsPrefix(norm, engine.conceptMatchers)
+  let concepts = curateConcepts(unique([...exactConcepts, ...prefixConcepts]), norm)
   // A distribution/sale query is a different offense family from simple
   // possession; do not let the drug-noun concept split the match in half.
   if (concepts.includes('drug_distribution')) {
@@ -469,10 +678,19 @@ function buildQuery(raw, engine) {
     if (/^\d+$/.test(t)) continue
     tokens.push(t)
   }
+  const abbrevTokens = tokens.filter((t) => t.length <= 4 && Object.prototype.hasOwnProperty.call(ALL_SYNONYMS, t))
+  const phraseParts = []
+  for (const t of rawTokens) {
+    if (!/^[a-z0-9]+$/.test(t)) continue
+    if (t.length < 2) continue
+    phraseParts.push(STOPWORDS.has(t) ? t : `${t}[a-z0-9]*`)
+  }
+  const prefixPhraseRegex = phraseParts.length >= 2 ? new RegExp(`(?:^|\\s)${phraseParts.join('\\s+')}(?=$|\\s)`, 'g') : null
   // Remove citation-like fragments (e.g. the chapter/section leftovers).
   const groups = []
   const corrected = []
   const tokenFixes = new Map()
+  const prefixTokens = []
   for (const rawTok of tokens) {
     let tok = rawTok
     let fixed = rawTok
@@ -486,8 +704,29 @@ function buildQuery(raw, engine) {
     const variants = new Map([[primary, 1]])
     const syns = SYNONYM_BY_STEM.get(primary)
     if (syns) for (const s of syns) if (!variants.has(s)) variants.set(s, 0.55)
-    if (engine.vocabStems.has(primary) || protectedWord) {
-      // exact vocabulary hit (or an explicitly protected common word)
+    let usedPrefix = false
+    const exactTerm = !!engine.rawToStem?.has(tok) && engine.termStems?.has(primary)
+    if (exactTerm || protectedWord) {
+      // Exact vocabulary hit (or an explicitly protected common word): keep
+      // exact/synonym ranking intact. Do not let broad prefix expansion
+      // override a complete exact term.
+    } else if (tok.length >= 3 && engine.prefixTerms?.length) {
+      const pref = prefixTermVariants(tok, engine)
+      if (pref.length) {
+        for (const [s, w] of pref) if (!variants.has(s)) variants.set(s, w)
+        const prefSyn = prefixSynonymVariants(tok, engine)
+        for (const [s, w] of prefSyn) if (!variants.has(s)) variants.set(s, w)
+        usedPrefix = true
+        prefixTokens.push(tok)
+      } else {
+        const cands = fuzzyCandidates(tok, engine.vocabRaw, engine.trigramIndex)
+        for (const c of cands) {
+          const s = stem(c)
+          if (!variants.has(s)) variants.set(s, 0.68)
+          corrected.push({ from: tok, to: c })
+        }
+        if (cands.length) fixed = cands[0]
+      }
     } else {
       const cands = fuzzyCandidates(tok, engine.vocabRaw, engine.trigramIndex)
       for (const c of cands) {
@@ -498,7 +737,7 @@ function buildQuery(raw, engine) {
       if (cands.length) fixed = cands[0]
     }
     tokenFixes.set(rawTok, fixed)
-    groups.push({ kind: 'token', token: tok, variants, weight: 1 })
+    groups.push({ kind: 'token', token: tok, variants, weight: 1, prefix: usedPrefix })
   }
   const fixedNorm = tokenFixes.size
     ? norm
@@ -519,6 +758,7 @@ function buildQuery(raw, engine) {
     fixedNorm,
     normPadded,
     tokens,
+    rawTokens,
     groups,
     conceptGroups,
     allGroups,
@@ -526,6 +766,10 @@ function buildQuery(raw, engine) {
     concepts,
     phrase,
     corrected,
+    prefixTokens,
+    abbrevTokens,
+    prefixPhraseRegex,
+    prefixQuery: prefixTokens.length > 0 || prefixConcepts.length > 0,
   }
 }
 
@@ -703,6 +947,36 @@ export function buildEngine(index) {
   for (const w of vocabRaw) vocabStems.add(stem(w))
   const trigramIndex = makeTrigramIndex(vocabRaw)
 
+  // Sorted raw-token prefix vocabulary (all searchable content, including
+  // official statutes, regulations, KDWP references, case law and federal
+  // references). Kept as an in-memory sorted array + stem map so the persisted
+  // index does not grow and prefix lookups are binary-search based.
+  const prefixRawSet = new Set()
+  for (const d of docs) {
+    for (const t of d.normalizedDoc.split(' ')) {
+      if (t.length >= 3 && !STOPWORDS.has(t) && !/^\d+$/.test(t) && /[a-z]/.test(t)) prefixRawSet.add(t)
+    }
+  }
+  const rawToStem = new Map()
+  for (const t of prefixRawSet) rawToStem.set(t, stem(t))
+  const prefixTerms = [...prefixRawSet].sort()
+  const termStems = new Set(df.keys())
+
+  const synonymKeyTargets = new Map()
+  for (const [k, vals] of Object.entries(ALL_SYNONYMS)) {
+    const n = normalizeText(k)
+    if (!n || n.includes(' ') || n.length < 3) continue
+    if (!synonymKeyTargets.has(n)) synonymKeyTargets.set(n, new Set())
+    const set = synonymKeyTargets.get(n)
+    for (const v of vals ?? []) {
+      for (const t of normalizeText(v).split(' ').filter(Boolean)) {
+        if (!STOPWORDS.has(t)) set.add(stem(t))
+      }
+    }
+  }
+  const synonymKeyTerms = [...synonymKeyTargets.keys()].sort()
+  const suggestionIndex = makeSuggestionIndex(docs)
+
   const engine = {
     index,
     docs,
@@ -713,7 +987,13 @@ export function buildEngine(index) {
     vocabRaw,
     vocabStems,
     trigramIndex,
-    stats: { docs: docs.length, terms: df.size, avgdl },
+    prefixTerms,
+    rawToStem,
+    termStems,
+    synonymKeyTerms,
+    synonymKeyTargets,
+    suggestionIndex,
+    stats: { docs: docs.length, terms: df.size, avgdl, prefixTerms: prefixTerms.length },
     search(query, opts = {}) {
       return runSearch(query, opts, engine, {
         docs,
@@ -755,6 +1035,91 @@ function poolPredicate(filter, favorites, favoritesSet, scope) {
     }
     return true
   }
+}
+
+function naturalCompare(a, b) {
+  return String(a).localeCompare(String(b), undefined, { numeric: true, sensitivity: 'base' })
+}
+
+// Incomplete statute / regulation / ordinance number matching. This runs only
+// after exact citation paths have had first priority and only for structured
+// numeric prefixes, so it never overrides an exact citation or word match.
+function partialNumberCandidates(trimmed, engine, docs, inPool, exactPool) {
+  const raw = String(trimmed).trim().replace(/[.\s]+$/g, '')
+  const results = []
+  const seen = new Set()
+  const push = (d, kind, sortKey, score) => {
+    if (seen.has(d.index)) return
+    seen.add(d.index)
+    results.push({ d, kind, sortKey, score })
+  }
+
+  // Statute number prefix: "8-17", "K.S.A. 8-17", "8-170". A complete known
+  // citation already returned in the exact path above.
+  const ksaMatch = raw.match(/^(?:k\.?s\.?a\.?\.?\s*)?(\d{1,3}[a-z]?)\s*-\s*([0-9][0-9,a-z]*)$/i) ||
+    raw.match(/^(?:k\.?s\.?a\.?\.?\s*)(\d{1,3}[a-z]?)\s+([0-9][0-9,a-z]*)$/i)
+  if (ksaMatch) {
+    const prefix = normCode(`${ksaMatch[1]}-${ksaMatch[2]}`)
+    if (prefix.length >= 3) {
+      for (const d of docs) {
+        if (!d.doc.ksaCode) continue
+        if (!normCode(d.doc.ksaCode).startsWith(prefix)) continue
+        if (!exactPool(d)) continue
+        push(d, 'statute', d.doc.ksaCode, 5000)
+      }
+    }
+  }
+
+  // Administrative regulation prefix: "115-30" or "K.A.R. 115-30". Full
+  // three-part citations are handled by the exact K.A.R. path above.
+  const karMatch = raw.match(/^(?:k\.?a\.?r\.?\.?\s*)?(\d{1,3}-\d{1,3}(?:-\d{1,4})?[a-z]?)\.?$/i)
+  if (karMatch && !/[a-z]/i.test(raw.replace(/^(?:k\.?a\.?r\.?\.?\s*)/i, '').replace(/[a-z]$/i, ''))) {
+    const prefix = normalizeRefCitation(karMatch[1]).replace(/^kar/, '')
+    if (prefix.length >= 3) {
+      for (const d of docs) {
+        if (d.doc.referenceType !== 'kar') continue
+        const cite = normalizeRefCitation(d.doc.referenceCitation ?? '').replace(/^kar/, '')
+        if (!cite.startsWith(prefix)) continue
+        if (!exactPool(d)) continue
+        push(d, 'regulation', d.doc.referenceCitation, 4900)
+      }
+    }
+  }
+
+  // Ordinance / city section prefix: "ord 666", "ord 6667 14", "6667 14",
+  // "7/4". Explicit ordinance forms are accepted down to shorter prefixes;
+  // bare numbers match a known ordinance number prefix when one exists,
+  // otherwise a city section prefix.
+  const explicitOrd = raw.match(/^(?:ord(?:inance)?\.?\s*)(\d{1,6})(?:\s*(?:sec(?:tion)?\.?\s*)?([0-9][a-z0-9./-]*))?$/i)
+  const numericOrd = raw.match(/^(\d{3,6})(?:\s+(?:sec(?:tion)?\.?\s*)?([0-9][a-z0-9./-]*))?$/i)
+  const sectionOnly = raw.match(/^([0-9][0-9./-]{1,})$/i)
+  if (explicitOrd || numericOrd || sectionOnly) {
+    let ordPrefix = explicitOrd ? explicitOrd[1] : (numericOrd ? numericOrd[1] : '')
+    let secRaw = explicitOrd ? (explicitOrd[2] ?? '') : (numericOrd ? (numericOrd[2] ?? '') : '')
+    if (numericOrd && !secRaw) {
+      const knownOrd = docs.some((d) => d.doc.citySection && d.cityOrdinanceNorm.replace(/^ord/, '').startsWith(ordPrefix))
+      if (!knownOrd) { ordPrefix = ''; secRaw = raw }
+    } else if (sectionOnly) {
+      secRaw = raw
+    }
+    const secPrefix = String(secRaw).toLowerCase().replace(/[^a-z0-9/]/g, '')
+    if ((ordPrefix && ordPrefix.length >= 1) || (secPrefix.length >= 2)) {
+      for (const d of docs) {
+        if (!d.doc.citySection) continue
+        const ordNum = d.cityOrdinanceNorm.replace(/^ord/, '')
+        const secNorm = d.cityNorm.toLowerCase().replace(/[^a-z0-9/]/g, '')
+        const ordOk = !ordPrefix || ordNum.startsWith(ordPrefix)
+        const secOk = !secPrefix || secNorm.startsWith(secPrefix)
+        if (!ordOk || !secOk) continue
+        if (!exactPool(d)) continue
+        push(d, 'ordinance', `${ordNum} ${secNorm}`, 4800)
+      }
+    }
+  }
+
+  if (!results.length) return null
+  results.sort((a, b) => b.score - a.score || naturalCompare(a.sortKey, b.sortKey) || a.d.docIndex - b.d.docIndex)
+  return { kind: results[0].kind, prefix: raw.toLowerCase(), results }
 }
 
 function runSearch(rawQuery, opts, engine, ctx) {
@@ -850,6 +1215,8 @@ function runSearch(rawQuery, opts, engine, ctx) {
       noRelevant: true,
       totalConsidered: 0,
       negated: true,
+      suggestions: [],
+      incomplete: false,
     }
   }
 
@@ -858,24 +1225,11 @@ function runSearch(rawQuery, opts, engine, ctx) {
   const referenceIntent = REFERENCE_INTENT_PATTERN.test(trimmed) || /\b115-\d+[a-z]?-\d+[a-z]?\b/.test(trimmed) || /\b\d{5,6}\b/.test(trimmed)
   const q = buildQuery(trimmed, engine)
   const referenceConceptIds = new Set(['fishing_license_required', 'fishing_limit_exceeded', 'hunting_license_required', 'hunting_season_violation', 'trapping_license_required', 'boat_safety_equipment', 'boating_impairment', 'bui', 'park_rule_violation'])
-  const allowReferenceDocs = referenceIntent || q.concepts.some((id) => referenceConceptIds.has(id))
+  const allowReferenceDocs = referenceIntent || q.prefixQuery || q.concepts.some((id) => referenceConceptIds.has(id))
   const hasLexical = q.groups.length > 0
   const hasConcepts = q.conceptGroups.length > 0
   const isExactOnly = citations.length > 0 && !hasLexical && !hasConcepts
   const unknownCitation = resolved.unknown && !resolved.exactDocs.length
-
-  if (unknownCitation && !hasLexical && !hasConcepts) {
-    return {
-      query: raw,
-      mode: 'exact',
-      natural: false,
-      exactCitation: true,
-      results: [],
-      noRelevant: true,
-      unknownCitation: true,
-      totalConsidered: 0,
-    }
-  }
 
   const exactCitationPool = poolPredicate(filter, favorites, favoritesSet)
   const inPool = poolPredicate(filter, favorites, favoritesSet, opts.scope)
@@ -907,6 +1261,56 @@ function runSearch(rawQuery, opts, engine, ctx) {
       }
       results.push(item)
       resultByIndex.set(e.docIndex, item)
+    }
+  }
+
+  // Incomplete statute / regulation / ordinance numbers (e.g. "8-17",
+  // "115-30", "ord 6667 14"). Only considered when no exact citation matched,
+  // so prefix matching can never outrank a complete known citation.
+  if (!resolved.exactDocs.length) {
+    const resolvedPartial = partialNumberCandidates(trimmed, engine, docs, inPool, exactCitationPool)
+    if (resolvedPartial) {
+      const inScope = []
+      const outScope = []
+      for (const entry of resolvedPartial.results) {
+        const d = entry.d
+        const st = d.ref
+        const item = {
+          id: d.id, code: d.code, title: d.doc.title, docIndex: d.index, score: entry.score, lexicalScore: 0,
+          exact: false, matchedSubsections: [], futureEffective: isFutureEffective(st?.effectiveDate, now) || !!st?.upcoming,
+          effectiveDate: st?.effectiveDate ?? null, repealed: !!st?.repealed,
+        }
+        if (inPool(d)) inScope.push(item)
+        else if (opts.scope && !opts.scope.searchAll) outScope.push(item)
+      }
+      return {
+        query: raw,
+        mode: 'citation-prefix',
+        natural: false,
+        exactCitation: false,
+        prefixQuery: true,
+        incomplete: false,
+        results: inScope.slice(0, opts.limit ?? 40),
+        outsideScope: outScope.slice(0, 3),
+        noRelevant: inScope.length === 0,
+        totalConsidered: resolvedPartial.results.length,
+        unknownCitation: false,
+        suggestions: [],
+        partialKind: resolvedPartial.kind,
+      }
+    }
+  }
+
+  if (unknownCitation && !hasLexical && !hasConcepts) {
+    return {
+      query: raw,
+      mode: 'exact',
+      natural: false,
+      exactCitation: true,
+      results: [],
+      noRelevant: true,
+      unknownCitation: true,
+      totalConsidered: 0,
     }
   }
 
@@ -1052,18 +1456,47 @@ function runSearch(rawQuery, opts, engine, ctx) {
     const titlePrecision = d.titleStems.size ? titleCovered / d.titleStems.size : 0
     const exactOfficialTitle = (!!d.fields.statuteTitle && (d.fields.statuteTitle === q.norm || d.fields.statuteTitle === q.fixedNorm)) ||
       (!!d.fields.title && (d.fields.title === q.norm || d.fields.title === q.fixedNorm))
+    const officialCaptionPrefix = !exactOfficialTitle && q.groups.length >= 2 && q.norm.length >= 6 && !!d.fields.statuteTitle &&
+      (d.fields.statuteTitle.startsWith(`${q.norm} `) || (q.fixedNorm !== q.norm && d.fields.statuteTitle.startsWith(`${q.fixedNorm} `)))
+    const titlePrefixMatch = !exactOfficialTitle && q.groups.length >= 2 && q.norm.length >= 6 && !!d.fields.title &&
+      (d.fields.title.startsWith(`${q.norm} `) || (q.fixedNorm !== q.norm && d.fields.title.startsWith(`${q.fixedNorm} `)))
     const titleBonus =
       titleRatio * 5.5 +
       titlePrecision * 5 +
-      (exactOfficialTitle ? 70 : (q.groups.length > 0 && (d.fields.title === q.norm || d.fields.title === q.fixedNorm) ? 5 : 0))
+      (exactOfficialTitle ? 70 : (q.groups.length > 0 && (d.fields.title === q.norm || d.fields.title === q.fixedNorm) ? 5 : 0)) +
+      (officialCaptionPrefix ? 18 : 0) +
+      (titlePrefixMatch ? 8 : 0)
     const aliasExact = d.aliasNorms.includes(q.norm) || d.aliasNorms.includes(q.fixedNorm)
     const aliasBonus = (aliasExact ? 8 : 0) + (q.groups.length ? (aliasMatched / q.groups.length) * 2.5 : 0)
     const matchedHead = titleMatched > 0 || aliasMatched > 0 || matchedConcepts > 0 || phraseHits > 0
+    // Prefix-phrase proximity bonus: rewards a contiguous multi-token prefix
+    // phrase (e.g. "boat reg" -> "BOAT REGISTRATION") in headings/aliases
+    // without letting broad prefix matches outrank exact complete queries.
+    let prefixPhraseBonus = 0
+    if (q.prefixPhraseRegex && (q.prefixTokens.length > 0 || q.abbrevTokens.length > 0)) {
+      const countPhrase = (text) => {
+        if (!text) return 0
+        q.prefixPhraseRegex.lastIndex = 0
+        return (text.match(q.prefixPhraseRegex) ?? []).length
+      }
+      const headingHits = countPhrase(d.fields.title) + countPhrase(d.fields.aliases) + countPhrase(d.fields.statuteTitle)
+      const bodyHits = headingHits > 0 ? 0 : Math.min(2, countPhrase(d.normalizedDoc))
+      prefixPhraseBonus = Math.min(5, headingHits) * 4.5 + bodyHits * 1.0
+    }
+    let rawExactBonus = 0
+    if (q.prefixQuery || q.abbrevTokens.length > 0) {
+      for (const t of q.tokens) {
+        if (t.length < 2) continue
+        const needle = ` ${t} `
+        if (` ${d.fields.title} `.includes(needle) || ` ${d.fields.aliases} `.includes(needle) || ` ${d.fields.statuteTitle} `.includes(needle)) rawExactBonus += 2.5
+      }
+      rawExactBonus = Math.min(rawExactBonus, 5)
+    }
     // Official statutes and regulations are preferred over a matching local
     // ordinance card when both describe the same conduct equally well; local
     // ordinance cards remain fully searchable and rank normally otherwise.
     const officialPreference = !d.doc.citySection && d.doc.ksaCode ? 0.35 : 0
-    score = lex + phraseBonus + titleBonus + aliasBonus + officialPreference
+    score = lex + phraseBonus + prefixPhraseBonus + rawExactBonus + titleBonus + aliasBonus + officialPreference
 
     const coverage = q.totalWeight > 0 ? matchedWeight / q.totalWeight : 0
 
@@ -1155,17 +1588,34 @@ function runSearch(rawQuery, opts, engine, ctx) {
   results.sort((a, b2) => b2.score - a.score || a.docIndex - b2.docIndex)
   const exactPresent = results.some((r) => r.exact)
   const natural = hasConcepts || q.tokens.length >= 3 || /\b(?:did|does|has|have|was|were|ran|rolled|crossed|punched|stole|driving|someone|driver|vehicle|dog)\b/.test(q.norm) || /[.?!]$/.test(trimmed)
+  const suggestionDocs = results.slice(0, 6).map((r) => docs[r.docIndex])
+  const suggestions = buildSuggestions(q.norm, q.rawTokens, engine, suggestionDocs)
+  const shortIncomplete = !hasLexical && !hasConcepts && q.norm.length >= 1 && q.norm.length <= 30
+  const lastToken = q.rawTokens[q.rawTokens.length - 1] ?? ''
+  let lastTokenHasCompletion = false
+  if (results.length === 0 && lastToken.length >= 2 && /^[a-z0-9]+$/.test(lastToken) && engine.prefixTerms?.length) {
+    const at = lowerBoundPrefix(engine.prefixTerms, lastToken)
+    lastTokenHasCompletion = at < engine.prefixTerms.length && engine.prefixTerms[at].startsWith(lastToken)
+  }
+  const incomplete = shortIncomplete ||
+    (results.length === 0 && (suggestions.length > 0 || lastTokenHasCompletion)) ||
+    (q.prefixQuery && (results.length === 0 || suggestions.length > 0 || q.prefixTokens.length > 0)) ||
+    (q.abbrevTokens.length > 0 && suggestions.length > 0) ||
+    (q.tokens.length <= 1 && suggestions.length > 0)
   return {
     query: raw,
     mode: exactPresent ? (isExactOnly ? 'exact' : 'mixed') : 'natural',
     natural: exactPresent && isExactOnly ? false : natural || !exactPresent,
     exactCitation: citations.length > 0,
+    prefixQuery: q.prefixQuery,
+    incomplete,
     results,
     outsideScope,
     noRelevant: results.length === 0,
     totalConsidered: scored.length + resolved.exactDocs.length,
     correctedTerms: q.corrected,
     concepts: q.concepts,
+    suggestions,
   }
 }
 
