@@ -682,7 +682,13 @@ export function exportFileName(appt?: CourtAppointment): string {
   return `${base.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60) || 'court-appearance'}.ics`
 }
 
-export async function saveIcsFile(content: string, fileName: string): Promise<'shared' | 'downloaded' | 'cancelled'> {
+export async function saveIcsFile(content: string, fileName: string, directOpen = false): Promise<'shared' | 'downloaded' | 'cancelled'> {
+  if (directOpen && /iPhone|iPad|iPod/.test(navigator.userAgent)) {
+    const url = URL.createObjectURL(new Blob([content], { type: 'text/calendar' }))
+    const opened = window.open(url, '_blank')
+    if (opened) { window.setTimeout(() => URL.revokeObjectURL(url), 60000); return 'shared' }
+    URL.revokeObjectURL(url)
+  }
   if (typeof navigator !== 'undefined' && typeof File !== 'undefined' && typeof navigator.share === 'function') {
     try {
       const file = new File([content], fileName, { type: 'text/calendar' })
