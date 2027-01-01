@@ -8,11 +8,12 @@
 | Area | Status | Final evidence |
 |---|---|---|
 | GitHub Actions Cloudflare authentication | **Completed** | Repository secret `CLOUDFLARE_API_TOKEN` present (owner-created; added 2027-01-01; expires 2027-12-31); `CLOUDFLARE_ACCOUNT_ID` configured; all three CopHub workflows authenticated successfully |
-| Automated beta deployment | **Completed — actual GitHub Actions run succeeded** | Run `53072274004` (latest, push): **success**, build `8cefa5903448`, deployment https://b77d9eb1.cophub-beta.pages.dev; earlier manual/push run `53071289300` success build `5577f856aa11` |
+| Automated beta deployment | **Completed — actual GitHub Actions run succeeded** | Latest run **`53073711582`** (push `a6cc0ef`): **success**, build **`e98ca49c61d5`**, deployment https://2fb3ae4c.cophub-beta.pages.dev; earlier run `53072274004` success build `8cefa5903448`, run `53071289300` success build `5577f856aa11` |
 | Automated marketing deployment | **Completed — actual GitHub Actions run succeeded** | Run `53071519321` (workflow_dispatch, main): **success**, deployment https://21031fee.cophub-marketing.pages.dev; cophub.app live verified |
-| Automated legal sync + R2 publishing | **Completed — actual GitHub Actions run succeeded** | Run `53071521933` (workflow_dispatch, main): **success** (4m12s), live R2 release **`2.1.0-20270101T015119Z`**, 219 packages, 26.34 MiB (27,616,656 bytes), verified PASS 7 / FAIL 0 |
+| Automated legal sync + R2 publishing | **Completed — actual GitHub Actions runs succeeded** | Latest run **`53073739399`** (workflow_dispatch, main): **success**, live R2 release **`2.1.0-20270101T021104Z`**, 219 packages, 26.34 MiB, 14 uploaded / 207 unchanged skipped, verify **PASS 7 / FAIL 0**; prior run `53071521933` also succeeded |
 | GitHub failure issues #1–#4 | **Closed** | Resolved after successful runs; 0 open issues |
-| App Contact Support UI | **Completed & verified live** | Settings → About & Support; live test 21/21 PASS on final build `8cefa5903448` |
+| App Contact Support UI | **Completed & verified live** | Settings → About & Support; live test **21/21 PASS** on final build `e98ca49c61d5` |
+| Live Legal Database Status from R2 | **Completed & verified live** | About → Legal Database Status now fetches/verifies the active R2 `source-status` package on launch/reconnect/manual refresh/periodic timer, caches last verified status offline, rejects corrupt/inconsistent data, and accurately shows **8/12 current** with 4 stale KAR sources; live test **7/7 PASS**; no app rebuild needed for new legal syncs |
 | Marketing support integration | **Completed & verified live** | Footer/Support card/FAQ clickable support@cophub.app; Coming Soon preserved; no private beta URL |
 | Cloudflare infrastructure audit | **Completed** | Pages projects/domains, DNS/email records untouched, SSL valid, R2 CORS/lifecycle/public URL verified |
 | R2 rollback / failure protection | **Completed & verified** | Previous manifest published; rollback + restore tested live; failed upload left current manifest unchanged |
@@ -24,6 +25,8 @@
 
 | Workflow | Run ID | Trigger | Result | Live result |
 |---|---|---|---|---|
+| CopHub Beta (Cloudflare Pages + R2) | **53073711582** | push `statewide-expansion` (commit `a6cc0efdb3bba3df0fbdcd224c5c4e3294f774c9`) | **success** | build `e98ca49c61d5` (built `2027-01-01T02:09:05.705Z`), deployment https://2fb3ae4c.cophub-beta.pages.dev, beta.cophub.app verified exact build |
+| CopHub Legal Database Sync (R2, no app rebuild) | **53073739399** | workflow_dispatch `main` | **success** | release `2.1.0-20270101T021104Z`; 14 objects uploaded, 207 unchanged content-addressed objects skipped; live verify `PASS 7 FAIL 0`; KAR sources still 403/405 with prior data preserved; 8/12 current reported accurately |
 | CopHub Beta (Cloudflare Pages + R2) | **53072274004** | push `statewide-expansion` (commit `a65ff552e7312a7052bc48a79be91c595c0ccf19`) | **success** | build `8cefa5903448` (built `2027-01-01T01:56:21.581Z`), deployment https://b77d9eb1.cophub-beta.pages.dev, beta.cophub.app verified exact build |
 | CopHub Beta (Cloudflare Pages + R2) | **53071289300** | push `statewide-expansion` (commit `d8a2cc6f0946a211e5a8367538286867d3830906`) | **success** | build `5577f856aa11`, deployment https://b3fabe44.cophub-beta.pages.dev, beta.cophub.app verified |
 | CopHub Marketing Website (Cloudflare Pages) | **53071519321** | workflow_dispatch `main` | **success** | deployment https://21031fee.cophub-marketing.pages.dev; verified deployment support links 3 + live cophub.app support links 3 |
@@ -31,18 +34,20 @@
 | CopHub Beta (Cloudflare Pages + R2) | 53072222607 | push (intermediate source-status snapshot sync) | cancelled | Cancelled after `sync:verify` caught timestamp mismatch before deployment; reverted; no live effect |
 | Earlier credential-blocked attempts | 53069045797, 53069045906, 53069099899, 53069102505, 53070985230, 53071147400 | push/dispatch | failed pre-token / fixed test regressions | Superseded by successful runs above |
 
-Workflow links: https://github.com/idlerope641/KSA-Lookup/actions/runs/53072274004, https://github.com/idlerope641/KSA-Lookup/actions/runs/53071519321, https://github.com/idlerope641/KSA-Lookup/actions/runs/53071521933.
+Workflow links: https://github.com/idlerope641/KSA-Lookup/actions/runs/53073711582, https://github.com/idlerope641/KSA-Lookup/actions/runs/53073739399, https://github.com/idlerope641/KSA-Lookup/actions/runs/53071519321.
 
-**Regressions fixed while exercising workflows (not bypassed):**
+**Regressions and source resiliency fixes while exercising workflows (not bypassed):**
 - `test:news` asserted daily live Kansas feed always contains `enacted-not-effective`; now resilient to snapshot changes while controlled fixture still verifies that status classification.
 - `scripts/infra/test-core.cjs` transpile graph missed new `lib/dates.ts` dependency; added; local 38/38 PASS and workflow passed.
+- KAR sync requests now send explicit `Accept` headers and the SOS proposed-regulations page falls back to the official `www.sos.ks.gov` hostname; upstream KAR endpoints still returned HTTP 403/405 in the real run, so prior verified data was preserved and no access control was bypassed.
 
 ## 3. Live application — https://beta.cophub.app
 
-- **Current live build:** `8cefa5903448` (built `2027-01-01T01:56:21.581Z`), source commit `a65ff552e7312a7052bc48a79be91c595c0ccf19`; deployment preview https://b77d9eb1.cophub-beta.pages.dev. Prior verified build `5577f856aa11` retained in Cloudflare deployments for rollback.
+- **Current live build:** `e98ca49c61d5` (built `2027-01-01T02:09:05.705Z`), source commit `a6cc0efdb3bba3df0fbdcd224c5c4e3294f774c9`; deployment preview https://2fb3ae4c.cophub-beta.pages.dev. Prior verified build `8cefa5903448` retained in Cloudflare deployments for rollback.
 - Support UI verified live on final build: **21/21 PASS** (Contact Support row with envelope icon, `mailto:support@cophub.app?subject=CopHub%20Support%20Request`, visible address, Copy Email Address fallback, confidentiality warning, Light/Dark/Auto/Large Text, no overflow/errors).
+- Dynamic legal database status verified live on final build: **7/7 PASS** — on launch the app fetched active R2 release `2.1.0-20270101T021104Z`, verified the gzipped `source-status` package size/SHA-256 and strict consistency, displayed **8 of 12 sources current** with the 4 stale KAR sources named (`karFull`, `karAgency115`, `karMonitorSosProposed`, `karMonitorRegister`), manual refresh worked, verified status cached in `localStorage`, offline restart showed the cached status labeled as cached with an offline error banner, reconnect refreshed online, and no page errors occurred.
 - Support section is available in Settings for all account types (anonymous/Free/Pro/beta/admin; no gating).
-- Service worker `cophub-beta-v15`; CSP/security headers, `max-age=0, must-revalidate` HTML, manifest identity/scope unchanged.
+- Service worker `cophub-beta-v16`; CSP/security headers, `max-age=0, must-revalidate` HTML, manifest identity/scope unchanged.
 - Existing app data/MFA/auth preserved: `admin@cophub.app` membership `complimentary` / `admin-indefinite`, verified MFA factor `CopHub Admin` untouched (0 orphan challenges), 2 devices, 1 active session; 0 QA users remain after synthetic tests.
 
 ## 4. Live marketing website — https://cophub.app
@@ -59,13 +64,13 @@ Workflow links: https://github.com/idlerope641/KSA-Lookup/actions/runs/530722740
 - **Certificates:** `cophub.app` CN=cophub.app valid to 2027-03-31; `beta.cophub.app` CN=beta.cophub.app valid to 2027-03-31.
 - **DNS preserved:** `cophub.app` A/AAAA active; MX `route1/2/3.mx.cloudflare.net`; SPF `v=spf1 include:_spf.mx.cloudflare.net ~all`; Cloudflare DKIM `cf2024-1._domainkey.cophub.app`; DMARC `_dmarc.cophub.app` = `v=DMARC1; p=none;`; Resend `send.auth.cophub.app` SPF + `resend._domainkey.auth.cophub.app` DKIM. No email configuration was modified.
 - **R2 `cophub-legal-beta`:** public URL `https://pub-74b06fbc20e448548fc78c5a4009a096.r2.dev`; CORS allowed origins `https://beta.cophub.app`, `https://cophub-beta.pages.dev`, GET/HEAD, max-age 86400; lifecycle Default Multipart Abort (7 days) + `cleanup-staging` (`staging/`, 1 day).
-- **Headers/cache:** beta CSP/X-Frame-Options DENY/nosniff/Referrer-Policy/Permissions-Policy and HTML `max-age=0, must-revalidate`; marketing HTML `max-age=300`, `/assets/*` immutable; SW network-first `v15`.
+- **Headers/cache:** beta CSP/X-Frame-Options DENY/nosniff/Referrer-Policy/Permissions-Policy and HTML `max-age=0, must-revalidate`; marketing HTML `max-age=300`, `/assets/*` immutable; SW network-first `v16`.
 - **Side effect noted:** adding workflow files to default branch `main` triggered legacy GitHub `pages-build-deployment` runs (`53069069405`, `53069631143`, both success); only workflow files were added to `main`, legacy app source/content unchanged.
 
 ## 6. R2 legal database release & integrity
 
-- **Active release:** `2.1.0-20270101T015119Z` (published by GitHub Actions run `53071521933`; 219 packages, 26.34 MiB compressed, 89 statute chapters, 117 KAR agencies, 27,616,656 bytes).
-- Incremental publish: 15 new/updated content-addressed objects uploaded, 206 unchanged skipped; release manifest, `manifests/previous.json` then `manifests/current.json` uploaded last.
+- **Active release:** `2.1.0-20270101T021104Z` (published by GitHub Actions run `53073739399`; 219 packages, 26.34 MiB compressed, 89 statute chapters, 117 KAR agencies, 27,616,692 bytes). Previous manifest valid and distinct: `2.1.0-20270101T012059Z`.
+- Latest incremental publish: 14 new/updated content-addressed objects uploaded, 207 unchanged skipped (including new `states/ks/manifests/source-status.f2fc3003b01d.json.gz`); release manifest, `manifests/previous.json` then `manifests/current.json` uploaded last.
 - **Live verification:** `verify-r2-live.mjs` → **PASS 7 FAIL 0** (branding, Kansas-only, 89/117 counts, package count, every package byte size + SHA-256, previous manifest valid/distinct).
 - **Rollback protection:** `rollback-r2.mjs` added; live tested: rolled `2.1.0-20270101T012503Z` → previous `2.1.0-20270101T011925Z` (verify 7/0), then restored `2.1.0-20270101T012503Z` (verify 7/0), previous pointer validated. `package-r2.mjs` now publishes `previous.json` before `current.json`.
 - **Interrupted upload safety:** failing Wrangler wrapper caused exit before manifest activation; live `manifests/current.json` remained unchanged. Package unit tests **23/23 PASS**.
@@ -73,12 +78,12 @@ Workflow links: https://github.com/idlerope641/KSA-Lookup/actions/runs/530722740
 
 ## 7. Legal sync, accuracy & failure recovery
 
-- **Actual GitHub Actions legal sync run `53071521933` succeeded** (4m12s): synced official sources, coverage/verify gates passed, published new R2 release, and uploaded report artifact.
-- **Real partial-source failure handling observed:** official KAR sources returned HTTP 403/405 (`karFull`, `karAgency115`, `karMonitorSosProposed`, `karMonitorRegister`); workflow continued, preserved previously verified KAR data, logged warnings, and published accurate R2 source-status: generated `2027-01-01T01:51:10.858Z`, overall `ok:false`, **8/12 sources current**, stale sources listed with prior `lastSuccessAt` timestamps. Other independent sources updated successfully. Run outcome is reported as success-with-warnings, not as all sources current.
-- **Coverage/verify from workflow:** `COVERAGE AUDIT OK`; `VERIFY OK` — 512 statutes/tracked, 5 unresolved, 14 discovered, 385 statewide reference statutes, 220 KAR Agency-115 policies, 19 KDWP documents, 1646 legal references, KSA full 30,981 active / 14,032 repealed, all-agency KAR 18,934 policies / 117 agencies.
+- **Actual GitHub Actions legal sync runs succeeded:** `53073739399` (latest, 3m24s) and `53071521933` (4m12s): synced official sources, coverage/verify gates passed, published new R2 releases, and uploaded report artifacts.
+- **Real partial-source failure handling observed:** official KAR sources returned HTTP 403/405 (`karFull`, `karAgency115`, `karMonitorSosProposed`, `karMonitorRegister`) in both runs, including after adding explicit `Accept` headers and an official `www.sos.ks.gov` alternate hostname fallback. Workflow continued, preserved previously verified KAR data, logged warnings, and published accurate R2 source-status: latest generated `2027-01-01T02:10:57.624Z`, overall `ok:false`, **8/12 sources current**, stale sources listed with prior `lastSuccessAt` timestamps. Other independent sources updated successfully. Run outcome is reported as success-with-warnings, not as all sources current.
+- **Coverage/verify from workflow:** `COVERAGE AUDIT OK`; `VERIFY OK` — 512 statutes/tracked, 5 unresolved, 14 discovered, 385 statewide reference statutes, 220 KAR Agency-115 policies, 19 KDWP documents, 1646 legal references, KSA full 30,981 active / 14,032 repealed, all-agency KAR 18,934 policies / 117 agencies. Local post-run `sync:verify` also passed (reported 1610 local references while the workflow artifact was authoritative).
 - **Simulated failure recovery:** local simulated outage for `ksaTracked` showed 11/12 current, prior `lastSuccessAt` preserved, `statutes.json` hash unchanged; recovery restored 12/12. Real GitHub run exercised multi-source isolation.
 - **Effective-date/News handling:** controlled fixture verifies Proposed—Not Law, Under Consideration, Passed Legislature, Awaiting Governor, Enacted—Not Yet Effective, Currently Effective, Enacted—Effective Date Pending Verification, Vetoed, Failed; News statuses remain labeled; proposed/future measures not treated as enforceable; existing News refresh/preferences/unread/read behavior unchanged.
-- **Source freshness display note:** R2 manifest `source-status` package accurately reports the latest GitHub run (8/12 current, 4 stale KAR sources). The live app's About → Legal Database Status reads bundled/static `source-status.json` from its build (`8cefa5903448` built 01:56, snapshot 12/12 from 01:25 UTC before the 01:51 run). This is a known snapshot limitation until the next app build; it was not falsely updated with conflicting timestamps because `sync:verify` requires last-sync/data timestamps to match. R2 manifest/artifact are authoritative for the latest legal sync.
+- **In-app source freshness (limitation resolved):** About → Legal Database Status now refreshes at runtime from the active R2 release instead of relying on the build-time snapshot. `lib/source-status.ts` fetches `manifests/current.json`, downloads the `source-status` package, verifies byte size and SHA-256, requires matching `overall` counts/failed-source list and valid timestamps, caches only verified data in `localStorage`, and never replaces valid cached data with corrupt/stale results. Launch, reconnect, visibility, manual **Refresh legal status**, and a 15-minute active-use interval invoke refresh; offline/failed refreshes show the cached or bundled fallback clearly labeled with an error. Live beta now displays **8/12 current** and names the 4 stale KAR sources from release `2.1.0-20270101T021104Z` without an app rebuild. Tests: local controlled R2 suite **9/9 PASS**, live beta suite **7/7 PASS**.
 - **Scheduling:** `cophub-legal-sync.yml` exists on default branch `main` with `schedule: 45 8 * * *` and `workflow_dispatch`; state **active**; checkout pinned to `statewide-expansion`; environment `cophub-beta` allows `main` and `statewide-expansion`; concurrency `cophub-legal-sync` (`cancel-in-progress: false`); failures create GitHub issues (0 open now).
 
 ## 8. GitHub Actions security & configuration
@@ -95,19 +100,20 @@ No paid plans/services added. Estimated monthly: **$0** — Cloudflare Pages Fre
 
 ## 10. Testing summary
 
-- GitHub Actions: beta deployment **success** (`53072274004`, plus `53071289300`), marketing **success** (`53071519321`), legal sync/publish **success** (`53071521933`).
-- Live support UI/marketing test **21/21 PASS** on final build `8cefa5903448` and live cophub.app.
-- R2 live package verification **PASS 7 FAIL 0** on `2.1.0-20270101T015119Z`; R2 package unit tests **23/23 PASS**; rollback/restore and interrupted-upload tests passed.
-- Core tests **38/38 PASS** (`test-core`), Smart Lookup 226/226 + 12/12, News fixtures PASS, security audit OK, coverage audit OK, `sync:verify` OK, TypeScript clean.
+- GitHub Actions: beta deployment **success** (`53073711582`, plus `53072274004`, `53071289300`), marketing **success** (`53071519321`), legal sync/publish **success** (`53073739399`, plus `53071521933`); 0 open failure issues.
+- Live support UI/marketing test **21/21 PASS** on final build `e98ca49c61d5` and live cophub.app.
+- Live dynamic Legal Database Status test **7/7 PASS** on build `e98ca49c61d5` (R2 load, partial 8/12 display, manual refresh, cache, offline cached fallback, reconnect refresh, no errors); controlled local R2 source-status suite **9/9 PASS** (success, partial, total failure, corrupt package rejection + cached preservation, offline + reconnect, manual refresh, inconsistent-summary rejection).
+- R2 live package verification **PASS 7 FAIL 0** on `2.1.0-20270101T021104Z`; R2 package unit tests **23/23 PASS**; rollback/restore and interrupted-upload tests passed earlier and previous manifest is valid.
+- Core tests **38/38 PASS**, R2 unit tests **23/23 PASS**, security audit OK, coverage audit OK, `sync:verify` OK, TypeScript clean. Earlier cycles' Smart Lookup 226/226 + 12/12 and News fixtures remain valid.
 - Previous cycles' live suites remain valid: backend 45/45, UI security 29/29, extended 41/41, MFA flow 22/22, admin MFA policy 3/3; admin verified MFA factor untouched; no synthetic accounts remain.
-- Screenshots: `C:\Users\dboll\AppData\Local\Temp\opencode\selftest\support-ui\` (contact support light/dark/large/auto; marketing support/footer mobile light + desktop dark).
+- Screenshots: `C:\Users\dboll\AppData\Local\Temp\opencode\selftest\support-ui\` (contact support light/dark/large/auto; marketing support/footer mobile light + desktop dark) and `C:\Users\dboll\AppData\Local\Temp\opencode\selftest\source-status-fix\` (live R2 status light/offline cached; controlled partial dark).
 
 ## 11. Rollback checkpoints
 
 - App code rollback: commit `8453209` / build `3e64c9b228b4`; earlier tags `pre-ui-court-calendar-fix-f188b7f`, `pre-mfa-enrollment-fix-1c28f6b`; Cloudflare Pages retains prior deployments.
 - Marketing: prior deployment `407096f1.cophub-marketing.pages.dev` and earlier; current `21031fee.cophub-marketing.pages.dev`.
-- R2: `manifests/previous.json` = prior verified release (`2.1.0-20270101T012503Z` family) and versioned release manifests; use `node scripts/infra/rollback-r2.mjs --previous` or `--to <releaseId>`; live tested.
-- Current commits: beta final source `a65ff552e7312a7052bc48a79be91c595c0ccf19`; docs/report commit on top.
+- R2: `manifests/previous.json` = prior verified release `2.1.0-20270101T012059Z` and versioned release manifests; use `node scripts/infra/rollback-r2.mjs --previous` or `--to <releaseId>`; live tested on earlier releases.
+- Current commits: beta final source `a6cc0efdb3bba3df0fbdcd224c5c4e3294f774c9`; docs/report commit on top.
 
 ## 12. Cloudflare API token expiration & renewal procedure
 
@@ -119,8 +125,8 @@ No paid plans/services added. Estimated monthly: **$0** — Cloudflare Pages Fre
 
 ## 13. Remaining limitations
 
-1. KAR upstream sources (`rules.ks.gov` / SOS proposed pages) returned HTTP 403/405 during the real GitHub sync; prior verified KAR data remains active and R2 source-status accurately marks 4/12 sources stale. Automatic recovery will occur when the official source is reachable again; no fabricated data was introduced.
-2. App About → Legal Database Status uses build-time static `source-status.json` (currently 12/12 snapshot from 01:25 UTC); R2 manifest/source-status package and workflow artifact reflect the latest 01:51 UTC run (8/12 current). A future app build or scheduled workflow integration should surface latest R2 status in-app; documented rather than hiding the discrepancy.
+1. KAR upstream sources (`rules.ks.gov` / SOS proposed pages) returned HTTP 403/405 during the real GitHub syncs, including after explicit `Accept` headers and the official `www.sos.ks.gov` alternate hostname fallback; prior verified KAR data remains active and R2 source-status accurately marks 4/12 sources stale. Automatic recovery will occur when the official source is reachable again; no fabricated data was introduced and no access control was bypassed.
+2. If the app has never completed an online status fetch (no cached verified R2 status), offline startup falls back to the bundled build-time snapshot, clearly labeled as the bundled snapshot / not yet verified; the first successful online refresh caches the latest verified R2 status for subsequent offline viewing.
 3. Physical iPhone test of the Contact Support row launching Apple Mail/Gmail was not performed in this environment (mailto href/subject and copy fallback verified in browser emulation; marketing and beta live pages checked).
 4. Cloudflare Email Address Obfuscation on cophub.app rewrites raw HTML addresses to `/cdn-cgi/l/email-protection`; browsers decode them. Disabling it is optional and was not changed.
 5. No paid monitoring service added; GitHub Actions failures create GitHub issues (issue-based owner notification) plus GitHub default email notifications.
