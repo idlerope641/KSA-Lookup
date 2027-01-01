@@ -1087,6 +1087,12 @@ export async function adminRegenerateInvitation(session: CloudSession | null, id
 export async function adminRevokeInvitation(session: CloudSession | null, id: string): Promise<void> {
   await callRpc('admin_revoke_invitation', { p_id: id }, session)
 }
+export async function adminDeleteInvitation(session: CloudSession | null, id: string): Promise<{ id: string; deleted: boolean; alreadyDeleted?: boolean }> {
+  return callRpc('admin_delete_invitation', { p_id: id }, session)
+}
+export async function adminDeleteAllRevokedInvitations(session: CloudSession | null): Promise<{ deletedCount: number }> {
+  return callRpc('admin_delete_revoked_invitations', {}, session)
+}
 export async function adminSetMembership(session: CloudSession | null, userId: string, tier: EntitlementTier, days: number | null): Promise<MembershipRow> {
   return callRpc('admin_set_membership', { p_user: userId, p_tier: tier, p_days: days }, session)
 }

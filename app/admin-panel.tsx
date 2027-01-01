@@ -1,12 +1,14 @@
 'use client'
 
-import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent, type PointerEvent as ReactPointerEvent } from 'react'
 import {
   adminAuditLog,
   adminApproveLegalDocument,
   adminBetaRequestCounts,
   adminCreateInvitation,
   adminDeclineBetaRequest,
+  adminDeleteAllRevokedInvitations,
+  adminDeleteInvitation,
   adminExtendMembership,
   adminGetBetaRequest,
   adminLegalCompliance,
@@ -125,6 +127,59 @@ function requestDurationLabel(r: BetaInvitationRequestRow): string {
   if (r.invitation_access_kind === 'complimentary') return 'Indefinite complimentary Pro'
   return `${r.invitation_access_days ?? '?'} days beta Pro`
 }
+function SwipeRevokedRow({ inv, open, disabled, onOpenChange, onDelete, onReissue }: {
+  inv: InvitationRow; open: boolean; disabled: boolean; onOpenChange: (open: boolean) => void; onDelete: () => void; onReissue: () => void
+}) {
+  const ACTION_WIDTH = 68
+  const startRef = useRef<{ x: number; y: number; base: number; pointerId: number; moved: boolean } | null>(null)
+  const [dragX, setDragX] = useState<number | null>(null)
+  const restingX = open ? -ACTION_WIDTH : 0
+  const x = dragX === null ? restingX : dragX
+  function onPointerDown(e: ReactPointerEvent<HTMLDivElement>) {
+    if (e.pointerType === 'mouse' && e.button !== 0) return
+    if ((e.target as HTMLElement).closest('button')) return
+    startRef.current = { x: e.clientX, y: e.clientY, base: open ? -ACTION_WIDTH : 0, pointerId: e.pointerId, moved: false }
+  }
+  function onPointerMove(e: ReactPointerEvent<HTMLDivElement>) {
+    const s = startRef.current
+    if (!s || s.pointerId !== e.pointerId) return
+    const dx = e.clientX - s.x, dy = e.clientY - s.y
+    if (!s.moved && Math.abs(dy) > Math.abs(dx) && Math.abs(dy) > 6) { startRef.current = null; return }
+    if (!s.moved && Math.abs(dx) < 6) return
+    if (!s.moved) { s.moved = true; try { e.currentTarget.setPointerCapture(e.pointerId) } catch {} }
+    setDragX(Math.max(-ACTION_WIDTH, Math.min(0, s.base + dx)))
+  }
+  function endDrag(e: ReactPointerEvent<HTMLDivElement>) {
+    const s = startRef.current
+    if (!s || s.pointerId !== e.pointerId) return
+    if (s.moved) {
+      const dx = e.clientX - s.x
+      const finalX = Math.max(-ACTION_WIDTH, Math.min(0, s.base + dx))
+      onOpenChange(finalX <= -ACTION_WIDTH * 0.45)
+    }
+    startRef.current = null
+    setDragX(null)
+  }
+  const label = inv.recipient_name || inv.recipient_email || 'Unnamed invitation'
+  return (
+    <div className="admin-swipe-row" data-revoked-invite-row={inv.id}>
+      <button type="button" className="admin-swipe-delete" aria-label={`Delete revoked invitation for ${inv.recipient_email || label}`} data-swipe-delete={inv.id} disabled={disabled} tabIndex={open ? 0 : -1} aria-hidden={!open} onClick={onDelete}>
+        <svg viewBox="0 0 24 24" aria-hidden="true" width="22" height="22"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" /></svg>
+      </button>
+      <div className="admin-swipe-content" data-swipe-content={inv.id} style={{ transform: `translateX(${x}px)`, transition: dragX === null ? 'transform 180ms ease' : 'none' }} onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={endDrag} onPointerCancel={endDrag}>
+        <div className="min-w-0">
+          <p className="admin-row-title">{inv.recipient_name || inv.recipient_email || 'Unnamed invitation'} <span className="admin-pill">{inv.access_kind === 'complimentary' ? 'Complimentary · indefinite' : `Beta · ${inv.access_days} days`}</span></p>
+          <p className="admin-row-meta">{inv.recipient_email ? `${inv.recipient_email} · ` : ''}{inv.agency_name ? `${inv.agency_name} · ` : ''}Created {fmt(inv.created_at)} · Link expires {fmt(inv.redemption_expires_at)}{inv.redeemed_at ? ` · Redeemed ${fmt(inv.redeemed_at)}` : ''}{inv.redeemed_by_email ? ` by ${inv.redeemed_by_email}` : ''}{inv.membership_expires_at ? ` · Membership until ${fmt(inv.membership_expires_at)}` : ''}</p>
+          {inv.department_profile_included && <p className="admin-row-meta" data-invite-profile-status>Department profile: <b>{inv.department_profile_name || 'Included'}</b> · {provisioningStatusLabel(inv.department_profile_status)}{inv.department_profile_installed_at ? ` · ${fmt(inv.department_profile_installed_at)}` : ''}</p>}
+          {inv.notes && <p className="admin-row-meta">Notes: {inv.notes}</p>}
+        </div>
+        <div className="admin-btn-row">
+          <button type="button" className="admin-secondary" disabled={disabled} onClick={onReissue}>Reissue link</button>
+        </div>
+      </div>
+    </div>
+  )
+}
 
 export function AdminPanel({ session }: { session: CloudSession | null }) {
   const [section, setSection] = useState<AdminSection>('overview')
@@ -177,6 +232,7 @@ export function AdminPanel({ session }: { session: CloudSession | null }) {
   const [requestActionError, setRequestActionError] = useState('')
   const [requestConfirm, setRequestConfirm] = useState<{ action: 'approve' | 'decline' | 'resend'; request: BetaInvitationRequestRow } | null>(null)
   const [requestConfirmNote, setRequestConfirmNote] = useState('')
+  const [openRevokedSwipeId, setOpenRevokedSwipeId] = useState<string | null>(null)
   const [adminProfile, setAdminProfile] = useState<DepartmentProfile | null>(null)
   const [adminFines, setAdminFines] = useState<ActiveFine[]>([])
   const [includeDeptProfile, setIncludeDeptProfile] = useState(false)
@@ -431,6 +487,23 @@ export function AdminPanel({ session }: { session: CloudSession | null }) {
     setError(''); setNotice(''); setLoading(true)
     try { await adminRevokeInvitation(session, id); setNotice('Invitation revoked.'); await load() }
     catch (err) { setError((err as Error)?.message || 'Could not revoke invitation.') } finally { setLoading(false) }
+  }
+  async function deleteRevokedInvite(inv: InvitationRow) {
+    if (typeof window !== 'undefined' && !window.confirm(`Delete revoked invitation for ${inv.recipient_email || inv.recipient_name || 'recipient'}? This removes it from the admin list and permanently invalidates its link.`)) return
+    setError(''); setNotice(''); setCreated(null); setOpenRevokedSwipeId(null); setLoading(true)
+    try { await adminDeleteInvitation(session, inv.id); setNotice('Revoked invitation deleted.'); await load() }
+    catch (err) { setError((err as Error)?.message || 'Could not delete revoked invitation.') } finally { setLoading(false) }
+  }
+  async function deleteAllRevoked() {
+    const count = invitations.filter((inv) => inv.status === 'revoked').length
+    if (count === 0) return
+    if (typeof window !== 'undefined' && !window.confirm(`Delete all ${count} revoked invitation${count === 1 ? '' : 's'}? This removes them from the admin list and permanently invalidates their links.`)) return
+    setError(''); setNotice(''); setCreated(null); setOpenRevokedSwipeId(null); setLoading(true)
+    try {
+      const res = await adminDeleteAllRevokedInvitations(session)
+      setNotice(`Deleted ${res.deletedCount} revoked invitation${res.deletedCount === 1 ? '' : 's'}.`)
+      await load()
+    } catch (err) { setError((err as Error)?.message || 'Could not delete revoked invitations.') } finally { setLoading(false) }
   }
   async function applyMembership(userId: string, tier: EntitlementTier, days: number | null) {
     if (typeof window !== 'undefined' && !window.confirm(`Change this account's membership to ${tier === 'free' ? 'Free' : `${entitlementLabel(tier)}${days === null ? ' (indefinite)' : ` (${days} days)`}`}?`)) return
@@ -837,8 +910,23 @@ export function AdminPanel({ session }: { session: CloudSession | null }) {
 
           {(['pending', 'redeemed', 'expired', 'revoked'] as const).map((key) => (
             <div key={key} className="admin-card" data-invite-group={key}>
-              <p className="admin-card-title">{key === 'pending' ? 'Pending' : key === 'redeemed' ? 'Redeemed' : key === 'expired' ? 'Expired' : 'Revoked'} invitations · {groups[key].length}</p>
-              {groups[key].length === 0 ? <p className="admin-note">None.</p> : groups[key].map((inv) => (
+              <div className="admin-card-head">
+                <p className="admin-card-title">{key === 'pending' ? 'Pending' : key === 'redeemed' ? 'Redeemed' : key === 'expired' ? 'Expired' : 'Revoked'} invitations · {groups[key].length}</p>
+                {key === 'revoked' && groups.revoked.length > 0 && (
+                  <button type="button" className="admin-secondary danger admin-btn-sm" disabled={loading} onClick={() => void deleteAllRevoked()} data-revoked-delete-all>Delete all</button>
+                )}
+              </div>
+              {groups[key].length === 0 ? <p className="admin-note">None.</p> : key === 'revoked' ? groups.revoked.map((inv) => (
+                <SwipeRevokedRow
+                  key={inv.id}
+                  inv={inv}
+                  open={openRevokedSwipeId === inv.id}
+                  disabled={loading}
+                  onOpenChange={(next) => setOpenRevokedSwipeId((cur) => next ? inv.id : (cur === inv.id ? null : cur))}
+                  onDelete={() => void deleteRevokedInvite(inv)}
+                  onReissue={() => void regenerate(inv.id)}
+                />
+              )) : groups[key].map((inv) => (
                 <div key={inv.id} className="admin-list-row">
                   <div className="min-w-0">
                     <p className="admin-row-title">{inv.recipient_name || inv.recipient_email || 'Unnamed invitation'} <span className="admin-pill">{inv.access_kind === 'complimentary' ? 'Complimentary · indefinite' : `Beta · ${inv.access_days} days`}</span></p>

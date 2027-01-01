@@ -942,6 +942,13 @@ html[data-size='large'] .cal-input, html[data-size='large'] .cal-search { font-s
 .admin-primary:disabled, .admin-secondary:disabled { opacity: 0.45; }
 .admin-btn-sm { min-height: 34px; padding: 5px 9px; font-size: 12px; }
 .admin-btn-row { display: flex; flex-wrap: wrap; gap: 6px; }
+.admin-card-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.admin-swipe-row { position: relative; overflow: hidden; border-top: 1px solid var(--divider); }
+.admin-card-head + .admin-swipe-row { border-top: 0; }
+.admin-swipe-delete { position: absolute; top: 0; right: 0; bottom: 0; width: 68px; display: flex; align-items: center; justify-content: center; border: 0; background: #dc2626; color: #fff; cursor: pointer; z-index: 0; }
+.admin-swipe-delete:disabled { opacity: 0.5; }
+.admin-swipe-content { position: relative; z-index: 1; display: flex; flex-direction: column; gap: 7px; padding: 9px 0; background: var(--surface); touch-action: pan-y; user-select: none; will-change: transform; }
+.admin-card-head + .admin-list-row { border-top: 0; padding-top: 2px; }
 .admin-list-row, .admin-user-row { display: flex; flex-direction: column; gap: 7px; padding: 9px 0; border-top: 1px solid var(--divider); }
 .admin-list-row:first-of-type, .admin-user-row:first-of-type { border-top: 0; padding-top: 2px; }
 .admin-row-title { margin: 0; color: var(--text-primary); font-size: 13.5px; font-weight: 700; line-height: 1.35; overflow-wrap: anywhere; }
