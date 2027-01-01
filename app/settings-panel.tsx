@@ -17,7 +17,8 @@ import type { CitationRecord } from '../lib/citations'
 import { APP_META, formatUpdateDate, isBetaDeployment, type RuntimeBuildInfo } from '../lib/app-version'
 import { BRAND } from '../lib/branding'
 import { formatMonthDayYear } from '../lib/dates'
-import { BUNDLED_SOURCE_STATUS, buildStatusRows, type SourceStatusFile } from '../lib/source-status'
+import { applySourceStatusEvent, buildStatusRows, loadInitialSourceStatusState, refreshSourceStatusFromR2, SOURCE_STATUS_UPDATED_EVENT, type SourceStatusState } from '../lib/source-status'
+import { CLOUD_CONFIG, isR2Configured } from '../lib/cloud'
 
 type AppSettings = { theme: string; size: string; aliases: boolean; compact: boolean }
 
@@ -119,7 +120,20 @@ export function SettingsPanel({
   const [cached, setCached] = useState<{ ksa: number; kar: number } | null>(null)
   const [shareOpen, setShareOpen] = useState(false)
   const [buildInfo, setBuildInfo] = useState<RuntimeBuildInfo | null>(null)
-  const [sourceStatus, setSourceStatus] = useState<SourceStatusFile>(BUNDLED_SOURCE_STATUS)
+  const [sourceState, setSourceState] = useState<SourceStatusState>(() => loadInitialSourceStatusState())
+  const [statusRefreshing, setStatusRefreshing] = useState(false)
+  const sourceStatus = sourceState.status
+  const sourceMeta = sourceState.meta
+
+  async function refreshLegalSourceStatus() {
+    if (statusRefreshing) return
+    if (!isR2Configured()) {
+      setSourceState((prev) => ({ ...prev, meta: { ...prev.meta, error: 'The R2 legal database URL is not configured on this build.' } }))
+      return
+    }
+    setStatusRefreshing(true)
+    try { await refreshSourceStatusFromR2(CLOUD_CONFIG.r2BaseUrl) } finally { setStatusRefreshing(false) }
+  }
   const [supportCopied, setSupportCopied] = useState(false)
 
   async function copySupportEmail() {
@@ -145,10 +159,20 @@ export function SettingsPanel({
   }, [])
 
   useEffect(() => {
+    const onUpdate = (event: Event) => {
+      const detail = (event as CustomEvent).detail
+      setSourceState((prev) => applySourceStatusEvent(prev, detail))
+    }
+    window.addEventListener(SOURCE_STATUS_UPDATED_EVENT, onUpdate)
+    return () => window.removeEventListener(SOURCE_STATUS_UPDATED_EVENT, onUpdate)
+  }, [])
+
+  useEffect(() => {
     if (!open.about) return
-    let alive = true
-    fetch(new URL('./source-status.json', document.baseURI).href + `?t=${Date.now()}`, { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)).then((v) => { if (alive && v?.sources) setSourceStatus(v as SourceStatusFile) }).catch(() => {})
-    return () => { alive = false }
+    const fetchedMs = sourceMeta.fetchedAt ? Date.parse(sourceMeta.fetchedAt) : 0
+    if (sourceMeta.source === 'r2' && Date.now() - fetchedMs < 5 * 60 * 1000) return
+    void refreshLegalSourceStatus()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open.about])
 
   useEffect(() => {
@@ -390,6 +414,30 @@ export function SettingsPanel({
             <details className="about-details">
               <summary>Legal Database Status</summary>
               <div className="about-details-body">
+                <div className="flex flex-wrap items-start justify-between gap-2" data-source-status-header>
+                  <div className="min-w-0 grow">
+                    <p className="about-note" data-source-status-meta data-source-status-origin={sourceMeta.source}>
+                      {sourceMeta.source === 'r2'
+                        ? `Latest verified status from R2 release ${sourceMeta.releaseId || 'unknown'} · data generated ${formatUpdateDate(sourceMeta.generatedAt)} · checked ${formatUpdateDate(sourceMeta.fetchedAt)}`
+                        : sourceMeta.source === 'cache'
+                          ? `Cached verified status from R2 release ${sourceMeta.releaseId || 'unknown'} · data generated ${formatUpdateDate(sourceMeta.generatedAt)} · cached ${formatUpdateDate(sourceMeta.fetchedAt)}`
+                          : `Bundled app snapshot · data generated ${formatUpdateDate(sourceStatus.generatedAt || null)} · online R2 status not yet verified`}
+                    </p>
+                  </div>
+                  <button type="button" disabled={statusRefreshing} onClick={() => void refreshLegalSourceStatus()} className="about-refresh-status" data-source-status-refresh>{statusRefreshing ? 'Refreshing…' : 'Refresh legal status'}</button>
+                </div>
+                {sourceMeta.error && (
+                  <p role="status" className="about-warning" data-source-status-refresh-error>
+                    Online refresh unavailable: {sourceMeta.error}. Showing {sourceMeta.source === 'cache' ? 'the last verified cached R2 status' : 'the bundled app snapshot'} — stale sources are never shown as current.
+                  </p>
+                )}
+                {sourceStatus.overall && (
+                  <p className={sourceStatus.overall.ok ? 'about-status-overall ok' : 'about-status-overall warn'} data-source-status-overall={sourceStatus.overall.ok ? 'ok' : 'partial'}>
+                    {sourceStatus.overall.ok
+                      ? `All ${sourceStatus.overall.sourcesTotal ?? 0} legal sources current`
+                      : `Partial synchronization: ${sourceStatus.overall.sourcesOk ?? 0} of ${sourceStatus.overall.sourcesTotal ?? 0} sources current. Stale/unavailable: ${(sourceStatus.overall.failedSources || []).join(', ') || 'unknown'}. Prior verified legal data is preserved and stale sources are not shown as current.`}
+                  </p>
+                )}
                 {buildStatusRows(sourceStatus).map((row) => (
                   <div key={row.id} className="about-status-row" data-status-source={row.id}>
                     <div className="about-status-head">
@@ -400,7 +448,21 @@ export function SettingsPanel({
                     <p className="about-status-summary">{row.ok ? row.note : `Last successful sync: ${formatUpdateDate(row.lastSuccessAt)} — ${row.note}`}</p>
                   </div>
                 ))}
-                <p className="about-note">Actively synchronized sources refresh during validated legal sync runs; verified snapshots are labeled with their last verified date and freshness limits. Failed refreshes never replace valid data or appear as successful updates. Last statute sync: {formatUpdateDate(lastSyncAt || null)}{syncErrors ? ` · ${syncErrors} fetch error(s)` : ''}.</p>
+                {sourceStatus.sources && Object.keys(sourceStatus.sources).length > 0 && (
+                  <details className="about-individual-sources" data-source-status-individual>
+                    <summary>Individual source freshness ({Object.values(sourceStatus.sources).filter((v) => v?.ok).length}/{Object.keys(sourceStatus.sources).length} current)</summary>
+                    <ul>
+                      {Object.entries(sourceStatus.sources).map(([key, entry]) => (
+                        <li key={key} data-source-entry={key} data-source-ok={entry?.ok ? 'true' : 'false'}>
+                          <b>{entry?.name || key}</b>
+                          <span className={`about-status-pill ${entry?.ok ? 'ok' : 'warn'}`}>{entry?.ok ? 'Current' : 'Stale / unavailable — prior data kept'}</span>
+                          <p>Last successful sync: {formatUpdateDate(entry?.lastSuccessAt || null)} · Last attempt: {formatUpdateDate(entry?.lastAttemptAt || null)}{entry?.detail ? ` · ${entry.detail}` : ''}{!entry?.ok && entry?.error ? ` · ${entry.error}` : ''}</p>
+                        </li>
+                      ))}
+                    </ul>
+                  </details>
+                )}
+                <p className="about-note">Legal database status refreshes from the active verified R2 release on app launch, reconnect, manual refresh and periodically during active use; the last verified status is cached for offline viewing. Failed refreshes never replace valid data or appear as successful updates. Last statute sync: {formatUpdateDate(lastSyncAt || null)}{syncErrors ? ` · ${syncErrors} fetch error(s)` : ''}.</p>
                 {!!syncWarnings?.length && <p className="about-warning">Source warning: {syncWarnings.slice(0, 2).join(' · ')}</p>}
               </div>
             </details>

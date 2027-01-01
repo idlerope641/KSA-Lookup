@@ -7,18 +7,18 @@ const leading = (s) => (s.match(/^[0-9]+/) ?? [''])[0]
 // Government servers can stall from datacenter IPs; every fetch in the
 // pipeline uses a hard timeout plus a couple of retries so a single hung
 // connection can never wedge a scheduled run.
-export async function fetchWithTimeout(url, { timeoutMs = 15000, retries = 1, type = 'text' } = {}) {
+export async function fetchWithTimeout(url, { timeoutMs = 15000, retries = 1, type = 'text', headers = {} } = {}) {
   let lastErr
   for (let attempt = 0; attempt <= retries; attempt++) {
     const ctrl = new AbortController()
     const timer = setTimeout(() => ctrl.abort(), timeoutMs)
     try {
       const res = await fetch(url, {
-        headers: { 'user-agent': 'CopHub/2.1 (legislative sync)' },
+        headers: { 'user-agent': 'CopHub/2.1 (legislative sync)', ...headers },
         signal: ctrl.signal,
       })
       if (!res.ok) {
-        lastErr = new Error(`HTTP ${res.status}`)
+        lastErr = new Error(`HTTP ${res.status} (${url})`)
         lastErr.status = res.status
       } else {
         return type === 'bytes' ? new Uint8Array(await res.arrayBuffer()) : await res.text()

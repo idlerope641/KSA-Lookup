@@ -19,6 +19,8 @@ import { extractPdfText } from './pdftotext.mjs'
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
 const OUT = path.join(ROOT, 'data', 'kar-monitor.json')
 const SOS_URL = 'https://sos.ks.gov/publications/pubs_kar_inprocess.aspx'
+// Official alternate hostname for the same Kansas Secretary of State page.
+const SOS_URL_ALT = 'https://www.sos.ks.gov/publications/pubs_kar_inprocess.aspx'
 const REG_COLLECTION = '29b1a920-facc-44b1-89b2-a5ef675bf1bc'
 const API = 'https://rules.ks.gov/api/policy-library-public'
 const TODAY = new Date().toISOString().slice(0, 10)
@@ -112,7 +114,15 @@ function classifyDoc(doc, today = TODAY) {
 }
 
 async function fetchSosProposed() {
-  const html = await fetchWithTimeout(SOS_URL, { timeoutMs: 30000, retries: 2 })
+  let html = ''
+  let usedSosUrl = SOS_URL
+  try {
+    html = await fetchWithTimeout(SOS_URL, { timeoutMs: 30000, retries: 2, headers: { accept: 'text/html' } })
+  } catch (primaryErr) {
+    // Legitimate official alternate hostname (same content); never bypasses restrictions.
+    html = await fetchWithTimeout(SOS_URL_ALT, { timeoutMs: 30000, retries: 2, headers: { accept: 'text/html' } })
+    usedSosUrl = SOS_URL_ALT
+  }
   const rows = [...html.matchAll(/<tr[^>]*>([\s\S]*?)<\/tr>/gi)].map((m) => m[1])
   const bundles = []
   let cur = null
@@ -158,7 +168,7 @@ async function fetchSosProposed() {
       issueDate: null,
       volume: null,
       registerCitation: '',
-      url: SOS_URL,
+      url: usedSosUrl,
       citationId: '',
       textExcerpt: b.entries.join(' | ').slice(0, 3000),
       contentHashSha256: createHash('sha256').update(JSON.stringify({ agency: b.agency, hearingDate: b.hearingDate, file: b.file, entries: b.entries })).digest('hex'),

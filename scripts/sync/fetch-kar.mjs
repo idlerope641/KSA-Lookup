@@ -42,7 +42,7 @@ function htmlToText(html) {
 }
 
 async function getJson(url) {
-  const res = await fetchWithTimeout(url, { timeoutMs: 25000, retries: 2 })
+  const res = await fetchWithTimeout(url, { timeoutMs: 25000, retries: 2, headers: { accept: 'application/json' } })
   return JSON.parse(res)
 }
 
@@ -82,7 +82,7 @@ async function main() {
         const doc = version.accessibleHtmlDocument ?? policy.accessibleHtmlDocument ?? null
         if (!doc?.contentUrl) throw new Error('no accessible HTML document')
         const contentUrl = doc.contentUrl.startsWith('http') ? doc.contentUrl : `${SITE}${doc.contentUrl}`
-        const html = await fetchWithTimeout(contentUrl, { timeoutMs: 25000, retries: 2 })
+        const html = await fetchWithTimeout(contentUrl, { timeoutMs: 25000, retries: 2, headers: { accept: 'text/html' } })
         const text = htmlToText(html)
         if (!text || text.length < 30) throw new Error('empty accessible HTML text')
         out[i] = {

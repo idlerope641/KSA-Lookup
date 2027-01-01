@@ -27,7 +27,8 @@ import { CitationsPanel } from './citation-ui'
 import { CourtCalendarPanel } from './court-calendar'
 import { AdminPanel } from './admin-panel'
 import { readInviteTokenFromLocation } from './account-settings'
-import { checkIsAdmin, consumeAuthRedirectFromUrl, getValidSession, isCloudConfigured, refreshEntitlementToken, TEST_PRO_ACCESS, verifyCachedEntitlement, type CloudSession } from '../lib/cloud'
+import { CLOUD_CONFIG, checkIsAdmin, consumeAuthRedirectFromUrl, getValidSession, isCloudConfigured, isR2Configured, refreshEntitlementToken, TEST_PRO_ACCESS, verifyCachedEntitlement, type CloudSession } from '../lib/cloud'
+import { refreshSourceStatusFromR2, SOURCE_STATUS_REFRESH_EVENT } from '../lib/source-status'
 import { effectiveTierFromClaims, isPremiumTier, type EntitlementClaims } from '../lib/entitlement'
 import { listAppointments, type CourtAppointment } from '../lib/calendar'
 import { LegalDatabaseSettings } from './legal-database'
@@ -417,6 +418,34 @@ export default function Page() {
       window.removeEventListener('orientationchange', schedule)
       vv?.removeEventListener('resize', schedule)
       vv?.removeEventListener('scroll', schedule)
+    }
+  }, [])
+
+  useEffect(() => {
+    // Legal database status: refresh from the active verified R2 release on launch,
+    // reconnect, manual refresh and periodically during active use.
+    if (!isR2Configured()) return
+    let lastRefresh = 0
+    const refresh = (force: boolean) => {
+      if (typeof document !== 'undefined' && document.hidden) return
+      const now = Date.now()
+      if (!force && now - lastRefresh < 5 * 60 * 1000) return
+      lastRefresh = now
+      void refreshSourceStatusFromR2(CLOUD_CONFIG.r2BaseUrl)
+    }
+    refresh(true)
+    const onOnline = () => refresh(true)
+    const onVisible = () => { if (!document.hidden) refresh(false) }
+    const onManual = () => refresh(true)
+    window.addEventListener('online', onOnline)
+    document.addEventListener('visibilitychange', onVisible)
+    window.addEventListener(SOURCE_STATUS_REFRESH_EVENT, onManual)
+    const timer = window.setInterval(() => { if (!document.hidden) refresh(false) }, 15 * 60 * 1000)
+    return () => {
+      window.removeEventListener('online', onOnline)
+      document.removeEventListener('visibilitychange', onVisible)
+      window.removeEventListener(SOURCE_STATUS_REFRESH_EVENT, onManual)
+      window.clearInterval(timer)
     }
   }, [])
 

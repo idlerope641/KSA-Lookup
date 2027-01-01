@@ -65,7 +65,7 @@ function htmlToText(html) {
 }
 
 async function getJson(url, retries = 3) {
-  const text = await fetchWithTimeout(url, { timeoutMs: 30000, retries })
+  const text = await fetchWithTimeout(url, { timeoutMs: 30000, retries, headers: { accept: 'application/json' } })
   return JSON.parse(text)
 }
 
