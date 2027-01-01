@@ -54,3 +54,15 @@ Citations, citation drafts, saved citation history, private notes, Court Calenda
 4. Decide support mailbox retention and configure Gmail filters/labels/auto-delete if appropriate; prohibit confidential content in support.
 5. Test backup/restore capability before claiming any backup retention or disaster recovery SLA.
 6. Before commercial launch/payment activation, confirm tax/accounting record retention requirements with counsel/accountant.
+
+## Addendum — Beta Invitation Request Retention (2027-01-01)
+
+| Data | Retention behavior |
+|---|---|
+| `beta_invitation_requests` pending | Retained up to **180 days** from submission by default; `prune_beta_requests()` deletes abandoned pending rows daily 03:40 UTC |
+| `beta_invitation_requests` declined | Retained up to **90 days** from review/decline by default; pruned daily |
+| `beta_invitation_requests` approved / invitation_sent / redeemed | Retained for beta administration; request status updates to `redeemed`; no automatic purge (same account/invitation retention considerations apply) |
+| `beta_request_rate_limits` | Hashed keys only; window 15 min–24 h; expired rows cleaned opportunistically and daily (>1 day after expiry) |
+| `beta_request_anti_bot_nonces` | SHA-256 nonce hashes; expire 10 minutes; expired rows cleaned opportunistically and daily |
+| Settings | `app_config.beta_request_retention` default `{declined_days:90, abandoned_pending_days:180}`; configurable via MFA-gated `admin_set_beta_request_retention(p_declined_days, p_abandoned_pending_days)`; daily `cophub-prune-beta-requests` at `40 3 * * *` UTC |
+| Invitation/application emails | Resend provider acceptance tracked in request fields/audit events; inbox delivery is **not confirmed** (no delivery webhook configured); Resend retention provider-dependent/unverified |

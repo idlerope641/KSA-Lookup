@@ -683,3 +683,35 @@ html[data-size='large'] .legal-markdown h2 { font-size: 19px; }
 /* Layout hint only: authorization remains server verified. */
 .nav-tabs.app-tabbar [data-admin-layout][data-verified='false'] { display: none; }
 html[data-nav-layout='five'] .nav-tabs.app-tabbar [data-admin-layout][data-verified='false'] { display: flex; opacity: 1; }
+/* Beta invitation requests — Admin */
+.admin-tab-badge { display: inline-flex; align-items: center; justify-content: center; min-width: 18px; height: 18px; margin-left: 4px; padding: 0 5px; border-radius: 999px; background: var(--danger-text, #b42318); color: #fff; font-size: 10px; font-weight: 800; line-height: 1; }
+.admin-nav-row { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 52px; padding: 10px 12px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface-raised); color: var(--text-primary); text-align: left; }
+.admin-request-badge { display: inline-flex; align-items: center; justify-content: center; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 999px; background: var(--danger-text, #b42318); color: #fff; font-size: 11.5px; font-weight: 800; }
+.admin-request-summary { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.admin-request-pill { display: inline-flex; align-items: center; min-height: 26px; padding: 3px 9px; border: 1px solid var(--border); border-radius: 999px; background: var(--field-bg); color: var(--text-secondary); font-size: 11.5px; font-weight: 700; }
+.admin-request-pill.pending { border-color: var(--accent-border); background: var(--accent-bg); color: var(--accent); }
+.admin-request-pill.failed { border-color: var(--danger-border); background: var(--danger-bg); color: var(--danger-text); }
+.admin-segmented { display: flex; flex-wrap: wrap; gap: 6px; }
+.admin-filter-btn { flex: 1 1 90px; min-height: 38px; padding: 6px 10px; border: 1px solid var(--border); border-radius: 10px; background: var(--field-bg); color: var(--text-secondary); font-size: 12.5px; font-weight: 650; }
+.admin-filter-btn.active { border-color: var(--accent); background: var(--accent-bg); color: var(--accent); }
+.admin-request-search { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 9px; }
+.admin-request-search .admin-input { flex: 1 1 180px; min-height: 40px; }
+.admin-request-list { padding-top: 4px; padding-bottom: 4px; }
+.admin-request-row { border: 0; border-top: 1px solid var(--divider); border-radius: 0; background: transparent; padding: 11px 2px; min-height: 58px; }
+.admin-request-row:first-child { border-top: 0; }
+.admin-request-status { display: inline-flex; align-items: center; padding: 2px 7px; border: 1px solid var(--border); border-radius: 999px; background: var(--field-bg); color: var(--text-secondary); font-size: 10.5px; font-weight: 750; white-space: nowrap; }
+.admin-request-status.pending { border-color: var(--accent-border); background: var(--accent-bg); color: var(--accent); }
+.admin-request-status.approved, .admin-request-status.invitation_sent { border-color: var(--success-border); background: var(--success-bg); color: var(--success-text); }
+.admin-request-status.redeemed { border-color: var(--success-border); background: var(--success-bg); color: var(--success-text); }
+.admin-request-status.declined, .admin-request-status.failed { border-color: var(--danger-border); background: var(--danger-bg); color: var(--danger-text); }
+.admin-request-detail-grid { display: grid; grid-template-columns: 1fr; gap: 7px; }
+.admin-request-detail-grid > div { display: flex; flex-direction: column; gap: 2px; padding: 7px 0; border-top: 1px solid var(--divider); }
+.admin-request-detail-grid > div:first-child { border-top: 0; }
+.admin-request-detail-grid span { color: var(--text-tertiary); font-size: 10.5px; font-weight: 700; letter-spacing: 0.03em; text-transform: uppercase; }
+.admin-request-detail-grid b { color: var(--text-primary); font-size: 13px; font-weight: 600; line-height: 1.4; overflow-wrap: anywhere; }
+.admin-request-detail-grid .admin-request-span { grid-column: 1 / -1; }
+.admin-request-reason { white-space: pre-wrap; font-weight: 500 !important; }
+.admin-mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11.5px !important; }
+.admin-request-decision { border-top: 1px solid var(--divider); margin-top: 12px; padding-top: 2px; }
+.admin-request-decision .admin-input { min-height: 42px; }
+@media (min-width: 560px) { .admin-request-detail-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

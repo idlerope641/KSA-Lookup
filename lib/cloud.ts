@@ -854,6 +854,83 @@ export async function adminPublishLegalDocument(session: CloudSession | null, ve
   return callRpc('admin_publish_legal_document', { p_version_id: versionId, p_effective_date: effectiveDate, p_note: note || null }, session)
 }
 
+export type BetaRequestCounts = {
+  pending: number; approved: number; declined: number; invitationSent: number; emailFailed: number; all: number
+  retention?: { declined_days?: number; abandoned_pending_days?: number }
+}
+export type BetaInvitationRequestRow = {
+  id: string
+  applicant_name: string
+  email: string
+  agency: string
+  state: string
+  position: string | null
+  reason: string | null
+  submitted_at: string
+  status: 'pending' | 'approved' | 'declined' | 'invitation_sent' | 'redeemed'
+  reviewed_at: string | null
+  reviewed_by: string | null
+  reviewed_by_email: string | null
+  admin_notes: string | null
+  invitation_id: string | null
+  invitation_status: 'pending' | 'redeemed' | 'revoked' | 'expired' | null
+  invitation_access_kind: 'beta' | 'complimentary' | null
+  invitation_access_days: number | null
+  invitation_redemption_expires_at: string | null
+  invitation_redeemed_at: string | null
+  invitation_revoked_at?: string | null
+  invitation_recipient_email?: string | null
+  email_delivery_status: 'not_sent' | 'sending' | 'provider_accepted' | 'failed'
+  email_provider_id: string | null
+  email_delivery_error: string | null
+  email_attempted_at: string | null
+  email_provider_accepted_at: string | null
+  email_attempt_count: number
+  email_delivery_confirmed: boolean
+}
+export type BetaRequestEvent = { id: number; action: string; actor_id: string | null; actor_email: string | null; metadata: Record<string, unknown>; created_at: string }
+export type BetaRequestListResult = {
+  requests: BetaInvitationRequestRow[]
+  pendingCount: number; approvedCount: number; declinedCount: number; allCount: number
+  retention?: { declined_days?: number; abandoned_pending_days?: number }
+}
+export type BetaRequestDetail = { request: BetaInvitationRequestRow; events: BetaRequestEvent[]; retention?: { declined_days?: number; abandoned_pending_days?: number } }
+
+export async function adminBetaRequestCounts(session: CloudSession | null): Promise<BetaRequestCounts> {
+  return callRpc<BetaRequestCounts>('admin_beta_request_counts', {}, session)
+}
+export async function adminListBetaRequests(session: CloudSession | null, status: 'pending' | 'approved' | 'declined' | 'all' = 'pending', search = ''): Promise<BetaRequestListResult> {
+  return callRpc<BetaRequestListResult>('admin_list_beta_requests', { p_status: status === 'all' ? null : status, p_search: search.trim() || null }, session)
+}
+export async function adminGetBetaRequest(session: CloudSession | null, id: string): Promise<BetaRequestDetail> {
+  return callRpc<BetaRequestDetail>('admin_get_beta_request', { p_id: id }, session)
+}
+export async function adminUpdateBetaRequestNotes(session: CloudSession | null, id: string, notes: string): Promise<{ id: string; admin_notes: string | null }> {
+  return callRpc('admin_update_beta_request_notes', { p_id: id, p_notes: notes || null }, session)
+}
+export async function adminDeclineBetaRequest(session: CloudSession | null, id: string, notes?: string): Promise<{ id: string; status: string; alreadyDeclined?: boolean }> {
+  return callRpc('admin_decline_beta_request', { p_id: id, p_notes: notes || null }, session)
+}
+export type BetaRequestAdminActionResult = {
+  ok: boolean; alreadyApproved?: boolean; request_id: string; status?: string
+  email_status?: 'not_sent' | 'sending' | 'provider_accepted' | 'failed' | string
+  email_provider_id?: string | null; error?: string | null
+}
+export async function callBetaRequestAdminAction<T = BetaRequestAdminActionResult>(session: CloudSession | null, body: Record<string, unknown>): Promise<T> {
+  if (!session) throw new Error('Administrator sign-in required.')
+  if (!CLOUD_CONFIG.supabaseUrl) throw new Error('Backend is not configured on this build.')
+  const res = await fetch(`${CLOUD_CONFIG.supabaseUrl}/functions/v1/beta-request`, {
+    method: 'POST',
+    headers: { apikey: CLOUD_CONFIG.supabaseAnonKey, Authorization: `Bearer ${session.access_token}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  })
+  const text = await res.text(); let data: Record<string, unknown> | null = null
+  try { data = text ? JSON.parse(text) : null } catch { data = null }
+  if (!res.ok) throw new Error(String(data?.message || data?.error || `Request failed (${res.status})`))
+  if (!data?.ok) throw new Error(String(data?.message || data?.error || 'Beta request action failed.'))
+  return data as T
+}
+
 export type InvitationRow = {
   id: string
   recipient_name: string | null

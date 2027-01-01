@@ -35,5 +35,8 @@ otp_expiry = 3600
 [functions.entitlement-token]
 verify_jwt = true
 
+[functions.beta-request]
+verify_jwt = false
+
 [storage]
 enabled = false

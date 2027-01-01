@@ -4,10 +4,16 @@ import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react
 import {
   adminAuditLog,
   adminApproveLegalDocument,
+  adminBetaRequestCounts,
   adminCreateInvitation,
+  adminDeclineBetaRequest,
   adminExtendMembership,
+  adminGetBetaRequest,
   adminLegalCompliance,
+  adminListBetaRequests,
   adminPublishLegalDocument,
+  adminUpdateBetaRequestNotes,
+  callBetaRequestAdminAction,
   adminListDevices,
   adminListInvitations,
   adminListMemberships,
@@ -27,6 +33,9 @@ import {
   type AdminLegalCompliance,
   type AdminLegalDocumentRow,
   type AdminStats,
+  type BetaInvitationRequestRow,
+  type BetaRequestCounts,
+  type BetaRequestDetail,
   type CloudSession,
   type InvitationRow,
   type MembershipRow,
@@ -40,7 +49,7 @@ import { verifyR2Release, type R2VerifySummary } from '../lib/r2-client'
 import { LegalDocumentModal, type LegalViewerDocument } from './legal-viewer'
 import { effectiveDateLabel } from '../lib/legal'
 
-type AdminSection = 'statistics' | 'overview' | 'invitations' | 'users' | 'devices' | 'security' | 'legal' | 'states' | 'health'
+type AdminSection = 'statistics' | 'overview' | 'invitations' | 'requests' | 'users' | 'devices' | 'security' | 'legal' | 'states' | 'health'
 type StateRow = { state_id: string; availability: string; enabled: boolean; legal_database_version: string | null; notes: string | null }
 type AuditRow = { id: number; action: string; target_id: string | null; created_at: string; metadata: Record<string, unknown> }
 
@@ -58,6 +67,23 @@ function memberStatus(m: MembershipRow | undefined): string {
 function inviteLink(token: string): string {
   const base = new URL('./', document.baseURI).href
   return `${base}?invite=${encodeURIComponent(token)}`
+}
+function requestStatusLabel(s: BetaInvitationRequestRow['status']): string {
+  return s === 'pending' ? 'Pending' : s === 'declined' ? 'Declined' : s === 'redeemed' ? 'Redeemed' : s === 'invitation_sent' ? 'Invitation sent' : 'Approved'
+}
+function emailDeliveryLabel(r: BetaInvitationRequestRow): string {
+  switch (r.email_delivery_status) {
+    case 'not_sent': return 'Not sent'
+    case 'sending': return 'Sending — awaiting email provider'
+    case 'provider_accepted': return 'Email provider accepted — delivery not confirmed'
+    case 'failed': return `Delivery failed${r.email_delivery_error ? ': ' + r.email_delivery_error : ''}`
+    default: return r.email_delivery_status
+  }
+}
+function requestDurationLabel(r: BetaInvitationRequestRow): string {
+  if (!r.invitation_access_kind) return '—'
+  if (r.invitation_access_kind === 'complimentary') return 'Indefinite complimentary Pro'
+  return `${r.invitation_access_days ?? '?'} days beta Pro`
 }
 
 export function AdminPanel({ session }: { session: CloudSession | null }) {
@@ -92,16 +118,36 @@ export function AdminPanel({ session }: { session: CloudSession | null }) {
   const [legalConfirmChecked, setLegalConfirmChecked] = useState(false)
   const [legalConfirmNote, setLegalConfirmNote] = useState('')
   const [legalActionBusy, setLegalActionBusy] = useState(false)
+  const [requestCounts, setRequestCounts] = useState<BetaRequestCounts | null>(null)
+  const [requests, setRequests] = useState<BetaInvitationRequestRow[]>([])
+  const [requestFilter, setRequestFilter] = useState<'pending' | 'approved' | 'declined' | 'all'>('pending')
+  const [requestSearchInput, setRequestSearchInput] = useState('')
+  const [requestSearchApplied, setRequestSearchApplied] = useState('')
+  const [requestsLoading, setRequestsLoading] = useState(false)
+  const [requestsError, setRequestsError] = useState('')
+  const [requestDetail, setRequestDetail] = useState<BetaRequestDetail | null>(null)
+  const [requestDetailLoading, setRequestDetailLoading] = useState(false)
+  const [requestDetailError, setRequestDetailError] = useState('')
+  const [requestNotesDraft, setRequestNotesDraft] = useState('')
+  const [requestDuration, setRequestDuration] = useState('60')
+  const [requestCustomDays, setRequestCustomDays] = useState('')
+  const [requestRedemptionDays, setRequestRedemptionDays] = useState('14')
+  const [requestActionBusy, setRequestActionBusy] = useState('')
+  const [requestActionNotice, setRequestActionNotice] = useState('')
+  const [requestActionError, setRequestActionError] = useState('')
+  const [requestConfirm, setRequestConfirm] = useState<{ action: 'approve' | 'decline' | 'resend'; request: BetaInvitationRequestRow } | null>(null)
+  const [requestConfirmNote, setRequestConfirmNote] = useState('')
 
   const load = useCallback(async () => {
     if (!session) return
     setLoading(true); setError('')
     try {
-      const [s, inv, prof, mem, st, au, dev, sec] = await Promise.all([
+      const [s, inv, prof, mem, st, au, dev, sec, reqCounts] = await Promise.all([
         adminStats(session), adminListInvitations(session), adminListProfiles(session), adminListMemberships(session), adminListStates(session), adminAuditLog(session),
-        adminListDevices(session).catch(() => []), adminSecurityEvents(session, 100).catch(() => []),
+        adminListDevices(session).catch(() => []), adminSecurityEvents(session, 100).catch(() => []), adminBetaRequestCounts(session).catch(() => null),
       ])
       setStats(s); setInvitations(inv); setProfiles(prof); setMemberships(mem); setStates(st); setAudit(au as AuditRow[]); setDevices(dev); setSecurityEvents(sec)
+      if (reqCounts) setRequestCounts(reqCounts)
     } catch (err) {
       setError((err as Error)?.message || 'Administrator data could not be loaded.')
     } finally { setLoading(false) }
@@ -167,6 +213,100 @@ export function AdminPanel({ session }: { session: CloudSession | null }) {
     })()
     return () => { alive = false }
   }, [])
+
+  const loadRequests = useCallback(async (status: 'pending' | 'approved' | 'declined' | 'all', search: string) => {
+    if (!session) return
+    setRequestsLoading(true); setRequestsError('')
+    try {
+      const res = await adminListBetaRequests(session, status, search)
+      setRequests(res.requests)
+      setRequestCounts((prev) => ({ ...(prev || { pending: res.pendingCount, approved: res.approvedCount, declined: res.declinedCount, invitationSent: 0, emailFailed: 0, all: res.allCount }), pending: res.pendingCount, approved: res.approvedCount, declined: res.declinedCount, all: res.allCount, retention: res.retention }))
+    } catch (err) { setRequestsError((err as Error)?.message || 'Invitation requests could not be loaded.') }
+    finally { setRequestsLoading(false) }
+  }, [session])
+
+  useEffect(() => {
+    if (section === 'requests' && !requestDetail) void loadRequests(requestFilter, requestSearchApplied)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [section, requestFilter, requestSearchApplied, requestDetail])
+
+  async function openRequest(id: string) {
+    setRequestDetail(null); setRequestDetailError(''); setRequestActionNotice(''); setRequestActionError(''); setRequestDetailLoading(true)
+    try {
+      const detail = await adminGetBetaRequest(session, id)
+      setRequestDetail(detail); setRequestNotesDraft(detail.request.admin_notes || '')
+      setRequestDuration('60'); setRequestCustomDays(''); setRequestRedemptionDays('14'); setRequestConfirm(null)
+    } catch (err) { setRequestDetailError((err as Error)?.message || 'Request details could not be loaded.') }
+    finally { setRequestDetailLoading(false) }
+  }
+
+  async function reloadRequestDetail(id: string) {
+    try {
+      const detail = await adminGetBetaRequest(session, id)
+      setRequestDetail(detail); setRequestNotesDraft(detail.request.admin_notes || '')
+    } catch { /* keep prior detail; list refresh reports errors */ }
+  }
+
+  async function refreshAdmin() {
+    await load()
+    if (section === 'requests' || requestDetail) {
+      await loadRequests(requestFilter, requestSearchApplied)
+      if (requestDetail) await reloadRequestDetail(requestDetail.request.id)
+    }
+  }
+
+  async function saveRequestNotes() {
+    if (!requestDetail || !session || requestActionBusy) return
+    setRequestActionBusy('notes'); setRequestActionError(''); setRequestActionNotice('')
+    try {
+      await adminUpdateBetaRequestNotes(session, requestDetail.request.id, requestNotesDraft)
+      setRequestActionNotice('Administrative notes saved.')
+      await reloadRequestDetail(requestDetail.request.id); await loadRequests(requestFilter, requestSearchApplied); await load()
+    } catch (err) { setRequestActionError((err as Error)?.message || 'Notes could not be saved.') }
+    finally { setRequestActionBusy('') }
+  }
+
+  function openRequestConfirm(action: 'approve' | 'decline' | 'resend', request: BetaInvitationRequestRow) {
+    setRequestActionError(''); setRequestActionNotice(''); setRequestConfirmNote(''); setRequestConfirm({ action, request })
+  }
+
+  async function submitRequestConfirm() {
+    if (!requestConfirm || !session || requestActionBusy) return
+    const { action, request } = requestConfirm
+    setRequestActionError(''); setRequestActionNotice(''); setRequestActionBusy(action)
+    try {
+      if (action === 'approve') {
+        const redemption = Number(requestRedemptionDays)
+        if (!Number.isInteger(redemption) || redemption < 1 || redemption > 365) { setRequestActionError('Invitation redemption window must be 1–365 days.'); return }
+        let accessKind: 'beta' | 'complimentary' = 'beta'
+        let accessDays: number | null = Number(requestDuration)
+        if (requestDuration === 'indefinite') { accessKind = 'complimentary'; accessDays = null }
+        else if (requestDuration === 'custom') {
+          accessDays = Number(requestCustomDays)
+          if (!Number.isInteger(accessDays) || accessDays < 1 || accessDays > 3650) { setRequestActionError('Custom beta duration must be 1–3650 days.'); return }
+        } else if (![7, 14, 30, 60, 90].includes(accessDays as number)) { setRequestActionError('Choose a valid beta duration.'); return }
+        const res = await callBetaRequestAdminAction(session, {
+          action: 'admin_approve', request_id: request.id, access_kind: accessKind, access_days: accessDays,
+          redemption_days: redemption, notes: requestConfirmNote.trim() || requestNotesDraft.trim() || null,
+        })
+        if (res.alreadyApproved) setRequestActionNotice('This request was already approved — no duplicate invitation was created. Refresh to view current delivery status.')
+        else if (res.email_status === 'provider_accepted') setRequestActionNotice('Approved. Invitation created and email provider accepted the invitation email (provider acceptance; delivery is not confirmed).')
+        else setRequestActionNotice(`Approved and invitation created, but email delivery failed: ${res.error || 'Unknown provider error'}. Use Resend Invitation to retry with a replacement link.`)
+      } else if (action === 'decline') {
+        await adminDeclineBetaRequest(session, request.id, requestConfirmNote.trim() || requestNotesDraft.trim() || undefined)
+        setRequestActionNotice('Request declined. No invitation was created.')
+      } else if (action === 'resend') {
+        const redemption = Number(requestRedemptionDays)
+        if (!Number.isInteger(redemption) || redemption < 1 || redemption > 365) { setRequestActionError('Invitation redemption window must be 1–365 days.'); return }
+        const res = await callBetaRequestAdminAction(session, { action: 'admin_resend', request_id: request.id, redemption_days: redemption })
+        if (res.email_status === 'provider_accepted') setRequestActionNotice('Replacement invitation link created on the same invitation and email provider accepted the message (delivery not confirmed). Previous link is no longer valid.')
+        else setRequestActionNotice(`Replacement link created, but email delivery failed: ${res.error || 'Unknown provider error'}. Previous link is no longer valid; retry again.`)
+      }
+      setRequestConfirm(null)
+      await reloadRequestDetail(request.id); await loadRequests(requestFilter, requestSearchApplied); await load()
+    } catch (err) { setRequestActionError((err as Error)?.message || 'Request action failed.') }
+    finally { setRequestActionBusy('') }
+  }
 
   const membershipByUser = useMemo(() => new Map(memberships.map((m) => [m.user_id, m])), [memberships])
   const devicesByUser = useMemo(() => {
@@ -285,13 +425,13 @@ export function AdminPanel({ session }: { session: CloudSession | null }) {
       <div className="admin-head">
         <div>
           <p className="admin-eyebrow">Administrator</p>
-          <h2 className="admin-title">{section === 'overview' ? BRAND.productName + ' Admin' : ({ statistics: 'Detailed Statistics', invitations: 'Invitations', users: 'Users & Memberships', devices: 'Registered Devices', security: 'Security', legal: 'Legal & Compliance', states: 'State Management', health: 'System Health' } as const)[section]}</h2>
+          <h2 className="admin-title">{section === 'overview' ? BRAND.productName + ' Admin' : ({ statistics: 'Detailed Statistics', invitations: 'Invitations', requests: 'Invitation Requests', users: 'Users & Memberships', devices: 'Registered Devices', security: 'Security', legal: 'Legal & Compliance', states: 'State Management', health: 'System Health' } as const)[section]}</h2>
           <p className="admin-sub">{session.user.email} · server-verified access</p>
         </div>
-        <button type="button" onClick={() => void load()} disabled={loading} className="admin-refresh">{loading ? 'Loading…' : 'Refresh'}</button>
+        <button type="button" onClick={() => void refreshAdmin()} disabled={loading || requestsLoading} className="admin-refresh">{loading || requestsLoading ? 'Loading…' : 'Refresh'}</button>
       </div>
       {section !== 'overview' && (
-        <button type="button" className="admin-secondary" style={{ alignSelf: 'flex-start', minHeight: 44 }} onClick={() => setSection('overview')} data-admin-tab-button="overview">‹ Admin overview</button>
+        <button type="button" className="admin-secondary" style={{ alignSelf: 'flex-start', minHeight: 44 }} onClick={() => { setSection('overview'); setRequestDetail(null) }} data-admin-tab-button="overview">‹ Admin overview</button>
       )}
       {error && <p role="alert" className="admin-alert error">{error}</p>}
       {notice && <p role="status" className="admin-alert info">{notice}</p>}
@@ -311,24 +451,26 @@ export function AdminPanel({ session }: { session: CloudSession | null }) {
       {section === 'overview' && (
         <div className="admin-section" data-admin-section="overview">
           <div className="admin-stat-grid" style={{ gridTemplateColumns: 'repeat(2, minmax(0, 1fr))' }}>
-            {([['Registered users', stats?.registeredUsers], ['Active beta testers', stats?.activeBetaTesters], ['Pending invitations', stats?.pendingInvitations], ['Pro subscribers', stats?.activePro]] as const).map(([label, value]) => (
+            {([['Registered users', stats?.registeredUsers], ['Active beta testers', stats?.activeBetaTesters], ['Pending invitations', stats?.pendingInvitations], ['Pending beta requests', requestCounts?.pending], ['Pro subscribers', stats?.activePro]] as const).map(([label, value]) => (
               <div key={label} className="admin-stat" style={{ minWidth: 0, padding: 12 }}><span>{label}</span><b>{value ?? '—'}</b></div>
             ))}
           </div>
           <button type="button" className="admin-primary" style={{ width: '100%', minHeight: 48 }} onClick={() => setSection('invitations')}>＋ Create Invitation</button>
           {([
-            ['User management', [['invitations', 'Invitations', 'mail'], ['users', 'Users & Memberships', 'users'], ['devices', 'Registered Devices', 'device']]],
+            ['User management', [['invitations', 'Invitations', 'mail'], ['requests', 'Invitation Requests', 'mail'], ['users', 'Users & Memberships', 'users'], ['devices', 'Registered Devices', 'device']]],
             ['System administration', [['security', 'Security', 'shield'], ['legal', 'Legal & Compliance', 'legal'], ['states', 'State Management', 'map'], ['health', 'System Health', 'health'], ['statistics', 'Detailed Statistics', 'chart']]],
           ] as Array<[string, Array<[AdminSection, string, string]>]>).map(([heading, rows]) => (
             <section key={heading} aria-label={heading}>
               <p className="admin-eyebrow" style={{ margin: '12px 0 8px' }}>{heading}</p>
               <div className="admin-card" style={{ overflow: 'hidden' }}>
                 {rows.map(([key, label, icon], index) => (
-                  <button key={key} type="button" data-admin-tab-button={key} onClick={() => setSection(key)} style={{ display: 'flex', alignItems: 'center', gap: 12, width: '100%', minHeight: 48, padding: '10px 0', border: 0, borderTop: index ? '1px solid var(--border)' : 'none', background: 'transparent', color: 'var(--text-primary)', textAlign: 'left', font: 'inherit', cursor: 'pointer' }}>
+                  <button key={key} type="button" data-admin-tab-button={key} onClick={() => { setSection(key); setRequestDetail(null) }} style={{ display: 'flex', alignItems: 'center', gap: 12, width: '100%', minHeight: 48, padding: '10px 0', border: 0, borderTop: index ? '1px solid var(--border)' : 'none', background: 'transparent', color: 'var(--text-primary)', textAlign: 'left', font: 'inherit', cursor: 'pointer' }} {...(key === 'requests' ? { 'data-admin-requests-overview-row': '' } : {})}>
                     <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#3895f8" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ flexShrink: 0 }}>
                       <path d={({mail:'M3 5h18v14H3z M3 5l9 8 9-8',users:'M16 21v-3a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v3 M16 4a4 4 0 0 1 0 8 M22 21v-3a4 4 0 0 0-3-4 M13 8a4 4 0 1 1-8 0 4 4 0 0 1 8 0',device:'M7 2h10v20H7z M11 18h2',shield:'M12 2l9 4v6c0 5-9 10-9 10S3 17 3 12V6z M8 12l3 3 5-6',legal:'M5 3h14v18H5z M8 7h8 M8 11h8 M8 15h5',map:'M3 5l6-2 6 2 6-2v16l-6 2-6-2-6 2z M9 3v16 M15 5v16',health:'M2 12h5l3-8 4 16 3-8h5',chart:'M4 20V10 M12 20V4 M20 20V14 M2 22h20'} as Record<string,string>)[icon]} />
                     </svg>
-                    <span style={{ flex: 1, minWidth: 0, overflowWrap: 'anywhere' }}>{label}</span><span aria-hidden="true" style={{ opacity: .55, fontSize: 22 }}>›</span>
+                    <span style={{ flex: 1, minWidth: 0, overflowWrap: 'anywhere' }}>{label}</span>
+                    {key === 'requests' && (requestCounts?.pending || 0) > 0 && <span className="admin-request-badge" data-admin-requests-overview-count>{requestCounts?.pending}</span>}
+                    <span aria-hidden="true" style={{ opacity: .55, fontSize: 22 }}>›</span>
                   </button>
                 ))}
               </div>
@@ -355,6 +497,7 @@ export function AdminPanel({ session }: { session: CloudSession | null }) {
               ['Expired invitations', stats?.expiredInvitations, 'Unredeemed links past redemption expiry.'],
               ['Revoked invitations', stats?.revokedInvitations, 'Revoked before redemption.'],
               ['Registered devices', stats?.totalDevices, 'Active registered Pro devices.'],
+              ['Pending beta requests', requestCounts?.pending, 'Public beta access requests awaiting administrator review.'],
               ['Security flags (7 days)', stats?.securityFlagCount, 'Suspicious account-sharing indicators for review.'],
             ] as Array<[string, number | undefined, string]>).map(([label, value, hint]) => (
               <div key={label} className="admin-stat" title={hint}>
@@ -374,8 +517,201 @@ export function AdminPanel({ session }: { session: CloudSession | null }) {
         </div>
       )}
 
+      {section === 'requests' && (
+        <div className="admin-section" data-admin-section="requests">
+          {!requestDetail && !requestDetailLoading && (
+            <>
+              <div className="admin-card" data-admin-requests-header>
+                <div className="flex flex-wrap items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <p className="admin-eyebrow">User Management</p>
+                    <p className="admin-card-title">Invitation Requests</p>
+                    <p className="admin-note">Public requests from cophub.app. Approving creates one existing-style email-bound, single-use, hashed-token invitation and sends it via the secured backend. Submitting a request never grants Pro access; membership begins only at redemption.</p>
+                  </div>
+                  <button type="button" onClick={() => void loadRequests(requestFilter, requestSearchApplied)} disabled={requestsLoading} className="admin-refresh" data-admin-requests-refresh>{requestsLoading ? 'Loading…' : 'Refresh requests'}</button>
+                </div>
+                <div className="admin-request-summary" data-admin-request-counts>
+                  <span className="admin-request-pill pending" data-request-pending-count>Pending {requestCounts?.pending ?? '—'}</span>
+                  <span className="admin-request-pill">Approved/Invited {requestCounts?.approved ?? '—'}</span>
+                  <span className="admin-request-pill">Declined {requestCounts?.declined ?? '—'}</span>
+                  <span className="admin-request-pill">Total {requestCounts?.all ?? '—'}</span>
+                  {(requestCounts?.emailFailed || 0) > 0 && <span className="admin-request-pill failed" data-request-email-failed-count>Email failures {requestCounts?.emailFailed}</span>}
+                </div>
+                {requestCounts?.retention && <p className="admin-note">Retention (configurable): declined requests {requestCounts.retention.declined_days ?? 90} days · abandoned pending {requestCounts.retention.abandoned_pending_days ?? 180} days. Email status shows provider acceptance, not confirmed inbox delivery.</p>}
+              </div>
+              <div className="admin-card">
+                <div className="admin-segmented admin-request-filters" role="tablist" aria-label="Request status filter">
+                  {(['pending', 'approved', 'declined', 'all'] as const).map((f) => (
+                    <button key={f} type="button" role="tab" aria-selected={requestFilter === f} className={`admin-filter-btn ${requestFilter === f ? 'active' : ''}`} onClick={() => { setRequestFilter(f); setRequestSearchApplied(requestSearchInput.trim()); setRequestDetail(null) }} data-admin-request-filter={f}>
+                      {f === 'pending' ? `Pending${requestCounts ? ` (${requestCounts.pending})` : ''}` : f === 'approved' ? 'Approved' : f === 'declined' ? 'Declined' : 'All Requests'}
+                    </button>
+                  ))}
+                </div>
+                <form className="admin-request-search" onSubmit={(e) => { e.preventDefault(); setRequestSearchApplied(requestSearchInput.trim()); setRequestDetail(null); void loadRequests(requestFilter, requestSearchInput.trim()) }}>
+                  <input aria-label="Search invitation requests" className="admin-input" placeholder="Search name, email, agency or state" value={requestSearchInput} onChange={(e) => setRequestSearchInput(e.target.value)} maxLength={120} data-admin-request-search />
+                  <button type="submit" className="admin-secondary admin-btn-sm" data-admin-request-search-submit>Search</button>
+                  {requestSearchApplied && <button type="button" className="admin-secondary admin-btn-sm" onClick={() => { setRequestSearchInput(''); setRequestSearchApplied(''); void loadRequests(requestFilter, '') }}>Clear</button>}
+                </form>
+              </div>
+              {requestsError && <p role="alert" className="admin-alert error" data-admin-requests-error>{requestsError}</p>}
+              {requestsLoading && requests.length === 0 && <p className="admin-note">Loading invitation requests…</p>}
+              {!requestsLoading && requests.length === 0 && !requestsError && <div className="admin-card" data-admin-requests-empty><p className="admin-note">No invitation requests match this view.</p></div>}
+              {requests.length > 0 && (
+                <div className="admin-card admin-request-list" data-admin-request-list>
+                  {requests.map((r) => (
+                    <button key={r.id} type="button" className="admin-nav-row admin-request-row" onClick={() => void openRequest(r.id)} data-admin-request-row data-admin-request-id={r.id} data-admin-request-status={r.status}>
+                      <span className="min-w-0 grow">
+                        <span className="flex flex-wrap items-center gap-1.5"><span className="admin-row-title">{r.applicant_name}</span><span className={`admin-request-status ${r.status}`}>{requestStatusLabel(r.status)}</span>{r.email_delivery_status === 'failed' && <span className="admin-request-status failed">Email failed</span>}</span>
+                        <span className="mt-0.5 block admin-row-meta">{r.agency} · {r.state} · {r.email}</span>
+                        <span className="mt-0.5 block admin-row-meta">Submitted {fmt(r.submitted_at)}{r.position ? ` · ${r.position}` : ''}{r.invitation_id ? ` · Invitation ${r.invitation_status || 'created'}` : ''}</span>
+                      </span>
+                      <svg viewBox="0 0 24 24" aria-hidden="true" className="h-4 w-4 shrink-0 fill-none stroke-slate-500 stroke-2"><path d="m9 5 7 7-7 7" strokeLinecap="round" strokeLinejoin="round" /></svg>
+                    </button>
+                  ))}
+                </div>
+              )}
+            </>
+          )}
+          {requestDetailLoading && !requestDetail && <div className="admin-card"><p className="admin-note">Loading request details…</p></div>}
+          {requestDetailError && !requestDetail && <div className="admin-card"><button type="button" className="admin-secondary admin-btn-sm" onClick={() => { setRequestDetailError(''); setRequestDetail(null) }}>← Back</button><p role="alert" className="admin-alert error mt-2">{requestDetailError}</p></div>}
+          {requestDetail && (
+            <div data-admin-request-detail data-admin-request-id={requestDetail.request.id} data-admin-request-status={requestDetail.request.status}>
+              <div className="admin-card">
+                <div className="flex flex-wrap items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <button type="button" className="admin-secondary admin-btn-sm" onClick={() => { setRequestDetail(null); setRequestActionError(''); setRequestActionNotice('') }} data-admin-request-back>← All requests</button>
+                    <p className="admin-card-title mt-2">{requestDetail.request.applicant_name} <span className={`admin-request-status ${requestDetail.request.status}`}>{requestStatusLabel(requestDetail.request.status)}</span></p>
+                    <p className="admin-row-meta">{requestDetail.request.agency} · {requestDetail.request.state} · {requestDetail.request.email}</p>
+                  </div>
+                  <button type="button" onClick={() => void reloadRequestDetail(requestDetail.request.id)} className="admin-refresh" data-admin-request-detail-refresh>Refresh detail</button>
+                </div>
+                {requestActionError && !requestConfirm && <p role="alert" className="admin-alert error mt-2" data-admin-request-error>{requestActionError}</p>}
+                {requestActionNotice && <p role="status" className="admin-alert info mt-2" data-admin-request-notice>{requestActionNotice}</p>}
+                <div className="admin-request-detail-grid mt-3">
+                  <div><span>Request ID</span><b className="admin-mono">{requestDetail.request.id}</b></div>
+                  <div><span>Submitted</span><b>{fmt(requestDetail.request.submitted_at)}</b></div>
+                  <div><span>Position / role</span><b>{requestDetail.request.position || 'Not provided'}</b></div>
+                  <div><span>Reviewing administrator</span><b>{requestDetail.request.reviewed_by_email || (requestDetail.request.reviewed_by ? requestDetail.request.reviewed_by : 'Not reviewed')}</b></div>
+                  <div><span>Reviewed</span><b>{requestDetail.request.reviewed_at ? fmt(requestDetail.request.reviewed_at) : 'Not reviewed'}</b></div>
+                  <div><span>Invitation</span><b>{requestDetail.request.invitation_id ? `${requestDetail.request.invitation_status || 'created'} · ${requestDurationLabel(requestDetail.request)}` : 'Not created'}</b></div>
+                  <div><span>Invitation redemption deadline</span><b>{requestDetail.request.invitation_redemption_expires_at ? fmt(requestDetail.request.invitation_redemption_expires_at) : '—'}</b></div>
+                  <div><span>Invitation redeemed</span><b>{requestDetail.request.invitation_redeemed_at ? fmt(requestDetail.request.invitation_redeemed_at) : 'Not redeemed'}</b></div>
+                  <div className="admin-request-span"><span>Reason for requesting beta access</span><b className="admin-request-reason">{requestDetail.request.reason || 'Not provided'}</b></div>
+                </div>
+              </div>
+
+              <div className="admin-card" data-admin-request-delivery>
+                <p className="admin-card-title">Invitation email delivery</p>
+                <div className="admin-rows">
+                  <div><span>Delivery status</span><b data-admin-request-email-status={requestDetail.request.email_delivery_status}>{emailDeliveryLabel(requestDetail.request)}</b></div>
+                  <div><span>Provider acceptance</span><b>{requestDetail.request.email_provider_accepted_at ? fmt(requestDetail.request.email_provider_accepted_at) : '—'}</b></div>
+                  <div><span>Last attempt</span><b>{requestDetail.request.email_attempted_at ? fmt(requestDetail.request.email_attempted_at) : '—'} · {requestDetail.request.email_attempt_count} attempt{requestDetail.request.email_attempt_count === 1 ? '' : 's'}</b></div>
+                  <div><span>Provider message ID</span><b className="admin-mono">{requestDetail.request.email_provider_id || '—'}</b></div>
+                  <div><span>Confirmed inbox delivery</span><b>Not confirmed (provider acceptance is not delivery confirmation)</b></div>
+                </div>
+                {requestDetail.request.email_delivery_status === 'failed' && (
+                  <p className="admin-alert error mt-2" role="alert" data-admin-request-delivery-failure>Email delivery failed: {requestDetail.request.email_delivery_error || 'Provider rejected or network failure.'} You can retry with a replacement invitation link; the previous link will stop working. No duplicate invitation is created.</p>
+                )}
+                <p className="admin-note">Emails are sent only through the secured beta-request backend using Resend. Plaintext invitation tokens are never stored or logged here. To copy an invitation link manually, use Invitations → Replace link; that replaces the emailed link.</p>
+                {requestDetail.request.invitation_id && <div className="admin-btn-row mt-2"><button type="button" className="admin-secondary admin-btn-sm" onClick={() => { setSection('invitations'); setRequestDetail(null) }} data-admin-open-invitations>Open Invitations for manual link replacement/copy</button></div>}
+              </div>
+
+              <div className="admin-card" data-admin-request-actions>
+                <p className="admin-card-title">Administrative notes</p>
+                <label className="admin-field"><span>Internal notes (never shown to applicants)</span>
+                  <textarea className="admin-input" rows={3} maxLength={2000} value={requestNotesDraft} onChange={(e) => setRequestNotesDraft(e.target.value)} placeholder="Internal review notes, agency verification, follow-up…" data-admin-request-notes />
+                </label>
+                <div className="admin-btn-row mt-2">
+                  <button type="button" className="admin-secondary admin-btn-sm" disabled={!!requestActionBusy} onClick={() => void saveRequestNotes()} data-admin-request-save-notes>{requestActionBusy === 'notes' ? 'Saving…' : 'Save notes'}</button>
+                </div>
+
+                {requestDetail.request.status === 'pending' && (
+                  <div className="admin-request-decision" data-admin-request-pending-actions>
+                    <p className="admin-card-title mt-3">Approve or decline</p>
+                    <div className="admin-form-grid mt-2">
+                      <label className="admin-field"><span>Pro access duration</span>
+                        <select className="admin-input" value={requestDuration} onChange={(e) => setRequestDuration(e.target.value)} data-admin-request-duration>
+                          <option value="7">7 days</option><option value="14">14 days</option><option value="30">30 days</option><option value="60">60 days (default)</option><option value="90">90 days</option><option value="custom">Custom duration…</option><option value="indefinite">Indefinite complimentary Pro</option>
+                        </select>
+                      </label>
+                      {requestDuration === 'custom' && <label className="admin-field"><span>Custom beta duration (1–3650 days)</span><input type="number" min={1} max={3650} className="admin-input" value={requestCustomDays} onChange={(e) => setRequestCustomDays(e.target.value)} data-admin-request-custom-days /></label>}
+                      <label className="admin-field"><span>Invitation redemption expiration (days from approval/resend)</span><input type="number" min={1} max={365} className="admin-input" value={requestRedemptionDays} onChange={(e) => setRequestRedemptionDays(e.target.value)} data-admin-request-redemption-days /></label>
+                    </div>
+                    <p className="admin-note mt-2">Beta membership begins only when the applicant redeems the emailed invitation. Approval creates a single email-bound invitation and sends the email automatically; no Pro access is granted now.</p>
+                    <div className="admin-btn-row mt-3">
+                      <button type="button" className="admin-primary" disabled={!!requestActionBusy} onClick={() => openRequestConfirm('approve', requestDetail.request)} data-admin-request-approve>Approve &amp; send invitation…</button>
+                      <button type="button" className="admin-secondary danger" disabled={!!requestActionBusy} onClick={() => openRequestConfirm('decline', requestDetail.request)} data-admin-request-decline>Decline…</button>
+                    </div>
+                  </div>
+                )}
+                {(requestDetail.request.status === 'approved' || requestDetail.request.status === 'invitation_sent') && requestDetail.request.invitation_status !== 'redeemed' && (
+                  <div className="admin-request-decision" data-admin-request-resend-actions>
+                    <p className="admin-card-title mt-3">Send / resend invitation</p>
+                    <p className="admin-note">Retry or replace the invitation email. This rotates the token on the SAME invitation row (no duplicate invitation); the previous link stops working.</p>
+                    <div className="admin-form-grid mt-2">
+                      <label className="admin-field"><span>New redemption deadline (days from now)</span><input type="number" min={1} max={365} className="admin-input" value={requestRedemptionDays} onChange={(e) => setRequestRedemptionDays(e.target.value)} data-admin-request-resend-days /></label>
+                    </div>
+                    <div className="admin-btn-row mt-3">
+                      <button type="button" className="admin-secondary" disabled={!!requestActionBusy} onClick={() => openRequestConfirm('resend', requestDetail.request)} data-admin-request-resend>{requestDetail.request.email_delivery_status === 'failed' ? 'Retry / resend invitation…' : 'Resend invitation…'}</button>
+                    </div>
+                  </div>
+                )}
+                {requestDetail.request.status === 'declined' && <p className="admin-note mt-3">This request was declined. No invitation was created. You can still add internal notes.</p>}
+                {requestDetail.request.status === 'redeemed' && <p className="admin-note mt-3">The invitation was redeemed and beta membership started at redemption. No resend is available.</p>}
+              </div>
+
+              <div className="admin-card" data-admin-request-history>
+                <p className="admin-card-title">Request history</p>
+                {requestDetail.events.length === 0 ? <p className="admin-note">No history events recorded.</p> : requestDetail.events.map((ev) => (
+                  <p key={ev.id} className="admin-row-meta" data-admin-request-event={ev.action}><b>{ev.action}</b> · {fmt(ev.created_at)}{ev.actor_email ? ` · ${ev.actor_email}` : ''}{ev.metadata && Object.keys(ev.metadata).length ? ` · ${JSON.stringify(ev.metadata).slice(0, 180)}` : ''}</p>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {requestConfirm && (
+            <div className="legal-modal-overlay" role="presentation" onMouseDown={(e) => { if (e.target === e.currentTarget && !requestActionBusy) setRequestConfirm(null) }} data-admin-request-confirm={requestConfirm.action}>
+              <section role="dialog" aria-modal="true" aria-labelledby="requestConfirmTitle" className="legal-report-card">
+                <div className="legal-modal-head">
+                  <div className="min-w-0">
+                    <p className="legal-modal-kicker">Administrator confirmation · MFA verified</p>
+                    <h2 id="requestConfirmTitle" className="legal-modal-title">{requestConfirm.action === 'approve' ? 'Approve request and send invitation?' : requestConfirm.action === 'decline' ? 'Decline beta access request?' : 'Resend invitation email?'}</h2>
+                  </div>
+                  <button type="button" onClick={() => setRequestConfirm(null)} disabled={!!requestActionBusy} className="legal-modal-close">Cancel</button>
+                </div>
+                <p className="legal-privacy-note"><b>{requestConfirm.request.applicant_name}</b> · {requestConfirm.request.email} · {requestConfirm.request.agency} · {requestConfirm.request.state}</p>
+                {requestConfirm.action === 'approve' && (
+                  <p className="legal-privacy-note">This will atomically create one email-bound, single-use invitation and attempt to send the branded invitation email via Resend. Access: <b>{requestDuration === 'indefinite' ? 'Indefinite complimentary Pro' : requestDuration === 'custom' ? `${requestCustomDays || '?'} days beta Pro` : `${requestDuration} days beta Pro`}</b>; redemption deadline: <b>{requestRedemptionDays || '?'} days from now</b>. Beta membership begins only on redemption. Repeat/concurrent approval cannot create a duplicate invitation.</p>
+                )}
+                {requestConfirm.action === 'decline' && <p className="legal-privacy-note">This marks the request declined and creates no invitation or membership. The applicant is not automatically emailed. You can still add internal notes later.</p>}
+                {requestConfirm.action === 'resend' && <p className="legal-privacy-note">This rotates the invitation token on the existing invitation row and attempts to send a new email with a new {requestRedemptionDays || '?'}-day redemption deadline. The previously emailed link will stop working. No duplicate invitation is created.</p>}
+                <label className="admin-field"><span>Optional note for this action (saved only if provided / used as admin notes)</span>
+                  <input className="admin-input" value={requestConfirmNote} onChange={(e) => setRequestConfirmNote(e.target.value)} maxLength={2000} placeholder="Review reference or note" data-admin-request-confirm-note />
+                </label>
+                {requestActionError && <p role="alert" className="admin-alert error" data-admin-request-confirm-error>{requestActionError}</p>}
+                <div className="legal-privacy-actions">
+                  <button type="button" className={`${requestConfirm.action === 'decline' ? 'admin-secondary danger' : 'admin-primary'} legal-privacy-btn`} disabled={!!requestActionBusy} onClick={() => void submitRequestConfirm()} data-admin-request-confirm-submit>{requestActionBusy ? 'Processing…' : requestConfirm.action === 'approve' ? 'Confirm approval & send' : requestConfirm.action === 'decline' ? 'Confirm decline' : 'Confirm resend'}</button>
+                  <button type="button" className="legal-gate-secondary legal-privacy-btn" disabled={!!requestActionBusy} onClick={() => { setRequestConfirm(null); setRequestActionError('') }}>Cancel</button>
+                </div>
+              </section>
+            </div>
+          )}
+        </div>
+      )}
+
       {section === 'invitations' && (
         <div className="admin-section" data-admin-section="invitations">
+          <div className="admin-card" data-user-management-nav>
+            <p className="admin-eyebrow">User Management</p>
+            <button type="button" className="admin-nav-row" onClick={() => { setRequestDetail(null); setSection('requests') }} data-admin-requests-row>
+              <span className="min-w-0 grow">
+                <span className="block text-[15px] font-semibold text-[var(--text-primary)]">Invitation Requests</span>
+                <span className="mt-0.5 block text-[11.5px] text-[var(--text-tertiary)]">Review public beta access requests, approve/decline, send invitations</span>
+              </span>
+              {(requestCounts?.pending || 0) > 0 && <span className="admin-request-badge" data-admin-requests-row-count>{requestCounts?.pending}</span>}
+              <svg viewBox="0 0 24 24" aria-hidden="true" className="h-4 w-4 shrink-0 fill-none stroke-slate-500 stroke-2"><path d="m9 5 7 7-7 7" strokeLinecap="round" strokeLinejoin="round" /></svg>
+            </button>
+          </div>
           <form onSubmit={(e) => void submitInvite(e)} className="admin-card admin-form" data-invite-form>
             <p className="admin-card-title">Create beta invitation</p>
             <div className="admin-form-grid">

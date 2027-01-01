@@ -29,7 +29,19 @@ if (/commercial-launch'/.test(html.replace(/\/\*[\s\S]*?\*\//g, ''))) {
 for (const forbidden of ['beta.cophub.app', 'cophub-beta.pages.dev', 'cophub-beta']) {
   if (html.includes(forbidden)) fail(`forbidden private beta reference: ${forbidden}`)
 }
-if (/<form[^>]+id="beta-form"[^>]*style="[^"]*display:\s*block/i.test(html)) fail('private beta request form must stay hidden')
+// Public private-beta request form is enabled and must expose required fields, accurate privacy disclosure and exact success message.
+for (const field of ['name="full_name"', 'name="email"', 'name="agency"', 'name="state"', 'name="position"', 'name="reason"', 'name="website"']) {
+  if (!html.includes(field)) fail(`beta request form field missing: ${field}`)
+}
+if (/<form[^>]+id="beta-form"[^>]*hidden/i.test(html)) fail('beta request form must be enabled (not hidden)')
+if (!/data-beta-success[^>]*>Your beta access request has been received\. If approved, you will receive an invitation by email\./.test(html)) fail('exact beta request success message missing')
+for (const phrase of ['currently in private beta', 'subject to administrator approval', 'complimentary Pro access', 'No payment information is required', 'does not guarantee acceptance or create an account']) {
+  if (!new RegExp(phrase.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i').test(html)) fail(`beta request explanatory text missing: ${phrase}`)
+}
+if (!/data-beta-privacy/.test(html) || !/Supabase/.test(html) || !/Cloudflare/.test(html) || !/Resend/.test(html) || !/180 days/.test(html) || !/90 days/.test(html)) fail('public beta request privacy notice must accurately mention Supabase, Cloudflare, Resend and retention')
+if (!/functions\/v1\/beta-request/.test(html)) fail('beta request client must call secured beta-request Edge Function')
+if (!/request_beta_access|SITE\.mode|Request Beta Access/.test(html)) fail('Request Beta Access CTA missing')
+if (!/<form[^>]+id="beta-form"[^>]*(?:novalidate|aria-label="Beta access request")/i.test(html)) fail('beta request form markup missing')
 
 // 3. Operational support email integration.
 const mailto = 'mailto:support@cophub.app?subject=CopHub%20Support%20Request'

@@ -29,7 +29,7 @@ section{padding:62px 0}section.alt{background:var(--surface)}.kicker{font-size:1
 .pricing{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.price{display:flex;flex-direction:column}.price.featured{border:2px solid var(--blue)}.amount{font-size:34px;font-weight:800;letter-spacing:-.03em;margin:6px 0 2px}.per{font-size:13px;color:var(--muted)}.price ul{margin:14px 0 0;padding-left:18px;color:var(--muted);font-size:14px}.price li{margin:5px 0}.badge{display:inline-block;font-size:11px;font-weight:700;padding:3px 8px;border-radius:999px;background:#e8f2ff;color:#0051a8;margin-left:6px}
 .note{font-size:12.5px;color:var(--muted);margin-top:14px}.faq details{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:9px}.faq summary{font-weight:650;cursor:pointer}.faq p{color:var(--muted);font-size:14.5px;margin:9px 0 0}
 footer{background:var(--navy);color:#c9d6e7;padding:38px 0 30px;font-size:13px}footer a{color:#8fc2ff}footer .cols{display:flex;flex-wrap:wrap;justify-content:space-between;gap:24px}footer p{margin:6px 0}.legal-links{display:flex;flex-wrap:wrap;gap:14px;margin-top:8px}.disclaimer{font-size:11.5px;color:#93a6bd;margin-top:20px;border-top:1px solid rgba(255,255,255,.12);padding-top:14px}
-#beta-form{display:none;margin-top:20px;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:18px;max-width:560px}#beta-form label{display:block;font-size:12px;font-weight:700;margin:10px 0 4px}#beta-form input,#beta-form select,#beta-form textarea{width:100%;min-height:42px;border:1px solid #c7c7cc;border-radius:10px;padding:8px 10px;font:inherit;background:#fff;color:#1c1c1e}#beta-form button{margin-top:14px;border:0;cursor:pointer}
+#beta-form{display:block;margin-top:20px;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:18px;max-width:700px;box-shadow:0 8px 28px rgba(11,31,58,.08)}#beta-form label{display:block;font-size:12px;font-weight:700;margin:10px 0 4px}#beta-form input,#beta-form select,#beta-form textarea{width:100%;min-height:44px;border:1px solid #c7c7cc;border-radius:10px;padding:9px 11px;font:inherit;background:#fff;color:#1c1c1e}#beta-form textarea{min-height:88px;resize:vertical}#beta-form button{margin-top:14px;border:0;cursor:pointer}#beta-form button:disabled{opacity:.55;cursor:wait}.beta-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 14px}.beta-form-grid .beta-span-2{grid-column:1/-1}.beta-hp{position:absolute!important;left:-9999px!important;width:1px!important;height:1px!important;overflow:hidden!important}.beta-info{margin:14px 0 0;padding-left:20px;color:var(--muted);font-size:14px;line-height:1.55}.beta-info li{margin:4px 0}.beta-privacy{margin-top:14px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:#f5f8fc;color:var(--muted);font-size:12px;line-height:1.55}.beta-privacy b{color:var(--ink)}.beta-success{margin-top:20px;padding:16px 18px;border:1px solid #68b98a;border-radius:14px;background:#eaf8ef;color:#14532d;font-size:15px;font-weight:650;line-height:1.5}.beta-error{color:#b42318!important;font-weight:600}.beta-note{min-height:18px}.beta-trust{margin-top:10px;font-size:12.5px;color:var(--muted)}
 
 .shots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px 22px;margin-top:18px;align-items:start}
 .shot{background:transparent;border:0;border-radius:0;overflow:visible;margin:0}
@@ -49,8 +49,8 @@ footer{background:var(--navy);color:#c9d6e7;padding:38px 0 30px;font-size:13px}f
 #lb-caption{color:#f5f5f7;font-size:14px;font-weight:600;text-align:center;margin:0}
 @media(max-width:1024px){.shots{grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 18px}}
 @media(max-width:620px){.shots{grid-template-columns:1fr;gap:22px;max-width:340px;margin-left:auto;margin-right:auto}.shot-frame{border-width:7px;border-radius:34px}.shot figcaption{font-size:14px}}
-@media(prefers-color-scheme:dark){:root{--bg:#0b0b0f;--surface:#1c1c1e;--ink:#f5f5f7;--muted:#a1a1a6;--line:rgba(255,255,255,.12);--blue:#0a84ff;--gold:#e7b648}header.site{background:rgba(11,11,15,.9)}nav.links a{color:#d1d1d6}.alt .card{background:#2c2c2e}.icon{background:rgba(10,132,255,.16)}#beta-form input,#beta-form select,#beta-form textarea{background:#2c2c2e;color:#f5f5f7;border-color:rgba(255,255,255,.18)}.yes{color:#7ee2a8}}
-@media(max-width:860px){.hero-grid{grid-template-columns:1fr}.device{order:-1}.phone{max-width:230px}.g4,.shots{grid-template-columns:repeat(2,1fr)}.g3,.pricing{grid-template-columns:1fr}.g2{grid-template-columns:1fr}nav.links{display:none}.hero{padding:40px 0 38px}section{padding:46px 0}.table{font-size:12.5px}.table th,.table td{padding:9px 7px}}
+@media(prefers-color-scheme:dark){:root{--bg:#0b0b0f;--surface:#1c1c1e;--ink:#f5f5f7;--muted:#a1a1a6;--line:rgba(255,255,255,.12);--blue:#0a84ff;--gold:#e7b648}header.site{background:rgba(11,11,15,.9)}nav.links a{color:#d1d1d6}.alt .card{background:#2c2c2e}.icon{background:rgba(10,132,255,.16)}#beta-form input,#beta-form select,#beta-form textarea{background:#2c2c2e;color:#f5f5f7;border-color:rgba(255,255,255,.18)}.yes{color:#7ee2a8}.beta-privacy{background:#242426;border-color:rgba(255,255,255,.12)}.beta-success{background:#102a1a;border-color:#2f7d50;color:#b8f0ce}.beta-error{color:#ff8a80!important}}
+@media(max-width:620px){.beta-form-grid{grid-template-columns:1fr}.beta-form-grid .beta-span-2{grid-column:auto}}@media(max-width:860px){.hero-grid{grid-template-columns:1fr}.device{order:-1}.phone{max-width:230px}.g4,.shots{grid-template-columns:repeat(2,1fr)}.g3,.pricing{grid-template-columns:1fr}.g2{grid-template-columns:1fr}nav.links{display:none}.hero{padding:40px 0 38px}section{padding:46px 0}.table{font-size:12.5px}.table th,.table td{padding:9px 7px}}
 @media(max-width:620px){.shots{grid-template-columns:1fr!important;gap:22px;max-width:340px;margin-left:auto;margin-right:auto}}
 html{scroll-padding-top:78px}
 </style>
@@ -159,7 +159,7 @@ html{scroll-padding-top:78px}
     <div class="card"><h3>iPhone</h3><p>At launch, open <span data-install-app>app.cophub.app</span> in <b>Safari</b> → tap the <b>Share</b> button → select <b>Add to Home Screen</b> → confirm the CopHub shield icon → tap <b>Add</b> → launch CopHub from its Home Screen icon. Safari and the Home Screen app keep separate sign-in sessions on iPhone.</p></div>
     <div class="card"><h3>Android</h3><p>At launch, open <span data-install-app>app.cophub.app</span> in <b>Chrome</b> → tap the menu <b>⋮</b> → choose <b>Install app</b> (or <b>Add to Home screen</b>) → confirm the CopHub shield icon → launch CopHub from the installed app icon.</p></div>
   </div>
-  <p class="note" id="install-note">Public access is not open yet. There is no active installation button during Coming Soon; beta access is invitation-only and not publicly linked here.</p>
+  <p class="note" id="install-note">Public app access remains <b>Coming Soon</b>. Private beta access is invitation-only: use the Request Beta Access form above; the application link is not posted publicly here.</p>
 </div></section>
 
 <section id="faq"><div class="wrap faq">
@@ -182,19 +182,33 @@ html{scroll-padding-top:78px}
   <details><summary>Is CopHub an official government application?</summary><p>No. CopHub is an independent legal reference and productivity utility. It is not affiliated with, endorsed by, or an official publication of any government agency, court or police department.</p></details>
 </div></section>
 
-<section id="access" class="alt"><div class="wrap">
+<section id="access" class="alt"><div class="wrap" data-beta-request-section>
   <p class="kicker">Private beta</p><h2>Request beta access.</h2>
-  <p class="sub" id="access-copy">CopHub is in controlled private beta. Beta access is limited and provided by email invitation from an administrator. Public access is not yet open.</p>
-  <div class="buttons"><a class="btn primary" id="access-cta" href="#access">Request Beta Access</a></div>
+  <p class="sub" id="access-copy">CopHub is currently in controlled private beta. Request an invitation below; requests are reviewed by an administrator before any invitation is sent.</p>
+  <ul class="beta-info" data-beta-info aria-label="Beta access information">
+    <li>CopHub is currently in private beta.</li>
+    <li>Requests are subject to administrator approval.</li>
+    <li>Approved testers receive complimentary Pro access for a specified beta period.</li>
+    <li>No payment information is required.</li>
+    <li>Submitting a request does not guarantee acceptance or create an account.</li>
+  </ul>
+  <div class="buttons"><a class="btn primary" id="access-cta" href="#beta-form">Request Beta Access</a></div>
   <form id="beta-form" aria-label="Beta access request" novalidate>
-    <label for="bf-name">Name</label><input id="bf-name" name="name" required autocomplete="name">
-    <label for="bf-email">Email address</label><input id="bf-email" name="email" type="email" required autocomplete="email">
-    <label for="bf-agency">Agency (optional)</label><input id="bf-agency" name="agency">
-    <label for="bf-state">State</label><select id="bf-state" name="state"><option value="KS">Kansas</option></select>
-    <label for="bf-note">Why are you interested? (optional)</label><textarea id="bf-note" name="note" rows="3"></textarea>
-    <button class="btn primary" type="submit" disabled>Submissions opening soon</button>
-    <p class="note" id="beta-note">Beta request submissions are not yet enabled. A privacy notice and review workflow must be approved and verified before accepting requests.</p>
+    <div class="beta-form-grid">
+      <label for="bf-name">Full name *<input id="bf-name" name="full_name" required maxlength="120" autocomplete="name"></label>
+      <label for="bf-email">Email address *<input id="bf-email" name="email" type="email" required maxlength="254" autocomplete="email" inputmode="email"></label>
+      <label for="bf-agency">Law enforcement agency *<input id="bf-agency" name="agency" required maxlength="160" autocomplete="organization"></label>
+      <label for="bf-state">State *<select id="bf-state" name="state" required><option value="AL">Alabama</option><option value="AK">Alaska</option><option value="AZ">Arizona</option><option value="AR">Arkansas</option><option value="CA">California</option><option value="CO">Colorado</option><option value="CT">Connecticut</option><option value="DE">Delaware</option><option value="DC">District of Columbia</option><option value="FL">Florida</option><option value="GA">Georgia</option><option value="HI">Hawaii</option><option value="ID">Idaho</option><option value="IL">Illinois</option><option value="IN">Indiana</option><option value="IA">Iowa</option><option value="KS" selected>Kansas</option><option value="KY">Kentucky</option><option value="LA">Louisiana</option><option value="ME">Maine</option><option value="MD">Maryland</option><option value="MA">Massachusetts</option><option value="MI">Michigan</option><option value="MN">Minnesota</option><option value="MS">Mississippi</option><option value="MO">Missouri</option><option value="MT">Montana</option><option value="NE">Nebraska</option><option value="NV">Nevada</option><option value="NH">New Hampshire</option><option value="NJ">New Jersey</option><option value="NM">New Mexico</option><option value="NY">New York</option><option value="NC">North Carolina</option><option value="ND">North Dakota</option><option value="OH">Ohio</option><option value="OK">Oklahoma</option><option value="OR">Oregon</option><option value="PA">Pennsylvania</option><option value="RI">Rhode Island</option><option value="SC">South Carolina</option><option value="SD">South Dakota</option><option value="TN">Tennessee</option><option value="TX">Texas</option><option value="UT">Utah</option><option value="VT">Vermont</option><option value="VA">Virginia</option><option value="WA">Washington</option><option value="WV">West Virginia</option><option value="WI">Wisconsin</option><option value="WY">Wyoming</option></select></label>
+      <label for="bf-position">Position or role (optional)<input id="bf-position" name="position" maxlength="120" autocomplete="organization-title"></label>
+      <label for="bf-note" class="beta-span-2">Reason for requesting beta access (optional)<textarea id="bf-note" name="reason" rows="3" maxlength="1000" placeholder="Tell us how you would use CopHub in your role."></textarea></label>
+    </div>
+    <div class="beta-hp" aria-hidden="true"><label for="bf-website">Leave this field blank</label><input id="bf-website" name="website" tabindex="-1" autocomplete="off"></div>
+    <button class="btn primary" type="submit" id="beta-submit">Request Beta Access</button>
+    <p class="note beta-note" id="beta-note" role="status" aria-live="polite"></p>
+    <div class="beta-privacy" data-beta-privacy><b>Privacy notice.</b> We use your name, email address, law enforcement agency, state, optional position/role, and optional reason only to evaluate and administer your CopHub private beta request, respond about your request, and send you an invitation email if approved. Request data is stored in Supabase (database/backend); this site is hosted and delivered through Cloudflare with server-enforced bot/rate-limit protections; approved invitation emails are delivered through Resend. Do not include badge numbers, identification documents, passwords, authentication codes, case information, citizen information, or confidential law enforcement information. Pending requests are retained for up to 180 days and declined requests are removed after 90 days under the current retention setting (configurable by CopHub), while approved/invited/redeemed requests and associated invitation/membership records are retained as needed to administer the beta and meet legal obligations. Minimal anti-abuse hashes are kept no longer than 24 hours. Submitting a request does not create an account or guarantee acceptance, and no payment information is required. Questions or privacy requests: <a href="mailto:support@cophub.app?subject=CopHub%20Privacy%20Request">support@cophub.app</a>. CopHub legal documents are pending owner and attorney review; see the legal pages for current publication status.</div>
   </form>
+  <div id="beta-success" class="beta-success" role="status" aria-live="polite" hidden data-beta-success>Your beta access request has been received. If approved, you will receive an invitation by email.</div>
+  <p class="beta-trust">No payment information is required. CopHub never asks for badge numbers, identification documents, passwords, case details, or confidential law enforcement information in a beta request.</p>
 </div></section>
 </main>
 <div class="lightbox" id="lightbox" hidden role="dialog" aria-modal="true" aria-label="Screenshot preview"><div class="lb-inner"><button type="button" class="lb-close" id="lb-close" aria-label="Close screenshot preview">×</button><div id="lb-media"></div><p id="lb-caption"></p></div></div>
@@ -205,20 +219,20 @@ html{scroll-padding-top:78px}
   <div id="legal" class="legal-links"><a href="legal/privacy/">Privacy Policy</a><a href="legal/terms/">Terms of Service</a><a href="legal/legal-accuracy/">Legal Accuracy Disclaimer</a><a href="legal/acceptable-use/">Acceptable Use Policy</a><a href="legal/subscription-refund/">Subscription &amp; Refund Policy</a><a href="#support">Support &amp; Contact</a></div>
   <p class="disclaimer">CopHub™ is an independent legal reference and officer productivity utility. It is not an official government application and is not affiliated with or endorsed by any agency. Not CJIS-certified. No guarantee of legal accuracy, data security or uninterrupted availability. Always verify current official law, effective dates and local policy before enforcement or citation. Terms of Service, Privacy Policy, Legal Accuracy Disclaimer, Acceptable Use Policy, Subscription &amp; Cancellation and Refund Policy and the Private Beta Testing Agreement are drafts pending owner approval and attorney review; each legal page shows its actual publication status and is not a binding effective agreement until approved and published with an effective date. © 2026 CopHub LLC. All rights reserved. CopHub™ is a product of CopHub LLC, a Kansas limited liability company.</p>
 </div></footer>
+<script src="legal/legal-config.js"></script>
 <script>
 (function(){
   /* Centralized launch-mode config. Modes: coming-soon | private-beta | commercial-launch.
      Commercial launch requires explicit owner approval before changing this value. */
   var SITE={mode:'coming-soon', prices:{free:0,monthly:1.99,annual:14.99}, betaAppUrl:'https://app.cophub.app', productionAppUrl:'https://app.cophub.app'};
   var cta=document.getElementById('primary-cta'); var hero=document.getElementById('hero-primary'); var access=document.getElementById('access-cta'); var form=document.getElementById('beta-form'); var copy=document.getElementById('access-copy'); var note=document.getElementById('beta-note');
-  if(SITE.mode==='coming-soon'){
-    [cta,hero].forEach(function(el){ if(el){ el.textContent='Coming Soon'; el.href='#access'; }});
-    copy.textContent='CopHub is preparing for controlled beta testing. Public access and payments are not yet open. Beta access will be invitation-only from an administrator; submission intake is not yet enabled.';
-    access.textContent='Beta Access — Invitation Only'; access.href='#faq'; form.style.display='none';
-  } else if(SITE.mode==='private-beta'){
-    [cta,hero].forEach(function(el){ if(el){ el.textContent='Request Beta Access'; el.href='#access'; }});
-    /* Request form remains disabled until an approved privacy notice + submission backend are verified. */
-  } else if(SITE.mode==='commercial-launch'){
+  /* Controlled private-beta request intake is active while the public app remains Coming Soon. */
+  [cta,hero].forEach(function(el){ if(el){ el.textContent='Request Beta Access'; el.href='#access'; }});
+  if(copy) copy.textContent='CopHub is currently in controlled private beta. Request an invitation below; requests are reviewed by an administrator before any invitation is sent.';
+  if(access){ access.textContent='Request Beta Access'; access.href='#beta-form'; }
+  if(form) form.style.display='block';
+  if(SITE.mode==='commercial-launch'){
+
     [cta,hero].forEach(function(el){ if(el){ el.textContent='Get CopHub'; el.href=SITE.productionAppUrl; }});
     access.textContent='Open CopHub'; access.href=SITE.productionAppUrl;
     var it=document.getElementById('install-title'); if(it) it.textContent='How to Install CopHub';
@@ -226,6 +240,55 @@ html{scroll-padding-top:78px}
     var inote=document.getElementById('install-note'); if(inote) inote.textContent='CopHub is live. Open app.cophub.app to install and sign in.';
     document.querySelectorAll('[data-install-app]').forEach(function(el){ el.innerHTML='<a href="'+SITE.productionAppUrl+'">app.cophub.app</a>'; });
   }
+
+  // Public beta access request (signed proof-of-work anti-bot + server-side rate limiting).
+  (function(){
+    var form=document.getElementById('beta-form'); if(!form || form.dataset.bound) return; form.dataset.bound='1';
+    var btn=document.getElementById('beta-submit'), note=document.getElementById('beta-note'), success=document.getElementById('beta-success');
+    var cfg=window.COPHUB_LEGAL_CONFIG||{};
+    function enc(s){ return new TextEncoder().encode(s); }
+    async function sha256hex(text){ var d=await crypto.subtle.digest('SHA-256', enc(text)); return Array.prototype.map.call(new Uint8Array(d), function(b){ return b.toString(16).padStart(2,'0'); }).join(''); }
+    async function solve(token, difficulty){
+      var target='0'.repeat(difficulty);
+      for(var i=0;i<4000000;i++){
+        var h=await sha256hex(token+':'+i);
+        if(h.indexOf(target)===0) return String(i);
+        if(i>0 && i%250===0) await new Promise(function(r){ setTimeout(r,0); });
+      }
+      throw new Error('Verification timed out. Please try again.');
+    }
+    function setNote(text, isError){ if(note){ note.textContent=text||''; note.className='note beta-note'+(isError?' beta-error':''); } }
+    form.addEventListener('submit', async function(ev){
+      ev.preventDefault();
+      if(!form.reportValidity()) return;
+      if(!cfg.supabaseUrl || !cfg.supabaseKey){ setNote('Beta access requests are temporarily unavailable. Please try again later or contact support@cophub.app.', true); return; }
+      var fd=new FormData(form);
+      var payload={ action:'submit', full_name:String(fd.get('full_name')||''), email:String(fd.get('email')||''), agency:String(fd.get('agency')||''), state:String(fd.get('state')||''), position:String(fd.get('position')||''), reason:String(fd.get('reason')||''), website:String(fd.get('website')||'') };
+      var original=btn.textContent; btn.disabled=true; setNote('Preparing secure request…', false);
+      try{
+        var headers={ apikey:cfg.supabaseKey, Authorization:'Bearer '+cfg.supabaseKey, 'Content-Type':'application/json' };
+        var cr=await fetch(cfg.supabaseUrl+'/functions/v1/beta-request',{ method:'POST', headers:headers, body:JSON.stringify({action:'challenge'}) });
+        var ch=await cr.json().catch(function(){ return null; });
+        if(!cr.ok || !ch || !ch.challenge){ setNote((ch&&ch.message)||'Could not start verification. Please try again shortly.', true); return; }
+        btn.textContent='Verifying…';
+        var solution=await solve(ch.challenge, Number(ch.difficulty)||4);
+        payload.challenge_token=ch.challenge; payload.solution=solution;
+        btn.textContent='Sending request…';
+        var sr=await fetch(cfg.supabaseUrl+'/functions/v1/beta-request',{ method:'POST', headers:headers, body:JSON.stringify(payload) });
+        var result=await sr.json().catch(function(){ return null; });
+        if(sr.ok && result && result.ok){
+          form.hidden=true; if(success){ success.hidden=false; success.textContent=result.message||'Your beta access request has been received. If approved, you will receive an invitation by email.'; success.focus&&success.focus(); }
+          setNote('', false);
+          return;
+        }
+        setNote((result&&result.message)||'Unable to submit your request right now. Please try again later.', true);
+      }catch(err){
+        setNote('Unable to submit your request right now. Check your connection and try again, or contact support@cophub.app.', true);
+      }finally{
+        btn.disabled=false; btn.textContent=original;
+      }
+    });
+  })();
 
   var lb=document.getElementById('lightbox'), lbm=document.getElementById('lb-media'), lbc=document.getElementById('lb-caption'), lbx=document.getElementById('lb-close');
   function closeLb(){ if(lb) lb.hidden=true; if(lbm) lbm.innerHTML=''; }
