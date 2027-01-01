@@ -359,24 +359,25 @@ function PageInner() {
     }
   }, [])
 
-  useEffect(() => { setNavHidden(false) }, [tab])
+  useEffect(() => { setNavHidden(false); document.querySelector('.app-shell > .app-main')?.scrollTo(0, 0) }, [tab])
 
   useEffect(() => {
-    let lastY = Math.max(0, window.scrollY)
-    let ticking = false
-    const compute = () => {
-      ticking = false
-      const y = Math.max(0, window.scrollY)
+    let lastY = 0
+    let lastTarget: Element | null = null
+    const onScroll = (event: Event) => {
+      const target = event.target
+      if (!(target instanceof Element) || !target.classList.contains('app-main')) return
+      const y = Math.max(0, target.scrollTop)
+      if (target !== lastTarget) { lastTarget = target; lastY = 0 }
       const delta = y - lastY
-      const atBottom = window.innerHeight + y >= document.documentElement.scrollHeight - 12
+      const atBottom = y + target.clientHeight >= target.scrollHeight - 12
       if (y <= 24 || atBottom) setNavHidden(false)
       else if (delta > 10) setNavHidden(true)
       else if (delta < -10) setNavHidden(false)
       lastY = y
     }
-    const onScroll = () => { if (!ticking) { ticking = true; window.requestAnimationFrame(compute) } }
-    window.addEventListener('scroll', onScroll, { passive: true })
-    return () => window.removeEventListener('scroll', onScroll)
+    document.addEventListener('scroll', onScroll, { capture: true, passive: true })
+    return () => document.removeEventListener('scroll', onScroll, true)
   }, [])
 
   useEffect(() => {
@@ -1430,7 +1431,7 @@ function PageInner() {
             className="segment-button"
             onClick={() => {
               setCitationView('calendar')
-              window.scrollTo(0, 0)
+              document.querySelector('.app-shell > .app-main')?.scrollTo(0, 0)
             }}
           >
             Court Calendar
@@ -1456,14 +1457,14 @@ function PageInner() {
               setCalendarCitationId(citationId)
               setCitationView('calendar')
               setTab('citation')
-              window.scrollTo(0, 0)
+              document.querySelector('.app-shell > .app-main')?.scrollTo(0, 0)
             }}
             onOpenAppointment={(appointmentId) => {
               setCalendarCitationId(null)
               setCalendarAppointmentId(appointmentId)
               setCitationView('calendar')
               setTab('citation')
-              window.scrollTo(0, 0)
+              document.querySelector('.app-shell > .app-main')?.scrollTo(0, 0)
             }}
           />
         </div>
@@ -1484,7 +1485,7 @@ function PageInner() {
               setSelectedCitationId(id)
               setCitationView('citations')
               setTab('citation')
-              window.scrollTo(0, 0)
+              document.querySelector('.app-shell > .app-main')?.scrollTo(0, 0)
             }}
           />
         </div>
