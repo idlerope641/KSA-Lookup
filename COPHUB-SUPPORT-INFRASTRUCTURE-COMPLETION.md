@@ -37,7 +37,7 @@
 - CopHub branding preserved; Coming Soon/private-beta state (`SITE.mode='coming-soon'`), hidden beta form, no `beta.cophub.app` or private beta URLs, existing gallery/branding/screenshots untouched.
 - **Note:** Cloudflare Email Address Obfuscation on the `cophub.app` zone rewrites static `mailto:`/address text into `/cdn-cgi/l/email-protection` in raw HTML; browser JS decodes it to clickable mailto/text (verified in Chromium). The marketing deployment workflow’s live check accepts both direct mailto and Cloudflare email-protection.
 - Added `scripts/infra/validate-marketing.mjs` (Coming Soon mode, support links/warning, no private beta URL, assets exist, responsive/dark markers, no app bundle/Next output, CopHub LLC) — **PASS**.
-- Deployed locally with Wrangler to `cophub-marketing` (see Section 11 for final deployment id); Cloudflare Pages custom domain `cophub.app` verified live.
+- Deployed locally with Wrangler to `cophub-marketing`: final deployment **https://407096f1.cophub-marketing.pages.dev** (source commit `bc47cdb`), custom domain https://cophub.app verified live (HTTP 200, Contact Support present decoded via Cloudflare email-protection in browsers, Coming Soon preserved, no private beta URL, security headers present).
 
 ## 4. Cloudflare infrastructure audit (no resources recreated, no DNS/email edits)
 
