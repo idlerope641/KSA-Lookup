@@ -395,16 +395,19 @@ html[data-theme='dark'] .swipe-face { color: var(--text-primary); }
 /* ==========================================================================
    App shell, compact bottom navigation, responsive court forms (2027-01 UI)
    ========================================================================== */
-html, body { overflow-x: clip !important; max-width: 100% !important; width: 100%; }
+/* Keep fixed chrome outside overflow-clipped ancestors. WebKit can
+   retain an incorrect fixed-layer viewport on initial PWA layout. */
+html, body { max-width: 100%; width: 100%; }
 body { min-height: 100dvh; }
-.app-shell { min-height: 100dvh; width: 100%; max-width: 100%; overflow-x: clip; }
+.app-shell { min-height: 100dvh; width: 100%; max-width: 100%; }
+.app-shell > .app-main { min-width: 0; overflow-wrap: anywhere; }
 .nav-tabs.app-tabbar {
-  position: fixed; left: 0; right: 0; bottom: var(--app-bottom-offset, 0px); width: 100%;
+  position: fixed; left: 0; right: 0; bottom: 0; width: 100%;
   box-sizing: border-box; margin: 0;
   padding: 4px 8px calc(4px + env(safe-area-inset-bottom, 0px)) !important;
   background: var(--tabbar-bg) !important;
   -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
-  transform: none; will-change: auto; z-index: 60;
+  transform: translate3d(0, 0, 0); will-change: auto; z-index: 60;
   transition: transform 220ms cubic-bezier(.25,.8,.35,1), opacity 180ms ease;
 }
 .nav-tabs.app-tabbar[data-hidden='true'] { transform: translateY(calc(100% + 60px)); opacity: 0; pointer-events: none; }
