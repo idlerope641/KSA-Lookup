@@ -480,15 +480,17 @@ html[data-theme='dark'] { --nav-selected-bg: #2c2c2e; --nav-selected-border: rgb
 }
 @media (display-mode: standalone) {
   html:has(.app-shell), html:has(.app-shell) body {
-    height: 100%;
+    height: 100vh;
+    height: 100lvh;
     min-height: 0;
+    max-height: none;
     overflow: hidden;
     background: var(--tabbar-bg) !important;
   }
   .app-shell {
-    position: absolute;
-    inset: 0 0 auto;
-    height: 100vh;
+    position: relative;
+    inset: auto;
+    height: 100%;
     height: 100lvh;
     max-height: none;
   }
