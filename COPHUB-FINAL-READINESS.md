@@ -26,7 +26,7 @@
 | Strict MFA for every admin operation | **Blocked on owner enrollment** | Current `is_admin()` enforces AAL2 whenever the admin has a verified MFA factor; owner has 0 factors (earlier owner request), so AAL1 remains allowed for this account. Policy verified 3/3. To make strict AAL2 universal, owner must enroll TOTP in Settings → Account & Access; do not reset/force without approval. |
 | Ordinary officer (non-org) email delivery | **Partially verified** | Resend sends via verified domain to arbitrary recipients; admin@cophub.app delivery and code sign-in confirmed. A real non-org officer inbox end-to-end receipt awaits a real tester address (none supplied; no fake-domain sends made). Resend Free = 100/day and 3,000/mo, sufficient for 2–50 beta testers. |
 | Two existing testers | **Blocked on owner input** | No tester email addresses supplied; admin tools ready to create email-bound 60-day invitations or complimentary grants; no emails sent/invites auto-created. |
-| Support email support@cophub.app | **Not verified / not advertised** | Cloudflare Email Routing MX exists for cophub.app; no API token/dashboard access to verify support@ route. Setup instructions in `COPHUB-BUSINESS-READINESS.md`. |
+| Support email support@cophub.app | **Operational — owner physically verified incoming/outgoing support email via Cloudflare Email Routing + Resend/Gmail SMTP on 2027-01-01** | Cloudflare Email Routing MX exists for cophub.app; no API token/dashboard access to verify support@ route. Setup instructions in `COPHUB-BUSINESS-READINESS.md`. |
 | Legal sync/coverage | **Existing architecture preserved** | Workflows/cron files present; legal sync workflow also needs Cloudflare secrets to publish R2; local `sync:verify`, coverage data, source-status preserved; official-source limitations unchanged (KDWP/case law partial; no fabricated coverage). |
 | Payments/Stripe | **Not activated** | No Stripe account/keys configured; architecture plan in `COPHUB-STRIPE-PLAN.md`; `billingEnabled:false`; no purchase buttons. |
 
@@ -85,7 +85,7 @@ No changes to local storage keys/IndexedDB/backup formats; sensitive citations/a
 `COPHUB-LEGAL-DRAFTS.md`: Privacy Policy, Terms of Service, Legal Reference Disclaimer, Subscription/Cancellation, Data Retention/Deletion, Support — marked drafts pending owner + attorney review; no CJIS/SLA guarantees.
 
 ## 24–25. Business readiness & support email
-`COPHUB-BUSINESS-READINESS.md`: trademark clearance/filing, entity, banking, accounting/tax, insurance, legal review, support/refund procedures; support@cophub.app status (not verified/advertised) + Cloudflare Email Routing setup instructions; admin@ remains private administrator address.
+`COPHUB-BUSINESS-READINESS.md`: trademark clearance/filing, entity, banking, accounting/tax, insurance, legal review, support/refund procedures; support@cophub.app is operational and owner-verified (incoming/outgoing support email); app Settings → About & Support and cophub.app footer/FAQ include Contact Support.
 
 ## 26–27. Security & functional regression results
 - **Live backend security suite 45/45 PASS** (after final migrations): RLS/admin denials, free/pro/complimentary, expiry/revocation/reactivation, invitations (hash/email mismatch/reuse/concurrent/expired/revoked/permanent/duration), device limit/concurrency/removal/replacement/revocation, admin device/limit/stats/list, security flags, forged token, admin preserved.

@@ -1,8 +1,8 @@
 {
-  "generatedAt": "2027-01-01T01:25:03.326Z",
+  "generatedAt": "2027-01-01T01:27:43.395Z",
   "environment": "beta",
   "bucket": "cophub-legal-beta",
-  "releaseId": "2.1.0-20270101T012503Z",
+  "releaseId": "2.1.0-20270101T012743Z",
   "appVersion": "2.1.0",
   "counts": {
     "packages": 219,
@@ -80,18 +80,18 @@
       "sourceBytes": 956616
     }
   ],
-  "manifestSha256": "870daf138e1cb8d7c4b9f90e08111db6f4476eed93e1d5c19311ae9b6f3c61f3",
+  "manifestSha256": "23fa4e1ea18e6c24d7488ee1fdeaf7f7e14f1e76d609312a3d6c0d9252df256c",
   "objectsDir": "dist-r2\\objects",
-  "manifestPath": "dist-r2\\manifests\\2.1.0-20270101T012503Z.json",
+  "manifestPath": "dist-r2\\manifests\\2.1.0-20270101T012743Z.json",
   "uploadPlan": "dist-r2\\upload-plan.json",
-  "localNewObjects": 4,
+  "localNewObjects": 0,
   "upload": {
     "requested": true,
     "dryRun": false,
-    "performed": true,
-    "uploaded": 7,
-    "skipped": 215,
-    "reason": "Published to cophub-legal-beta: 7 objects uploaded, 215 unchanged content-addressed objects skipped; release manifest and manifests/current.json uploaded last."
+    "performed": false,
+    "uploaded": 0,
+    "skipped": 219,
+    "reason": "Upload failed at manifests/releases/2.1.0-20270101T012743Z.json; manifests/current.json was not updated, so the prior verified manifest remains active."
   },
   "notes": [
     "Sizes measured locally from verified Kansas public legal data; objects are gzip-compressed.",

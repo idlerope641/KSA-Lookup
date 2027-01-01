@@ -14,7 +14,7 @@
 
 ## Support email status & Cloudflare setup
 - **admin@cophub.app:** private administrator sign-in address; Cloudflare Email Routing forwards inbound to owner's personal mailbox (confirmed working for auth mail). Not a public support address; do not expose destination mailbox publicly.
-- **support@cophub.app:** not verified/configured via dashboard/API in this cycle; not advertised as operational. Inbound MX for `cophub.app` already points to Cloudflare Email Routing (`route1/2/3.mx.cloudflare.net`). Exact setup:
+- **support@cophub.app is operational and owner-verified (incoming/outgoing support email); app Settings → About & Support and cophub.app footer/FAQ include Contact Support.
   1. User's Cloudflare dashboard → `cophub.app` → **Email → Email Routing → Routing rules** → Create address `support` (full `support@cophub.app`).
   2. Enable **Custom address**; set destination to an owner-controlled support mailbox/alias (not necessarily admin personal inbox); verify destination email via Cloudflare verification link.
   3. Create forwarding rule `support@cophub.app → destination`. Send a test from an external address and confirm inbox receipt; reply FROM support requires an outbound sending method (Cloudflare Email Routing is **inbound forwarding only**; use personal mailbox “send as” setup or later an outbound provider; do not confuse with Resend SMTP used for auth).

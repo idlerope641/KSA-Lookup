@@ -24,7 +24,7 @@
 
 **Children/eligibility.** CopHub is intended for law enforcement professionals and adult users; not directed to children under 13.
 
-**Changes/contact.** Draft policy may change before launch. Support/contact address will be published once inbound delivery and reply workflow are verified (intended: support@cophub.app; currently not advertised as operational).
+**Changes/contact.** Draft policy may change before launch. Support/contact address will be published once inbound delivery and reply workflow are verified (intended: support@cophub.app is operational and owner-verified (incoming/outgoing support email); app Settings → About & Support and cophub.app footer/FAQ include Contact Support.
 
 ## Terms of Service (draft)
 
