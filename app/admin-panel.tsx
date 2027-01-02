@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent, type PointerEvent as ReactPointerEvent } from 'react'
 import { adminPhotoImprint, adminPhotoLabelerChanged, adminPhotoLicenseStatus, buildAdminPhotoRows, filterAdminPhotos, paginateAdminPhotos, PHOTO_ADMIN_PAGE_SIZE } from '../lib/pill/photo-admin.mjs'
+import { filterMissingQueue, gapReasonLabel, missingQueueSummary } from '../lib/pill/photo-queue.mjs'
 import {
   adminAuditLog,
   adminApproveLegalDocument,
@@ -33,6 +34,12 @@ import {
   adminStats,
   adminGetPillPhotoConfig,
   adminSetPillPhotoConfig,
+  adminReportPillPhotoGap,
+  adminListPillPhotoGaps,
+  adminUpdatePillPhotoGap,
+  type PillPhotoGapReport,
+  type PillPhotoGapReason,
+  type PillPhotoGapStatus,
   type PillPhotoAdminConfig,
   CLOUD_CONFIG,
   isR2Configured,
@@ -316,6 +323,36 @@ export function AdminPanel({ session }: { session: CloudSession | null }) {
   }, [photoQuarantine, photoQuarantineQuery])
   const photoQuarantinePageData = useMemo(() => paginateAdminPhotos(photoQuarantineFiltered, photoQuarantinePage, PHOTO_ADMIN_PAGE_SIZE), [photoQuarantineFiltered, photoQuarantinePage])
   useEffect(() => { setPhotoQuarantinePage(0) }, [photoQuarantineQuery, photoQuarantine])
+  const [photoQueue, setPhotoQueue] = useState<{ entries?: any[]; stats?: Record<string, any> } | null>(null)
+  const [photoQueueError, setPhotoQueueError] = useState('')
+  const [photoQueueQuery, setPhotoQueueQuery] = useState('')
+  const [photoQueueReason, setPhotoQueueReason] = useState('all')
+  const [photoQueuePriority, setPhotoQueuePriority] = useState('all')
+  const [photoQueueSchedule, setPhotoQueueSchedule] = useState('all')
+  const [photoQueuePage, setPhotoQueuePage] = useState(0)
+  const photoQueueFiltered = useMemo(
+    () => filterMissingQueue(photoQueue?.entries || [], { query: photoQueueQuery, reason: photoQueueReason, priority: photoQueuePriority, schedule: photoQueueSchedule }),
+    [photoQueue, photoQueueQuery, photoQueueReason, photoQueuePriority, photoQueueSchedule],
+  )
+  const photoQueuePageData = useMemo(() => paginateAdminPhotos(photoQueueFiltered, photoQueuePage, PHOTO_ADMIN_PAGE_SIZE), [photoQueueFiltered, photoQueuePage])
+  useEffect(() => { setPhotoQueuePage(0) }, [photoQueueQuery, photoQueueReason, photoQueuePriority, photoQueueSchedule])
+  const [photoGapReports, setPhotoGapReports] = useState<PillPhotoGapReport[]>([])
+  const [photoGapError, setPhotoGapError] = useState('')
+  const [photoGapNotice, setPhotoGapNotice] = useState('')
+  const [photoGapBusy, setPhotoGapBusy] = useState(false)
+  const [photoGapStatusFilter, setPhotoGapStatusFilter] = useState('open')
+  const [photoGapSearch, setPhotoGapSearch] = useState('')
+  const [photoGapResolutionNotes, setPhotoGapResolutionNotes] = useState<Record<string, string>>({})
+  const [photoGapForm, setPhotoGapForm] = useState({
+    productNdc: '', medicationName: '', labelerName: '', imprint: '', colors: '', shapes: '',
+    sizeMm: '', scoreValue: '', dosageForm: '', reasonCode: 'missing_photograph' as PillPhotoGapReason, notes: '',
+  })
+  const photoGapFiltered = useMemo(() => {
+    const q = photoGapSearch.trim().toLowerCase()
+    if (!q) return photoGapReports
+    return photoGapReports.filter((r) => JSON.stringify(r).toLowerCase().includes(q))
+  }, [photoGapReports, photoGapSearch])
+  const photoGapPageData = useMemo(() => paginateAdminPhotos(photoGapFiltered, 0, 200), [photoGapFiltered])
   const [stats, setStats] = useState<AdminStats | null>(null)
   const [invitations, setInvitations] = useState<InvitationRow[]>([])
   const [profiles, setProfiles] = useState<ProfileRow[]>([])
@@ -422,15 +459,18 @@ export function AdminPanel({ session }: { session: CloudSession | null }) {
 
   const loadPillPhotos = useCallback(async () => {
     if (!session) return
-    setPhotoConfigLoading(true); setPhotoConfigError(''); setPhotoCatalogError(''); setPhotoQuarantineError('')
+    setPhotoConfigLoading(true); setPhotoConfigError(''); setPhotoCatalogError(''); setPhotoQuarantineError(''); setPhotoQueueError('')
     try {
-      const [cfg, catRaw, quarantineRaw] = await Promise.all([
+      const [cfg, catRaw, quarantineRaw, queueRaw] = await Promise.all([
         adminGetPillPhotoConfig(session),
         fetch(new URL('./pill-identifier/photos/catalog.json', document.baseURI).href, { cache: 'no-store', credentials: 'same-origin' })
           .then((r) => { if (!r.ok) throw new Error('Photo catalog metadata unavailable (HTTP ' + r.status + ').'); return r.json() }),
         fetch(new URL('./pill-identifier/photos/quarantine.json', document.baseURI).href, { cache: 'no-store', credentials: 'same-origin' })
           .then((r) => r.ok ? r.json() : { items: [] })
           .catch(() => ({ items: [] })),
+        fetch(new URL('./pill-identifier/photos/missing-queue.json', document.baseURI).href, { cache: 'no-store', credentials: 'same-origin' })
+          .then((r) => r.ok ? r.json() : null)
+          .catch(() => null),
       ])
       applyPhotoConfig(cfg)
       const cat = validatePhotoCatalog(catRaw) as AdminPhotoCatalog | null
@@ -438,6 +478,8 @@ export function AdminPanel({ session }: { session: CloudSession | null }) {
       if (!cat) setPhotoCatalogError('Photo catalog metadata is invalid.')
       const q = quarantineRaw && Array.isArray(quarantineRaw.items) ? quarantineRaw as AdminQuarantineFile : { items: [] }
       setPhotoQuarantine(Array.isArray(q.items) ? q.items.filter((x) => x && typeof x === 'object').slice(0, 20000) : [])
+      if (queueRaw && Array.isArray(queueRaw.entries)) setPhotoQueue(queueRaw)
+      else setPhotoQueueError('Missing photograph queue metadata unavailable.')
     } catch (err) {
       setPhotoConfigError((err as Error)?.message || 'Could not load Pill Photograph settings.')
       setPhotoCatalogError((err as Error)?.message || 'Could not load photo catalog metadata.')
@@ -445,7 +487,64 @@ export function AdminPanel({ session }: { session: CloudSession | null }) {
     } finally { setPhotoConfigLoading(false) }
   }, [session, applyPhotoConfig])
 
-  useEffect(() => { if (section === 'pill-photos') void loadPillPhotos() }, [section, loadPillPhotos])
+  const loadPillPhotoGaps = useCallback(async () => {
+    if (!session) return
+    setPhotoGapError('')
+    try {
+      const rows = await adminListPillPhotoGaps(session, photoGapStatusFilter, photoGapSearch, 500)
+      setPhotoGapReports(rows)
+    } catch (err) {
+      setPhotoGapError((err as Error)?.message || 'Could not load missing photograph reports.')
+    }
+  }, [session, photoGapStatusFilter, photoGapSearch])
+
+  useEffect(() => { if (section === 'pill-photos') { void loadPillPhotos(); void loadPillPhotoGaps() } }, [section, loadPillPhotos, loadPillPhotoGaps])
+
+  async function submitPillPhotoGap() {
+    if (!session || photoGapBusy) return
+    setPhotoGapBusy(true); setPhotoGapError(''); setPhotoGapNotice('')
+    try {
+      const payload = {
+        productNdc: photoGapForm.productNdc.trim(), medicationName: photoGapForm.medicationName.trim(),
+        labelerName: photoGapForm.labelerName.trim(), imprint: photoGapForm.imprint.trim(),
+        colors: photoGapForm.colors.trim(), shapes: photoGapForm.shapes.trim(),
+        sizeMm: photoGapForm.sizeMm.trim() === '' ? null : Number(photoGapForm.sizeMm),
+        scoreValue: photoGapForm.scoreValue.trim() === '' ? null : Number(photoGapForm.scoreValue),
+        dosageForm: photoGapForm.dosageForm.trim(), reasonCode: photoGapForm.reasonCode,
+        notes: photoGapForm.notes.trim(),
+      }
+      if (!/^\d{4,5}-\d{3,4}$/.test(payload.productNdc)) throw new Error('Enter a valid product NDC such as 72578-008.')
+      if (payload.sizeMm !== null && (!Number.isFinite(payload.sizeMm) || payload.sizeMm <= 0)) throw new Error('Size must be a positive number in mm.')
+      if (payload.scoreValue !== null && (!Number.isInteger(payload.scoreValue) || payload.scoreValue < 0)) throw new Error('Score must be a non-negative integer.')
+      await adminReportPillPhotoGap(session, payload)
+      setPhotoGapNotice('Missing photograph report saved. Automated discovery can prioritize exported report priorities.')
+      setPhotoGapForm({ productNdc: '', medicationName: '', labelerName: '', imprint: '', colors: '', shapes: '', sizeMm: '', scoreValue: '', dosageForm: '', reasonCode: 'missing_photograph', notes: '' })
+      await loadPillPhotoGaps()
+    } catch (err) { setPhotoGapError((err as Error)?.message || 'Could not save missing photograph report.') }
+    finally { setPhotoGapBusy(false) }
+  }
+
+  async function updatePillPhotoGap(report: PillPhotoGapReport, status: PillPhotoGapStatus) {
+    if (!session || photoGapBusy) return
+    setPhotoGapBusy(true); setPhotoGapError(''); setPhotoGapNotice('')
+    try {
+      await adminUpdatePillPhotoGap(session, report.id, status, photoGapResolutionNotes[report.id] || '', '')
+      setPhotoGapNotice(`Report for NDC ${report.product_ndc} marked ${status}.`)
+      await loadPillPhotoGaps()
+    } catch (err) { setPhotoGapError((err as Error)?.message || 'Could not update missing photograph report.') }
+    finally { setPhotoGapBusy(false) }
+  }
+
+  function exportMissingGapPriorities() {
+    const counts = new Map<string, number>()
+    for (const r of photoGapReports) if (r.status === 'open' || r.status === 'investigating') counts.set(r.product_ndc, (counts.get(r.product_ndc) || 0) + 1)
+    const json = JSON.stringify({ schema: 1, generatedAt: new Date().toISOString(), items: [...counts.entries()].map(([productNdc, count]) => ({ productNdc, count })) }, null, 2)
+    const blob = new Blob([json], { type: 'application/json' })
+    const url = URL.createObjectURL(blob)
+    const a = document.createElement('a'); a.href = url; a.download = 'photo-missing-report-priorities.json'; a.click()
+    setTimeout(() => URL.revokeObjectURL(url), 1000)
+    setPhotoGapNotice('Exported open/investigating report priorities JSON. Add it to data/pill-identifier/photo-missing-report-priorities.json before the next discovery run to boost those NDCs.')
+  }
 
   async function savePillPhotoConfig() {
     if (!session || photoSaving) return
@@ -1770,6 +1869,140 @@ export function AdminPanel({ session }: { session: CloudSession | null }) {
                 </span>
               </div>
             )) : <p className="admin-note">No quarantined candidates match this search.</p>}
+          </div>
+
+          <div className="admin-card" data-photo-gap-card>
+            <p className="admin-card-title">Report missing, broken or restricted photograph</p>
+            <p className="admin-note">Administrator-only report queue. Distinguish missing photographs from broken remote links, disabled providers, licensing restrictions and failed product associations. Server-side is_admin authorization is enforced by the RPC; reports never include officer, case or citation data.</p>
+            {photoGapError && <p role="alert" className="admin-alert error" data-photo-gap-error>{photoGapError}</p>}
+            {photoGapNotice && <p role="status" className="admin-alert info" data-photo-gap-notice>{photoGapNotice}</p>}
+            <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+              <label className="admin-field">Product NDC (required)
+                <input className="admin-input" value={photoGapForm.productNdc} onChange={(e) => setPhotoGapForm((f) => ({ ...f, productNdc: e.target.value }))} placeholder="72578-008" data-photo-gap-ndc />
+              </label>
+              <label className="admin-field">Reason category
+                <select className="admin-input" value={photoGapForm.reasonCode} onChange={(e) => setPhotoGapForm((f) => ({ ...f, reasonCode: e.target.value as PillPhotoGapReason }))} data-photo-gap-reason>
+                  <option value="missing_photograph">Missing photograph — no approved source</option>
+                  <option value="broken_link">Broken/removed remote photograph link</option>
+                  <option value="disabled_provider">Disabled provider or photo reference</option>
+                  <option value="licensing_restriction">Licensing restriction — media exists but permission unresolved</option>
+                  <option value="failed_association">Failed or unverified product association</option>
+                  <option value="other">Other</option>
+                </select>
+              </label>
+              <label className="admin-field">Medication name
+                <input className="admin-input" value={photoGapForm.medicationName} onChange={(e) => setPhotoGapForm((f) => ({ ...f, medicationName: e.target.value }))} data-photo-gap-medication />
+              </label>
+              <label className="admin-field">Labeler/manufacturer
+                <input className="admin-input" value={photoGapForm.labelerName} onChange={(e) => setPhotoGapForm((f) => ({ ...f, labelerName: e.target.value }))} />
+              </label>
+              <label className="admin-field">Imprint
+                <input className="admin-input" value={photoGapForm.imprint} onChange={(e) => setPhotoGapForm((f) => ({ ...f, imprint: e.target.value }))} />
+              </label>
+              <label className="admin-field">Color(s)
+                <input className="admin-input" value={photoGapForm.colors} onChange={(e) => setPhotoGapForm((f) => ({ ...f, colors: e.target.value }))} placeholder="WHITE" />
+              </label>
+              <label className="admin-field">Shape(s)
+                <input className="admin-input" value={photoGapForm.shapes} onChange={(e) => setPhotoGapForm((f) => ({ ...f, shapes: e.target.value }))} placeholder="OVAL" />
+              </label>
+              <label className="admin-field">Size mm
+                <input className="admin-input" value={photoGapForm.sizeMm} onChange={(e) => setPhotoGapForm((f) => ({ ...f, sizeMm: e.target.value }))} inputMode="decimal" />
+              </label>
+              <label className="admin-field">Score value
+                <input className="admin-input" value={photoGapForm.scoreValue} onChange={(e) => setPhotoGapForm((f) => ({ ...f, scoreValue: e.target.value }))} inputMode="numeric" />
+              </label>
+              <label className="admin-field">Dosage form
+                <input className="admin-input" value={photoGapForm.dosageForm} onChange={(e) => setPhotoGapForm((f) => ({ ...f, dosageForm: e.target.value }))} placeholder="TABLET" />
+              </label>
+              <label className="admin-field sm:col-span-2">Notes (no officer/case/personal data)
+                <input className="admin-input" value={photoGapForm.notes} maxLength={1200} onChange={(e) => setPhotoGapForm((f) => ({ ...f, notes: e.target.value }))} data-photo-gap-notes />
+              </label>
+            </div>
+            <div className="admin-btn-row">
+              <button type="button" className="admin-primary admin-btn-sm" disabled={!session || photoGapBusy} onClick={() => void submitPillPhotoGap()} data-photo-gap-submit>{photoGapBusy ? 'Saving…' : 'Save missing photograph report'}</button>
+              <button type="button" className="admin-secondary admin-btn-sm" disabled={!session || photoGapBusy} onClick={() => void loadPillPhotoGaps()} data-photo-gap-refresh>Refresh reports</button>
+              <button type="button" className="admin-secondary admin-btn-sm" onClick={exportMissingGapPriorities} data-photo-gap-export>Export report priorities JSON</button>
+            </div>
+            <div className="admin-btn-row" data-photo-gap-filters>
+              <label className="admin-field">Report status
+                <select className="admin-input" value={photoGapStatusFilter} onChange={(e) => setPhotoGapStatusFilter(e.target.value)} data-photo-gap-status-filter>
+                  <option value="open">Open</option>
+                  <option value="investigating">Investigating</option>
+                  <option value="resolved">Resolved</option>
+                  <option value="dismissed">Dismissed</option>
+                  <option value="all">All</option>
+                </select>
+              </label>
+              <label className="admin-field">Search reports
+                <input className="admin-input" value={photoGapSearch} onChange={(e) => setPhotoGapSearch(e.target.value)} placeholder="NDC, name, imprint, reason, notes" data-photo-gap-search />
+              </label>
+            </div>
+            {photoGapPageData.items.length ? photoGapPageData.items.map((r) => (
+              <div key={r.id} className="admin-check-row" data-photo-gap-row={r.id} data-photo-gap-status={r.status}>
+                <span>
+                  <b>{r.medication_name || 'Reported medication'} · NDC {r.product_ndc} · {gapReasonLabel(r.reason_code)}</b>
+                  <small>{r.imprint ? `imprint ${r.imprint} · ` : ''}{r.labeler_name ? `${r.labeler_name} · ` : ''}status {r.status} · created {fmt(r.created_at)}{r.notes ? ` · ${r.notes}` : ''}{r.resolution_note ? ` · resolution: ${r.resolution_note}` : ''}</small>
+                  <span className="admin-btn-row">
+                    <input className="admin-input" placeholder="Resolution note (optional)" value={photoGapResolutionNotes[r.id] || ''} onChange={(e) => setPhotoGapResolutionNotes((m) => ({ ...m, [r.id]: e.target.value }))} data-photo-gap-resolution-note={r.id} />
+                    <button type="button" className="admin-secondary admin-btn-sm" disabled={photoGapBusy} onClick={() => void updatePillPhotoGap(r, 'investigating')} data-photo-gap-mark-investigating={r.id}>Investigating</button>
+                    <button type="button" className="admin-secondary admin-btn-sm" disabled={photoGapBusy} onClick={() => void updatePillPhotoGap(r, 'resolved')} data-photo-gap-mark-resolved={r.id}>Resolved</button>
+                    <button type="button" className="admin-secondary admin-btn-sm" disabled={photoGapBusy} onClick={() => void updatePillPhotoGap(r, 'dismissed')} data-photo-gap-mark-dismissed={r.id}>Dismiss</button>
+                  </span>
+                </span>
+              </div>
+            )) : <p className="admin-note">No missing photograph reports match these filters.</p>}
+          </div>
+
+          <div className="admin-card" data-photo-missing-queue-card>
+            <p className="admin-card-title">Searchable missing photograph queue (by unique physical appearance)</p>
+            <p className="admin-note">Prioritizes uncovered physical appearances for administrative review and automated discovery. Distinguishes missing photographs, broken links, disabled providers, licensing restrictions and failed associations. <b data-photo-queue-stats>{photoQueue?.stats ? `${photoQueue.stats.totalUncoveredAppearances || 0} appearances · ${photoQueue.stats.totalUncoveredRecords || 0} records · ${photoQueue.stats.priorityCounts?.high || 0} high priority` : (photoQueueError || 'Queue unavailable')}</b></p>
+            <div className="grid grid-cols-1 gap-2 sm:grid-cols-4" data-photo-queue-filters>
+              <label className="admin-field">Search queue
+                <input className="admin-input" value={photoQueueQuery} onChange={(e) => setPhotoQueueQuery(e.target.value)} placeholder="imprint, NDC, name, labeler, color, shape" data-photo-queue-search />
+              </label>
+              <label className="admin-field">Reason category
+                <select className="admin-input" value={photoQueueReason} onChange={(e) => setPhotoQueueReason(e.target.value)} data-photo-queue-reason>
+                  <option value="all">All reasons</option>
+                  <option value="missing_photograph">Missing photograph</option>
+                  <option value="broken_link">Broken link</option>
+                  <option value="disabled_provider">Disabled provider</option>
+                  <option value="licensing_restriction">Licensing restriction</option>
+                  <option value="failed_association">Failed association</option>
+                </select>
+              </label>
+              <label className="admin-field">Priority
+                <select className="admin-input" value={photoQueuePriority} onChange={(e) => setPhotoQueuePriority(e.target.value)} data-photo-queue-priority>
+                  <option value="all">All priorities</option>
+                  <option value="high">High</option>
+                  <option value="medium">Medium</option>
+                  <option value="normal">Normal</option>
+                </select>
+              </label>
+              <label className="admin-field">Schedule
+                <select className="admin-input" value={photoQueueSchedule} onChange={(e) => setPhotoQueueSchedule(e.target.value)} data-photo-queue-schedule>
+                  <option value="all">All schedules</option>
+                  <option value="federal:CII">Federal CII</option>
+                  <option value="federal:CIII">Federal CIII</option>
+                  <option value="federal:CIV">Federal CIV</option>
+                  <option value="federal:CV">Federal CV</option>
+                  <option value="controlled">Any controlled</option>
+                  <option value="none">No verified schedule</option>
+                </select>
+              </label>
+            </div>
+            <div className="admin-btn-row" data-photo-queue-pagination>
+              <button type="button" className="admin-secondary admin-btn-sm" disabled={photoQueuePageData.page <= 0} onClick={() => setPhotoQueuePage((p) => Math.max(0, p - 1))} data-photo-queue-prev>Previous 50</button>
+              <span className="admin-row-meta">Showing {photoQueuePageData.total ? photoQueuePageData.start + 1 : 0}–{photoQueuePageData.end} of {photoQueuePageData.total} uncovered appearances</span>
+              <button type="button" className="admin-secondary admin-btn-sm" disabled={photoQueuePageData.page + 1 >= photoQueuePageData.pages} onClick={() => setPhotoQueuePage((p) => p + 1)} data-photo-queue-next>Next 50</button>
+            </div>
+            {photoQueuePageData.items.length ? photoQueuePageData.items.map((e) => (
+              <div key={e.id} className="admin-check-row" data-photo-queue-entry={e.id} data-photo-queue-reason={e.reasonCode} data-photo-queue-priority={e.priority}>
+                <span>
+                  <b>{e.names?.[0] || 'Unnamed medication'} · imprint {e.imprint || '—'} · {e.colors?.join(';') || '—'} · {e.shapes?.join(';') || '—'} · {e.sizeMm ?? '—'} mm · {e.dosageForm || '—'}</b>
+                  <small>{e.recordCount} record(s) · NDCs {e.ndcs?.slice(0, 8).join(', ')}{e.ndcs?.length > 8 ? '…' : ''} · {e.labelers?.join('; ') || 'labeler unknown'} · {gapReasonLabel(e.reasonCode)} · priority {e.priority} ({e.priorityScore}) · media {e.dailyMedMediaCount || 0}{e.adminReported ? ` · admin reports ${e.adminReported}` : ''}{e.federalSchedules?.length ? ` · federal ${e.federalSchedules.join(',')}` : ''}{e.kansasSchedules?.length ? ` · Kansas ${e.kansasSchedules.join(',')}` : ''}</small>
+                </span>
+              </div>
+            )) : <p className="admin-note">No queue entries match these filters.</p>}
           </div>
 
           <div className="admin-card" data-photo-save-card>

@@ -66,6 +66,8 @@ jobs:
           node scripts/pill/photos/report-le-coverage.mjs
       - name: Maintain online-only pill photograph metadata (no image downloads; Commons metadata check throttled to 7 days)
         run: node scripts/pill/photos/maintain.mjs --check-remote
+      - name: Appearance-level coverage audit and missing-photograph queue
+        run: node scripts/pill/photos/report-appearance-coverage.mjs
       - name: Pill Identifier regression tests
         run: |
           node scripts/pill/test.mjs

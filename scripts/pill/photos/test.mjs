@@ -18,6 +18,7 @@ import {
   evaluatePhotoAssociation, snapshotFromPillboxRow, snapshotFromRecord, isApprovedAssociationConfidence,
 } from '../../../lib/pill/photo-matching.mjs'
 import { filterAdminPhotos, paginateAdminPhotos, PHOTO_ADMIN_PAGE_SIZE, buildAdminPhotoRows, adminPhotoLicenseStatus, adminPhotoImprint, adminPhotoLabelerChanged } from '../../../lib/pill/photo-admin.mjs'
+import { filterMissingQueue, gapReasonLabel, missingQueueSummary, priorityBoostMap, prioritizeRecords } from '../../../lib/pill/photo-queue.mjs'
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '..')
 const read = (rel) => fs.readFileSync(path.join(ROOT, rel), 'utf8')
@@ -45,6 +46,8 @@ const repackReport = JSON.parse(read('data/pill-identifier/photo-repackaging-rep
 const dailymedAudit = JSON.parse(read('data/pill-identifier/photo-dailymed-audit.json'))
 const taiwanAudit = JSON.parse(read('data/pill-identifier/photo-taiwan-audit.json'))
 const archiveGap = JSON.parse(read('data/pill-identifier/photo-archive-gap-report.json'))
+const appearanceCoverage = JSON.parse(read('data/pill-identifier/photo-appearance-coverage.json'))
+const missingQueue = JSON.parse(read('public/pill-identifier/photos/missing-queue.json'))
 
 // ---- Provider permission model ----
 check('approved providers are wikimedia_nlm and github_nlm_pillbox only', APPROVED_PHOTO_PROVIDER_IDS.length === 2 && APPROVED_PHOTO_PROVIDER_IDS.includes('wikimedia_nlm') && APPROVED_PHOTO_PROVIDER_IDS.includes('github_nlm_pillbox') && isApprovedPhotoProvider('wikimedia_nlm') && isApprovedPhotoProvider('github_nlm_pillbox') && !isApprovedPhotoProvider('dailymed') && !isApprovedPhotoProvider('nlm_pillbox_archive'))
@@ -279,6 +282,36 @@ check('admin flattened registry covers direct photos and shared associations wit
   return rows.length === 6235 && repack.length === 4101 && direct.length === 2134 && bySource.some((r) => r.rowType === 'association' && r.sourceProductNdc === '0228-2127') && !!sampleAs && sampleAs.licenseStatus === 'Public domain (U.S. Government work)' && adminPhotoLicenseStatus(sampleAs) === 'Public domain (U.S. Government work)' && adminPhotoLabelerChanged({ labelerName: 'A', sourceLabelerName: 'B' }) === true && adminPhotoImprint({ expected: { imprint: 'A;B' } }) === 'A;B' && admin.includes('data-photo-quarantine-card') && admin.includes('data-photo-report-broken') && admin.includes('data-photo-quarantine-search') && admin.includes('data-photo-row-type') && admin.includes('SHARED VERIFIED PHOTOGRAPH') && admin.includes('Search quarantined candidates')
 })())
 check('viewer shows shared/source-product provenance and exact attribution without preloading or caching', viewer.includes('Verified repackaged/relabeled product reference') && viewer.includes('21 CFR 207.53') && viewer.includes('data-photo-shared-note') && viewer.includes('selectedPhoto.sourceProductNdc') && viewer.includes(`referrerPolicy="no-referrer"`) && !/new Image\(/.test(viewer))
+
+const docsAppearance = read('docs/pill-identifier/PHOTO-APPEARANCE-COVERAGE.md')
+const discoveryScript = read('scripts/pill/photos/discover-repackaged.mjs')
+const workflowYml = read('.github/workflows/pill-identifier-sync.yml')
+
+// ---- Appearance coverage, case 851 diagnosis and missing-photograph queue ----
+check('appearance-level coverage is measured by unique physical pill appearance, not NDC count', appearanceCoverage.dataset.totalRecords === 48514 && appearanceCoverage.dataset.searchableRecords === 48103 && appearanceCoverage.dataset.uniquePhysicalAppearances === 18385 && appearanceCoverage.dataset.appearancesCovered === 1976 && appearanceCoverage.dataset.appearancesUncovered === 16409 && appearanceCoverage.dataset.appearanceCoveragePct === 10.75 && appearanceCoverage.dataset.recordsWithApprovedPhoto === 6235 && appearanceCoverage.reasonCounts.records.licensing_restriction === 39763 && appearanceCoverage.reasonCounts.records.failed_association === 2105 && missingQueue.entries.length === 16409 && missingQueue.stats.totalUncoveredRecords === 40098 && missingQueue.stats.priorityCounts.high === 1128 && missingQueue.stats.controlledSubstanceAppearances === 2011)
+check('case 851 regression: Metronidazole 500 mg NDC 72578-008 diagnosis exactly identifies DailyMed licensing restriction and missing 68382-851', (() => {
+  const r = recordByNdc.get('72578-008')
+  const c = appearanceCoverage.specificCase
+  const q = missingQueue.entries.find((e) => e.ndcs.includes('72578-008'))
+  return !!r && r.imprint === '851' && r.colors.includes('WHITE') && r.shapes.includes('OVAL') && r.sizeMm === 17 && r.genericName.toLowerCase() === 'metronidazole' && r.activeIngredients.some((i) => i.name === 'METRONIDAZOLE' && /500 mg/.test(i.strength)) && r.labelerName === 'Viona Pharmaceuticals Inc' && r.marketingCategory === 'ANDA' && r.source.dailyMedSetId === '0f108035-d2ab-49c1-9f8d-daae11f0efe0' && !catalog.photos.some((p) => p.productNdc === '72578-008') && !catalog.associations.some((a) => a.productNdc === '72578-008') && c.recordPresent === true && c.approved === false && c.additionalNdcPresent === false && c.dailyMedMediaCount === 3 && c.reasonCode === 'licensing_restriction' && /DailyMed/.test(c.reasonDetail) && /permission|provenance/i.test(c.rootCause) && /68382-851/.test(c.additionalNdcNote) && /NLM Pillbox/.test(c.nlmArchiveNote) && !!q && q.imprint === '851' && q.colors.includes('WHITE') && q.shapes.includes('OVAL') && q.sizeMm === 17 && q.reasonCode === 'licensing_restriction' && q.dailyMedMediaCount >= 3 && q.ndcs.includes('72578-008') && q.priority !== 'high'
+})())
+check('missing photograph queue is searchable/filterable/prioritized and distinguishes missing vs broken vs disabled vs licensing vs failed association', (() => {
+  const q851 = filterMissingQueue(missingQueue.entries, { query: '851' })
+  const exact = q851.find((e) => e.ndcs.includes('72578-008'))
+  const licensing = filterMissingQueue(missingQueue.entries, { reason: 'licensing_restriction' })
+  const failed = filterMissingQueue(missingQueue.entries, { reason: 'failed_association' })
+  const high = filterMissingQueue(missingQueue.entries, { priority: 'high' })
+  const cii = filterMissingQueue(missingQueue.entries, { schedule: 'federal:CII' })
+  const byNdc = filterMissingQueue(missingQueue.entries, { query: '72578-008' })
+  const summary = missingQueueSummary(missingQueue.entries)
+  const boosted = prioritizeRecords([{ productNdc: '9999-0001' }, { productNdc: '72578-008' }], { entries: [{ ndcs: ['72578-008'], priorityScore: 50 }] })
+  return !!exact && licensing.length === 16189 && failed.some((e) => e.reasonCode === 'failed_association') && high.length === 1128 && cii.length > 0 && byNdc.some((e) => e.ndcs.includes('72578-008')) && summary.appearances === 16409 && summary.reasons.licensing_restriction === 16189 && summary.reasons.failed_association === 220 && gapReasonLabel('broken_link') !== gapReasonLabel('disabled_provider') && gapReasonLabel('licensing_restriction') !== gapReasonLabel('failed_association') && boosted[0].productNdc === '72578-008' && priorityBoostMap({ entries: [{ ndcs: ['72578-008'], priorityScore: 50 }] }).get('72578-008') === 50
+})())
+check('administrator-only missing photograph reporting UI, searchable queue and server RPCs are present with fail-closed authorization', (() => {
+  const sql17 = read('supabase/migrations/202701020017_pill_photo_missing_reports.sql')
+  return admin.includes('data-photo-gap-card') && admin.includes('data-photo-gap-submit') && admin.includes('data-photo-gap-reason') && admin.includes('Missing photograph — no approved source') && admin.includes('Broken/removed remote photograph link') && admin.includes('Disabled provider or photo reference') && admin.includes('Licensing restriction — media exists but permission unresolved') && admin.includes('Failed or unverified product association') && admin.includes('data-photo-gap-export') && admin.includes('data-photo-gap-status-filter') && admin.includes('data-photo-gap-mark-resolved') && admin.includes('data-photo-missing-queue-card') && admin.includes('data-photo-queue-search') && admin.includes('data-photo-queue-reason') && admin.includes('data-photo-queue-priority') && admin.includes('data-photo-queue-schedule') && admin.includes('data-photo-queue-next') && cloud.includes('adminReportPillPhotoGap') && cloud.includes("'admin_report_pill_photo_gap'") && cloud.includes("'admin_list_pill_photo_gaps'") && cloud.includes("'admin_update_pill_photo_gap'") && /create or replace function public\.admin_report_pill_photo_gap[\s\S]*?if not public\.is_admin\(\) then\s+raise exception/.test(sql17) && /create or replace function public\.admin_list_pill_photo_gaps[\s\S]*?if not public\.is_admin\(\) then\s+raise exception/.test(sql17) && /create or replace function public\.admin_update_pill_photo_gap[\s\S]*?if not public\.is_admin\(\) then\s+raise exception/.test(sql17) && /alter table public\.pill_photo_gap_reports enable row level security/.test(sql17) && /revoke all on table public\.pill_photo_gap_reports from public, anon, authenticated/.test(sql17) && /insert into public\.audit_log/.test(sql17) && /'missing_photograph','broken_link','disabled_provider','licensing_restriction','failed_association','other'/.test(sql17) && /revoke all on function public\.admin_report_pill_photo_gap\(jsonb\) from public, anon/.test(sql17) && /grant execute on function public\.admin_list_pill_photo_gaps\(text, text, integer\) to authenticated/.test(sql17) && /grant execute on function public\.admin_update_pill_photo_gap\(uuid, text, text, text\) to authenticated/.test(sql17) && !/grant .* to anon/.test(sql17)
+})())
+check('automated discovery prioritizes unresolved missing-queue entries and supports admin report export priorities', discoveryScript.includes('priorityBoostMap(missingQueue)') && discoveryScript.includes('photo-missing-report-priorities.json') && discoveryScript.includes('priorityOrderingApplied: true') && workflowYml.includes('report-appearance-coverage.mjs') && docsAppearance.length > 200 && /appearance/i.test(docsAppearance) && /licensing_restriction/.test(docsAppearance) && /72578-008/.test(docsAppearance))
 
 console.log(`\nPILL PHOTOGRAPH TESTS: ${passed} passed, ${failed} failed`)
 process.exitCode = failed ? 1 : 0

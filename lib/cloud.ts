@@ -1234,5 +1234,51 @@ export async function adminSetPillPhotoConfig(
   }, session)
 }
 
+export type PillPhotoGapReason = 'missing_photograph' | 'broken_link' | 'disabled_provider' | 'licensing_restriction' | 'failed_association' | 'other'
+export type PillPhotoGapStatus = 'open' | 'investigating' | 'resolved' | 'dismissed'
+export type PillPhotoGapReport = {
+  id: string
+  created_at: string
+  created_by: string
+  product_ndc: string
+  appearance_key: string
+  medication_name: string
+  labeler_name: string
+  imprint: string
+  colors: string
+  shapes: string
+  size_mm: number | null
+  score_value: number | null
+  dosage_form: string
+  reason_code: PillPhotoGapReason
+  notes: string
+  status: PillPhotoGapStatus
+  resolution_note: string
+  resolved_photo_id: string | null
+  updated_at: string
+  updated_by: string | null
+}
+export type PillPhotoGapInput = {
+  productNdc: string; appearanceKey?: string; medicationName?: string; labelerName?: string
+  imprint?: string; colors?: string; shapes?: string; sizeMm?: number | null; scoreValue?: number | null
+  dosageForm?: string; reasonCode: PillPhotoGapReason; notes?: string
+}
+export async function adminReportPillPhotoGap(session: CloudSession | null, input: PillPhotoGapInput): Promise<PillPhotoGapReport> {
+  return callRpc<PillPhotoGapReport>('admin_report_pill_photo_gap', { p_payload: input }, session)
+}
+export async function adminListPillPhotoGaps(session: CloudSession | null, status: string = 'open', search = '', limit = 500): Promise<PillPhotoGapReport[]> {
+  const res = await callRpc<PillPhotoGapReport[] | null>('admin_list_pill_photo_gaps', {
+    p_status: status === 'all' ? null : status.trim() || null,
+    p_search: search.trim() || null,
+    p_limit: limit,
+  }, session)
+  return Array.isArray(res) ? res : []
+}
+export async function adminUpdatePillPhotoGap(session: CloudSession | null, id: string, status: PillPhotoGapStatus, resolutionNote = '', resolvedPhotoId = ''): Promise<PillPhotoGapReport> {
+  return callRpc<PillPhotoGapReport>('admin_update_pill_photo_gap', {
+    p_id: id, p_status: status, p_resolution_note: resolutionNote || null, p_resolved_photo_id: resolvedPhotoId || null,
+  }, session)
+}
+
 // Test-only accessor for cached token presence.
 export const __cloudTest = { getStoredTokenForTest, normalizeSession }

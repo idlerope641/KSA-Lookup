@@ -23,6 +23,7 @@ import {
   evaluatePhotoAssociation, productNdcCandidates, snapshotFromRecord,
   PHOTO_MATCH_METHOD, PHOTO_MATCH_VERSION,
 } from '../../../lib/pill/photo-matching.mjs'
+import { priorityBoostMap, prioritizeRecords } from '../../../lib/pill/photo-queue.mjs'
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '..')
 const args = process.argv.slice(2)
@@ -209,6 +210,20 @@ async function main() {
     if (!matches.length) continue
     candidates.push({ record, matchRecord: record, matches })
   }
+  const queueFile = path.join(ROOT, 'public/pill-identifier/photos/missing-queue.json')
+  const missingQueue = fs.existsSync(queueFile) ? readJson(queueFile) : null
+  const reportPrioritiesFile = path.join(ROOT, 'data/pill-identifier/photo-missing-report-priorities.json')
+  const reportPrioritiesRaw = fs.existsSync(reportPrioritiesFile) ? readJson(reportPrioritiesFile) : null
+  const reportPriorities = new Map()
+  if (reportPrioritiesRaw) {
+    const arr = Array.isArray(reportPrioritiesRaw) ? reportPrioritiesRaw : Array.isArray(reportPrioritiesRaw.items) ? reportPrioritiesRaw.items : Object.entries(reportPrioritiesRaw).map(([ndc, count]) => ({ productNdc: ndc, count }))
+    for (const e of arr) if (e && (e.productNdc || e.ndc)) reportPriorities.set(String(e.productNdc || e.ndc), Number(e.count || 1) || 1)
+  }
+  const boost = priorityBoostMap(missingQueue)
+  const orderedRecords = prioritizeRecords(candidates.map((c) => c.record), missingQueue, reportPriorities)
+  const orderIndex = new Map(orderedRecords.map((r, i) => [r.productNdc, i]))
+  candidates.sort((a, b) => (orderIndex.get(a.record.productNdc) ?? 1e9) - (orderIndex.get(b.record.productNdc) ?? 1e9))
+  console.log(`Priority ordering applied from missing queue: ${missingQueue?.entries?.length || 0} appearances; admin report priority NDCs: ${reportPriorities.size}; boost map: ${boost.size}`)
   const candidateSetIds = new Map()
   for (const c of candidates) {
     const setId = c.record.source?.dailyMedSetId
@@ -327,6 +342,9 @@ async function main() {
     uniqueCandidateDailyMedSetIds: candidateSetIds.size,
     candidateSourcePhotographs: new Set(candidates.flatMap((c) => c.matches.map((m) => m.sourceProductNdc))).size,
     candidatesWithMultiplePhysicalPhotos: candidates.filter((c) => c.matches.length > 1).length,
+    priorityOrderingApplied: true,
+    priorityQueueAppearances: missingQueue?.entries?.length || 0,
+    adminReportedPriorityNdcs: reportPriorities.size,
     evidenceSetsFetched: Object.values(evidence.sets).filter((e) => e.fetchedAt).length,
     evidenceSetsOk: Object.values(evidence.sets).filter((e) => e.status === 'ok').length,
     evidenceSetsNotFound: Object.values(evidence.sets).filter((e) => e.status === 'not_found').length,
