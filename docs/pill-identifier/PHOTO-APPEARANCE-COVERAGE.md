@@ -1,21 +1,21 @@
 # Photograph coverage by unique physical appearance
 
-Generated: 2027-01-02T02:44:16.680Z
+Generated: 2027-01-02T11:07:21.706Z
 
 | Metric | Value |
 |---|---:|
 | Searchable records | 48,103 |
 | Unique physical appearances | 18,385 |
-| Appearances with approved photograph | 1,976 |
-| Appearances without approved photograph | 16,409 |
-| Appearance coverage | 10.75% |
-| Records with approved photograph | 6,235 |
-| Record coverage | 12.96% |
+| Appearances with approved photograph | 1,986 |
+| Appearances without approved photograph | 16,399 |
+| Appearance coverage | 10.8% |
+| Records with approved photograph | 6,261 |
+| Record coverage | 13.02% |
 
 ## Uncovered reasons (records / appearances)
 
-- licensing_restriction: 39,763 records / 16,158 pure-reason appearances
-- failed_association: 2,105 records / 191 pure-reason appearances
+- licensing_restriction: 39,741 records / 16,149 pure-reason appearances
+- failed_association: 2,101 records / 190 pure-reason appearances
 
 ## Case 851 (Metronidazole 500 mg, NDC 72578-008)
 

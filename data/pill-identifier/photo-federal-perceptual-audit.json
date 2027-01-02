@@ -1,0 +1,263 @@
+{
+  "checked": 120,
+  "exact": 13,
+  "perceptualCandidatesOnly": 2,
+  "groups": 13,
+  "results": [
+    {
+      "recordNdc": "60687-325",
+      "brand": "Lisinopril",
+      "setId": "a2f31909-3cda-4580-adfa-e9992d8c0885",
+      "mediaName": "AHP32501.jpg",
+      "url": "https://dailymed.nlm.nih.gov/dailymed/image.cfm?setid=a2f31909-3cda-4580-adfa-e9992d8c0885&name=AHP32501.jpg",
+      "bytes": 195055,
+      "sha256": "12576eb4f52e2d60574d0b4eecd7b7c3bae54872a0bbf48751b113148776999b",
+      "exactArchiveMatch": true,
+      "perceptualCandidate": false,
+      "distances": {
+        "ah": 0,
+        "dh": 0,
+        "ph": 0
+      },
+      "againstNlmFile": "681800514.jpg"
+    },
+    {
+      "recordNdc": "60687-325",
+      "brand": "Lisinopril",
+      "setId": "a2f31909-3cda-4580-adfa-e9992d8c0885",
+      "mediaName": "AHP33301.jpg",
+      "url": "https://dailymed.nlm.nih.gov/dailymed/image.cfm?setid=a2f31909-3cda-4580-adfa-e9992d8c0885&name=AHP33301.jpg",
+      "bytes": 233832,
+      "sha256": "bfe1fc6c530d040c8a5f8e3442b6b1bb83177e5f1b3b7dadf6161715a4fa0b43",
+      "exactArchiveMatch": false,
+      "perceptualCandidate": true,
+      "distances": {
+        "ah": 12,
+        "dh": 4,
+        "ph": 21
+      },
+      "againstNlmFile": "681800514.jpg"
+    },
+    {
+      "recordNdc": "68071-4606",
+      "brand": "Fluoxetine",
+      "setId": "78994632-74b3-951c-e053-2a91aa0ac1c8",
+      "mediaName": "50111064701.jpg",
+      "url": "https://dailymed.nlm.nih.gov/dailymed/image.cfm?setid=78994632-74b3-951c-e053-2a91aa0ac1c8&name=50111064701.jpg",
+      "bytes": 147130,
+      "sha256": "14d0258d69473df69f5fbbdc8e6132c079bb06bd588e175a68810d813d428904",
+      "exactArchiveMatch": true,
+      "perceptualCandidate": false,
+      "distances": {
+        "ah": 0,
+        "dh": 0,
+        "ph": 0
+      },
+      "againstNlmFile": "50111064701.jpg"
+    },
+    {
+      "recordNdc": "63187-274",
+      "brand": "Baclofen",
+      "setId": "9d5a10cf-9a99-41eb-b4b8-9cf4cfaff6fc",
+      "mediaName": "00172409760.jpg",
+      "url": "https://dailymed.nlm.nih.gov/dailymed/image.cfm?setid=9d5a10cf-9a99-41eb-b4b8-9cf4cfaff6fc&name=00172409760.jpg",
+      "bytes": 138221,
+      "sha256": "223153bb7535a79e0688092e7fb9b384fb0a651ae93551ebe04f434724e1422b",
+      "exactArchiveMatch": true,
+      "perceptualCandidate": false,
+      "distances": {
+        "ah": 0,
+        "dh": 0,
+        "ph": 0
+      },
+      "againstNlmFile": "00172-4097-60.jpg"
+    },
+    {
+      "recordNdc": "60687-124",
+      "brand": "Clonidine Hydrochloride",
+      "setId": "b4733c99-656d-4049-9422-3732492dd6ed",
+      "mediaName": "AHP12401.jpg",
+      "url": "https://dailymed.nlm.nih.gov/dailymed/image.cfm?setid=b4733c99-656d-4049-9422-3732492dd6ed&name=AHP12401.jpg",
+      "bytes": 233827,
+      "sha256": "238a39925a51d435093a331ff9c7d18716a80082e2bc204cf975e33c815711d3",
+      "exactArchiveMatch": true,
+      "perceptualCandidate": false,
+      "distances": {
+        "ah": 0,
+        "dh": 0,
+        "ph": 0
+      },
+      "againstNlmFile": "002282128.jpg"
+    },
+    {
+      "recordNdc": "63187-420",
+      "brand": "Venlafaxine Hydrochloride",
+      "setId": "613658d3-7eb5-4822-961f-f4c6f6b2a2c1",
+      "mediaName": "00093-7386-56_SPLIMAGE30_092F84AC.jpg",
+      "url": "https://dailymed.nlm.nih.gov/dailymed/image.cfm?setid=613658d3-7eb5-4822-961f-f4c6f6b2a2c1&name=00093-7386-56_SPLIMAGE30_092F84AC.jpg",
+      "bytes": 148819,
+      "sha256": "2e9fa529c23984d288bd337552d77a3e261135b4d6e01faceb2b3d2b3e5a052d",
+      "exactArchiveMatch": true,
+      "perceptualCandidate": false,
+      "distances": {
+        "ah": 0,
+        "dh": 0,
+        "ph": 0
+      },
+      "againstNlmFile": "00093738656.jpg"
+    },
+    {
+      "recordNdc": "55289-757",
+      "brand": "Baclofen",
+      "setId": "95755a7b-4a9f-45ea-a381-d3f661150efe",
+      "mediaName": "00172409660.jpg",
+      "url": "https://dailymed.nlm.nih.gov/dailymed/image.cfm?setid=95755a7b-4a9f-45ea-a381-d3f661150efe&name=00172409660.jpg",
+      "bytes": 153469,
+      "sha256": "78cd9f87f53125fdf0da67e15359cdaae01478e1cedb5e340f44910c51d47af1",
+      "exactArchiveMatch": true,
+      "perceptualCandidate": false,
+      "distances": {
+        "ah": 0,
+        "dh": 0,
+        "ph": 0
+      },
+      "againstNlmFile": "00172409660.jpg"
+    },
+    {
+      "recordNdc": "63187-147",
+      "brand": "Baclofen",
+      "setId": "b981eb16-a195-41da-a186-3e91b63b2def",
+      "mediaName": "00172-4096-60.jpg",
+      "url": "https://dailymed.nlm.nih.gov/dailymed/image.cfm?setid=b981eb16-a195-41da-a186-3e91b63b2def&name=00172-4096-60.jpg",
+      "bytes": 153469,
+      "sha256": "78cd9f87f53125fdf0da67e15359cdaae01478e1cedb5e340f44910c51d47af1",
+      "exactArchiveMatch": true,
+      "perceptualCandidate": false,
+      "distances": {
+        "ah": 0,
+        "dh": 0,
+        "ph": 0
+      },
+      "againstNlmFile": "00172409660.jpg"
+    },
+    {
+      "recordNdc": "66267-022",
+      "brand": "Amoxicillin",
+      "setId": "3d6cf1b3-f1dc-4eab-e054-00144ff88e88",
+      "mediaName": "00093226801.jpg",
+      "url": "https://dailymed.nlm.nih.gov/dailymed/image.cfm?setid=3d6cf1b3-f1dc-4eab-e054-00144ff88e88&name=00093226801.jpg",
+      "bytes": 152849,
+      "sha256": "7cc928f02de9764b5b580b91feeca2f7cccdd4338cb4a2f53b12e4e53d99601e",
+      "exactArchiveMatch": true,
+      "perceptualCandidate": false,
+      "distances": {
+        "ah": 0,
+        "dh": 0,
+        "ph": 0
+      },
+      "againstNlmFile": "00093-2268-01_Amox_Chew_Tab_250mg.jpg"
+    },
+    {
+      "recordNdc": "66267-871",
+      "brand": "Amoxicillin",
+      "setId": "8c3dd74c-872a-1ba1-e053-2a95a90a7cb3",
+      "mediaName": "00093226801.jpg",
+      "url": "https://dailymed.nlm.nih.gov/dailymed/image.cfm?setid=8c3dd74c-872a-1ba1-e053-2a95a90a7cb3&name=00093226801.jpg",
+      "bytes": 152849,
+      "sha256": "7cc928f02de9764b5b580b91feeca2f7cccdd4338cb4a2f53b12e4e53d99601e",
+      "exactArchiveMatch": true,
+      "perceptualCandidate": false,
+      "distances": {
+        "ah": 0,
+        "dh": 0,
+        "ph": 0
+      },
+      "againstNlmFile": "00093-2268-01_Amox_Chew_Tab_250mg.jpg"
+    },
+    {
+      "recordNdc": "60687-253",
+      "brand": "Sertraline Hydrochloride",
+      "setId": "4e09f580-d612-416c-a4a4-79a4411845b2",
+      "mediaName": "AHP25301.jpg",
+      "url": "https://dailymed.nlm.nih.gov/dailymed/image.cfm?setid=4e09f580-d612-416c-a4a4-79a4411845b2&name=AHP25301.jpg",
+      "bytes": 31195,
+      "sha256": "838f8df3bacdb3a9de579a37d5070a3301d4aa325f97d13d5c4317fb0b3b38b8",
+      "exactArchiveMatch": true,
+      "perceptualCandidate": false,
+      "distances": {
+        "ah": 0,
+        "dh": 0,
+        "ph": 0
+      },
+      "againstNlmFile": "762820214.jpg"
+    },
+    {
+      "recordNdc": "60687-231",
+      "brand": "Sertraline Hydrochloride",
+      "setId": "4e09f580-d612-416c-a4a4-79a4411845b2",
+      "mediaName": "AHP23101.jpg",
+      "url": "https://dailymed.nlm.nih.gov/dailymed/image.cfm?setid=4e09f580-d612-416c-a4a4-79a4411845b2&name=AHP23101.jpg",
+      "bytes": 33156,
+      "sha256": "b11740cb7498ee5906b7416eb8122cdebb5416d6562c090fce92745f1a9cb916",
+      "exactArchiveMatch": true,
+      "perceptualCandidate": false,
+      "distances": {
+        "ah": 0,
+        "dh": 0,
+        "ph": 0
+      },
+      "againstNlmFile": "762820212.jpg"
+    },
+    {
+      "recordNdc": "60687-333",
+      "brand": "Lisinopril",
+      "setId": "a2f31909-3cda-4580-adfa-e9992d8c0885",
+      "mediaName": "AHP32501.jpg",
+      "url": "https://dailymed.nlm.nih.gov/dailymed/image.cfm?setid=a2f31909-3cda-4580-adfa-e9992d8c0885&name=AHP32501.jpg",
+      "bytes": 195055,
+      "sha256": "12576eb4f52e2d60574d0b4eecd7b7c3bae54872a0bbf48751b113148776999b",
+      "exactArchiveMatch": false,
+      "perceptualCandidate": true,
+      "distances": {
+        "ah": 12,
+        "dh": 4,
+        "ph": 21
+      },
+      "againstNlmFile": "681800515.jpg"
+    },
+    {
+      "recordNdc": "60687-333",
+      "brand": "Lisinopril",
+      "setId": "a2f31909-3cda-4580-adfa-e9992d8c0885",
+      "mediaName": "AHP33301.jpg",
+      "url": "https://dailymed.nlm.nih.gov/dailymed/image.cfm?setid=a2f31909-3cda-4580-adfa-e9992d8c0885&name=AHP33301.jpg",
+      "bytes": 233832,
+      "sha256": "bfe1fc6c530d040c8a5f8e3442b6b1bb83177e5f1b3b7dadf6161715a4fa0b43",
+      "exactArchiveMatch": true,
+      "perceptualCandidate": false,
+      "distances": {
+        "ah": 0,
+        "dh": 0,
+        "ph": 0
+      },
+      "againstNlmFile": "681800515.jpg"
+    },
+    {
+      "recordNdc": "60687-523",
+      "brand": "Posaconazole",
+      "setId": "e809a31a-09da-46bf-bcaa-f34b7f3b54a3",
+      "mediaName": "AHP52321.jpg",
+      "url": "https://dailymed.nlm.nih.gov/dailymed/image.cfm?setid=e809a31a-09da-46bf-bcaa-f34b7f3b54a3&name=AHP52321.jpg",
+      "bytes": 169914,
+      "sha256": "f29d2cc1960a2fe6a5882bc873cebee76c01b7169bc2e959d0c3a24f6abe60f2",
+      "exactArchiveMatch": true,
+      "perceptualCandidate": false,
+      "distances": {
+        "ah": 0,
+        "dh": 0,
+        "ph": 0
+      },
+      "againstNlmFile": "000854324.jpg"
+    }
+  ]
+}

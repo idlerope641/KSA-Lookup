@@ -241,9 +241,18 @@ export function PillPhotoViewerButton({ record }: { record: PillRecord }) {
                   <p><b>Attribution:</b> {selectedView.attribution}</p>
                   <p><b>License:</b> Public domain (U.S. Government work / NLM Pillbox){selectedView.pageUrl ? <> · <a href={selectedView.pageUrl} target="_blank" rel="noopener noreferrer">View source record ↗</a></> : null}</p>
                   {selectedView.credit && <p><b>Provider credit:</b> {selectedView.credit}</p>}
-                  {(selectedPhoto.sharedPhotograph || selectedPhoto.sourceProductNdc !== selectedPhoto.productNdc) && selectedPhoto.sourceProductNdc && (
+                  {selectedPhoto.relationship?.type === 'pillbox_exact_sha256_identical_spl_submission' ? (
+                    <p className="pill-photo-meta-note" data-photo-exact-duplicate-note>
+                      Government photograph provenance: this record uses the NLM-created Pillbox archive photograph for NDC {selectedPhoto.sourceProductNdc} (NLM file {String(selectedPhoto.provenance?.nlmCreatedFile || selectedPhoto.relationship?.nlmCreatedFile || '')}). The labeler SPL-submission file {String(selectedPhoto.relationship?.splSubmittedFile || '')} is byte-for-byte identical by verified SHA-256 and byte size; no perceptual similarity was used. Product association was verified by strict NDC and physical/ingredient/dosage-form characteristics. Original NLM attribution is preserved.
+                    </p>
+                  ) : (selectedPhoto.sharedPhotograph || selectedPhoto.sourceProductNdc !== selectedPhoto.productNdc) && selectedPhoto.sourceProductNdc && (
                     <p className="pill-photo-meta-note" data-photo-shared-note>
                       Verified repackaged/relabeled product reference: this record uses the approved source product photograph for NDC {selectedPhoto.sourceProductNdc}. Product equivalence is documented in DailyMed SPL{selectedPhoto.relationship?.splSetId ? ` ${selectedPhoto.relationship.splSetId}` : ''}{selectedPhoto.relationship?.splVersion ? ` v${selectedPhoto.relationship.splVersion}` : ''} under 21 CFR 207.53 and verified against strict physical characteristics. Original source attribution is preserved.
+                    </p>
+                  )}
+                  {!selectedPhoto.sharedPhotograph && selectedPhoto.provenance?.origin === 'nlm_pillbox_exact_sha256_duplicate_in_spl' && (
+                    <p className="pill-photo-meta-note" data-photo-provenance-note>
+                      Government provenance: NLM-created Pillbox archive photograph {selectedPhoto.provenance.nlmCreatedFile}; byte-for-byte identical (SHA-256 and byte size) labeler SPL-submission file {selectedPhoto.provenance.splSubmittedFile} verified against the official archive hash manifest. No perceptual matching used.
                     </p>
                   )}
                   {selectedPhoto.historicalReference && (

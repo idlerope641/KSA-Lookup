@@ -36,17 +36,17 @@
     "outsideScopeDosageForms": {
       "LOZENGE": 825
     },
-    "approvedPhotographs": 2134,
-    "approvedPhotoAssociations": 6235,
-    "uniqueApprovedPhotographs": 2134,
+    "approvedPhotographs": 2143,
+    "approvedPhotoAssociations": 6261,
+    "uniqueApprovedPhotographs": 2143,
     "repackagedSharedAssociations": 4101,
-    "uniqueSourcePhotographsReused": 1081,
-    "coveragePctOfSearchableRecords": 12.9618,
-    "coveragePctOfOralTabletCapsuleRecords": 13.19,
-    "recordsWithApprovedVerifiedPhotograph": 6235,
-    "currentProductAssociations": 6219,
+    "uniqueSourcePhotographsReused": 1089,
+    "coveragePctOfSearchableRecords": 13.0158,
+    "coveragePctOfOralTabletCapsuleRecords": 13.24,
+    "recordsWithApprovedVerifiedPhotograph": 6261,
+    "currentProductAssociations": 6245,
     "historicalProductAssociations": 16,
-    "labelerChangedAssociations": 4407,
+    "labelerChangedAssociations": 4424,
     "sourceArchiveDates": [
       "2010/2011",
       "2020-08"
@@ -174,9 +174,9 @@
       "searchableOralTabletCapsuleRecords": 34154,
       "currentRecords": 34090,
       "historicalRecords": 64,
-      "approvedPhotographs": 5764,
-      "coveragePct": 16.88,
-      "currentRecordsWithPhoto": 5749,
+      "approvedPhotographs": 5790,
+      "coveragePct": 16.95,
+      "currentRecordsWithPhoto": 5775,
       "historicalRecordsWithPhoto": 15
     },
     {

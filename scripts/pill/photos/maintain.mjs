@@ -15,6 +15,7 @@ const SOURCE_INDEX = path.join(ROOT, 'public', 'pill-identifier', 'search-index.
 const MANIFEST = path.join(ROOT, 'public', 'pill-identifier', 'manifest.json')
 const SOURCE_PHOTOS = path.join(ROOT, 'data', 'pill-identifier', 'photo-catalog-source.json')
 const SOURCE_ASSOCIATIONS = path.join(ROOT, 'data', 'pill-identifier', 'photo-repackaged-associations.json')
+const SOURCE_EXACT_DUPLICATE_ASSOCIATIONS = path.join(ROOT, 'data', 'pill-identifier', 'photo-spl-duplicate-associations.json')
 const SOURCE_ARCHIVE = path.join(ROOT, 'data', 'pill-identifier', 'photo-archive-source.json')
 const HASH_MANIFEST = path.join(ROOT, 'data', 'pill-identifier', 'pillbox-archive-hashes.json')
 const OUT_CATALOG = path.join(ROOT, 'public', 'pill-identifier', 'photos', 'catalog.json')
@@ -146,7 +147,14 @@ async function main() {
   const records = decodeIndex(readJson(SOURCE_INDEX))
   const source = readJson(SOURCE_PHOTOS)
   const archiveSource = fs.existsSync(SOURCE_ARCHIVE) ? readJson(SOURCE_ARCHIVE) : null
-  const associationsSource = fs.existsSync(SOURCE_ASSOCIATIONS) ? readJson(SOURCE_ASSOCIATIONS) : null
+  const repackAssociationsSource = fs.existsSync(SOURCE_ASSOCIATIONS) ? readJson(SOURCE_ASSOCIATIONS) : null
+  const exactDuplicateAssociationsSource = fs.existsSync(SOURCE_EXACT_DUPLICATE_ASSOCIATIONS) ? readJson(SOURCE_EXACT_DUPLICATE_ASSOCIATIONS) : null
+  const associationsSource = {
+    associations: [
+      ...(Array.isArray(repackAssociationsSource?.associations) ? repackAssociationsSource.associations : []),
+      ...(Array.isArray(exactDuplicateAssociationsSource?.associations) ? exactDuplicateAssociationsSource.associations : []),
+    ],
+  }
   const previousCatalog = fs.existsSync(OUT_CATALOG) ? readJson(OUT_CATALOG) : null
   const previousMaintenance = fs.existsSync(MAINTENANCE) ? readJson(MAINTENANCE) : null
   const now = new Date().toISOString()

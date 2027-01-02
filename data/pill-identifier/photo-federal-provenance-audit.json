@@ -1,0 +1,1599 @@
+{
+  "schema": 1,
+  "generatedAt": "2027-01-02T11:15:26.905Z",
+  "status": "federal_photograph_provenance_audit_complete_exact_nlm_duplicates_integrated",
+  "baseline": {
+    "searchableRecords": 48103,
+    "uniqueApprovedPhotographs": 2134,
+    "approvedRepackagedAssociations": 4101,
+    "approvedAssociationsTotal": 4101,
+    "coveredRecords": 6235,
+    "coveragePctOfSearchableRecords": 12.9618,
+    "recordsWithoutApprovedPhotograph": 41868,
+    "approvedPhotoReferences": 6235,
+    "photoFilesStored": 0,
+    "addedRecurringCostUsd": 0
+  },
+  "final": {
+    "searchableRecords": 48103,
+    "uniqueApprovedPhotographs": 2143,
+    "approvedRepackagedAssociations": 4101,
+    "approvedExactDuplicateAssociations": 17,
+    "approvedAssociationsTotal": 4118,
+    "recordsWithApprovedVerifiedPhotograph": 6261,
+    "recordsWithoutApprovedPhotograph": 41842,
+    "coveragePctOfSearchableRecords": 13.0158,
+    "approvedPhotoReferences": 6261,
+    "approvedPhotoViews": 2147,
+    "sourcePhotographsReused": 1089,
+    "uniquePhysicalAppearances": 18385,
+    "appearancesCovered": 1986,
+    "appearancesUncovered": 16399,
+    "appearanceCoveragePct": 10.8,
+    "photoFilesStored": 0,
+    "addedRecurringCostUsd": 0
+  },
+  "change": {
+    "uniqueApprovedPhotographsAdded": 9,
+    "exactDuplicateAssociationsAdded": 17,
+    "totalAssociationsAdded": 17,
+    "totalPhotoReferencesAdded": 26,
+    "newlyCoveredMedicationRecords": 26,
+    "coveragePercentagePointChange": 0.054,
+    "appearanceCoveragePercentagePointChange": 0.05,
+    "controlledSubstanceCoverageChange": 0
+  },
+  "federalPrograms": {
+    "pillbox2011": {
+      "citation": "76 FR 29773-29775 (May 23, 2011), FR Doc. 2011-12629, \"Call for Participation in Pillbox Patient-Safety Initiative\"",
+      "sourceUrl": "https://www.govinfo.gov/content/pkg/FR-2011-05-23/pdf/2011-12629.pdf",
+      "verifiedAt": "2027-01-02",
+      "findings": [
+        "NLM, working with FDA, set up a photography laboratory at an FDA facility in Rockville, Maryland for standardized visible-spectrum images of solid oral dosage form medications.",
+        "NLM produced standardized images for approximately 1,000 demonstration medications and provided image files at no cost to manufacturers/repackagers/private-label distributors who submitted product samples, for voluntary inclusion in SPL submissions as SPLIMAGE.",
+        "The facility was DEA-registered; no physical or chemical tests were performed; samples were destroyed after imaging.",
+        "The 2011 notice describes the production Pillbox version as containing images verified by manufacturers; the demonstration/beta Pillbox was to be taken offline for agency research and development."
+      ]
+    },
+    "c3pi2014": {
+      "citation": "79 FR (Sept. 19, 2014), FR Doc. 2014-22308, \"Call for Participation for Computational Photography Project for Pill Identification (C3PI)\"",
+      "sourceUrl": "https://public-inspection.federalregister.gov/2014-22308.pdf",
+      "verifiedAt": "2027-01-02",
+      "findings": [
+        "NLM reported more than 2,000 validated high-quality pill images and more than 2,000 SPLIMAGE files made available through the NLM SPLimage.nlm.nih.gov portal for inclusion in FDA SPL submissions.",
+        "NLM assisted FDA in developing the SPLIMAGE file specification published in 2012.",
+        "C3PI was led by NLM Office of High Performance Computing and Communications, Lister Hill National Center for Biomedical Communications; participants submitted prescription solid oral dosage forms to NLM for imaging.",
+        "The 2014 notice superseded the prior 2011 imaging instructions."
+      ]
+    },
+    "whoCreatedPhotographs": "NLM-created rows (Pillbox image_source=NLM) were photographed by the federal NLM/FDA Pillbox/C3PI laboratory program; SPL rows are labeler/manufacturer-submitted images; PKG rows are packaging placeholders. Public documentation does not identify individual photographers or distinguish federal employees from contractors.",
+    "contractorOwnership": "Public notices state the laboratory was operated by NLM in collaboration with FDA but do not publish photographer names, employment status, or contractor copyright assignments. 17 U.S.C. §105 places federal-employee works outside U.S. copyright, but contractor-created works may retain copyright unless assigned. No contractor assignment evidence was located; NLM clarification inquiry is already pending (not duplicated).",
+    "governmentVsManufacturer": "Pillbox image_source distinguishes NLM-created (7,713 rows / 7,623 unique images) from SPL-submitted (1,804 rows / 1,167 unique images) and PKG placeholders (262 rows / 1 image). Some SPL-submitted files are exact SHA-256 duplicates of NLM-created files; exact archive hashing identifies those copies without relying on filename or perceptual similarity.",
+    "manufacturersSubmittedGovernmentPhotos": true,
+    "provenanceIdentifiersSurviving": [
+      "Pillbox Socrata: product_code/NDC, splimage filename, setid, author, image_source, effective_time, version_number, archive hash manifest SHA-256/CRC32/Git SHA-1",
+      "DailyMed media API: setid, media name, media URL; no author/license field",
+      "Exact SHA-256/byte-size archive manifest bridges Pillbox NLM and SPL files and current DailyMed-hosted copies"
+    ]
+  },
+  "archivesInspected": [
+    {
+      "id": "nlm_pillbox_socrata",
+      "name": "NLM Pillbox archived data (Socrata crzr-uvwg)",
+      "sourceUrl": "https://datadiscovery.nlm.nih.gov/resource/crzr-uvwg.json",
+      "rowsWithImage": 9779,
+      "inspected": true,
+      "note": "Fetched/cached all has_image=True rows; source counts NLM 7,713, SPL 1,804, PKG 262."
+    },
+    {
+      "id": "nlm_pillbox_2020_zip",
+      "name": "NLM Pillbox final archive (pillbox_production_images_full_202008.zip)",
+      "sourceUrl": "https://ftp.nlm.nih.gov/projects/pillbox/pillbox_production_images_full_202008.zip",
+      "bytes": 1086480436,
+      "images": 8693,
+      "inspected": true,
+      "note": "Full central-directory hash manifest verified previously (SHA-256/CRC32/Git blob SHA-1); raw mirror bytes re-verified for all 24 new candidate files (0 mismatches)."
+    },
+    {
+      "id": "github_nlm_pillbox_mirror",
+      "name": "usarid/nlm-pillbox-images external mirror @ e7e723f541bb967a85e056237907ca68151d5269",
+      "images": 8693,
+      "inspected": true,
+      "note": "Existing approved remote host; exact filenames/bytes verified against official archive."
+    },
+    {
+      "id": "dailymed",
+      "name": "DailyMed SPL media API/SPL XML",
+      "sourceUrl": "https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/{SETID}/media.json",
+      "inspected": true,
+      "datasetRecordsWithMediaMetadata": 48103,
+      "totalMediaRefs": 249622,
+      "totalSetIds": 33651,
+      "priorCandidateSetsFetched": 3790,
+      "priorSetsParsedOk": 3737,
+      "candidatePillRecords": 129,
+      "unknownVisualReviewRecords": 40602,
+      "providerStatus": "locked_unresolved_contributor_permissions",
+      "note": "Current media for the 22 sets / 26 candidate records were fetched transiently; 120 media files hashed; 13 exact current-host archive matches found; no DailyMed images approved or stored."
+    },
+    {
+      "id": "c3pi_rximage",
+      "name": "NLM Computational Photography Project for Pill Identification (C3PI) / RxIMAGE archived data",
+      "sourceUrl": "https://datadiscovery.nlm.nih.gov/Chemicals-and-Drugs/Computational-Photography-Project-for-Pill-Identif/5jdf-gdqh",
+      "datasetArchiveUrl": "https://data.lhncbc.nlm.nih.gov/public/Pills/rximage.zip",
+      "archiveBytes": 7344200543,
+      "zipEntries": 48328,
+      "images": 48312,
+      "originalImages": 8784,
+      "galleryResizedCopies": 39528,
+      "uniqueOriginalBasenames": 8784,
+      "pillboxBasenameOverlap": 871,
+      "pillboxCrcOverlap": 769,
+      "sampleDataZipBytes": 517235426,
+      "inspected": "central-directory metadata via HTTP range only; full 6.8 GB archive not downloaded",
+      "terms": "C3PI Data Discovery description states: \"Images and metadata are for research and development purposes only.\" Project sunset 2018.",
+      "approved": false,
+      "note": "Research-only terms prohibit incorporation/redistribution; overlap with Pillbox confirms NLM image reuse but adds no reusable photographs beyond Pillbox."
+    },
+    {
+      "id": "splimage_portal",
+      "name": "NLM SPLimage.nlm.nih.gov portal (retired)",
+      "inspected": true,
+      "note": "No stable public individual image portal located; historical old DailyMed filenames tested returned empty/non-image responses; archival hash-identical copies remain recoverable through the final NLM Pillbox archive and current DailyMed for a subset."
+    },
+    {
+      "id": "va_photography",
+      "name": "Department of Veterans Affairs pill photography program",
+      "inspected": true,
+      "note": "Archived Pillbox FAQ references NLM/VA pill photography programs, but Pillbox archive image_source rows contain 0 VA-coded rows (NLM/SPL/PKG only); no separate VA public pill image repository located."
+    },
+    {
+      "id": "fda_website",
+      "name": "FDA website image collections / policies",
+      "sourceUrl": "https://www.fda.gov/about-fda/about-website/website-policies",
+      "inspected": true,
+      "note": "FDA website content generally public domain unless otherwise noted, but DailyMed SPLIMAGE files are labeler-submitted and SPL Image Guidelines provide no reuse license. FDA general website images are not product-level pill photo records."
+    }
+  ],
+  "nlmPillboxDuplicateAnalysis": {
+    "schema": 1,
+    "matchMethod": "pillbox_exact_sha256_duplicate_v1",
+    "sources": {
+      "pillboxRowsApi": "https://datadiscovery.nlm.nih.gov/resource/crzr-uvwg.json",
+      "pillboxRowsCache": "pillbox-has-image.json",
+      "pillboxRowsCacheHit": true,
+      "archiveZip": "https://ftp.nlm.nih.gov/projects/pillbox/pillbox_production_images_full_202008.zip",
+      "archiveHashManifest": "data/pill-identifier/pillbox-archive-hashes.json",
+      "archiveHashManifestVerifiedAt": "2027-01-02T00:54:00.720093Z",
+      "mirror": "https://github.com/usarid/nlm-pillbox-images @ e7e723f541bb967a85e056237907ca68151d5269"
+    },
+    "funnel": {
+      "pillboxRowsWithImage": 9779,
+      "sourceCounts": {
+        "NLM": 7713,
+        "SPL": 1804,
+        "PKG": 262,
+        "other": 0
+      },
+      "archiveImagesUnique": 8693,
+      "archiveExactSha256DuplicateGroups": 251,
+      "crossSourceNlmAndSplDuplicateGroups": 143,
+      "nlmOnlyDuplicateGroups": 79,
+      "splOnlyDuplicateGroups": 29,
+      "splRowsInCrossSourceGroups": 250,
+      "candidateCurrentRecordsPassingStrictMatch": 26,
+      "uniqueExactSha256GroupsWithUncoveredRecords": 13,
+      "existingCanonicalNlmPhotographsReused": 4,
+      "newUniquePhotographs": 9,
+      "newExactDuplicateAssociations": 17,
+      "newlyCoveredMedicationRecords": 26,
+      "rawMirrorFilesVerified": 24,
+      "rawMirrorMismatches": 0,
+      "approved": {
+        "directPhotographsAdded": 9,
+        "associationsAdded": 17,
+        "totalPhotoReferencesAdded": 26
+      },
+      "photoFilesStored": 0,
+      "addedRecurringCostUsd": 0,
+      "perceptualOnlyApprovals": 0
+    },
+    "groups": [
+      {
+        "sha256": "12576eb4f52e2d60574d0b4eecd7b7c3bae54872a0bbf48751b113148776999b",
+        "nlmCreatedFile": "681800514.jpg",
+        "archiveBytes": 195055,
+        "existingPhotoId": "pillbox_nlm_68180_514",
+        "canonicalPhotoId": "pillbox_nlm_68180_514",
+        "canonicalProductNdc": "68180-514",
+        "targetNdcs": [
+          "60687-325"
+        ],
+        "nlmSourceNdcs": [
+          "68180-514"
+        ]
+      },
+      {
+        "sha256": "14d0258d69473df69f5fbbdc8e6132c079bb06bd588e175a68810d813d428904",
+        "nlmCreatedFile": "50111064701.jpg",
+        "archiveBytes": 147130,
+        "existingPhotoId": null,
+        "canonicalPhotoId": "pillbox_exact_spl_50111_647",
+        "canonicalProductNdc": "50111-647",
+        "targetNdcs": [
+          "50111-647",
+          "68071-4606",
+          "71335-1048"
+        ],
+        "nlmSourceNdcs": [
+          "55700-089",
+          "10544-582"
+        ]
+      },
+      {
+        "sha256": "223153bb7535a79e0688092e7fb9b384fb0a651ae93551ebe04f434724e1422b",
+        "nlmCreatedFile": "00172-4097-60.jpg",
+        "archiveBytes": 138221,
+        "existingPhotoId": null,
+        "canonicalPhotoId": "pillbox_exact_spl_0172_4097",
+        "canonicalProductNdc": "0172-4097",
+        "targetNdcs": [
+          "0172-4097",
+          "63187-274"
+        ],
+        "nlmSourceNdcs": [
+          "55154-7563",
+          "54569-4171",
+          "50090-2109"
+        ]
+      },
+      {
+        "sha256": "238a39925a51d435093a331ff9c7d18716a80082e2bc204cf975e33c815711d3",
+        "nlmCreatedFile": "002282128.jpg",
+        "archiveBytes": 233827,
+        "existingPhotoId": "pillbox_nlm_0228_2128",
+        "canonicalPhotoId": "pillbox_nlm_0228_2128",
+        "canonicalProductNdc": "0228-2128",
+        "targetNdcs": [
+          "60687-124"
+        ],
+        "nlmSourceNdcs": [
+          "0228-2128"
+        ]
+      },
+      {
+        "sha256": "2d55046d5d66402f0657d03fec5043b493b950816b86e5d090d53dd3601b8b7c",
+        "nlmCreatedFile": "00093738556.jpg",
+        "archiveBytes": 142744,
+        "existingPhotoId": null,
+        "canonicalPhotoId": "pillbox_exact_spl_0093_7385",
+        "canonicalProductNdc": "0093-7385",
+        "targetNdcs": [
+          "0093-7385",
+          "42708-054"
+        ],
+        "nlmSourceNdcs": [
+          "0615-7621"
+        ]
+      },
+      {
+        "sha256": "2e9fa529c23984d288bd337552d77a3e261135b4d6e01faceb2b3d2b3e5a052d",
+        "nlmCreatedFile": "00093738656.jpg",
+        "archiveBytes": 148819,
+        "existingPhotoId": null,
+        "canonicalPhotoId": "pillbox_exact_spl_0093_7386",
+        "canonicalProductNdc": "0093-7386",
+        "targetNdcs": [
+          "0093-7386",
+          "63187-420"
+        ],
+        "nlmSourceNdcs": [
+          "0615-7622",
+          "54569-6227",
+          "54569-6228"
+        ]
+      },
+      {
+        "sha256": "684fe5eefe658029ca689d40d4321ebbc02846e98790eaa828fc4c205c1fea46",
+        "nlmCreatedFile": "50111078766.jpg",
+        "archiveBytes": 145460,
+        "existingPhotoId": null,
+        "canonicalPhotoId": "pillbox_exact_spl_50111_787",
+        "canonicalProductNdc": "50111-787",
+        "targetNdcs": [
+          "50111-787",
+          "70518-0784",
+          "76420-006"
+        ],
+        "nlmSourceNdcs": [
+          "50090-1887"
+        ]
+      },
+      {
+        "sha256": "78cd9f87f53125fdf0da67e15359cdaae01478e1cedb5e340f44910c51d47af1",
+        "nlmCreatedFile": "00172409660.jpg",
+        "archiveBytes": 153469,
+        "existingPhotoId": null,
+        "canonicalPhotoId": "pillbox_exact_spl_0172_4096",
+        "canonicalProductNdc": "0172-4096",
+        "targetNdcs": [
+          "0172-4096",
+          "55289-757",
+          "63187-147"
+        ],
+        "nlmSourceNdcs": [
+          "50090-0564"
+        ]
+      },
+      {
+        "sha256": "7cc928f02de9764b5b580b91feeca2f7cccdd4338cb4a2f53b12e4e53d99601e",
+        "nlmCreatedFile": "00093-2268-01_Amox_Chew_Tab_250mg.jpg",
+        "archiveBytes": 152849,
+        "existingPhotoId": null,
+        "canonicalPhotoId": "pillbox_exact_spl_50090_0455",
+        "canonicalProductNdc": "50090-0455",
+        "targetNdcs": [
+          "43063-341",
+          "50090-0455",
+          "55289-182",
+          "66267-022",
+          "66267-871"
+        ],
+        "nlmSourceNdcs": [
+          "54569-3689"
+        ]
+      },
+      {
+        "sha256": "838f8df3bacdb3a9de579a37d5070a3301d4aa325f97d13d5c4317fb0b3b38b8",
+        "nlmCreatedFile": "762820214.jpg",
+        "archiveBytes": 31195,
+        "existingPhotoId": null,
+        "canonicalPhotoId": "pillbox_exact_spl_60687_253",
+        "canonicalProductNdc": "60687-253",
+        "targetNdcs": [
+          "60687-253"
+        ],
+        "nlmSourceNdcs": [
+          "76282-214"
+        ]
+      },
+      {
+        "sha256": "b11740cb7498ee5906b7416eb8122cdebb5416d6562c090fce92745f1a9cb916",
+        "nlmCreatedFile": "762820212.jpg",
+        "archiveBytes": 33156,
+        "existingPhotoId": null,
+        "canonicalPhotoId": "pillbox_exact_spl_60687_231",
+        "canonicalProductNdc": "60687-231",
+        "targetNdcs": [
+          "60687-231"
+        ],
+        "nlmSourceNdcs": [
+          "76282-212"
+        ]
+      },
+      {
+        "sha256": "bfe1fc6c530d040c8a5f8e3442b6b1bb83177e5f1b3b7dadf6161715a4fa0b43",
+        "nlmCreatedFile": "681800515.jpg",
+        "archiveBytes": 233832,
+        "existingPhotoId": "pillbox_nlm_68180_515",
+        "canonicalPhotoId": "pillbox_nlm_68180_515",
+        "canonicalProductNdc": "68180-515",
+        "targetNdcs": [
+          "60687-333"
+        ],
+        "nlmSourceNdcs": [
+          "68180-515"
+        ]
+      },
+      {
+        "sha256": "f29d2cc1960a2fe6a5882bc873cebee76c01b7169bc2e959d0c3a24f6abe60f2",
+        "nlmCreatedFile": "000854324.jpg",
+        "archiveBytes": 169914,
+        "existingPhotoId": "pillbox_nlm_0085_4324",
+        "canonicalPhotoId": "pillbox_nlm_0085_4324",
+        "canonicalProductNdc": "0085-4324",
+        "targetNdcs": [
+          "60687-523"
+        ],
+        "nlmSourceNdcs": [
+          "0085-4324"
+        ]
+      }
+    ],
+    "failures": [
+      {
+        "sha256": "a640736a3103360d31606175c3c34710d8668fedc6cff0521daef1b458ae2f3d",
+        "productNdc": "68084-479",
+        "archivedNdc": "68084-479",
+        "image": "8256bd23-5b02-db8e-e053-2991aa0a66d6",
+        "reason": "characteristic_mismatch",
+        "evidence": [
+          "color_mismatch"
+        ]
+      },
+      {
+        "sha256": "7cc928f02de9764b5b580b91feeca2f7cccdd4338cb4a2f53b12e4e53d99601e",
+        "productNdc": "63187-343",
+        "archivedNdc": "63187-343",
+        "image": "00093-2268-01_Amox_Chew_Tab_250mg",
+        "reason": "characteristic_mismatch",
+        "evidence": [
+          "color_mismatch"
+        ]
+      },
+      {
+        "sha256": "2d55046d5d66402f0657d03fec5043b493b950816b86e5d090d53dd3601b8b7c",
+        "productNdc": "63187-177",
+        "archivedNdc": "63187-177",
+        "image": "00093-7385-56_SPLIMAGE30_002F802C",
+        "reason": "characteristic_mismatch",
+        "evidence": [
+          "color_mismatch"
+        ]
+      },
+      {
+        "sha256": "e8b03cf326af2b6b2394d416724578227afa334a8cd3ad0fd8d352ef6f3c5979",
+        "productNdc": "68084-300",
+        "archivedNdc": "68084-300",
+        "image": "875dda91-45d9-9ff3-e053-2a95a90a5226",
+        "reason": "characteristic_mismatch",
+        "evidence": [
+          "imprint_mismatch"
+        ]
+      },
+      {
+        "sha256": "ac57fb8cc5d83f0c6b36d88a73aa9149fdb2da3595c1b3f5ed23c6023956bfdd",
+        "productNdc": "68084-411",
+        "archivedNdc": "68084-411",
+        "image": "826aadb5-a4a6-62b2-e053-2a91aa0a01ed",
+        "reason": "characteristic_mismatch",
+        "evidence": [
+          "color_mismatch"
+        ]
+      },
+      {
+        "sha256": "ed34de406087c4e0be9c863929f1a063add9984785a30c6f3a46fed3b26898a4",
+        "productNdc": "68084-525",
+        "archivedNdc": "68084-525",
+        "image": "2.5_mg_Olanzapine_Tablet",
+        "reason": "canonical_source_characteristics_mismatch",
+        "evidence": [
+          "imprint_mismatch"
+        ],
+        "canonicalExpected": {
+          "imprint": "0163",
+          "colors": [
+            "WHITE"
+          ],
+          "shapes": [
+            "OVAL"
+          ],
+          "sizeMm": 8,
+          "scoreValue": 1,
+          "strength": "OLANZAPINE 2.5 mg/1",
+          "dosageForm": "TABLET, FILM COATED"
+        }
+      },
+      {
+        "sha256": "14d0258d69473df69f5fbbdc8e6132c079bb06bd588e175a68810d813d428904",
+        "productNdc": "63187-233",
+        "archivedNdc": "63187-233",
+        "image": "50111-0647-01",
+        "reason": "characteristic_mismatch",
+        "evidence": [
+          "color_mismatch"
+        ]
+      },
+      {
+        "sha256": "5a58d9ed1192e3d49031f8a394b92d21f7a10f32765222bcdb7266adbc0c642c",
+        "productNdc": "60687-336",
+        "archivedNdc": "60687-336",
+        "image": "83fea72a-943c-09cf-e053-2a91aa0a0548",
+        "reason": "characteristic_mismatch",
+        "evidence": [
+          "color_mismatch"
+        ]
+      }
+    ],
+    "rawMirrorVerification": {
+      "verified": 24,
+      "mismatches": 0
+    }
+  },
+  "exactNewPhotographs": [
+    {
+      "id": "pillbox_exact_spl_0093_7385",
+      "productNdc": "0093-7385",
+      "name": "Venlafaxine Hydrochloride",
+      "labelerName": "Teva Pharmaceuticals USA, Inc.",
+      "provenance": {
+        "origin": "nlm_pillbox_exact_sha256_duplicate_in_spl",
+        "sha256": "2d55046d5d66402f0657d03fec5043b493b950816b86e5d090d53dd3601b8b7c",
+        "nlmCreatedFile": "00093738556.jpg",
+        "splSubmittedFile": "00093738556.jpg",
+        "basis": "Exact SHA-256 and byte-size match between NLM-created Pillbox archive file 00093738556.jpg (image_source=NLM) and labeler SPL-submission file 00093738556.jpg; strict NDC and physical characteristic verification passed for NDC 0093-7385.",
+        "nlmSourceNdc": "0615-7621",
+        "splSetId": "9a30e1b5-272b-4109-ad6c-a3c9a895822f",
+        "splVersion": "22",
+        "splEffectiveDate": "20171231",
+        "archiveBytes": 142744,
+        "archiveManifest": "data/pill-identifier/pillbox-archive-hashes.json",
+        "archiveZip": "pillbox_production_images_full_202008.zip",
+        "verifiedRawSha256": true
+      },
+      "viewUrl": "https://raw.githubusercontent.com/usarid/nlm-pillbox-images/e7e723f541bb967a85e056237907ca68151d5269/images/00093738556.jpg",
+      "archiveDate": "2020-08"
+    },
+    {
+      "id": "pillbox_exact_spl_0093_7386",
+      "productNdc": "0093-7386",
+      "name": "Venlafaxine Hydrochloride",
+      "labelerName": "Teva Pharmaceuticals USA, Inc.",
+      "provenance": {
+        "origin": "nlm_pillbox_exact_sha256_duplicate_in_spl",
+        "sha256": "2e9fa529c23984d288bd337552d77a3e261135b4d6e01faceb2b3d2b3e5a052d",
+        "nlmCreatedFile": "00093738656.jpg",
+        "splSubmittedFile": "00093738656.jpg",
+        "basis": "Exact SHA-256 and byte-size match between NLM-created Pillbox archive file 00093738656.jpg (image_source=NLM) and labeler SPL-submission file 00093738656.jpg; strict NDC and physical characteristic verification passed for NDC 0093-7386.",
+        "nlmSourceNdc": "0615-7622",
+        "splSetId": "9a30e1b5-272b-4109-ad6c-a3c9a895822f",
+        "splVersion": "22",
+        "splEffectiveDate": "20171231",
+        "archiveBytes": 148819,
+        "archiveManifest": "data/pill-identifier/pillbox-archive-hashes.json",
+        "archiveZip": "pillbox_production_images_full_202008.zip",
+        "verifiedRawSha256": true
+      },
+      "viewUrl": "https://raw.githubusercontent.com/usarid/nlm-pillbox-images/e7e723f541bb967a85e056237907ca68151d5269/images/00093738656.jpg",
+      "archiveDate": "2020-08"
+    },
+    {
+      "id": "pillbox_exact_spl_0172_4096",
+      "productNdc": "0172-4096",
+      "name": "Baclofen",
+      "labelerName": "Teva Pharmaceuticals USA, Inc.",
+      "provenance": {
+        "origin": "nlm_pillbox_exact_sha256_duplicate_in_spl",
+        "sha256": "78cd9f87f53125fdf0da67e15359cdaae01478e1cedb5e340f44910c51d47af1",
+        "nlmCreatedFile": "00172409660.jpg",
+        "splSubmittedFile": "00172409660.jpg",
+        "basis": "Exact SHA-256 and byte-size match between NLM-created Pillbox archive file 00172409660.jpg (image_source=NLM) and labeler SPL-submission file 00172409660.jpg; strict NDC and physical characteristic verification passed for NDC 0172-4096.",
+        "nlmSourceNdc": "50090-0564",
+        "splSetId": "5648c772-50cb-4961-996e-e68a8eb699ea",
+        "splVersion": "18",
+        "splEffectiveDate": "20191231",
+        "archiveBytes": 153469,
+        "archiveManifest": "data/pill-identifier/pillbox-archive-hashes.json",
+        "archiveZip": "pillbox_production_images_full_202008.zip",
+        "verifiedRawSha256": true
+      },
+      "viewUrl": "https://raw.githubusercontent.com/usarid/nlm-pillbox-images/e7e723f541bb967a85e056237907ca68151d5269/images/00172409660.jpg",
+      "archiveDate": "2020-08"
+    },
+    {
+      "id": "pillbox_exact_spl_0172_4097",
+      "productNdc": "0172-4097",
+      "name": "Baclofen",
+      "labelerName": "Teva Pharmaceuticals USA, Inc.",
+      "provenance": {
+        "origin": "nlm_pillbox_exact_sha256_duplicate_in_spl",
+        "sha256": "223153bb7535a79e0688092e7fb9b384fb0a651ae93551ebe04f434724e1422b",
+        "nlmCreatedFile": "00172-4097-60.jpg",
+        "splSubmittedFile": "00172409760.jpg",
+        "basis": "Exact SHA-256 and byte-size match between NLM-created Pillbox archive file 00172-4097-60.jpg (image_source=NLM) and labeler SPL-submission file 00172409760.jpg; strict NDC and physical characteristic verification passed for NDC 0172-4097.",
+        "nlmSourceNdc": "55154-7563",
+        "splSetId": "5648c772-50cb-4961-996e-e68a8eb699ea",
+        "splVersion": "18",
+        "splEffectiveDate": "20191231",
+        "archiveBytes": 138221,
+        "archiveManifest": "data/pill-identifier/pillbox-archive-hashes.json",
+        "archiveZip": "pillbox_production_images_full_202008.zip",
+        "verifiedRawSha256": true
+      },
+      "viewUrl": "https://raw.githubusercontent.com/usarid/nlm-pillbox-images/e7e723f541bb967a85e056237907ca68151d5269/images/00172-4097-60.jpg",
+      "archiveDate": "2020-08"
+    },
+    {
+      "id": "pillbox_exact_spl_50090_0455",
+      "productNdc": "50090-0455",
+      "name": "Amoxicillin",
+      "labelerName": "A-S Medication Solutions",
+      "provenance": {
+        "origin": "nlm_pillbox_exact_sha256_duplicate_in_spl",
+        "sha256": "7cc928f02de9764b5b580b91feeca2f7cccdd4338cb4a2f53b12e4e53d99601e",
+        "nlmCreatedFile": "00093-2268-01_Amox_Chew_Tab_250mg.jpg",
+        "splSubmittedFile": "00093226801.jpg",
+        "basis": "Exact SHA-256 and byte-size match between NLM-created Pillbox archive file 00093-2268-01_Amox_Chew_Tab_250mg.jpg (image_source=NLM) and labeler SPL-submission file 00093226801.jpg; strict NDC and physical characteristic verification passed for NDC 50090-0455.",
+        "nlmSourceNdc": "54569-3689",
+        "splSetId": "63b395ca-f0ea-4429-b8aa-18f495596e4d",
+        "splVersion": "12",
+        "splEffectiveDate": "20180113",
+        "archiveBytes": 152849,
+        "archiveManifest": "data/pill-identifier/pillbox-archive-hashes.json",
+        "archiveZip": "pillbox_production_images_full_202008.zip",
+        "verifiedRawSha256": true
+      },
+      "viewUrl": "https://raw.githubusercontent.com/usarid/nlm-pillbox-images/e7e723f541bb967a85e056237907ca68151d5269/images/00093-2268-01_Amox_Chew_Tab_250mg.jpg",
+      "archiveDate": "2020-08"
+    },
+    {
+      "id": "pillbox_exact_spl_50111_647",
+      "productNdc": "50111-647",
+      "name": "Fluoxetine",
+      "labelerName": "Teva Pharmaceuticals USA, Inc.",
+      "provenance": {
+        "origin": "nlm_pillbox_exact_sha256_duplicate_in_spl",
+        "sha256": "14d0258d69473df69f5fbbdc8e6132c079bb06bd588e175a68810d813d428904",
+        "nlmCreatedFile": "50111064701.jpg",
+        "splSubmittedFile": "50111064701.jpg",
+        "basis": "Exact SHA-256 and byte-size match between NLM-created Pillbox archive file 50111064701.jpg (image_source=NLM) and labeler SPL-submission file 50111064701.jpg; strict NDC and physical characteristic verification passed for NDC 50111-647.",
+        "nlmSourceNdc": "55700-089",
+        "splSetId": "06d71a33-5578-4012-b11d-764f45bc1e6a",
+        "splVersion": "24",
+        "splEffectiveDate": "20200630",
+        "archiveBytes": 147130,
+        "archiveManifest": "data/pill-identifier/pillbox-archive-hashes.json",
+        "archiveZip": "pillbox_production_images_full_202008.zip",
+        "verifiedRawSha256": true
+      },
+      "viewUrl": "https://raw.githubusercontent.com/usarid/nlm-pillbox-images/e7e723f541bb967a85e056237907ca68151d5269/images/50111064701.jpg",
+      "archiveDate": "2020-08"
+    },
+    {
+      "id": "pillbox_exact_spl_50111_787",
+      "productNdc": "50111-787",
+      "name": "Azithromycin",
+      "labelerName": "Teva Pharmaceuticals USA, Inc.",
+      "provenance": {
+        "origin": "nlm_pillbox_exact_sha256_duplicate_in_spl",
+        "sha256": "684fe5eefe658029ca689d40d4321ebbc02846e98790eaa828fc4c205c1fea46",
+        "nlmCreatedFile": "50111078766.jpg",
+        "splSubmittedFile": "50111078766.jpg",
+        "basis": "Exact SHA-256 and byte-size match between NLM-created Pillbox archive file 50111078766.jpg (image_source=NLM) and labeler SPL-submission file 50111078766.jpg; strict NDC and physical characteristic verification passed for NDC 50111-787.",
+        "nlmSourceNdc": "50090-1887",
+        "splSetId": "f6a52c0b-45db-422e-8c22-e867a11b4439",
+        "splVersion": "17",
+        "splEffectiveDate": "20190531",
+        "archiveBytes": 145460,
+        "archiveManifest": "data/pill-identifier/pillbox-archive-hashes.json",
+        "archiveZip": "pillbox_production_images_full_202008.zip",
+        "verifiedRawSha256": true
+      },
+      "viewUrl": "https://raw.githubusercontent.com/usarid/nlm-pillbox-images/e7e723f541bb967a85e056237907ca68151d5269/images/50111078766.jpg",
+      "archiveDate": "2020-08"
+    },
+    {
+      "id": "pillbox_exact_spl_60687_231",
+      "productNdc": "60687-231",
+      "name": "Sertraline Hydrochloride",
+      "labelerName": "American Health Packaging",
+      "provenance": {
+        "origin": "nlm_pillbox_exact_sha256_duplicate_in_spl",
+        "sha256": "b11740cb7498ee5906b7416eb8122cdebb5416d6562c090fce92745f1a9cb916",
+        "nlmCreatedFile": "762820212.jpg",
+        "splSubmittedFile": "25_mg_Sertraline_Tablet.jpg",
+        "basis": "Exact SHA-256 and byte-size match between NLM-created Pillbox archive file 762820212.jpg (image_source=NLM) and labeler SPL-submission file 25_mg_Sertraline_Tablet.jpg; strict NDC and physical characteristic verification passed for NDC 60687-231.",
+        "nlmSourceNdc": "76282-212",
+        "splSetId": "4e09f580-d612-416c-a4a4-79a4411845b2",
+        "splVersion": "3",
+        "splEffectiveDate": "20190607",
+        "archiveBytes": 33156,
+        "archiveManifest": "data/pill-identifier/pillbox-archive-hashes.json",
+        "archiveZip": "pillbox_production_images_full_202008.zip",
+        "verifiedRawSha256": true
+      },
+      "viewUrl": "https://raw.githubusercontent.com/usarid/nlm-pillbox-images/e7e723f541bb967a85e056237907ca68151d5269/images/762820212.jpg",
+      "archiveDate": "2020-08"
+    },
+    {
+      "id": "pillbox_exact_spl_60687_253",
+      "productNdc": "60687-253",
+      "name": "Sertraline Hydrochloride",
+      "labelerName": "American Health Packaging",
+      "provenance": {
+        "origin": "nlm_pillbox_exact_sha256_duplicate_in_spl",
+        "sha256": "838f8df3bacdb3a9de579a37d5070a3301d4aa325f97d13d5c4317fb0b3b38b8",
+        "nlmCreatedFile": "762820214.jpg",
+        "splSubmittedFile": "100_mg_Sertraline_Tablet.jpg",
+        "basis": "Exact SHA-256 and byte-size match between NLM-created Pillbox archive file 762820214.jpg (image_source=NLM) and labeler SPL-submission file 100_mg_Sertraline_Tablet.jpg; strict NDC and physical characteristic verification passed for NDC 60687-253.",
+        "nlmSourceNdc": "76282-214",
+        "splSetId": "4e09f580-d612-416c-a4a4-79a4411845b2",
+        "splVersion": "3",
+        "splEffectiveDate": "20190607",
+        "archiveBytes": 31195,
+        "archiveManifest": "data/pill-identifier/pillbox-archive-hashes.json",
+        "archiveZip": "pillbox_production_images_full_202008.zip",
+        "verifiedRawSha256": true
+      },
+      "viewUrl": "https://raw.githubusercontent.com/usarid/nlm-pillbox-images/e7e723f541bb967a85e056237907ca68151d5269/images/762820214.jpg",
+      "archiveDate": "2020-08"
+    }
+  ],
+  "exactNewAssociations": [
+    {
+      "id": "pillbox_exact_spl_assoc_42708_054",
+      "photoId": "pillbox_exact_spl_0093_7385",
+      "productNdc": "42708-054",
+      "sourceProductNdc": "0093-7385",
+      "labelerName": "QPharma, Inc.",
+      "relationship": {
+        "type": "pillbox_exact_sha256_identical_spl_submission",
+        "sourceNdcs": [
+          "0093-7385"
+        ],
+        "splSetId": "9e745ad7-be4f-4369-be23-587e1154e4ab",
+        "splVersion": "2",
+        "effectiveDate": "20191104",
+        "sha256": "2d55046d5d66402f0657d03fec5043b493b950816b86e5d090d53dd3601b8b7c",
+        "archiveBytes": 142744,
+        "nlmCreatedFile": "00093738556.jpg",
+        "splSubmittedFile": "00093738556.jpg",
+        "nlmSourceNdcs": [
+          "0615-7621"
+        ],
+        "splLabeler": "QPharma Inc"
+      },
+      "matchMethod": "pillbox_exact_sha256_duplicate_v1"
+    },
+    {
+      "id": "pillbox_exact_spl_assoc_43063_341",
+      "photoId": "pillbox_exact_spl_50090_0455",
+      "productNdc": "43063-341",
+      "sourceProductNdc": "50090-0455",
+      "labelerName": "PD-Rx Pharmaceuticals, Inc.",
+      "relationship": {
+        "type": "pillbox_exact_sha256_identical_spl_submission",
+        "sourceNdcs": [
+          "50090-0455"
+        ],
+        "splSetId": "09660a95-a7b3-4d1f-832c-a4fa7a5b7ddd",
+        "splVersion": "22",
+        "effectiveDate": "20200128",
+        "sha256": "7cc928f02de9764b5b580b91feeca2f7cccdd4338cb4a2f53b12e4e53d99601e",
+        "archiveBytes": 152849,
+        "nlmCreatedFile": "00093-2268-01_Amox_Chew_Tab_250mg.jpg",
+        "splSubmittedFile": "00093226801.jpg",
+        "nlmSourceNdcs": [
+          "54569-3689"
+        ],
+        "splLabeler": "PD-Rx Pharmaceuticals, Inc."
+      },
+      "matchMethod": "pillbox_exact_sha256_duplicate_v1"
+    },
+    {
+      "id": "pillbox_exact_spl_assoc_55289_182",
+      "photoId": "pillbox_exact_spl_50090_0455",
+      "productNdc": "55289-182",
+      "sourceProductNdc": "50090-0455",
+      "labelerName": "PD-Rx Pharmaceuticals, Inc.",
+      "relationship": {
+        "type": "pillbox_exact_sha256_identical_spl_submission",
+        "sourceNdcs": [
+          "50090-0455"
+        ],
+        "splSetId": "98e9274c-c02e-44d9-8cc5-17536ef03a77",
+        "splVersion": "15",
+        "effectiveDate": "20200814",
+        "sha256": "7cc928f02de9764b5b580b91feeca2f7cccdd4338cb4a2f53b12e4e53d99601e",
+        "archiveBytes": 152849,
+        "nlmCreatedFile": "00093-2268-01_Amox_Chew_Tab_250mg.jpg",
+        "splSubmittedFile": "00093226801.jpg",
+        "nlmSourceNdcs": [
+          "54569-3689"
+        ],
+        "splLabeler": "PD-Rx Pharmaceuticals, Inc."
+      },
+      "matchMethod": "pillbox_exact_sha256_duplicate_v1"
+    },
+    {
+      "id": "pillbox_exact_spl_assoc_55289_757",
+      "photoId": "pillbox_exact_spl_0172_4096",
+      "productNdc": "55289-757",
+      "sourceProductNdc": "0172-4096",
+      "labelerName": "PD-Rx Pharmaceuticals, Inc.",
+      "relationship": {
+        "type": "pillbox_exact_sha256_identical_spl_submission",
+        "sourceNdcs": [
+          "0172-4096"
+        ],
+        "splSetId": "95755a7b-4a9f-45ea-a381-d3f661150efe",
+        "splVersion": "22",
+        "effectiveDate": "20200420",
+        "sha256": "78cd9f87f53125fdf0da67e15359cdaae01478e1cedb5e340f44910c51d47af1",
+        "archiveBytes": 153469,
+        "nlmCreatedFile": "00172409660.jpg",
+        "splSubmittedFile": "00172409660.jpg",
+        "nlmSourceNdcs": [
+          "50090-0564"
+        ],
+        "splLabeler": "PD-Rx Pharmaceuticals, Inc."
+      },
+      "matchMethod": "pillbox_exact_sha256_duplicate_v1"
+    },
+    {
+      "id": "pillbox_exact_spl_assoc_60687_124",
+      "photoId": "pillbox_nlm_0228_2128",
+      "productNdc": "60687-124",
+      "sourceProductNdc": "0228-2128",
+      "labelerName": "American Health Packaging",
+      "relationship": {
+        "type": "pillbox_exact_sha256_identical_spl_submission",
+        "sourceNdcs": [
+          "0228-2128"
+        ],
+        "splSetId": "b4733c99-656d-4049-9422-3732492dd6ed",
+        "splVersion": "4",
+        "effectiveDate": "20200721",
+        "sha256": "238a39925a51d435093a331ff9c7d18716a80082e2bc204cf975e33c815711d3",
+        "archiveBytes": 233827,
+        "nlmCreatedFile": "002282128.jpg",
+        "splSubmittedFile": "0.2_mg_Clonidine_HCl_Tablet.jpg",
+        "nlmSourceNdcs": [
+          "0228-2128"
+        ],
+        "splLabeler": "American Health Packaging"
+      },
+      "matchMethod": "pillbox_exact_sha256_duplicate_v1"
+    },
+    {
+      "id": "pillbox_exact_spl_assoc_60687_325",
+      "photoId": "pillbox_nlm_68180_514",
+      "productNdc": "60687-325",
+      "sourceProductNdc": "68180-514",
+      "labelerName": "American Health Packaging",
+      "relationship": {
+        "type": "pillbox_exact_sha256_identical_spl_submission",
+        "sourceNdcs": [
+          "68180-514"
+        ],
+        "splSetId": "a2f31909-3cda-4580-adfa-e9992d8c0885",
+        "splVersion": "4",
+        "effectiveDate": "20191009",
+        "sha256": "12576eb4f52e2d60574d0b4eecd7b7c3bae54872a0bbf48751b113148776999b",
+        "archiveBytes": 195055,
+        "nlmCreatedFile": "681800514.jpg",
+        "splSubmittedFile": "78e62b52-5423-c2dd-e053-2991aa0a4c5a.jpg",
+        "nlmSourceNdcs": [
+          "68180-514"
+        ],
+        "splLabeler": "American Health Packaging"
+      },
+      "matchMethod": "pillbox_exact_sha256_duplicate_v1"
+    },
+    {
+      "id": "pillbox_exact_spl_assoc_60687_333",
+      "photoId": "pillbox_nlm_68180_515",
+      "productNdc": "60687-333",
+      "sourceProductNdc": "68180-515",
+      "labelerName": "American Health Packaging",
+      "relationship": {
+        "type": "pillbox_exact_sha256_identical_spl_submission",
+        "sourceNdcs": [
+          "68180-515"
+        ],
+        "splSetId": "a2f31909-3cda-4580-adfa-e9992d8c0885",
+        "splVersion": "4",
+        "effectiveDate": "20191009",
+        "sha256": "bfe1fc6c530d040c8a5f8e3442b6b1bb83177e5f1b3b7dadf6161715a4fa0b43",
+        "archiveBytes": 233832,
+        "nlmCreatedFile": "681800515.jpg",
+        "splSubmittedFile": "78e62b52-5437-c2dd-e053-2991aa0a4c5a.jpg",
+        "nlmSourceNdcs": [
+          "68180-515"
+        ],
+        "splLabeler": "American Health Packaging"
+      },
+      "matchMethod": "pillbox_exact_sha256_duplicate_v1"
+    },
+    {
+      "id": "pillbox_exact_spl_assoc_60687_523",
+      "photoId": "pillbox_nlm_0085_4324",
+      "productNdc": "60687-523",
+      "sourceProductNdc": "0085-4324",
+      "labelerName": "American Health Packaging",
+      "relationship": {
+        "type": "pillbox_exact_sha256_identical_spl_submission",
+        "sourceNdcs": [
+          "0085-4324"
+        ],
+        "splSetId": "e809a31a-09da-46bf-bcaa-f34b7f3b54a3",
+        "splVersion": "1",
+        "effectiveDate": "20200604",
+        "sha256": "f29d2cc1960a2fe6a5882bc873cebee76c01b7169bc2e959d0c3a24f6abe60f2",
+        "archiveBytes": 169914,
+        "nlmCreatedFile": "000854324.jpg",
+        "splSubmittedFile": "100_mg_Posaconazole_Tablet.jpg",
+        "nlmSourceNdcs": [
+          "0085-4324"
+        ],
+        "splLabeler": "American Health Packaging"
+      },
+      "matchMethod": "pillbox_exact_sha256_duplicate_v1"
+    },
+    {
+      "id": "pillbox_exact_spl_assoc_63187_147",
+      "photoId": "pillbox_exact_spl_0172_4096",
+      "productNdc": "63187-147",
+      "sourceProductNdc": "0172-4096",
+      "labelerName": "Proficient Rx LP",
+      "relationship": {
+        "type": "pillbox_exact_sha256_identical_spl_submission",
+        "sourceNdcs": [
+          "0172-4096"
+        ],
+        "splSetId": "b981eb16-a195-41da-a186-3e91b63b2def",
+        "splVersion": "3",
+        "effectiveDate": "20140801",
+        "sha256": "78cd9f87f53125fdf0da67e15359cdaae01478e1cedb5e340f44910c51d47af1",
+        "archiveBytes": 153469,
+        "nlmCreatedFile": "00172409660.jpg",
+        "splSubmittedFile": "00172-4096-60.jpg",
+        "nlmSourceNdcs": [
+          "50090-0564"
+        ],
+        "splLabeler": "Proficient Rx LP"
+      },
+      "matchMethod": "pillbox_exact_sha256_duplicate_v1"
+    },
+    {
+      "id": "pillbox_exact_spl_assoc_63187_274",
+      "photoId": "pillbox_exact_spl_0172_4097",
+      "productNdc": "63187-274",
+      "sourceProductNdc": "0172-4097",
+      "labelerName": "Proficient Rx LP",
+      "relationship": {
+        "type": "pillbox_exact_sha256_identical_spl_submission",
+        "sourceNdcs": [
+          "0172-4097"
+        ],
+        "splSetId": "9d5a10cf-9a99-41eb-b4b8-9cf4cfaff6fc",
+        "splVersion": "2",
+        "effectiveDate": "20190101",
+        "sha256": "223153bb7535a79e0688092e7fb9b384fb0a651ae93551ebe04f434724e1422b",
+        "archiveBytes": 138221,
+        "nlmCreatedFile": "00172-4097-60.jpg",
+        "splSubmittedFile": "00172409760.jpg",
+        "nlmSourceNdcs": [
+          "50090-2109",
+          "54569-4171",
+          "55154-7563"
+        ],
+        "splLabeler": "Proficient Rx LP"
+      },
+      "matchMethod": "pillbox_exact_sha256_duplicate_v1"
+    },
+    {
+      "id": "pillbox_exact_spl_assoc_63187_420",
+      "photoId": "pillbox_exact_spl_0093_7386",
+      "productNdc": "63187-420",
+      "sourceProductNdc": "0093-7386",
+      "labelerName": "Proficient Rx LP",
+      "relationship": {
+        "type": "pillbox_exact_sha256_identical_spl_submission",
+        "sourceNdcs": [
+          "0093-7386"
+        ],
+        "splSetId": "613658d3-7eb5-4822-961f-f4c6f6b2a2c1",
+        "splVersion": "6",
+        "effectiveDate": "20200201",
+        "sha256": "2e9fa529c23984d288bd337552d77a3e261135b4d6e01faceb2b3d2b3e5a052d",
+        "archiveBytes": 148819,
+        "nlmCreatedFile": "00093738656.jpg",
+        "splSubmittedFile": "00093-7386-56_SPLIMAGE30_092F84AC.jpg",
+        "nlmSourceNdcs": [
+          "0615-7622",
+          "54569-6227",
+          "54569-6228"
+        ],
+        "splLabeler": "Proficient Rx LP"
+      },
+      "matchMethod": "pillbox_exact_sha256_duplicate_v1"
+    },
+    {
+      "id": "pillbox_exact_spl_assoc_66267_022",
+      "photoId": "pillbox_exact_spl_50090_0455",
+      "productNdc": "66267-022",
+      "sourceProductNdc": "50090-0455",
+      "labelerName": "NuCare Pharmaceuticals, Inc.",
+      "relationship": {
+        "type": "pillbox_exact_sha256_identical_spl_submission",
+        "sourceNdcs": [
+          "50090-0455"
+        ],
+        "splSetId": "3d6cf1b3-f1dc-4eab-e054-00144ff88e88",
+        "splVersion": "3",
+        "effectiveDate": "20200122",
+        "sha256": "7cc928f02de9764b5b580b91feeca2f7cccdd4338cb4a2f53b12e4e53d99601e",
+        "archiveBytes": 152849,
+        "nlmCreatedFile": "00093-2268-01_Amox_Chew_Tab_250mg.jpg",
+        "splSubmittedFile": "00093226801.jpg",
+        "nlmSourceNdcs": [
+          "54569-3689"
+        ],
+        "splLabeler": "NuCare Pharmaceuticals, Inc."
+      },
+      "matchMethod": "pillbox_exact_sha256_duplicate_v1"
+    },
+    {
+      "id": "pillbox_exact_spl_assoc_66267_871",
+      "photoId": "pillbox_exact_spl_50090_0455",
+      "productNdc": "66267-871",
+      "sourceProductNdc": "50090-0455",
+      "labelerName": "NuCare Pharmaceuticals,Inc.",
+      "relationship": {
+        "type": "pillbox_exact_sha256_identical_spl_submission",
+        "sourceNdcs": [
+          "50090-0455"
+        ],
+        "splSetId": "8c3dd74c-872a-1ba1-e053-2a95a90a7cb3",
+        "splVersion": "1",
+        "effectiveDate": "20190626",
+        "sha256": "7cc928f02de9764b5b580b91feeca2f7cccdd4338cb4a2f53b12e4e53d99601e",
+        "archiveBytes": 152849,
+        "nlmCreatedFile": "00093-2268-01_Amox_Chew_Tab_250mg.jpg",
+        "splSubmittedFile": "00093226801.jpg",
+        "nlmSourceNdcs": [
+          "54569-3689"
+        ],
+        "splLabeler": "NuCare Pharmaceuticals,Inc."
+      },
+      "matchMethod": "pillbox_exact_sha256_duplicate_v1"
+    },
+    {
+      "id": "pillbox_exact_spl_assoc_68071_4606",
+      "photoId": "pillbox_exact_spl_50111_647",
+      "productNdc": "68071-4606",
+      "sourceProductNdc": "50111-647",
+      "labelerName": "NuCare Pharmaceuticals,Inc.",
+      "relationship": {
+        "type": "pillbox_exact_sha256_identical_spl_submission",
+        "sourceNdcs": [
+          "50111-647"
+        ],
+        "splSetId": "78994632-74b3-951c-e053-2a91aa0ac1c8",
+        "splVersion": "2",
+        "effectiveDate": "20190319",
+        "sha256": "14d0258d69473df69f5fbbdc8e6132c079bb06bd588e175a68810d813d428904",
+        "archiveBytes": 147130,
+        "nlmCreatedFile": "50111064701.jpg",
+        "splSubmittedFile": "50111064701.jpg",
+        "nlmSourceNdcs": [
+          "10544-582",
+          "55700-089"
+        ],
+        "splLabeler": "NuCare Pharmaceuticals,Inc."
+      },
+      "matchMethod": "pillbox_exact_sha256_duplicate_v1"
+    },
+    {
+      "id": "pillbox_exact_spl_assoc_70518_0784",
+      "photoId": "pillbox_exact_spl_50111_787",
+      "productNdc": "70518-0784",
+      "sourceProductNdc": "50111-787",
+      "labelerName": "REMEDYREPACK INC.",
+      "relationship": {
+        "type": "pillbox_exact_sha256_identical_spl_submission",
+        "sourceNdcs": [
+          "50111-787"
+        ],
+        "splSetId": "333ffe63-aaeb-4dff-b595-1c11209189a6",
+        "splVersion": "6",
+        "effectiveDate": "20200513",
+        "sha256": "684fe5eefe658029ca689d40d4321ebbc02846e98790eaa828fc4c205c1fea46",
+        "archiveBytes": 145460,
+        "nlmCreatedFile": "50111078766.jpg",
+        "splSubmittedFile": "50111078766.jpg",
+        "nlmSourceNdcs": [
+          "50090-1887"
+        ],
+        "splLabeler": "REMEDYREPACK INC."
+      },
+      "matchMethod": "pillbox_exact_sha256_duplicate_v1"
+    },
+    {
+      "id": "pillbox_exact_spl_assoc_71335_1048",
+      "photoId": "pillbox_exact_spl_50111_647",
+      "productNdc": "71335-1048",
+      "sourceProductNdc": "50111-647",
+      "labelerName": "Bryant Ranch Prepack",
+      "relationship": {
+        "type": "pillbox_exact_sha256_identical_spl_submission",
+        "sourceNdcs": [
+          "50111-647"
+        ],
+        "splSetId": "493a5946-e750-4500-afd1-8f3fdc1d420e",
+        "splVersion": "2",
+        "effectiveDate": "20190201",
+        "sha256": "14d0258d69473df69f5fbbdc8e6132c079bb06bd588e175a68810d813d428904",
+        "archiveBytes": 147130,
+        "nlmCreatedFile": "50111064701.jpg",
+        "splSubmittedFile": "50111064701.jpg",
+        "nlmSourceNdcs": [
+          "10544-582",
+          "55700-089"
+        ],
+        "splLabeler": "Bryant Ranch Prepack"
+      },
+      "matchMethod": "pillbox_exact_sha256_duplicate_v1"
+    },
+    {
+      "id": "pillbox_exact_spl_assoc_76420_006",
+      "photoId": "pillbox_exact_spl_50111_787",
+      "productNdc": "76420-006",
+      "sourceProductNdc": "50111-787",
+      "labelerName": "Asclemed USA, Inc.",
+      "relationship": {
+        "type": "pillbox_exact_sha256_identical_spl_submission",
+        "sourceNdcs": [
+          "50111-787"
+        ],
+        "splSetId": "9c44af6d-8a9a-cb4c-e053-2a95a90afdac",
+        "splVersion": "1",
+        "effectiveDate": "20200116",
+        "sha256": "684fe5eefe658029ca689d40d4321ebbc02846e98790eaa828fc4c205c1fea46",
+        "archiveBytes": 145460,
+        "nlmCreatedFile": "50111078766.jpg",
+        "splSubmittedFile": "9c44aa4d-27af-3193-e053-2995a90a268d.jpg",
+        "nlmSourceNdcs": [
+          "50090-1887"
+        ],
+        "splLabeler": "Asclemed USA, Inc."
+      },
+      "matchMethod": "pillbox_exact_sha256_duplicate_v1"
+    }
+  ],
+  "fingerprintMatching": {
+    "methodsImplemented": [
+      "Exact SHA-256 archive manifest match",
+      "Exact byte-size check",
+      "CRC32/Git blob SHA-1 archive verification",
+      "Raw mirror byte SHA-256 re-verification in memory",
+      "Current DailyMed media SHA-256 exact hash",
+      "Metadata filename correlation (SPL filename / NLM filename / DailyMed media name)",
+      "Average-hash + difference-hash + DCT perceptual hash for investigation candidates only"
+    ],
+    "perceptualAudit": {
+      "checkedDailyMedMediaFiles": 120,
+      "exactArchiveMatches": 13,
+      "perceptualCandidatesOnly": 2,
+      "approvedByPerceptualSimilarity": 0,
+      "candidates": [
+        {
+          "recordNdc": "60687-325",
+          "brand": "Lisinopril",
+          "setId": "a2f31909-3cda-4580-adfa-e9992d8c0885",
+          "mediaName": "AHP33301.jpg",
+          "againstNlmFile": "681800514.jpg",
+          "distances": {
+            "ah": 12,
+            "dh": 4,
+            "ph": 21
+          },
+          "decision": "rejected_cross_strength_lookalike_not_identical"
+        },
+        {
+          "recordNdc": "60687-333",
+          "brand": "Lisinopril",
+          "setId": "a2f31909-3cda-4580-adfa-e9992d8c0885",
+          "mediaName": "AHP32501.jpg",
+          "againstNlmFile": "681800515.jpg",
+          "distances": {
+            "ah": 12,
+            "dh": 4,
+            "ph": 21
+          },
+          "decision": "rejected_cross_strength_lookalike_not_identical"
+        }
+      ],
+      "note": "Perceptual similarities were generated only as investigation candidates (for example lisinopril 10 mg vs 20 mg lookalikes) and were not approved."
+    },
+    "dailyMedCurrentExactHashCheck": {
+      "setsChecked": 22,
+      "mediaRefsListed": 92,
+      "mediaFilesDownloadedTransiently": 120,
+      "recordsChecked": 26,
+      "recordsWithExactCurrentArchiveMedia": 13,
+      "exactMediaMatches": 13
+    }
+  },
+  "copyrightClassification": {
+    "verifiedUsGovernmentPublicDomain": [
+      "NLM Pillbox image_source=NLM photographs (existing approved policy)",
+      "Exact SHA-256/byte-size copies of those NLM-created files submitted in labeler SPLs (this audit; 9 new direct photos + 17 associations)"
+    ],
+    "explicitCommerciallyReusableLicense": [
+      "CC BY 4.0 Generic Colombian Pharmaceutical Pills (0 photos approved due identity/imprint verification failure)"
+    ],
+    "governmentOriginUnresolvedAuthorship": [
+      "C3PI/RxIMAGE archive (research-only terms; 0 approved)",
+      "General federal contractor-created photographs without assignment evidence"
+    ],
+    "manufacturerCreatedUnresolvedRights": [
+      "SPL-submitted and DailyMed labeler photographs that are not exact byte duplicates of an NLM-created file (remained excluded; provider locked)"
+    ],
+    "researchOnly": [
+      "C3PI/RxIMAGE 6.8 GB reference archive and 493 MB sample archive (research and development only)"
+    ],
+    "prohibitedCommercialReuse": [
+      "Commercial identification sites and commercial photo collections (not used)"
+    ],
+    "evidenceRegister": [
+      {
+        "source": "Federal Register 2011-12629",
+        "url": "https://www.govinfo.gov/content/pkg/FR-2011-05-23/pdf/2011-12629.pdf",
+        "verifiedAt": "2027-01-02",
+        "finding": "NLM/FDA Rockville photography laboratory; NLM provided images to manufacturers for voluntary SPLIMAGE submission."
+      },
+      {
+        "source": "Federal Register 2014-22308",
+        "url": "https://public-inspection.federalregister.gov/2014-22308.pdf",
+        "verifiedAt": "2027-01-02",
+        "finding": "C3PI >2,000 validated images and >2,000 SPLIMAGE files via NLM portal; supersedes 2011 notice."
+      },
+      {
+        "source": "NLM Web Policies",
+        "url": "https://www.nlm.nih.gov/web_policies.html",
+        "verifiedAt": "2027-01-02",
+        "finding": "U.S. government works are not subject to U.S. copyright, but contributed/licensed photographs may be copyrighted; permission may be required."
+      },
+      {
+        "source": "NLM Terms and Conditions",
+        "url": "https://www.nlm.nih.gov/databases/download/terms_and_conditions.html",
+        "verifiedAt": "2027-01-02",
+        "finding": "Acknowledge NLM, no endorsement, no legal advice regarding copyright."
+      },
+      {
+        "source": "FDA Website Policies",
+        "url": "https://www.fda.gov/about-fda/about-website/website-policies",
+        "verifiedAt": "2027-01-02",
+        "finding": "FDA website contents generally not copyrighted unless otherwise noted; third-party/contributed content caveats apply."
+      },
+      {
+        "source": "C3PI Data Discovery archived data",
+        "url": "https://datadiscovery.nlm.nih.gov/Chemicals-and-Drugs/Computational-Photography-Project-for-Pill-Identif/5jdf-gdqh",
+        "verifiedAt": "2027-01-02",
+        "finding": "Images and metadata are for research and development purposes only; sunset 2018."
+      },
+      {
+        "source": "17 U.S.C. §105",
+        "url": "https://www.law.cornell.edu/uscode/text/17/105",
+        "verifiedAt": "2027-01-02",
+        "finding": "Copyright protection under title 17 is not available for any work of the United States Government, but the U.S. Government is not precluded from receiving/ holding copyrights transferred to it by assignment or bequest."
+      }
+    ]
+  },
+  "dailyMedInventory": {
+    "source": "public/pill-identifier/manifest.json and data/pill-identifier/photo-dailymed-audit.json (current dataset)",
+    "searchableRecordsAudited": 48103,
+    "recordsWithLabelMediaMetadata": 48103,
+    "totalMediaReferences": 249622,
+    "uniqueMediaReferences": 68377,
+    "uniqueSetMediaReferences": 127299,
+    "uniqueDailyMedSetIds": 33651,
+    "candidateFilenameSetsFetched": 3790,
+    "evidenceSetsParsedOk": 3737,
+    "categoryCountsByUniqueRecord": {
+      "package_label_or_container": 19146,
+      "chemical_structure": 9547,
+      "unknown_requires_visual_review": 40602,
+      "logo_or_promo": 98,
+      "pill_photograph_candidate": 129,
+      "chart_or_instruction": 1933
+    },
+    "pillPhotographCandidateRecords": 129,
+    "unknownRequiresVisualReviewRecords": 40602,
+    "approvedDailyMedAssociations": 0,
+    "note": "Prior audit fetched SPL observationMedia metadata for filename-candidate sets; this audit additionally fetched current media for the 22 sets containing exact NLM archive duplicate candidates, hashed 120 media files transiently, and found 13 exact current-host copies of the same NLM archive image. DailyMed provider remains locked due unresolved contributor/display permissions."
+  },
+  "coverageReport": {
+    "federalScheduleCoverage": [
+      {
+        "label": "Federal Schedule II",
+        "approvedPhotographs": 84,
+        "coveragePct": 5.43
+      },
+      {
+        "label": "Federal Schedule III",
+        "approvedPhotographs": 63,
+        "coveragePct": 15.48
+      },
+      {
+        "label": "Federal Schedule IV",
+        "approvedPhotographs": 172,
+        "coveragePct": 10.9
+      },
+      {
+        "label": "Federal Schedule V",
+        "approvedPhotographs": 6,
+        "coveragePct": 0.83
+      }
+    ],
+    "kansasScheduleCoverage": [
+      {
+        "label": "Kansas-controlled substances (any Kansas schedule)",
+        "approvedPhotographs": 334,
+        "coveragePct": 7.34
+      },
+      {
+        "label": "Kansas Schedule II",
+        "approvedPhotographs": 84,
+        "coveragePct": 5.43
+      },
+      {
+        "label": "Kansas Schedule III",
+        "approvedPhotographs": 63,
+        "coveragePct": 15.59
+      },
+      {
+        "label": "Kansas Schedule IV",
+        "approvedPhotographs": 172,
+        "coveragePct": 10.92
+      },
+      {
+        "label": "Kansas Schedule V",
+        "approvedPhotographs": 15,
+        "coveragePct": 1.46
+      }
+    ],
+    "noncontrolledPrescription": {
+      "label": "Noncontrolled prescription medications (no verified federal or Kansas schedule)",
+      "searchableOralTabletCapsuleRecords": 34154,
+      "currentRecords": 34090,
+      "historicalRecords": 64,
+      "approvedPhotographs": 5790,
+      "coveragePct": 16.95,
+      "currentRecordsWithPhoto": 5775,
+      "historicalRecordsWithPhoto": 15
+    },
+    "otc": {
+      "label": "Over-the-counter medications",
+      "searchableOralTabletCapsuleRecords": 8868,
+      "currentRecords": 8800,
+      "historicalRecords": 68,
+      "approvedPhotographs": 146,
+      "coveragePct": 1.65,
+      "currentRecordsWithPhoto": 146,
+      "historicalRecordsWithPhoto": 0
+    },
+    "medicationFamilies": [
+      {
+        "id": "oxycodone",
+        "label": "Oxycodone",
+        "searchableOralTabletCapsuleRecords": 269,
+        "approvedPhotographsOralTabletCapsule": 15,
+        "coveragePctOralTabletCapsule": 5.58,
+        "sharedVerifiedPhotoAssociations": 3
+      },
+      {
+        "id": "hydrocodone",
+        "label": "Hydrocodone",
+        "searchableOralTabletCapsuleRecords": 227,
+        "approvedPhotographsOralTabletCapsule": 9,
+        "coveragePctOralTabletCapsule": 3.96,
+        "sharedVerifiedPhotoAssociations": 5
+      },
+      {
+        "id": "alprazolam",
+        "label": "Alprazolam",
+        "searchableOralTabletCapsuleRecords": 142,
+        "approvedPhotographsOralTabletCapsule": 44,
+        "coveragePctOralTabletCapsule": 30.99,
+        "sharedVerifiedPhotoAssociations": 28
+      },
+      {
+        "id": "clonazepam",
+        "label": "Clonazepam",
+        "searchableOralTabletCapsuleRecords": 144,
+        "approvedPhotographsOralTabletCapsule": 7,
+        "coveragePctOralTabletCapsule": 4.86,
+        "sharedVerifiedPhotoAssociations": 6
+      },
+      {
+        "id": "diazepam",
+        "label": "Diazepam",
+        "searchableOralTabletCapsuleRecords": 79,
+        "approvedPhotographsOralTabletCapsule": 21,
+        "coveragePctOralTabletCapsule": 26.58,
+        "sharedVerifiedPhotoAssociations": 19
+      },
+      {
+        "id": "methamphetamine",
+        "label": "Prescription methamphetamine products",
+        "searchableOralTabletCapsuleRecords": 3,
+        "approvedPhotographsOralTabletCapsule": 0,
+        "coveragePctOralTabletCapsule": 0,
+        "sharedVerifiedPhotoAssociations": 0
+      },
+      {
+        "id": "morphine",
+        "label": "Morphine",
+        "searchableOralTabletCapsuleRecords": 85,
+        "approvedPhotographsOralTabletCapsule": 19,
+        "coveragePctOralTabletCapsule": 22.35,
+        "sharedVerifiedPhotoAssociations": 8
+      },
+      {
+        "id": "hydromorphone",
+        "label": "Hydromorphone",
+        "searchableOralTabletCapsuleRecords": 41,
+        "approvedPhotographsOralTabletCapsule": 6,
+        "coveragePctOralTabletCapsule": 14.63,
+        "sharedVerifiedPhotoAssociations": 3
+      },
+      {
+        "id": "codeine",
+        "label": "Codeine",
+        "searchableOralTabletCapsuleRecords": 90,
+        "approvedPhotographsOralTabletCapsule": 36,
+        "coveragePctOralTabletCapsule": 40,
+        "sharedVerifiedPhotoAssociations": 25
+      },
+      {
+        "id": "tramadol",
+        "label": "Tramadol",
+        "searchableOralTabletCapsuleRecords": 137,
+        "approvedPhotographsOralTabletCapsule": 4,
+        "coveragePctOralTabletCapsule": 2.92,
+        "sharedVerifiedPhotoAssociations": 3
+      },
+      {
+        "id": "buprenorphine",
+        "label": "Buprenorphine",
+        "searchableOralTabletCapsuleRecords": 122,
+        "approvedPhotographsOralTabletCapsule": 11,
+        "coveragePctOralTabletCapsule": 9.02,
+        "sharedVerifiedPhotoAssociations": 7
+      }
+    ],
+    "case851": {
+      "requested": {
+        "imprint": "851",
+        "color": "White",
+        "shape": "Oval",
+        "sizeMm": 17,
+        "medication": "Metronidazole 500 mg",
+        "originalManufacturer": "Zydus Lifesciences",
+        "sourceNdc": "72578-008",
+        "additionalNdc": "68382-851",
+        "fdaApplication": "ANDA206560",
+        "dailyMedSetId": "0f108035-d2ab-49c1-9f8d-daae11f0efe0",
+        "referencePhotoUrl": "https://www.drugs.com/imprints/851-25584.html"
+      },
+      "recordPresent": true,
+      "record": {
+        "productNdc": "72578-008",
+        "brandName": "metronidazole",
+        "genericName": "metronidazole",
+        "labelerName": "Viona Pharmaceuticals Inc",
+        "strength": "METRONIDAZOLE 500 mg/1",
+        "dosageForm": "TABLET",
+        "imprint": "851",
+        "colors": [
+          "WHITE"
+        ],
+        "shapes": [
+          "OVAL"
+        ],
+        "sizeMm": 17,
+        "scoreValue": 1,
+        "scoring": "Not scored",
+        "marketingCategory": "ANDA",
+        "marketingStatus": "Current"
+      },
+      "additionalNdcPresent": false,
+      "additionalNdcNote": "NDC 68382-851 is not present in the published 48,514-record dataset; DailyMed SPL 0f108035-d2ab-49c1-9f8d-daae11f0efe0 has no asEquivalentEntity source NDC relationship to 68382-851. SPL author/manufacturer shows Viona Pharmaceuticals Inc (Zydus Lifesciences Limited).",
+      "dailyMedMediaCount": 3,
+      "dailyMedSetId": "0f108035-d2ab-49c1-9f8d-daae11f0efe0",
+      "dailyMedObservationDescriptions": [],
+      "nlmArchiveRowsForNdc": 0,
+      "nlmArchiveNote": "NLM Pillbox 2020 archive has no row for 72578-008 or 68382-851; only unrelated imprint 851 row 0228-2851 (orange oval 12 mm guanfacine) exists.",
+      "approved": false,
+      "reasonCode": "licensing_restriction",
+      "reasonDetail": "DailyMed/SPL label media exists but provider is locked off pending per-image provenance/reuse permission.",
+      "appearanceKey": "[\"851\",[\"WHITE\"],[\"OVAL\"],17,1,\"tablet\"]",
+      "sameAppearanceRecords": [
+        {
+          "productNdc": "68071-2409",
+          "labelerName": "NuCare Pharmaceuticals,Inc.",
+          "brandName": "metronidazole",
+          "covered": false
+        },
+        {
+          "productNdc": "68788-7815",
+          "labelerName": "Preferred Pharmaceuticals Inc.",
+          "brandName": "metronidazole",
+          "covered": false
+        },
+        {
+          "productNdc": "70518-2663",
+          "labelerName": "REMEDYREPACK INC.",
+          "brandName": "metronidazole",
+          "covered": false
+        },
+        {
+          "productNdc": "70771-1046",
+          "labelerName": "Zydus Lifesciences Limited",
+          "brandName": "METRONIDAZOLE",
+          "covered": false
+        },
+        {
+          "productNdc": "71335-1703",
+          "labelerName": "Bryant Ranch Prepack",
+          "brandName": "metronidazole",
+          "covered": false
+        },
+        {
+          "productNdc": "71335-2681",
+          "labelerName": "Bryant Ranch Prepack",
+          "brandName": "metronidazole",
+          "covered": false
+        },
+        {
+          "productNdc": "72578-008",
+          "labelerName": "Viona Pharmaceuticals Inc",
+          "brandName": "metronidazole",
+          "covered": false
+        },
+        {
+          "productNdc": "76420-801",
+          "labelerName": "Asclemed USA, Inc.",
+          "brandName": "metronidazole",
+          "covered": false
+        },
+        {
+          "productNdc": "82868-014",
+          "labelerName": "Northwind Health Company, LLC",
+          "brandName": "metronidazole",
+          "covered": false
+        },
+        {
+          "productNdc": "85766-024",
+          "labelerName": "Sportpharm LLC",
+          "brandName": "metronidazole",
+          "covered": false
+        }
+      ],
+      "rootCause": "An actual medication photograph exists in DailyMed label media (3 images), but CopHub's DailyMed provider is locked off because per-image provenance/reuse permission is unresolved; the photograph also exists on a restricted commercial site that must not be copied. No NLM Pillbox archive or verified repackager/Spl-equivalent source photograph exists for this record."
+    },
+    "remainingUncoveredMedicationRecords": 41842,
+    "remainingUncoveredAppearances": 16399,
+    "milestones": {
+      "target7500": false,
+      "target10000": false,
+      "target15000": false,
+      "target20000": false,
+      "note": "No milestones reached; strict accuracy maintained. Additional exact NLM duplicate recovery yielded +26 covered records."
+    }
+  },
+  "hostingAndArchitecture": {
+    "provider": "github_nlm_pillbox (existing approved external mirror)",
+    "newHostsAdded": 0,
+    "photoFilesStoredInRepoOrDeployment": 0,
+    "serviceWorkerCachesPhotographs": false,
+    "offlinePhotoBehavior": "unchanged: online-only, explicit user action, no preload/cache/proxy",
+    "officialDailyMedHosting": "Current DailyMed exact-image URLs exist for 13/26 candidates, but DailyMed provider remains locked pending permission; mirror used via existing approved provider.",
+    "c3piTerms": "research and development purposes only - excluded",
+    "addedRecurringCostUsd": 0,
+    "catalogMetadataBytes": 4613638
+  },
+  "remainingLimitations": [
+    "Contractor/federal-employee authorship and per-image copyright status for the general Pillbox/C3PI program remain unconfirmed in public documents; written NLM clarification is pending (inquiry already sent; not duplicated).",
+    "Only exact SHA-256/byte-size duplicates of NLM-created files are approved from SPL submissions; all other labeler/DailyMed/C3PI images remain excluded.",
+    "Current DailyMed API exposes no author/license field; exact hashing provided provenance evidence only for 13 current media copies in 22 candidate sets.",
+    "C3PI 6.8 GB archive is under research-only terms and was inspected via central-directory metadata only; not downloaded or integrated.",
+    "No controlled-substance coverage improvement was possible from the exact NLM duplicate recovery; all 26 newly covered records are non-controlled prescription products.",
+    "Physical-device/independent pharmacy review not performed; photograph display remains preliminary visual reference only, never chemical confirmation."
+  ],
+  "files": {
+    "duplicateDiscoveryScript": "scripts/pill/photos/discover-pillbox-spl-duplicates.mjs",
+    "duplicateReport": "data/pill-identifier/photo-pillbox-spl-duplicates-report.json",
+    "exactAssociations": "data/pill-identifier/photo-spl-duplicate-associations.json",
+    "sourceMetadata": "data/pill-identifier/photo-catalog-source.json",
+    "catalog": "public/pill-identifier/photos/catalog.json",
+    "maintenance": "data/pill-identifier/photo-maintenance.json",
+    "appearanceCoverage": "data/pill-identifier/photo-appearance-coverage.json",
+    "leCoverage": "data/pill-identifier/photo-le-coverage-report.json",
+    "perceptualAudit": "data/pill-identifier/photo-federal-perceptual-audit.json",
+    "documentation": "docs/pill-identifier/PHOTO-FEDERAL-PROVENANCE.md"
+  }
+}

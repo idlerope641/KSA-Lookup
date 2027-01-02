@@ -1739,6 +1739,8 @@ export function AdminPanel({ session }: { session: CloudSession | null }) {
                   <div><span>Usable photograph coverage</span><b>{String(st.coveragePctOfSearchableRecords ?? '—')}%</b></div>
                   <div><span>Unique approved photographs</span><b>{num('uniqueApprovedPhotographs')}</b></div>
                   <div><span>Verified repackaged/shared associations</span><b>{num('approvedRepackagedAssociations')}</b></div>
+                  <div><span>Exact NLM archive duplicate SPL associations</span><b>{num('approvedExactDuplicateAssociations')}</b></div>
+                  <div><span>Total shared verified associations</span><b>{num('approvedAssociationsTotal')}</b></div>
                   <div><span>Records using shared verified photograph</span><b>{num('recordsWithSharedVerifiedPhotograph')}</b></div>
                   <div><span>Source photographs reused</span><b>{num('sourcePhotographsReused')}</b></div>
                   <div><span>Approved photo references / views</span><b>{num('approvedPhotoReferences')} / {num('approvedPhotoViews')}</b></div>
@@ -1799,6 +1801,7 @@ export function AdminPanel({ session }: { session: CloudSession | null }) {
                       <option value="labeler_changed">Archived/current labeler differs</option>
                       <option value="repackaged">Verified repackaged/shared association</option>
                       <option value="direct">Direct source photograph only</option>
+                      <option value="exact_archive_duplicate">Exact NLM archive duplicate in SPL submission</option>
                     </select>
                   </label>
                 </div>
@@ -1829,6 +1832,7 @@ export function AdminPanel({ session }: { session: CloudSession | null }) {
                         <b>{photo.name || 'Medication'} · NDC {photo.productNdc}{adminPhotoImprint(photo) ? ` · imprint ${adminPhotoImprint(photo)}` : ''}{photo.sourceProductNdc && photo.sourceProductNdc !== photo.productNdc ? ` · source NDC ${photo.sourceProductNdc}` : ''}</b>
                         <small>
                           {photo.rowType === 'association' ? 'SHARED VERIFIED PHOTOGRAPH · ' : ''}
+                          {(photo.relationship?.type === 'pillbox_exact_sha256_identical_spl_submission' || photo.provenance?.origin === 'nlm_pillbox_exact_sha256_duplicate_in_spl') ? `EXACT NLM ARCHIVE SHA-256 DUPLICATE${(photo.provenance?.sha256 || photo.relationship?.sha256) ? ` ${String(photo.provenance?.sha256 || photo.relationship?.sha256).slice(0, 12)}...` : ''} - NLM file ${photo.provenance?.nlmCreatedFile || photo.relationship?.nlmCreatedFile || '?'}${photo.relationship?.splSubmittedFile ? ` - SPL file ${photo.relationship.splSubmittedFile}` : ''} - ` : ''}
                           {photo.provider} · {photo.labelerName || photo.archivedLabeler || 'labeler unknown'}
                           {photo.sourceLabelerName && photo.sourceLabelerName !== photo.labelerName ? ` (source ${photo.sourceLabelerName})` : ''}
                           {' · '}license {adminPhotoLicenseStatus(photo)}

@@ -2,7 +2,7 @@
 
 Audit date: 2027-01-02
 
-This report separates searchable oral tablet/capsule records (current Pill Identifier scope) from patches, liquids, injections and other dosage forms outside the feature scope. Counts come from `public/pill-identifier/search-index.json` and `public/pill-identifier/photos/catalog.json` (2,134 approved photographs).
+This report separates searchable oral tablet/capsule records (current Pill Identifier scope) from patches, liquids, injections and other dosage forms outside the feature scope. Counts come from `public/pill-identifier/search-index.json` and `public/pill-identifier/photos/catalog.json` (2,143 approved photographs).
 
 ## Overall
 
@@ -12,10 +12,10 @@ This report separates searchable oral tablet/capsule records (current Pill Ident
 | Searchable records | 48,103 |
 | Searchable oral tablet/capsule records (scope) | 47,278 |
 | Searchable records outside Pill Identifier scope (other forms) | 825 |
-| Approved photographs | 2,134 |
-| Coverage of all searchable records | 12.96% |
-| Coverage of searchable oral tablet/capsule records | 13.19% |
-| Verified current product associations | 6,219 |
+| Approved photographs | 2,143 |
+| Coverage of all searchable records | 13.02% |
+| Coverage of searchable oral tablet/capsule records | 13.24% |
+| Verified current product associations | 6,245 |
 | Verified historical/discontinued product associations | 16 |
 | Approved associations where archived labeler differs | NaN |
 | Archive/source dates | 2010/2011, 2020-08 |
@@ -34,7 +34,7 @@ This report separates searchable oral tablet/capsule records (current Pill Ident
 | Kansas Schedule III | 404 | 395 | 9 | 63 | 15.59% |
 | Kansas Schedule IV | 1,575 | 1,575 | 0 | 172 | 10.92% |
 | Kansas Schedule V | 1,024 | 1,023 | 1 | 15 | 1.46% |
-| Noncontrolled prescription medications (no verified federal or Kansas schedule) | 34,154 | 34,090 | 64 | 5,764 | 16.88% |
+| Noncontrolled prescription medications (no verified federal or Kansas schedule) | 34,154 | 34,090 | 64 | 5,790 | 16.95% |
 | Over-the-counter medications | 8,868 | 8,800 | 68 | 146 | 1.65% |
 
 Categories overlap (for example, a federal Schedule II product is also counted in Kansas-controlled substances if Kansas schedule is verified). They are not additive. “Not verified/not scheduled” means no verified controlled-substance match in the published dataset, not a legal determination.
