@@ -481,11 +481,39 @@ async function themeOrientationWorkflow(browser, engine) {
 async function offlineReloadWorkflow(browser, engine) {
   const label = engine === 'webkit' ? 'iPhone WebKit emulation' : 'Android Chromium emulation'
   const { context, page, errors } = await newContext(browser, engine, { theme: 'light', serviceWorkers: 'allow' })
+  const swPrefix = new URL(BASE).hostname === 'beta.cophub.app' || new URL(BASE).hostname.endsWith('.pages.dev') ? 'cophub-beta' : 'cophub-prod'
+  const oldCacheName = `${swPrefix}-v22`
+  const newCacheName = `${swPrefix}-v23`
+  // Simulate an existing installed PWA that still has the previous v22 cache
+  // and local data; the v23 worker must activate, replace the old cache and
+  // leave localStorage/IndexedDB data intact.
+  await context.addInitScript(([oldName]) => {
+    try {
+      localStorage.setItem('__swUpdateProbe', 'keep-me')
+      if (typeof caches !== 'undefined' && !sessionStorage.getItem('__seededOldV22')) {
+        sessionStorage.setItem('__seededOldV22', '1')
+        caches.open(oldName).then((c) => c.put(new Request(location.origin + '/__old_v22_sentinel__'), new Response('old-v22'))).catch(() => {})
+      }
+    } catch {}
+  }, [oldCacheName])
   await openApp(page)
+  await goTab(page, 'citation')
+  await page.waitForSelector('#citation-case-number')
+  await page.locator('#citation-case-number').fill('SW-UPDATE-KEEP')
+  await page.locator('#citation-person-name').fill('Persisted Person')
+  await page.locator('#citation-officer-notes').fill('Saved before service-worker update and offline reload.')
+  await page.getByRole('button', { name: 'Save Citation', exact: true }).click()
+  await page.waitForSelector('.cit-alert-info', { timeout: 5000 })
   await page.evaluate(() => navigator.serviceWorker.ready.catch(() => null))
   await page.reload({ waitUntil: 'load', timeout: 60000 })
   await page.waitForFunction(() => document.querySelector('[data-lookup-panel]')?.getAttribute('data-smart-ready') === 'true', null, { timeout: 25000 }).catch(() => {})
-  await sleep(500)
+  await sleep(700)
+  const cacheInfo = await page.evaluate(async ([oldName, newName]) => {
+    const keys = await caches.keys()
+    const localStorageKeep = localStorage.getItem('__swUpdateProbe')
+    return { keys, localStorageKeep, hasNew: keys.includes(newName), hasOld: keys.includes(oldName) }
+  }, [oldCacheName, newCacheName])
+  check(`${label} service-worker update: v23 installs/activates, old v22 cache removed, localStorage preserved`, cacheInfo.hasNew && !cacheInfo.hasOld && cacheInfo.localStorageKeep === 'keep-me', JSON.stringify(cacheInfo))
   await context.setOffline(true)
   await page.reload({ waitUntil: 'load', timeout: 60000 }).catch(() => {})
   await sleep(600)
@@ -495,6 +523,12 @@ async function offlineReloadWorkflow(browser, engine) {
   }))
   await goTab(page, 'citation').catch(() => {})
   await sleep(300)
+  await page.locator('#cit-tab-history').click().catch(() => {})
+  await sleep(350)
+  const offlineHistory = await page.locator('#cit-panel-history').innerText().catch(() => '')
+  check(`${label} service-worker/offline update: IndexedDB citation saved before update remains in history offline`, offlineHistory.includes('SW-UPDATE-KEEP') && offlineHistory.includes('Persisted Person'), offlineHistory.slice(0, 220))
+  await page.locator('#cit-tab-new').click().catch(() => {})
+  await sleep(200)
   const hasForm = await page.locator('#citation-case-number').count()
   if (hasForm) {
     await page.locator('#citation-case-number').fill('OFFLINE-RELOAD-1')
