@@ -17,10 +17,11 @@ export function photoHostAllowed(providerId: string, url: string, kind?: 'image'
 export type PillPhotoConfig = { schema: 1; enabled: boolean; providers: { wikimedia_nlm: boolean; github_nlm_pillbox: boolean }; disabledPhotoIds: string[]; updatedAt: string | null }
 export function validatePhotoConfig(raw: unknown): PillPhotoConfig | null
 export type PillPhotoView = { id: string; label: string; url: string; pageUrl: string | null; mime: string; width: number | null; height: number | null; bytes: number | null; attribution: string; license: 'Public domain'; licenseCode: 'pd'; artist: string; credit: string }
-export type ResolvedPillPhoto = { id: string; productNdc: string; provider: string; providerName: string; attribution: string; permissionStatus: string; historicalReference: boolean; confidence: string; continuityStatus: string; sourceDate: string; archiveDate: string; labelerChanged: boolean; matchFields: string[]; views: PillPhotoView[] }
-export type PillPhotoCatalog = { schema: 1; generatedAt: string; verifiedAt: string; disclaimer: string; photos: unknown[]; stats: Record<string, unknown>; [key: string]: unknown }
+export type ResolvedPillPhoto = { id: string; photographId: string; productNdc: string; sourceProductNdc: string; provider: string; providerName: string; attribution: string; permissionStatus: string; historicalReference: boolean; confidence: string; continuityStatus: string; sourceDate: string; archiveDate: string; labelerChanged: boolean; matchFields: string[]; sharedPhotograph: boolean; relationship: Record<string, unknown> | null; views: PillPhotoView[] }
+export type PillPhotoCatalog = { schema: 1; generatedAt: string; verifiedAt: string; disclaimer: string; photos: unknown[]; associations?: unknown[]; stats: Record<string, unknown>; [key: string]: unknown }
 export function validatePhotoCatalog(raw: unknown): PillPhotoCatalog | null
 export function verifyPhotoAssociation(photo: any, record: any): boolean
+export function verifySharedPhotoAssociation(association: any, sourcePhoto: any, record: any): boolean
 export function resolveApprovedPhotos(input: { config: unknown; catalog: unknown; record: any }): { ok: boolean; reason: string; message: string; photos: ResolvedPillPhoto[]; config: PillPhotoConfig | null }
 export function isPhotoReferenceDisabled(config: unknown, photoId: string): boolean
 export function approvedProvidersSummary(): Array<{ id: string; name: string; approved: boolean; permissionStatus: string; permissionSummary: string; attribution: string; enabledByDefault: boolean; infoUrl: string; blockedReason: string }>

@@ -1,12 +1,12 @@
 {
   "schema": 1,
-  "checkedAt": "2027-01-02T01:01:06.418Z",
+  "checkedAt": "2027-01-02T02:20:04.233Z",
   "catalogChanged": true,
-  "lastRemoteCheckAt": "2027-01-02T01:01:06.418Z",
+  "lastRemoteCheckAt": "2027-01-02T02:20:04.233Z",
   "remoteCheck": {
     "performed": true,
     "dueAfterHours": 168,
-    "checkedAt": "2027-01-02T01:01:06.418Z",
+    "checkedAt": "2027-01-02T02:20:04.233Z",
     "reason": "due",
     "results": {
       "wikimedia_nlm_0603_5339_prednisone_20mg": {
@@ -112,8 +112,7 @@
       "pillbox_nlm_0004_0800": {
         "status": "ok",
         "files": 1,
-        "contentSha1Verified": true,
-        "rawSha256Verified": true
+        "contentSha1Verified": true
       },
       "pillbox_nlm_0004_0802": {
         "status": "ok",
@@ -963,7 +962,8 @@
       "pillbox_nlm_0078_0490": {
         "status": "ok",
         "files": 1,
-        "contentSha1Verified": true
+        "contentSha1Verified": true,
+        "rawSha256Verified": true
       },
       "pillbox_nlm_0078_0491": {
         "status": "ok",
@@ -2293,7 +2293,8 @@
       "pillbox_nlm_0310_0278": {
         "status": "ok",
         "files": 1,
-        "contentSha1Verified": true
+        "contentSha1Verified": true,
+        "rawSha256Verified": true
       },
       "pillbox_nlm_0310_0281": {
         "status": "ok",
@@ -2773,8 +2774,7 @@
       "pillbox_nlm_0378_6172": {
         "status": "ok",
         "files": 1,
-        "contentSha1Verified": true,
-        "rawSha256Verified": true
+        "contentSha1Verified": true
       },
       "pillbox_nlm_0378_6173": {
         "status": "ok",
@@ -3624,7 +3624,8 @@
       "pillbox_nlm_0591_0794": {
         "status": "ok",
         "files": 1,
-        "contentSha1Verified": true
+        "contentSha1Verified": true,
+        "rawSha256Verified": true
       },
       "pillbox_nlm_0591_0795": {
         "status": "ok",
@@ -4954,7 +4955,8 @@
       "pillbox_nlm_16729_182": {
         "status": "ok",
         "files": 1,
-        "contentSha1Verified": true
+        "contentSha1Verified": true,
+        "rawSha256Verified": true
       },
       "pillbox_nlm_16729_184": {
         "status": "ok",
@@ -5434,8 +5436,7 @@
       "pillbox_nlm_42291_209": {
         "status": "ok",
         "files": 1,
-        "contentSha1Verified": true,
-        "rawSha256Verified": true
+        "contentSha1Verified": true
       },
       "pillbox_nlm_42291_230": {
         "status": "ok",
@@ -6285,7 +6286,8 @@
       "pillbox_nlm_50844_235": {
         "status": "ok",
         "files": 1,
-        "contentSha1Verified": true
+        "contentSha1Verified": true,
+        "rawSha256Verified": true
       },
       "pillbox_nlm_50844_291": {
         "status": "ok",
@@ -7635,7 +7637,8 @@
       "pillbox_nlm_59762_0119": {
         "status": "ok",
         "files": 1,
-        "contentSha1Verified": true
+        "contentSha1Verified": true,
+        "rawSha256Verified": true
       },
       "pillbox_nlm_59762_0450": {
         "status": "ok",
@@ -8095,8 +8098,7 @@
       "pillbox_nlm_60505_0166": {
         "status": "ok",
         "files": 1,
-        "contentSha1Verified": true,
-        "rawSha256Verified": true
+        "contentSha1Verified": true
       },
       "pillbox_nlm_60505_0168": {
         "status": "ok",
@@ -8966,7 +8968,8 @@
       "pillbox_nlm_65162_475": {
         "status": "ok",
         "files": 1,
-        "contentSha1Verified": true
+        "contentSha1Verified": true,
+        "rawSha256Verified": true
       },
       "pillbox_nlm_65162_506": {
         "status": "ok",
@@ -10296,7 +10299,8 @@
       "pillbox_nlm_68462_224": {
         "status": "ok",
         "files": 1,
-        "contentSha1Verified": true
+        "contentSha1Verified": true,
+        "rawSha256Verified": true
       },
       "pillbox_nlm_68462_233": {
         "status": "ok",
@@ -10662,27 +10666,48 @@
         "status": "ok",
         "files": 1,
         "contentSha1Verified": true
+      },
+      "pillbox_nlm_src_50090_6769": {
+        "status": "ok",
+        "files": 1,
+        "contentSha1Verified": true
+      },
+      "pillbox_nlm_src_71335_0682": {
+        "status": "ok",
+        "files": 1,
+        "contentSha1Verified": true
+      },
+      "pillbox_nlm_src_71610_702": {
+        "status": "ok",
+        "files": 1,
+        "contentSha1Verified": true
+      },
+      "pillbox_nlm_src_43353_083": {
+        "status": "ok",
+        "files": 1,
+        "contentSha1Verified": true
       }
     },
     "hashSample": {
-      "requested": 4,
-      "selected": 4,
-      "rawSha256Verified": 4,
+      "requested": 8,
+      "selected": 8,
+      "rawSha256Verified": 8,
       "mismatches": 0,
       "outages": 0,
       "manifestVerifiedAt": "2027-01-02T00:54:00.720093Z"
     }
   },
-  "sourcePhotos": 2130,
-  "activePhotos": 2130,
+  "sourcePhotos": 2134,
+  "activePhotos": 2134,
+  "activeAssociations": 4101,
   "quarantined": [],
   "dataVersion": "fffda8e7caa5",
-  "recordsWithApprovedPhotograph": 2130,
-  "coveragePctOfSearchableRecords": 4.428,
-  "estimatedAveragePhotoBytes": 159628,
+  "recordsWithApprovedPhotograph": 6235,
+  "coveragePctOfSearchableRecords": 12.9618,
+  "estimatedAveragePhotoBytes": 159697,
   "photoFilesStored": 0,
-  "catalogMetadataBytes": 1998528,
-  "catalogMetadataSha256": "501fe2ea4a485d906928ffc5e0683f537b166c6654f5d9b80e4cec013a568e34",
+  "catalogMetadataBytes": 4575613,
+  "catalogMetadataSha256": "f9b488cd5ce3bce254c7d251b4a8ee74b3b0115dae2194a3abd4d210ee4a316e",
   "stats": {
     "totalRecords": 48514,
     "recordsWithDailyMedSetId": 48144,
@@ -10697,30 +10722,42 @@
     "heuristicNote": "Filename keyword heuristic only (tab/tablet/capsule/pill etc. excluding package/label/chem/figure/logo names). Not image-verified, includes packaging uncertainty, and DailyMed labeler photographs remain excluded because reuse/embedding permissions are unresolved.",
     "searchableRecords": 48103,
     "approvedProviderCount": 2,
-    "approvedPhotoReferences": 2130,
-    "approvedPhotoViews": 2134,
-    "approvedPhotoReferencesByProvider": {
+    "uniqueApprovedPhotographs": 2134,
+    "approvedRepackagedAssociations": 4101,
+    "recordsWithSharedVerifiedPhotograph": 4101,
+    "sourcePhotographsReused": 1081,
+    "approvedPhotoReferences": 6235,
+    "approvedPhotoViews": 2138,
+    "approvedPhotographsByProvider": {
       "wikimedia_nlm": 2,
-      "github_nlm_pillbox": 2128
+      "github_nlm_pillbox": 2132
     },
-    "recordsWithApprovedVerifiedPhotograph": 2130,
-    "recordsWithVerifiedCurrentProductAssociation": 2123,
-    "recordsWithVerifiedHistoricalProductAssociation": 7,
-    "recordsWithVerifiedHistoricalContinuity": 7,
-    "recordsWithLabelerChange": 302,
+    "approvedAssociationsByProvider": {
+      "github_nlm_pillbox": 4099,
+      "wikimedia_nlm": 2
+    },
+    "approvedPhotoReferencesByProvider": {
+      "wikimedia_nlm": 4,
+      "github_nlm_pillbox": 6231
+    },
+    "recordsWithApprovedVerifiedPhotograph": 6235,
+    "recordsWithVerifiedCurrentProductAssociation": 6219,
+    "recordsWithVerifiedHistoricalProductAssociation": 16,
+    "recordsWithVerifiedHistoricalContinuity": 16,
+    "recordsWithLabelerChange": 4407,
     "recordsWithMultipleApprovedPhotographViews": 4,
     "recordsSupplementedByOtherApprovedProviders": 0,
-    "recordsWithoutApprovedPhotograph": 45973,
+    "recordsWithoutApprovedPhotograph": 41868,
     "recordsWithUnresolvedDailyMedPhotographPermissions": 48103,
     "quarantinedOrRejectedAssociations": 0,
     "duplicateApprovedPhotoReferences": 0,
-    "coveragePctOfSearchableRecords": 4.428,
-    "averagePhotoBytes": 159628,
+    "coveragePctOfSearchableRecords": 12.9618,
+    "averagePhotoBytes": 159697,
     "minPhotoBytes": 8439,
     "maxPhotoBytes": 645421,
-    "coverageNote": "Coverage reflects only photographs with an approved reuse license and verified NDC + physical/ingredient association (documented normalization/tolerances). NLM Pillbox image_source=NLM photographs are public-domain U.S. Government works; SPL/labeler photographs remain unresolved and excluded. DailyMed label media metadata (48,103 records) is not counted as usable because permissions are unresolved and pill-photo associations are unverified.",
-    "catalogMetadataBytes": 1998528,
-    "catalogMetadataSha256": "501fe2ea4a485d906928ffc5e0683f537b166c6654f5d9b80e4cec013a568e34"
+    "coverageNote": "Coverage reflects only photographs with an approved reuse license and verified NDC + physical/ingredient association (documented normalization/tolerances), including documented SPL-equivalent repackaged/relabeled product references to the same verified source photograph. NLM Pillbox image_source=NLM photographs are public-domain U.S. Government works; SPL/labeler photographs remain unresolved and excluded. DailyMed label media metadata (48,103 records) is not counted as usable because permissions are unresolved and pill-photo associations are unverified.",
+    "catalogMetadataBytes": 4575613,
+    "catalogMetadataSha256": "f9b488cd5ce3bce254c7d251b4a8ee74b3b0115dae2194a3abd4d210ee4a316e"
   },
   "note": "Metadata-only maintenance. Photograph files are never downloaded or stored by CopHub; approved images load directly from the external provider on explicit user action."
 }

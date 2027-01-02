@@ -14,7 +14,26 @@ const read = (rel) => fs.readFileSync(path.join(ROOT, rel), 'utf8')
 const records = decodeIndex(JSON.parse(read('public/pill-identifier/search-index.json')))
 const manifest = JSON.parse(read('public/pill-identifier/manifest.json'))
 const catalog = JSON.parse(read('public/pill-identifier/photos/catalog.json'))
-const photoByNdc = new Map(catalog.photos.map((p) => [p.productNdc, p]))
+const photoById = new Map(catalog.photos.map((p) => [p.id, p]))
+const photoByNdc = new Map(catalog.photos.map((p) => [p.productNdc, { ...p, sourceProductNdc: p.productNdc, sharedPhotograph: false }]))
+for (const assoc of Array.isArray(catalog.associations) ? catalog.associations : []) {
+  const src = photoById.get(assoc.photoId)
+  if (!src) continue
+  photoByNdc.set(assoc.productNdc, {
+    ...src,
+    id: assoc.id,
+    productNdc: assoc.productNdc,
+    name: assoc.name || src.name,
+    labelerName: assoc.labelerName || src.labelerName,
+    continuityStatus: assoc.continuityStatus || src.continuityStatus,
+    verifiedAt: assoc.verifiedAt,
+    sourceProductNdc: assoc.sourceProductNdc,
+    sourceLabelerName: assoc.sourceLabelerName,
+    relationship: assoc.relationship,
+    matchedFields: assoc.matchedFields,
+    sharedPhotograph: true,
+  })
+}
 
 const isSearchable = (r) => Boolean(r.imprint || ((r.colors?.length || 0) > 0 && (r.shapes?.length || 0) > 0))
 const isOralTabletCapsule = (r) => /^(?:TABLET|CAPSULE|CAPLET|PILL)\b/i.test(String(r.dosageForm || ''))
@@ -109,6 +128,7 @@ function summarizeGroup(label, id, members) {
     providers[p] = (providers[p] || 0) + 1
   }
   const labelerChanged = approved.filter((r) => withPhoto(r).labelerChanged === true).length
+  const sharedPhotoAssociations = approved.filter((r) => withPhoto(r).sharedPhotograph === true).length
   const asMap = (m) => [...m.values()].sort((a, b) => b.total - a.total || String(a.key).localeCompare(String(b.key)))
   return {
     id,
@@ -128,6 +148,7 @@ function summarizeGroup(label, id, members) {
     verifiedCurrentProductAssociations: continuity.verified_current_product || 0,
     verifiedHistoricalProductAssociations: continuity.verified_historical_product || 0,
     labelerChangedAssociations: labelerChanged,
+    sharedVerifiedPhotoAssociations: sharedPhotoAssociations,
     outsidePillIdentifierScope: {
       searchableRecords: other.length,
       approvedPhotographs: approvedAllForms.length - approved.length,
@@ -207,13 +228,18 @@ const overall = {
     allPublishedDosageForms: [...new Set(records.map((r) => r.dosageForm || 'Unknown'))].sort(),
     outsideScopeDosageForms: Object.fromEntries(Object.entries(searchableOtherForms.reduce((acc, r) => { const k = r.dosageForm || 'Unknown'; acc[k] = (acc[k] || 0) + 1; return acc }, {})).sort((a, b) => b[1] - a[1])),
     approvedPhotographs: catalog.photos.length,
+    approvedPhotoAssociations: catalog.stats.approvedPhotoReferences,
+    uniqueApprovedPhotographs: catalog.stats.uniqueApprovedPhotographs,
+    repackagedSharedAssociations: catalog.stats.approvedRepackagedAssociations || 0,
+    uniqueSourcePhotographsReused: catalog.stats.sourcePhotographsReused || 0,
     coveragePctOfSearchableRecords: catalog.stats.coveragePctOfSearchableRecords,
     coveragePctOfOralTabletCapsuleRecords: pct(searchableOral.filter((r) => photoByNdc.has(r.productNdc)).length, searchableOral.length),
+    recordsWithApprovedVerifiedPhotograph: catalog.stats.recordsWithApprovedVerifiedPhotograph,
     currentProductAssociations: catalog.stats.recordsWithVerifiedCurrentProductAssociation,
     historicalProductAssociations: catalog.stats.recordsWithVerifiedHistoricalContinuity,
-    labelerChangedAssociations: catalog.stats.recordsWithLabelerChanged,
+    labelerChangedAssociations: catalog.stats.recordsWithLabelerChange,
     sourceArchiveDates: uniqueList(catalog.photos.map((p) => p.archiveDate || p.sourceDate || '')),
-    verificationDates: uniqueList(catalog.photos.map((p) => String(p.verifiedAt || '').slice(0, 10))),
+    verificationDates: uniqueList([...catalog.photos, ...(catalog.associations || [])].map((p) => String(p.verifiedAt || '').slice(0, 10))),
     manifestCounts: manifest.counts,
   },
   scheduleCoverage,

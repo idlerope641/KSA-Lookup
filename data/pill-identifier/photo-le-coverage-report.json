@@ -36,11 +36,17 @@
     "outsideScopeDosageForms": {
       "LOZENGE": 825
     },
-    "approvedPhotographs": 2130,
-    "coveragePctOfSearchableRecords": 4.428,
-    "coveragePctOfOralTabletCapsuleRecords": 4.51,
-    "currentProductAssociations": 2123,
-    "historicalProductAssociations": 7,
+    "approvedPhotographs": 2134,
+    "approvedPhotoAssociations": 6235,
+    "uniqueApprovedPhotographs": 2134,
+    "repackagedSharedAssociations": 4101,
+    "uniqueSourcePhotographsReused": 1081,
+    "coveragePctOfSearchableRecords": 12.9618,
+    "coveragePctOfOralTabletCapsuleRecords": 13.19,
+    "recordsWithApprovedVerifiedPhotograph": 6235,
+    "currentProductAssociations": 6219,
+    "historicalProductAssociations": 16,
+    "labelerChangedAssociations": 4407,
     "sourceArchiveDates": [
       "2010/2011",
       "2020-08"
@@ -78,9 +84,9 @@
       "searchableOralTabletCapsuleRecords": 1548,
       "currentRecords": 1539,
       "historicalRecords": 9,
-      "approvedPhotographs": 64,
-      "coveragePct": 4.13,
-      "currentRecordsWithPhoto": 63,
+      "approvedPhotographs": 84,
+      "coveragePct": 5.43,
+      "currentRecordsWithPhoto": 83,
       "historicalRecordsWithPhoto": 1
     },
     {
@@ -88,9 +94,9 @@
       "searchableOralTabletCapsuleRecords": 407,
       "currentRecords": 398,
       "historicalRecords": 9,
-      "approvedPhotographs": 21,
-      "coveragePct": 5.16,
-      "currentRecordsWithPhoto": 21,
+      "approvedPhotographs": 63,
+      "coveragePct": 15.48,
+      "currentRecordsWithPhoto": 63,
       "historicalRecordsWithPhoto": 0
     },
     {
@@ -98,9 +104,9 @@
       "searchableOralTabletCapsuleRecords": 1578,
       "currentRecords": 1578,
       "historicalRecords": 0,
-      "approvedPhotographs": 61,
-      "coveragePct": 3.87,
-      "currentRecordsWithPhoto": 61,
+      "approvedPhotographs": 172,
+      "coveragePct": 10.9,
+      "currentRecordsWithPhoto": 172,
       "historicalRecordsWithPhoto": 0
     },
     {
@@ -108,9 +114,9 @@
       "searchableOralTabletCapsuleRecords": 725,
       "currentRecords": 724,
       "historicalRecords": 1,
-      "approvedPhotographs": 5,
-      "coveragePct": 0.69,
-      "currentRecordsWithPhoto": 5,
+      "approvedPhotographs": 6,
+      "coveragePct": 0.83,
+      "currentRecordsWithPhoto": 6,
       "historicalRecordsWithPhoto": 0
     },
     {
@@ -118,9 +124,9 @@
       "searchableOralTabletCapsuleRecords": 4551,
       "currentRecords": 4532,
       "historicalRecords": 19,
-      "approvedPhotographs": 156,
-      "coveragePct": 3.43,
-      "currentRecordsWithPhoto": 155,
+      "approvedPhotographs": 334,
+      "coveragePct": 7.34,
+      "currentRecordsWithPhoto": 333,
       "historicalRecordsWithPhoto": 1
     },
     {
@@ -128,9 +134,9 @@
       "searchableOralTabletCapsuleRecords": 1548,
       "currentRecords": 1539,
       "historicalRecords": 9,
-      "approvedPhotographs": 64,
-      "coveragePct": 4.13,
-      "currentRecordsWithPhoto": 63,
+      "approvedPhotographs": 84,
+      "coveragePct": 5.43,
+      "currentRecordsWithPhoto": 83,
       "historicalRecordsWithPhoto": 1
     },
     {
@@ -138,9 +144,9 @@
       "searchableOralTabletCapsuleRecords": 404,
       "currentRecords": 395,
       "historicalRecords": 9,
-      "approvedPhotographs": 21,
-      "coveragePct": 5.2,
-      "currentRecordsWithPhoto": 21,
+      "approvedPhotographs": 63,
+      "coveragePct": 15.59,
+      "currentRecordsWithPhoto": 63,
       "historicalRecordsWithPhoto": 0
     },
     {
@@ -148,9 +154,9 @@
       "searchableOralTabletCapsuleRecords": 1575,
       "currentRecords": 1575,
       "historicalRecords": 0,
-      "approvedPhotographs": 61,
-      "coveragePct": 3.87,
-      "currentRecordsWithPhoto": 61,
+      "approvedPhotographs": 172,
+      "coveragePct": 10.92,
+      "currentRecordsWithPhoto": 172,
       "historicalRecordsWithPhoto": 0
     },
     {
@@ -158,9 +164,9 @@
       "searchableOralTabletCapsuleRecords": 1024,
       "currentRecords": 1023,
       "historicalRecords": 1,
-      "approvedPhotographs": 10,
-      "coveragePct": 0.98,
-      "currentRecordsWithPhoto": 10,
+      "approvedPhotographs": 15,
+      "coveragePct": 1.46,
+      "currentRecordsWithPhoto": 15,
       "historicalRecordsWithPhoto": 0
     },
     {
@@ -168,19 +174,19 @@
       "searchableOralTabletCapsuleRecords": 34154,
       "currentRecords": 34090,
       "historicalRecords": 64,
-      "approvedPhotographs": 1927,
-      "coveragePct": 5.64,
-      "currentRecordsWithPhoto": 1921,
-      "historicalRecordsWithPhoto": 6
+      "approvedPhotographs": 5764,
+      "coveragePct": 16.88,
+      "currentRecordsWithPhoto": 5749,
+      "historicalRecordsWithPhoto": 15
     },
     {
       "label": "Over-the-counter medications",
       "searchableOralTabletCapsuleRecords": 8868,
       "currentRecords": 8800,
       "historicalRecords": 68,
-      "approvedPhotographs": 52,
-      "coveragePct": 0.59,
-      "currentRecordsWithPhoto": 52,
+      "approvedPhotographs": 146,
+      "coveragePct": 1.65,
+      "currentRecordsWithPhoto": 146,
       "historicalRecordsWithPhoto": 0
     }
   ],
@@ -196,13 +202,14 @@
       "oralTabletCapsuleSearchableRecords": 269,
       "currentOralTabletCapsuleRecords": 269,
       "historicalOralTabletCapsuleRecords": 0,
-      "approvedPhotographsOralTabletCapsule": 12,
-      "approvedPhotographsAllForms": 12,
-      "coveragePctOralTabletCapsule": 4.46,
-      "coveragePctAllForms": 4.46,
-      "verifiedCurrentProductAssociations": 12,
+      "approvedPhotographsOralTabletCapsule": 15,
+      "approvedPhotographsAllForms": 15,
+      "coveragePctOralTabletCapsule": 5.58,
+      "coveragePctAllForms": 5.58,
+      "verifiedCurrentProductAssociations": 15,
       "verifiedHistoricalProductAssociations": 0,
       "labelerChangedAssociations": 0,
+      "sharedVerifiedPhotoAssociations": 3,
       "outsidePillIdentifierScope": {
         "searchableRecords": 0,
         "approvedPhotographs": 0,
@@ -261,12 +268,12 @@
         {
           "key": "OXYCODONE HYDROCHLORIDE 5 mg/1 + ACETAMINOPHEN 325 mg/1",
           "total": 38,
-          "approved": 3
+          "approved": 5
         },
         {
           "key": "OXYCODONE HYDROCHLORIDE 5 mg/1",
           "total": 37,
-          "approved": 1
+          "approved": 2
         },
         {
           "key": "OXYCODONE HYDROCHLORIDE 7.5 mg/1 + ACETAMINOPHEN 325 mg/1",
@@ -406,8 +413,8 @@
       ],
       "manufacturerLabelerCoverage": {
         "uniqueLabelers": 44,
-        "labelersWithPhotoCoverage": 4,
-        "labelerCoveragePct": 9.09,
+        "labelersWithPhotoCoverage": 7,
+        "labelerCoveragePct": 15.91,
         "details": [
           {
             "key": "Bryant Ranch Prepack",
@@ -552,7 +559,7 @@
           {
             "key": "Redpharm Drug",
             "total": 4,
-            "approved": 0
+            "approved": 1
           },
           {
             "key": "XLCare Pharmaceuticals, Inc.",
@@ -617,7 +624,7 @@
           {
             "key": "Quality Care products LLC",
             "total": 1,
-            "approved": 0
+            "approved": 1
           },
           {
             "key": "RedPharm Drug",
@@ -627,7 +634,7 @@
           {
             "key": "RedPharm Drug, Inc.",
             "total": 1,
-            "approved": 0
+            "approved": 1
           }
         ]
       },
@@ -635,7 +642,7 @@
         {
           "key": "TABLET",
           "total": 249,
-          "approved": 9
+          "approved": 12
         },
         {
           "key": "TABLET, FILM COATED, EXTENDED RELEASE",
@@ -845,7 +852,7 @@
         {
           "key": "512",
           "total": 2,
-          "approved": 1
+          "approved": 2
         },
         {
           "key": "A50",
@@ -890,7 +897,7 @@
         {
           "key": "ENDO602",
           "total": 2,
-          "approved": 1
+          "approved": 2
         },
         {
           "key": "EOXA10325",
@@ -925,7 +932,7 @@
         {
           "key": "M0552",
           "total": 2,
-          "approved": 1
+          "approved": 2
         },
         {
           "key": "N20",
@@ -1290,7 +1297,7 @@
         "CII": 269
       },
       "photographSource": {
-        "github_nlm_pillbox": 12
+        "github_nlm_pillbox": 15
       },
       "photographSourceDates": [
         "2020-08 (NLM Pillbox final archive)"
@@ -1314,13 +1321,14 @@
       "oralTabletCapsuleSearchableRecords": 227,
       "currentOralTabletCapsuleRecords": 227,
       "historicalOralTabletCapsuleRecords": 0,
-      "approvedPhotographsOralTabletCapsule": 4,
-      "approvedPhotographsAllForms": 4,
-      "coveragePctOralTabletCapsule": 1.76,
-      "coveragePctAllForms": 1.76,
-      "verifiedCurrentProductAssociations": 4,
+      "approvedPhotographsOralTabletCapsule": 9,
+      "approvedPhotographsAllForms": 9,
+      "coveragePctOralTabletCapsule": 3.96,
+      "coveragePctAllForms": 3.96,
+      "verifiedCurrentProductAssociations": 9,
       "verifiedHistoricalProductAssociations": 0,
       "labelerChangedAssociations": 0,
+      "sharedVerifiedPhotoAssociations": 5,
       "outsidePillIdentifierScope": {
         "searchableRecords": 0,
         "approvedPhotographs": 0,
@@ -1363,12 +1371,12 @@
         {
           "key": "HYDROCODONE BITARTRATE 5 mg/1 + ACETAMINOPHEN 325 mg/1",
           "total": 60,
-          "approved": 1
+          "approved": 4
         },
         {
           "key": "HYDROCODONE BITARTRATE 10 mg/1 + ACETAMINOPHEN 325 mg/1",
           "total": 50,
-          "approved": 1
+          "approved": 3
         },
         {
           "key": "HYDROCODONE BITARTRATE 7.5 mg/1 + ACETAMINOPHEN 325 mg/1",
@@ -1488,13 +1496,13 @@
       ],
       "manufacturerLabelerCoverage": {
         "uniqueLabelers": 39,
-        "labelersWithPhotoCoverage": 1,
-        "labelerCoveragePct": 2.56,
+        "labelersWithPhotoCoverage": 4,
+        "labelerCoveragePct": 10.26,
         "details": [
           {
             "key": "Bryant Ranch Prepack",
             "total": 73,
-            "approved": 0
+            "approved": 1
           },
           {
             "key": "Alvogen Inc.",
@@ -1509,7 +1517,7 @@
           {
             "key": "Proficient Rx LP",
             "total": 9,
-            "approved": 0
+            "approved": 2
           },
           {
             "key": "XLCare Pharmaceuticals, Inc.",
@@ -1589,7 +1597,7 @@
           {
             "key": "AvPAK",
             "total": 3,
-            "approved": 0
+            "approved": 2
           },
           {
             "key": "Epic Pharma, LLC",
@@ -1692,7 +1700,7 @@
         {
           "key": "TABLET",
           "total": 207,
-          "approved": 4
+          "approved": 9
         },
         {
           "key": "TABLET, EXTENDED RELEASE",
@@ -1792,7 +1800,7 @@
         {
           "key": "IP109",
           "total": 4,
-          "approved": 1
+          "approved": 4
         },
         {
           "key": "U01",
@@ -1832,7 +1840,7 @@
         {
           "key": "IP110",
           "total": 3,
-          "approved": 1
+          "approved": 3
         },
         {
           "key": "T256",
@@ -2162,7 +2170,7 @@
         "CII": 227
       },
       "photographSource": {
-        "github_nlm_pillbox": 4
+        "github_nlm_pillbox": 9
       },
       "photographSourceDates": [
         "2020-08 (NLM Pillbox final archive)"
@@ -2186,13 +2194,14 @@
       "oralTabletCapsuleSearchableRecords": 142,
       "currentOralTabletCapsuleRecords": 142,
       "historicalOralTabletCapsuleRecords": 0,
-      "approvedPhotographsOralTabletCapsule": 16,
-      "approvedPhotographsAllForms": 16,
-      "coveragePctOralTabletCapsule": 11.27,
-      "coveragePctAllForms": 11.27,
-      "verifiedCurrentProductAssociations": 16,
+      "approvedPhotographsOralTabletCapsule": 44,
+      "approvedPhotographsAllForms": 44,
+      "coveragePctOralTabletCapsule": 30.99,
+      "coveragePctAllForms": 30.99,
+      "verifiedCurrentProductAssociations": 44,
       "verifiedHistoricalProductAssociations": 0,
       "labelerChangedAssociations": 0,
+      "sharedVerifiedPhotoAssociations": 28,
       "outsidePillIdentifierScope": {
         "searchableRecords": 0,
         "approvedPhotographs": 0,
@@ -2215,22 +2224,22 @@
         {
           "key": "ALPRAZOLAM .5 mg/1",
           "total": 42,
-          "approved": 5
+          "approved": 16
         },
         {
           "key": "ALPRAZOLAM 1 mg/1",
           "total": 38,
-          "approved": 4
+          "approved": 12
         },
         {
           "key": "ALPRAZOLAM .25 mg/1",
           "total": 30,
-          "approved": 3
+          "approved": 8
         },
         {
           "key": "ALPRAZOLAM 2 mg/1",
           "total": 27,
-          "approved": 4
+          "approved": 8
         },
         {
           "key": "ALPRAZOLAM 3 mg/1",
@@ -2240,18 +2249,18 @@
       ],
       "manufacturerLabelerCoverage": {
         "uniqueLabelers": 32,
-        "labelersWithPhotoCoverage": 4,
-        "labelerCoveragePct": 12.5,
+        "labelersWithPhotoCoverage": 14,
+        "labelerCoveragePct": 43.75,
         "details": [
           {
             "key": "Bryant Ranch Prepack",
             "total": 11,
-            "approved": 0
+            "approved": 2
           },
           {
             "key": "Proficient Rx LP",
             "total": 11,
-            "approved": 0
+            "approved": 6
           },
           {
             "key": "Actavis Pharma, Inc.",
@@ -2266,7 +2275,7 @@
           {
             "key": "Asclemed USA, Inc.",
             "total": 8,
-            "approved": 0
+            "approved": 3
           },
           {
             "key": "Aurobindo Pharma Limited",
@@ -2281,7 +2290,7 @@
           {
             "key": "Aphena Pharma Solutions - Tennessee, LLC",
             "total": 7,
-            "approved": 0
+            "approved": 5
           },
           {
             "key": "Viatris Specialty LLC",
@@ -2291,22 +2300,22 @@
           {
             "key": "NuCare Pharmaceuticals,Inc.",
             "total": 5,
-            "approved": 0
+            "approved": 1
           },
           {
             "key": "PD-Rx Pharmaceuticals, Inc.",
             "total": 5,
-            "approved": 0
+            "approved": 3
           },
           {
             "key": "A-S Medication Solutions",
             "total": 4,
-            "approved": 0
+            "approved": 4
           },
           {
             "key": "Advanced Rx of Tennessee, LLC",
             "total": 4,
-            "approved": 0
+            "approved": 2
           },
           {
             "key": "Amneal Pharmaceuticals LLC",
@@ -2376,7 +2385,7 @@
           {
             "key": "Advanced Rx Pharmacy of Tennessee, LLC",
             "total": 1,
-            "approved": 0
+            "approved": 1
           },
           {
             "key": "Medsource Pharmaceuticals",
@@ -2396,7 +2405,7 @@
           {
             "key": "REMEDYREPACK INC.",
             "total": 1,
-            "approved": 0
+            "approved": 1
           },
           {
             "key": "St. Mary's Medical Park Pharmacy",
@@ -2409,7 +2418,7 @@
         {
           "key": "TABLET",
           "total": 109,
-          "approved": 9
+          "approved": 37
         },
         {
           "key": "TABLET, EXTENDED RELEASE",
@@ -2449,37 +2458,37 @@
         {
           "key": "GG258",
           "total": 6,
-          "approved": 1
+          "approved": 6
         },
         {
           "key": "R029",
           "total": 6,
-          "approved": 1
+          "approved": 6
         },
         {
           "key": "GG249",
           "total": 5,
-          "approved": 1
+          "approved": 5
         },
         {
           "key": "G3719",
           "total": 4,
-          "approved": 1
+          "approved": 4
         },
         {
           "key": "G3720",
           "total": 4,
-          "approved": 1
+          "approved": 4
         },
         {
           "key": "G3721",
           "total": 4,
-          "approved": 1
+          "approved": 4
         },
         {
           "key": "GG257",
           "total": 4,
-          "approved": 1
+          "approved": 4
         },
         {
           "key": "R027",
@@ -2509,7 +2518,7 @@
         {
           "key": "GG256",
           "total": 3,
-          "approved": 1
+          "approved": 3
         },
         {
           "key": "2",
@@ -2689,7 +2698,7 @@
         "CIV": 142
       },
       "photographSource": {
-        "github_nlm_pillbox": 16
+        "github_nlm_pillbox": 44
       },
       "photographSourceDates": [
         "2020-08 (NLM Pillbox final archive)"
@@ -2713,13 +2722,14 @@
       "oralTabletCapsuleSearchableRecords": 144,
       "currentOralTabletCapsuleRecords": 144,
       "historicalOralTabletCapsuleRecords": 0,
-      "approvedPhotographsOralTabletCapsule": 1,
-      "approvedPhotographsAllForms": 1,
-      "coveragePctOralTabletCapsule": 0.69,
-      "coveragePctAllForms": 0.69,
-      "verifiedCurrentProductAssociations": 1,
+      "approvedPhotographsOralTabletCapsule": 7,
+      "approvedPhotographsAllForms": 7,
+      "coveragePctOralTabletCapsule": 4.86,
+      "coveragePctAllForms": 4.86,
+      "verifiedCurrentProductAssociations": 7,
       "verifiedHistoricalProductAssociations": 0,
       "labelerChangedAssociations": 0,
+      "sharedVerifiedPhotoAssociations": 6,
       "outsidePillIdentifierScope": {
         "searchableRecords": 0,
         "approvedPhotographs": 0,
@@ -2739,7 +2749,7 @@
         {
           "key": "CLONAZEPAM .5 mg/1",
           "total": 53,
-          "approved": 1
+          "approved": 7
         },
         {
           "key": "CLONAZEPAM 1 mg/1",
@@ -2764,8 +2774,8 @@
       ],
       "manufacturerLabelerCoverage": {
         "uniqueLabelers": 31,
-        "labelersWithPhotoCoverage": 1,
-        "labelerCoveragePct": 3.23,
+        "labelersWithPhotoCoverage": 7,
+        "labelerCoveragePct": 22.58,
         "details": [
           {
             "key": "Bryant Ranch Prepack",
@@ -2775,12 +2785,12 @@
           {
             "key": "REMEDYREPACK INC.",
             "total": 12,
-            "approved": 0
+            "approved": 1
           },
           {
             "key": "Aphena Pharma Solutions - Tennessee, LLC",
             "total": 11,
-            "approved": 0
+            "approved": 1
           },
           {
             "key": "Advagen Pharma Ltd",
@@ -2800,7 +2810,7 @@
           {
             "key": "Proficient Rx LP",
             "total": 6,
-            "approved": 0
+            "approved": 1
           },
           {
             "key": "Alembic Pharmaceuticals Inc.",
@@ -2830,7 +2840,7 @@
           {
             "key": "Clinical Solutions Wholesale, LLC",
             "total": 4,
-            "approved": 0
+            "approved": 1
           },
           {
             "key": "Coupler LLC",
@@ -2840,7 +2850,7 @@
           {
             "key": "A-S Medication Solutions",
             "total": 3,
-            "approved": 0
+            "approved": 1
           },
           {
             "key": "Accord Healthcare Inc.",
@@ -2885,7 +2895,7 @@
           {
             "key": "Unit Dose Solutions, Inc.",
             "total": 3,
-            "approved": 0
+            "approved": 1
           },
           {
             "key": "American Health Packaging",
@@ -2928,7 +2938,7 @@
         {
           "key": "TABLET",
           "total": 119,
-          "approved": 1
+          "approved": 7
         },
         {
           "key": "TABLET, ORALLY DISINTEGRATING",
@@ -2973,7 +2983,7 @@
         {
           "key": "832TEVA",
           "total": 7,
-          "approved": 1
+          "approved": 7
         },
         {
           "key": "UPARROWHEAD67",
@@ -3158,7 +3168,7 @@
         "CIV": 144
       },
       "photographSource": {
-        "github_nlm_pillbox": 1
+        "github_nlm_pillbox": 7
       },
       "photographSourceDates": [
         "2020-08 (NLM Pillbox final archive)"
@@ -3182,13 +3192,14 @@
       "oralTabletCapsuleSearchableRecords": 79,
       "currentOralTabletCapsuleRecords": 79,
       "historicalOralTabletCapsuleRecords": 0,
-      "approvedPhotographsOralTabletCapsule": 2,
-      "approvedPhotographsAllForms": 2,
-      "coveragePctOralTabletCapsule": 2.53,
-      "coveragePctAllForms": 2.53,
-      "verifiedCurrentProductAssociations": 2,
+      "approvedPhotographsOralTabletCapsule": 21,
+      "approvedPhotographsAllForms": 21,
+      "coveragePctOralTabletCapsule": 26.58,
+      "coveragePctAllForms": 26.58,
+      "verifiedCurrentProductAssociations": 21,
       "verifiedHistoricalProductAssociations": 0,
       "labelerChangedAssociations": 0,
+      "sharedVerifiedPhotoAssociations": 19,
       "outsidePillIdentifierScope": {
         "searchableRecords": 0,
         "approvedPhotographs": 0,
@@ -3207,7 +3218,7 @@
         {
           "key": "DIAZEPAM 5 mg/1",
           "total": 31,
-          "approved": 1
+          "approved": 15
         },
         {
           "key": "DIAZEPAM 10 mg/1",
@@ -3217,28 +3228,28 @@
         {
           "key": "DIAZEPAM 2 mg/1",
           "total": 18,
-          "approved": 1
+          "approved": 6
         }
       ],
       "manufacturerLabelerCoverage": {
         "uniqueLabelers": 29,
-        "labelersWithPhotoCoverage": 1,
-        "labelerCoveragePct": 3.45,
+        "labelersWithPhotoCoverage": 12,
+        "labelerCoveragePct": 41.38,
         "details": [
           {
             "key": "Bryant Ranch Prepack",
             "total": 7,
-            "approved": 0
+            "approved": 3
           },
           {
             "key": "A-S Medication Solutions",
             "total": 4,
-            "approved": 0
+            "approved": 2
           },
           {
             "key": "PD-Rx Pharmaceuticals, Inc.",
             "total": 4,
-            "approved": 0
+            "approved": 2
           },
           {
             "key": "Advanced Rx of Tennessee, LLC",
@@ -3248,7 +3259,7 @@
           {
             "key": "Aphena Pharma Solutions - Tennessee, LLC",
             "total": 3,
-            "approved": 0
+            "approved": 2
           },
           {
             "key": "ASCLEMED USA INC.",
@@ -3258,7 +3269,7 @@
           {
             "key": "Asclemed USA, Inc.",
             "total": 3,
-            "approved": 0
+            "approved": 2
           },
           {
             "key": "Aurobindo Pharma Limited",
@@ -3273,12 +3284,12 @@
           {
             "key": "Clinical Solutions Wholesale, LLC",
             "total": 3,
-            "approved": 0
+            "approved": 2
           },
           {
             "key": "Direct_Rx",
             "total": 3,
-            "approved": 0
+            "approved": 1
           },
           {
             "key": "Mylan Institutional Inc.",
@@ -3293,17 +3304,17 @@
           {
             "key": "NuCare Pharmaceuticals,Inc.",
             "total": 3,
-            "approved": 0
+            "approved": 2
           },
           {
             "key": "Proficient Rx LP",
             "total": 3,
-            "approved": 0
+            "approved": 1
           },
           {
             "key": "REMEDYREPACK INC.",
             "total": 3,
-            "approved": 0
+            "approved": 1
           },
           {
             "key": "Safecor Health, LLC",
@@ -3328,7 +3339,7 @@
           {
             "key": "Coupler LLC",
             "total": 2,
-            "approved": 0
+            "approved": 1
           },
           {
             "key": "Preferred Pharmaceuticals Inc.",
@@ -3376,7 +3387,7 @@
         {
           "key": "TABLET",
           "total": 79,
-          "approved": 2
+          "approved": 21
         }
       ],
       "uniqueImprints": 19,
@@ -3386,7 +3397,7 @@
         {
           "key": "3926TEVA",
           "total": 15,
-          "approved": 1
+          "approved": 15
         },
         {
           "key": "3927TEVA",
@@ -3406,7 +3417,7 @@
         {
           "key": "3925TEVA",
           "total": 6,
-          "approved": 1
+          "approved": 6
         },
         {
           "key": "MYLAN271",
@@ -3486,7 +3497,7 @@
         "CIV": 79
       },
       "photographSource": {
-        "github_nlm_pillbox": 2
+        "github_nlm_pillbox": 21
       },
       "photographSourceDates": [
         "2020-08 (NLM Pillbox final archive)"
@@ -3510,13 +3521,14 @@
       "oralTabletCapsuleSearchableRecords": 122,
       "currentOralTabletCapsuleRecords": 122,
       "historicalOralTabletCapsuleRecords": 0,
-      "approvedPhotographsOralTabletCapsule": 3,
-      "approvedPhotographsAllForms": 3,
-      "coveragePctOralTabletCapsule": 2.46,
-      "coveragePctAllForms": 2.46,
-      "verifiedCurrentProductAssociations": 3,
+      "approvedPhotographsOralTabletCapsule": 19,
+      "approvedPhotographsAllForms": 19,
+      "coveragePctOralTabletCapsule": 15.57,
+      "coveragePctAllForms": 15.57,
+      "verifiedCurrentProductAssociations": 19,
       "verifiedHistoricalProductAssociations": 0,
       "labelerChangedAssociations": 0,
+      "sharedVerifiedPhotoAssociations": 16,
       "outsidePillIdentifierScope": {
         "searchableRecords": 0,
         "approvedPhotographs": 0,
@@ -3538,17 +3550,17 @@
         {
           "key": "LORAZEPAM 1 mg/1",
           "total": 47,
-          "approved": 1
+          "approved": 6
         },
         {
           "key": "LORAZEPAM .5 mg/1",
           "total": 40,
-          "approved": 1
+          "approved": 6
         },
         {
           "key": "LORAZEPAM 2 mg/1",
           "total": 32,
-          "approved": 1
+          "approved": 7
         },
         {
           "key": "LORAZEPAM 1.5 mg/1",
@@ -3563,23 +3575,23 @@
       ],
       "manufacturerLabelerCoverage": {
         "uniqueLabelers": 32,
-        "labelersWithPhotoCoverage": 1,
-        "labelerCoveragePct": 3.13,
+        "labelersWithPhotoCoverage": 7,
+        "labelerCoveragePct": 21.88,
         "details": [
           {
             "key": "Aphena Pharma Solutions - Tennessee, LLC",
             "total": 14,
-            "approved": 0
+            "approved": 5
           },
           {
             "key": "REMEDYREPACK INC.",
             "total": 11,
-            "approved": 0
+            "approved": 1
           },
           {
             "key": "PD-Rx Pharmaceuticals, Inc.",
             "total": 8,
-            "approved": 0
+            "approved": 4
           },
           {
             "key": "Bryant Ranch Prepack",
@@ -3589,7 +3601,7 @@
           {
             "key": "NuCare Pharmaceuticals, Inc.",
             "total": 6,
-            "approved": 0
+            "approved": 1
           },
           {
             "key": "A-S Medication Solutions",
@@ -3599,7 +3611,7 @@
           {
             "key": "Clinical Solutions Wholesale, LLC",
             "total": 5,
-            "approved": 0
+            "approved": 2
           },
           {
             "key": "NuCare Pharmaceuticals,Inc.",
@@ -3619,7 +3631,7 @@
           {
             "key": "Asclemed USA, Inc.",
             "total": 4,
-            "approved": 0
+            "approved": 3
           },
           {
             "key": "American Health Packaging",
@@ -3732,7 +3744,7 @@
         {
           "key": "TABLET",
           "total": 117,
-          "approved": 3
+          "approved": 19
         },
         {
           "key": "CAPSULE, EXTENDED RELEASE",
@@ -3782,17 +3794,17 @@
         {
           "key": "RX774",
           "total": 7,
-          "approved": 1
+          "approved": 7
         },
         {
           "key": "RX7",
           "total": 6,
-          "approved": 1
+          "approved": 6
         },
         {
           "key": "RX773",
           "total": 6,
-          "approved": 1
+          "approved": 6
         },
         {
           "key": "TV22R",
@@ -3897,7 +3909,7 @@
         "CIV": 122
       },
       "photographSource": {
-        "github_nlm_pillbox": 3
+        "github_nlm_pillbox": 19
       },
       "photographSourceDates": [
         "2020-08 (NLM Pillbox final archive)"
@@ -3928,6 +3940,7 @@
       "verifiedCurrentProductAssociations": 15,
       "verifiedHistoricalProductAssociations": 0,
       "labelerChangedAssociations": 0,
+      "sharedVerifiedPhotoAssociations": 0,
       "outsidePillIdentifierScope": {
         "searchableRecords": 0,
         "approvedPhotographs": 0,
@@ -5973,6 +5986,7 @@
       "verifiedCurrentProductAssociations": 3,
       "verifiedHistoricalProductAssociations": 0,
       "labelerChangedAssociations": 0,
+      "sharedVerifiedPhotoAssociations": 0,
       "outsidePillIdentifierScope": {
         "searchableRecords": 0,
         "approvedPhotographs": 0,
@@ -6956,6 +6970,7 @@
       "verifiedCurrentProductAssociations": 12,
       "verifiedHistoricalProductAssociations": 1,
       "labelerChangedAssociations": 0,
+      "sharedVerifiedPhotoAssociations": 0,
       "outsidePillIdentifierScope": {
         "searchableRecords": 0,
         "approvedPhotographs": 0,
@@ -8638,6 +8653,7 @@
       "verifiedCurrentProductAssociations": 0,
       "verifiedHistoricalProductAssociations": 0,
       "labelerChangedAssociations": 0,
+      "sharedVerifiedPhotoAssociations": 0,
       "outsidePillIdentifierScope": {
         "searchableRecords": 0,
         "approvedPhotographs": 0,
@@ -8721,13 +8737,14 @@
       "oralTabletCapsuleSearchableRecords": 85,
       "currentOralTabletCapsuleRecords": 84,
       "historicalOralTabletCapsuleRecords": 1,
-      "approvedPhotographsOralTabletCapsule": 11,
-      "approvedPhotographsAllForms": 11,
-      "coveragePctOralTabletCapsule": 12.94,
-      "coveragePctAllForms": 12.94,
-      "verifiedCurrentProductAssociations": 11,
+      "approvedPhotographsOralTabletCapsule": 19,
+      "approvedPhotographsAllForms": 19,
+      "coveragePctOralTabletCapsule": 22.35,
+      "coveragePctAllForms": 22.35,
+      "verifiedCurrentProductAssociations": 19,
       "verifiedHistoricalProductAssociations": 0,
       "labelerChangedAssociations": 0,
+      "sharedVerifiedPhotoAssociations": 8,
       "outsidePillIdentifierScope": {
         "searchableRecords": 0,
         "approvedPhotographs": 0,
@@ -8760,22 +8777,22 @@
         {
           "key": "MORPHINE SULFATE 30 mg/1",
           "total": 20,
-          "approved": 3
+          "approved": 6
         },
         {
           "key": "MORPHINE SULFATE 15 mg/1",
           "total": 19,
-          "approved": 3
+          "approved": 6
         },
         {
           "key": "MORPHINE SULFATE 60 mg/1",
           "total": 13,
-          "approved": 2
+          "approved": 3
         },
         {
           "key": "MORPHINE SULFATE 100 mg/1",
           "total": 10,
-          "approved": 2
+          "approved": 3
         },
         {
           "key": "MORPHINE SULFATE 200 mg/1",
@@ -8830,13 +8847,13 @@
       ],
       "manufacturerLabelerCoverage": {
         "uniqueLabelers": 15,
-        "labelersWithPhotoCoverage": 3,
-        "labelerCoveragePct": 20,
+        "labelersWithPhotoCoverage": 6,
+        "labelerCoveragePct": 40,
         "details": [
           {
             "key": "Bryant Ranch Prepack",
             "total": 19,
-            "approved": 0
+            "approved": 2
           },
           {
             "key": "Upsher-Smith Laboratories, LLC",
@@ -8881,12 +8898,12 @@
           {
             "key": "Major Pharmaceuticals",
             "total": 4,
-            "approved": 0
+            "approved": 4
           },
           {
             "key": "American Health Packaging",
             "total": 3,
-            "approved": 0
+            "approved": 2
           },
           {
             "key": "Ascend Laboratories, LLC",
@@ -8914,7 +8931,7 @@
         {
           "key": "TABLET, FILM COATED, EXTENDED RELEASE",
           "total": 41,
-          "approved": 4
+          "approved": 12
         },
         {
           "key": "CAPSULE, EXTENDED RELEASE",
@@ -8944,12 +8961,12 @@
         {
           "key": "ABG15",
           "total": 4,
-          "approved": 1
+          "approved": 4
         },
         {
           "key": "ABG30",
           "total": 4,
-          "approved": 1
+          "approved": 4
         },
         {
           "key": "M30",
@@ -8989,12 +9006,12 @@
         {
           "key": "ABG100",
           "total": 2,
-          "approved": 1
+          "approved": 2
         },
         {
           "key": "ABG60",
           "total": 2,
-          "approved": 1
+          "approved": 2
         },
         {
           "key": "15273",
@@ -9209,7 +9226,7 @@
         "CII": 85
       },
       "photographSource": {
-        "github_nlm_pillbox": 11
+        "github_nlm_pillbox": 19
       },
       "photographSourceDates": [
         "2020-08 (NLM Pillbox final archive)"
@@ -9233,13 +9250,14 @@
       "oralTabletCapsuleSearchableRecords": 41,
       "currentOralTabletCapsuleRecords": 41,
       "historicalOralTabletCapsuleRecords": 0,
-      "approvedPhotographsOralTabletCapsule": 3,
-      "approvedPhotographsAllForms": 3,
-      "coveragePctOralTabletCapsule": 7.32,
-      "coveragePctAllForms": 7.32,
-      "verifiedCurrentProductAssociations": 3,
+      "approvedPhotographsOralTabletCapsule": 6,
+      "approvedPhotographsAllForms": 6,
+      "coveragePctOralTabletCapsule": 14.63,
+      "coveragePctAllForms": 14.63,
+      "verifiedCurrentProductAssociations": 6,
       "verifiedHistoricalProductAssociations": 0,
       "labelerChangedAssociations": 0,
+      "sharedVerifiedPhotoAssociations": 3,
       "outsidePillIdentifierScope": {
         "searchableRecords": 0,
         "approvedPhotographs": 0,
@@ -9262,7 +9280,7 @@
         {
           "key": "HYDROMORPHONE HYDROCHLORIDE 4 mg/1",
           "total": 10,
-          "approved": 1
+          "approved": 2
         },
         {
           "key": "HYDROMORPHONE HYDROCHLORIDE 8 mg/1",
@@ -9272,7 +9290,7 @@
         {
           "key": "HYDROMORPHONE HYDROCHLORIDE 2 mg/1",
           "total": 9,
-          "approved": 1
+          "approved": 3
         },
         {
           "key": "HYDROMORPHONE HYDROCHLORIDE 12 mg/1",
@@ -9292,8 +9310,8 @@
       ],
       "manufacturerLabelerCoverage": {
         "uniqueLabelers": 13,
-        "labelersWithPhotoCoverage": 1,
-        "labelerCoveragePct": 7.69,
+        "labelersWithPhotoCoverage": 3,
+        "labelerCoveragePct": 23.08,
         "details": [
           {
             "key": "Rhodes Pharmaceuticals LLC",
@@ -9348,12 +9366,12 @@
           {
             "key": "American Health Packaging",
             "total": 2,
-            "approved": 0
+            "approved": 2
           },
           {
             "key": "Redpharm Drug",
             "total": 1,
-            "approved": 0
+            "approved": 1
           },
           {
             "key": "St. Mary's Medical Park Pharmacy",
@@ -9366,7 +9384,7 @@
         {
           "key": "TABLET",
           "total": 25,
-          "approved": 3
+          "approved": 6
         },
         {
           "key": "TABLET, EXTENDED RELEASE",
@@ -9391,7 +9409,7 @@
         {
           "key": "M2",
           "total": 3,
-          "approved": 1
+          "approved": 3
         },
         {
           "key": "PD8",
@@ -9421,7 +9439,7 @@
         {
           "key": "M4",
           "total": 2,
-          "approved": 1
+          "approved": 2
         },
         {
           "key": "U45",
@@ -9506,7 +9524,7 @@
         "CII": 41
       },
       "photographSource": {
-        "github_nlm_pillbox": 3
+        "github_nlm_pillbox": 6
       },
       "photographSourceDates": [
         "2020-08 (NLM Pillbox final archive)"
@@ -9530,13 +9548,14 @@
       "oralTabletCapsuleSearchableRecords": 90,
       "currentOralTabletCapsuleRecords": 90,
       "historicalOralTabletCapsuleRecords": 0,
-      "approvedPhotographsOralTabletCapsule": 11,
-      "approvedPhotographsAllForms": 11,
-      "coveragePctOralTabletCapsule": 12.22,
-      "coveragePctAllForms": 12.22,
-      "verifiedCurrentProductAssociations": 11,
+      "approvedPhotographsOralTabletCapsule": 36,
+      "approvedPhotographsAllForms": 36,
+      "coveragePctOralTabletCapsule": 40,
+      "coveragePctAllForms": 40,
+      "verifiedCurrentProductAssociations": 36,
       "verifiedHistoricalProductAssociations": 0,
       "labelerChangedAssociations": 0,
+      "sharedVerifiedPhotoAssociations": 25,
       "outsidePillIdentifierScope": {
         "searchableRecords": 0,
         "approvedPhotographs": 0,
@@ -9569,12 +9588,12 @@
         {
           "key": "ACETAMINOPHEN 300 mg/1 + CODEINE PHOSPHATE 30 mg/1",
           "total": 43,
-          "approved": 3
+          "approved": 19
         },
         {
           "key": "ACETAMINOPHEN 300 mg/1 + CODEINE PHOSPHATE 60 mg/1",
           "total": 22,
-          "approved": 2
+          "approved": 7
         },
         {
           "key": "ACETAMINOPHEN 300 mg/1 + CODEINE PHOSPHATE 15 mg/1",
@@ -9584,17 +9603,17 @@
         {
           "key": "BUTALBITAL 50 mg/1 + ACETAMINOPHEN 325 mg/1 + CAFFEINE 40 mg/1 + CODEINE PHOSPHATE 30 mg/1",
           "total": 5,
-          "approved": 1
+          "approved": 3
         },
         {
           "key": "BUTALBITAL 50 mg/1 + ASPIRIN 325 mg/1 + CAFFEINE 40 mg/1 + CODEINE PHOSPHATE 30 mg/1",
           "total": 4,
-          "approved": 1
+          "approved": 2
         },
         {
           "key": "CODEINE SULFATE 30 mg/1",
           "total": 3,
-          "approved": 1
+          "approved": 2
         },
         {
           "key": "BUTALBITAL 50 mg/1 + ACETAMINOPHEN 300 mg/1 + CAFFEINE 40 mg/1 + CODEINE PHOSPHATE 30 mg/1",
@@ -9624,13 +9643,13 @@
       ],
       "manufacturerLabelerCoverage": {
         "uniqueLabelers": 29,
-        "labelersWithPhotoCoverage": 6,
-        "labelerCoveragePct": 20.69,
+        "labelersWithPhotoCoverage": 18,
+        "labelerCoveragePct": 62.07,
         "details": [
           {
             "key": "Bryant Ranch Prepack",
             "total": 16,
-            "approved": 0
+            "approved": 7
           },
           {
             "key": "Hikma Pharmaceuticals USA Inc.",
@@ -9640,12 +9659,12 @@
           {
             "key": "NuCare Pharmaceuticals,Inc.",
             "total": 5,
-            "approved": 0
+            "approved": 2
           },
           {
             "key": "Proficient Rx LP",
             "total": 5,
-            "approved": 0
+            "approved": 2
           },
           {
             "key": "Advanced Rx of Tennessee, LLC",
@@ -9660,17 +9679,17 @@
           {
             "key": "Preferred Pharmaceuticals Inc.",
             "total": 4,
-            "approved": 0
+            "approved": 2
           },
           {
             "key": "REMEDYREPACK INC.",
             "total": 4,
-            "approved": 0
+            "approved": 1
           },
           {
             "key": "A-S Medication Solutions",
             "total": 3,
-            "approved": 0
+            "approved": 3
           },
           {
             "key": "Aurolife Pharma, LLC",
@@ -9715,7 +9734,7 @@
           {
             "key": "Asclemed USA, Inc.",
             "total": 2,
-            "approved": 0
+            "approved": 1
           },
           {
             "key": "Breckenridge Pharmaceutical, Inc.",
@@ -9725,12 +9744,12 @@
           {
             "key": "Clinical Solutions Wholesale, LLC",
             "total": 2,
-            "approved": 0
+            "approved": 2
           },
           {
             "key": "Direct_Rx",
             "total": 2,
-            "approved": 0
+            "approved": 2
           },
           {
             "key": "LGM PHARMA SOLUTIONS, LLC",
@@ -9740,7 +9759,7 @@
           {
             "key": "Redpharm Drug",
             "total": 2,
-            "approved": 0
+            "approved": 1
           },
           {
             "key": "Amneal Pharmaceuticals LLC",
@@ -9760,7 +9779,7 @@
           {
             "key": "RedPharm Drug, Inc.",
             "total": 1,
-            "approved": 0
+            "approved": 1
           },
           {
             "key": "ST. MARY'S MEDICAL PARK PHARMACY",
@@ -9770,7 +9789,7 @@
           {
             "key": "Unit Dose Solutions, Inc.",
             "total": 1,
-            "approved": 0
+            "approved": 1
           }
         ]
       },
@@ -9778,12 +9797,12 @@
         {
           "key": "TABLET",
           "total": 77,
-          "approved": 8
+          "approved": 30
         },
         {
           "key": "CAPSULE",
           "total": 12,
-          "approved": 3
+          "approved": 6
         },
         {
           "key": "TABLET, EXTENDED RELEASE",
@@ -9798,7 +9817,7 @@
         {
           "key": "3M",
           "total": 14,
-          "approved": 2
+          "approved": 14
         },
         {
           "key": "W242",
@@ -9813,7 +9832,7 @@
         {
           "key": "4M",
           "total": 7,
-          "approved": 2
+          "approved": 7
         },
         {
           "key": "W243",
@@ -9823,7 +9842,7 @@
         {
           "key": "IP333",
           "total": 5,
-          "approved": 1
+          "approved": 5
         },
         {
           "key": "U36",
@@ -9843,12 +9862,12 @@
         {
           "key": "B073",
           "total": 4,
-          "approved": 1
+          "approved": 3
         },
         {
           "key": "B074",
           "total": 3,
-          "approved": 1
+          "approved": 2
         },
         {
           "key": "U37",
@@ -9858,7 +9877,7 @@
         {
           "key": "3054783",
           "total": 2,
-          "approved": 1
+          "approved": 2
         },
         {
           "key": "4ECA",
@@ -9955,7 +9974,7 @@
         "CIII": 83
       },
       "photographSource": {
-        "github_nlm_pillbox": 11
+        "github_nlm_pillbox": 36
       },
       "photographSourceDates": [
         "2020-08 (NLM Pillbox final archive)"
@@ -9979,13 +9998,14 @@
       "oralTabletCapsuleSearchableRecords": 137,
       "currentOralTabletCapsuleRecords": 137,
       "historicalOralTabletCapsuleRecords": 0,
-      "approvedPhotographsOralTabletCapsule": 1,
-      "approvedPhotographsAllForms": 1,
-      "coveragePctOralTabletCapsule": 0.73,
-      "coveragePctAllForms": 0.73,
-      "verifiedCurrentProductAssociations": 1,
+      "approvedPhotographsOralTabletCapsule": 4,
+      "approvedPhotographsAllForms": 4,
+      "coveragePctOralTabletCapsule": 2.92,
+      "coveragePctAllForms": 2.92,
+      "verifiedCurrentProductAssociations": 4,
       "verifiedHistoricalProductAssociations": 0,
       "labelerChangedAssociations": 0,
+      "sharedVerifiedPhotoAssociations": 3,
       "outsidePillIdentifierScope": {
         "searchableRecords": 0,
         "approvedPhotographs": 0,
@@ -10008,7 +10028,7 @@
         {
           "key": "TRAMADOL HYDROCHLORIDE 50 mg/1",
           "total": 51,
-          "approved": 1
+          "approved": 4
         },
         {
           "key": "TRAMADOL HYDROCHLORIDE 100 mg/1",
@@ -10048,8 +10068,8 @@
       ],
       "manufacturerLabelerCoverage": {
         "uniqueLabelers": 44,
-        "labelersWithPhotoCoverage": 1,
-        "labelerCoveragePct": 2.27,
+        "labelersWithPhotoCoverage": 4,
+        "labelerCoveragePct": 9.09,
         "details": [
           {
             "key": "Bryant Ranch Prepack",
@@ -10059,7 +10079,7 @@
           {
             "key": "Proficient Rx LP",
             "total": 13,
-            "approved": 0
+            "approved": 1
           },
           {
             "key": "Asclemed USA, Inc.",
@@ -10099,12 +10119,12 @@
           {
             "key": "Advanced Rx of Tennessee, LLC",
             "total": 4,
-            "approved": 0
+            "approved": 1
           },
           {
             "key": "NuCare Pharmaceuticals,Inc.",
             "total": 4,
-            "approved": 0
+            "approved": 1
           },
           {
             "key": "Rising Pharma Holdings, Inc.",
@@ -10282,7 +10302,7 @@
         {
           "key": "TABLET, COATED",
           "total": 33,
-          "approved": 1
+          "approved": 4
         },
         {
           "key": "TABLET, FILM COATED",
@@ -10322,7 +10342,7 @@
         {
           "key": "AN627",
           "total": 12,
-          "approved": 1
+          "approved": 4
         },
         {
           "key": "L010",
@@ -10472,7 +10492,7 @@
         "CIV": 137
       },
       "photographSource": {
-        "github_nlm_pillbox": 1
+        "github_nlm_pillbox": 4
       },
       "photographSourceDates": [
         "2020-08 (NLM Pillbox final archive)"
@@ -10496,13 +10516,14 @@
       "oralTabletCapsuleSearchableRecords": 122,
       "currentOralTabletCapsuleRecords": 122,
       "historicalOralTabletCapsuleRecords": 0,
-      "approvedPhotographsOralTabletCapsule": 4,
-      "approvedPhotographsAllForms": 4,
-      "coveragePctOralTabletCapsule": 3.28,
-      "coveragePctAllForms": 3.28,
-      "verifiedCurrentProductAssociations": 4,
+      "approvedPhotographsOralTabletCapsule": 11,
+      "approvedPhotographsAllForms": 11,
+      "coveragePctOralTabletCapsule": 9.02,
+      "coveragePctAllForms": 9.02,
+      "verifiedCurrentProductAssociations": 11,
       "verifiedHistoricalProductAssociations": 0,
       "labelerChangedAssociations": 0,
+      "sharedVerifiedPhotoAssociations": 7,
       "outsidePillIdentifierScope": {
         "searchableRecords": 0,
         "approvedPhotographs": 0,
@@ -10535,12 +10556,12 @@
         {
           "key": "BUPRENORPHINE HYDROCHLORIDE 8 mg/1 + NALOXONE HYDROCHLORIDE DIHYDRATE 2 mg/1",
           "total": 28,
-          "approved": 2
+          "approved": 4
         },
         {
           "key": "BUPRENORPHINE HYDROCHLORIDE 8 mg/1",
           "total": 25,
-          "approved": 1
+          "approved": 6
         },
         {
           "key": "BUPRENORPHINE HYDROCHLORIDE 2 mg/1",
@@ -10615,23 +10636,23 @@
       ],
       "manufacturerLabelerCoverage": {
         "uniqueLabelers": 27,
-        "labelersWithPhotoCoverage": 3,
-        "labelerCoveragePct": 11.11,
+        "labelersWithPhotoCoverage": 9,
+        "labelerCoveragePct": 33.33,
         "details": [
           {
             "key": "Bryant Ranch Prepack",
             "total": 22,
-            "approved": 0
+            "approved": 2
           },
           {
             "key": "Clinical Solutions Wholesale, LLC",
             "total": 11,
-            "approved": 0
+            "approved": 1
           },
           {
             "key": "REMEDYREPACK INC.",
             "total": 8,
-            "approved": 0
+            "approved": 1
           },
           {
             "key": "Edenbridge Pharmaceuticals LLC.",
@@ -10666,7 +10687,7 @@
           {
             "key": "AvPAK",
             "total": 4,
-            "approved": 0
+            "approved": 1
           },
           {
             "key": "Camber Pharmaceuticals, Inc.",
@@ -10681,7 +10702,7 @@
           {
             "key": "Major Pharmaceuticals",
             "total": 4,
-            "approved": 0
+            "approved": 1
           },
           {
             "key": "PAI Holdings, LLC dba PAI Pharma",
@@ -10731,7 +10752,7 @@
           {
             "key": "Direct_Rx",
             "total": 2,
-            "approved": 0
+            "approved": 1
           },
           {
             "key": "Golden State Medical Supply, Inc.",
@@ -10759,7 +10780,7 @@
         {
           "key": "TABLET",
           "total": 110,
-          "approved": 4
+          "approved": 11
         },
         {
           "key": "TABLET, ORALLY DISINTEGRATING",
@@ -10794,7 +10815,7 @@
         {
           "key": "54411",
           "total": 6,
-          "approved": 1
+          "approved": 6
         },
         {
           "key": "54775",
@@ -10854,7 +10875,7 @@
         {
           "key": "AN415",
           "total": 3,
-          "approved": 1
+          "approved": 3
         },
         {
           "key": "114",
@@ -10999,7 +11020,7 @@
         "CIII": 122
       },
       "photographSource": {
-        "github_nlm_pillbox": 4
+        "github_nlm_pillbox": 11
       },
       "photographSourceDates": [
         "2020-08 (NLM Pillbox final archive)"
@@ -11030,6 +11051,7 @@
       "verifiedCurrentProductAssociations": 1,
       "verifiedHistoricalProductAssociations": 0,
       "labelerChangedAssociations": 0,
+      "sharedVerifiedPhotoAssociations": 0,
       "outsidePillIdentifierScope": {
         "searchableRecords": 0,
         "approvedPhotographs": 0,
@@ -11277,6 +11299,7 @@
       "verifiedCurrentProductAssociations": 0,
       "verifiedHistoricalProductAssociations": 0,
       "labelerChangedAssociations": 0,
+      "sharedVerifiedPhotoAssociations": 0,
       "outsidePillIdentifierScope": {
         "searchableRecords": 0,
         "approvedPhotographs": 0,
@@ -11322,6 +11345,7 @@
       "verifiedCurrentProductAssociations": 0,
       "verifiedHistoricalProductAssociations": 0,
       "labelerChangedAssociations": 0,
+      "sharedVerifiedPhotoAssociations": 0,
       "outsidePillIdentifierScope": {
         "searchableRecords": 0,
         "approvedPhotographs": 0,
@@ -11828,6 +11852,7 @@
       "verifiedCurrentProductAssociations": 2,
       "verifiedHistoricalProductAssociations": 0,
       "labelerChangedAssociations": 0,
+      "sharedVerifiedPhotoAssociations": 0,
       "outsidePillIdentifierScope": {
         "searchableRecords": 0,
         "approvedPhotographs": 0,
@@ -12102,13 +12127,14 @@
       "oralTabletCapsuleSearchableRecords": 548,
       "currentOralTabletCapsuleRecords": 546,
       "historicalOralTabletCapsuleRecords": 2,
-      "approvedPhotographsOralTabletCapsule": 19,
-      "approvedPhotographsAllForms": 19,
-      "coveragePctOralTabletCapsule": 3.47,
-      "coveragePctAllForms": 3.47,
-      "verifiedCurrentProductAssociations": 19,
+      "approvedPhotographsOralTabletCapsule": 99,
+      "approvedPhotographsAllForms": 99,
+      "coveragePctOralTabletCapsule": 18.07,
+      "coveragePctAllForms": 18.07,
+      "verifiedCurrentProductAssociations": 99,
       "verifiedHistoricalProductAssociations": 0,
       "labelerChangedAssociations": 0,
+      "sharedVerifiedPhotoAssociations": 80,
       "outsidePillIdentifierScope": {
         "searchableRecords": 0,
         "approvedPhotographs": 0,
@@ -12139,27 +12165,27 @@
         {
           "key": "GABAPENTIN 300 mg/1",
           "total": 140,
-          "approved": 6
+          "approved": 37
         },
         {
           "key": "GABAPENTIN 100 mg/1",
           "total": 119,
-          "approved": 4
+          "approved": 20
         },
         {
           "key": "GABAPENTIN 600 mg/1",
           "total": 98,
-          "approved": 2
+          "approved": 7
         },
         {
           "key": "GABAPENTIN 800 mg/1",
           "total": 88,
-          "approved": 3
+          "approved": 15
         },
         {
           "key": "GABAPENTIN 400 mg/1",
           "total": 87,
-          "approved": 3
+          "approved": 19
         },
         {
           "key": "GABAPENTIN 200 mg/1",
@@ -12194,38 +12220,38 @@
       ],
       "manufacturerLabelerCoverage": {
         "uniqueLabelers": 83,
-        "labelersWithPhotoCoverage": 9,
-        "labelerCoveragePct": 10.84,
+        "labelersWithPhotoCoverage": 29,
+        "labelerCoveragePct": 34.94,
         "details": [
           {
             "key": "Bryant Ranch Prepack",
             "total": 78,
-            "approved": 0
+            "approved": 14
           },
           {
             "key": "Proficient Rx LP",
             "total": 40,
-            "approved": 0
+            "approved": 7
           },
           {
             "key": "Aphena Pharma Solutions - Tennessee, LLC",
             "total": 27,
-            "approved": 0
+            "approved": 3
           },
           {
             "key": "REMEDYREPACK INC.",
             "total": 26,
-            "approved": 0
+            "approved": 10
           },
           {
             "key": "A-S Medication Solutions",
             "total": 24,
-            "approved": 0
+            "approved": 7
           },
           {
             "key": "Asclemed USA, Inc.",
             "total": 16,
-            "approved": 0
+            "approved": 4
           },
           {
             "key": "Preferred Pharmaceuticals Inc.",
@@ -12235,17 +12261,17 @@
           {
             "key": "NuCare Pharmaceuticals,Inc.",
             "total": 13,
-            "approved": 0
+            "approved": 1
           },
           {
             "key": "Cardinal Health 107, LLC",
             "total": 12,
-            "approved": 0
+            "approved": 6
           },
           {
             "key": "Advanced Rx of Tennessee, LLC",
             "total": 11,
-            "approved": 0
+            "approved": 3
           },
           {
             "key": "Coupler LLC",
@@ -12265,22 +12291,22 @@
           {
             "key": "Clinical Solutions Wholesale, LLC",
             "total": 8,
-            "approved": 0
+            "approved": 3
           },
           {
             "key": "HAWAII REPACK, INC.",
             "total": 8,
-            "approved": 0
+            "approved": 3
           },
           {
             "key": "Major Pharmaceuticals",
             "total": 8,
-            "approved": 0
+            "approved": 4
           },
           {
             "key": "PD-Rx Pharmaceuticals, Inc.",
             "total": 8,
-            "approved": 0
+            "approved": 3
           },
           {
             "key": "Strides Pharma Science Limited",
@@ -12290,7 +12316,7 @@
           {
             "key": "Advanced Rx Pharmacy of Tennessee, LLC",
             "total": 7,
-            "approved": 0
+            "approved": 3
           },
           {
             "key": "Camber Pharmaceuticals, Inc.",
@@ -12315,7 +12341,7 @@
           {
             "key": "DIRECT RX",
             "total": 6,
-            "approved": 0
+            "approved": 1
           },
           {
             "key": "Almatica Pharma LLC",
@@ -12325,7 +12351,7 @@
           {
             "key": "American Health Packaging",
             "total": 5,
-            "approved": 0
+            "approved": 3
           },
           {
             "key": "Ascend Laboratories, LLC",
@@ -12375,7 +12401,7 @@
           {
             "key": "Northwind Health Company, LLC",
             "total": 5,
-            "approved": 0
+            "approved": 2
           },
           {
             "key": "Rising Pharma Holdings, Inc.",
@@ -12475,7 +12501,7 @@
           {
             "key": "Unit Dose Solutions, Inc.",
             "total": 3,
-            "approved": 0
+            "approved": 1
           },
           {
             "key": "Zhejiang Yongtai Pharmaceutical Co., Ltd",
@@ -12555,7 +12581,7 @@
           {
             "key": "Redpharm Drug",
             "total": 2,
-            "approved": 0
+            "approved": 1
           },
           {
             "key": "TAGI Pharma, Inc.",
@@ -12580,7 +12606,7 @@
           {
             "key": "Boswell Pharmacy Services LLC d/b/a BPS Wholesale",
             "total": 1,
-            "approved": 0
+            "approved": 1
           },
           {
             "key": "Directrx",
@@ -12618,17 +12644,17 @@
         {
           "key": "CAPSULE",
           "total": 341,
-          "approved": 13
+          "approved": 76
         },
         {
           "key": "TABLET",
           "total": 119,
-          "approved": 2
+          "approved": 11
         },
         {
           "key": "TABLET, FILM COATED",
           "total": 63,
-          "approved": 3
+          "approved": 11
         },
         {
           "key": "TABLET, COATED",
@@ -12653,7 +12679,7 @@
         {
           "key": "215",
           "total": 24,
-          "approved": 1
+          "approved": 21
         },
         {
           "key": "SG179",
@@ -12668,12 +12694,12 @@
         {
           "key": "214",
           "total": 17,
-          "approved": 1
+          "approved": 14
         },
         {
           "key": "216",
           "total": 17,
-          "approved": 1
+          "approved": 14
         },
         {
           "key": "A469",
@@ -12718,7 +12744,7 @@
         {
           "key": "D25",
           "total": 12,
-          "approved": 1
+          "approved": 9
         },
         {
           "key": "104",
@@ -12733,17 +12759,17 @@
         {
           "key": "D02",
           "total": 9,
-          "approved": 1
+          "approved": 3
         },
         {
           "key": "D03",
           "total": 9,
-          "approved": 2
+          "approved": 9
         },
         {
           "key": "G31",
           "total": 9,
-          "approved": 1
+          "approved": 6
         },
         {
           "key": "NT151",
@@ -12763,7 +12789,7 @@
         {
           "key": "D04",
           "total": 8,
-          "approved": 1
+          "approved": 4
         },
         {
           "key": "OE800",
@@ -12783,7 +12809,7 @@
         {
           "key": "G13",
           "total": 6,
-          "approved": 1
+          "approved": 5
         },
         {
           "key": "G6",
@@ -12813,7 +12839,7 @@
         {
           "key": "26662666",
           "total": 5,
-          "approved": 1
+          "approved": 5
         },
         {
           "key": "300MGOEB57",
@@ -12943,7 +12969,7 @@
         {
           "key": "665665",
           "total": 2,
-          "approved": 1
+          "approved": 2
         },
         {
           "key": "G300SC",
@@ -13258,7 +13284,7 @@
         "Not verified/not scheduled": 548
       },
       "photographSource": {
-        "github_nlm_pillbox": 19
+        "github_nlm_pillbox": 99
       },
       "photographSourceDates": [
         "2020-08 (NLM Pillbox final archive)"
@@ -13289,6 +13315,7 @@
       "verifiedCurrentProductAssociations": 0,
       "verifiedHistoricalProductAssociations": 0,
       "labelerChangedAssociations": 0,
+      "sharedVerifiedPhotoAssociations": 0,
       "outsidePillIdentifierScope": {
         "searchableRecords": 0,
         "approvedPhotographs": 0,
@@ -14672,13 +14699,14 @@
       "oralTabletCapsuleSearchableRecords": 145,
       "currentOralTabletCapsuleRecords": 145,
       "historicalOralTabletCapsuleRecords": 0,
-      "approvedPhotographsOralTabletCapsule": 6,
-      "approvedPhotographsAllForms": 6,
-      "coveragePctOralTabletCapsule": 4.14,
-      "coveragePctAllForms": 4.14,
-      "verifiedCurrentProductAssociations": 6,
+      "approvedPhotographsOralTabletCapsule": 12,
+      "approvedPhotographsAllForms": 12,
+      "coveragePctOralTabletCapsule": 8.28,
+      "coveragePctAllForms": 8.28,
+      "verifiedCurrentProductAssociations": 12,
       "verifiedHistoricalProductAssociations": 0,
       "labelerChangedAssociations": 0,
+      "sharedVerifiedPhotoAssociations": 6,
       "outsidePillIdentifierScope": {
         "searchableRecords": 0,
         "approvedPhotographs": 0,
@@ -14707,22 +14735,22 @@
         {
           "key": "PHENOBARBITAL 64.8 mg/1",
           "total": 24,
-          "approved": 1
+          "approved": 2
         },
         {
           "key": "PHENOBARBITAL 32.4 mg/1",
           "total": 23,
-          "approved": 1
+          "approved": 3
         },
         {
           "key": "PHENOBARBITAL 97.2 mg/1",
           "total": 21,
-          "approved": 1
+          "approved": 2
         },
         {
           "key": "PHENOBARBITAL 16.2 mg/1",
           "total": 20,
-          "approved": 1
+          "approved": 3
         },
         {
           "key": "PHENOBARBITAL 15 mg/1",
@@ -14752,13 +14780,13 @@
       ],
       "manufacturerLabelerCoverage": {
         "uniqueLabelers": 20,
-        "labelersWithPhotoCoverage": 2,
-        "labelerCoveragePct": 10,
+        "labelersWithPhotoCoverage": 5,
+        "labelerCoveragePct": 25,
         "details": [
           {
             "key": "Proficient Rx LP",
             "total": 21,
-            "approved": 0
+            "approved": 1
           },
           {
             "key": "Chartwell RX, LLC",
@@ -14773,7 +14801,7 @@
           {
             "key": "Bryant Ranch Prepack",
             "total": 12,
-            "approved": 0
+            "approved": 4
           },
           {
             "key": "REMEDYREPACK INC.",
@@ -14843,7 +14871,7 @@
           {
             "key": "Major Pharmaceuticals",
             "total": 1,
-            "approved": 0
+            "approved": 1
           },
           {
             "key": "Redpharm Drug",
@@ -14861,7 +14889,7 @@
         {
           "key": "TABLET",
           "total": 145,
-          "approved": 6
+          "approved": 12
         }
       ],
       "uniqueImprints": 70,
@@ -14916,12 +14944,12 @@
         {
           "key": "5011V",
           "total": 3,
-          "approved": 1
+          "approved": 3
         },
         {
           "key": "5012V",
           "total": 3,
-          "approved": 1
+          "approved": 3
         },
         {
           "key": "5LH",
@@ -15011,12 +15039,12 @@
         {
           "key": "5013V",
           "total": 2,
-          "approved": 1
+          "approved": 2
         },
         {
           "key": "5014V",
           "total": 2,
-          "approved": 1
+          "approved": 2
         },
         {
           "key": "52LH",
@@ -15226,7 +15254,7 @@
         "CIV": 145
       },
       "photographSource": {
-        "github_nlm_pillbox": 6
+        "github_nlm_pillbox": 12
       },
       "photographSourceDates": [
         "2020-08 (NLM Pillbox final archive)"
@@ -15250,13 +15278,14 @@
       "oralTabletCapsuleSearchableRecords": 1382,
       "currentOralTabletCapsuleRecords": 1373,
       "historicalOralTabletCapsuleRecords": 9,
-      "approvedPhotographsOralTabletCapsule": 48,
-      "approvedPhotographsAllForms": 48,
-      "coveragePctOralTabletCapsule": 3.47,
-      "coveragePctAllForms": 3.47,
-      "verifiedCurrentProductAssociations": 48,
+      "approvedPhotographsOralTabletCapsule": 97,
+      "approvedPhotographsAllForms": 97,
+      "coveragePctOralTabletCapsule": 7.02,
+      "coveragePctAllForms": 7.02,
+      "verifiedCurrentProductAssociations": 97,
       "verifiedHistoricalProductAssociations": 0,
       "labelerChangedAssociations": 0,
+      "sharedVerifiedPhotoAssociations": 48,
       "outsidePillIdentifierScope": {
         "searchableRecords": 0,
         "approvedPhotographs": 0,
@@ -15491,6 +15520,8 @@
         "ESTAZOLAM 2 mg/1",
         "METHYLTESTOSTERONE 10 mg/1",
         "PENTAZOCINE HYDROCHLORIDE 50 mg/1 + NALOXONE HYDROCHLORIDE .5 mg/1",
+        "ACETAMINOPHEN 325 mg/1 + BUTALBITAL 50 mg/1 + CAFFEINE 40 mg/1",
+        "BUTALBITAL 50 mg/1 + CAFFEINE 40 mg/1 + ACETAMINOPHEN 325 mg/1",
         "CHLORDIAZEPOXIDE 10 mg/1 + AMITRIPTYLINE HYDROCHLORIDE 27.98 mg/1",
         "CHLORDIAZEPOXIDE 5 mg/1 + AMITRIPTYLINE HYDROCHLORIDE 14 mg/1"
       ],
@@ -15503,7 +15534,7 @@
         {
           "key": "BUTALBITAL 50 mg/1 + ACETAMINOPHEN 325 mg/1 + CAFFEINE 40 mg/1",
           "total": 49,
-          "approved": 3
+          "approved": 9
         },
         {
           "key": "PHENTERMINE HYDROCHLORIDE 30 mg/1",
@@ -15513,7 +15544,7 @@
         {
           "key": "PSEUDOEPHEDRINE HYDROCHLORIDE 30 mg/1",
           "total": 37,
-          "approved": 2
+          "approved": 3
         },
         {
           "key": "PSEUDOEPHEDRINE HYDROCHLORIDE 120 mg/1",
@@ -15523,7 +15554,7 @@
         {
           "key": "GUAIFENESIN 600 mg/1 + PSEUDOEPHEDRINE HYDROCHLORIDE 60 mg/1",
           "total": 35,
-          "approved": 1
+          "approved": 4
         },
         {
           "key": "FEXOFENADINE HYDROCHLORIDE 60 mg/1 + PSEUDOEPHEDRINE HYDROCHLORIDE 120 mg/1",
@@ -15538,12 +15569,12 @@
         {
           "key": "ESZOPICLONE 3 mg/1",
           "total": 32,
-          "approved": 1
+          "approved": 2
         },
         {
           "key": "TEMAZEPAM 30 mg/1",
           "total": 32,
-          "approved": 2
+          "approved": 20
         },
         {
           "key": "LACOSAMIDE 100 mg/1",
@@ -15553,7 +15584,7 @@
         {
           "key": "TEMAZEPAM 15 mg/1",
           "total": 31,
-          "approved": 1
+          "approved": 4
         },
         {
           "key": "LACOSAMIDE 50 mg/1",
@@ -15593,7 +15624,7 @@
         {
           "key": "DIPHENOXYLATE HYDROCHLORIDE 2.5 mg/1 + ATROPINE SULFATE .025 mg/1",
           "total": 25,
-          "approved": 1
+          "approved": 2
         },
         {
           "key": "MODAFINIL 100 mg/1",
@@ -15648,7 +15679,7 @@
         {
           "key": "ZALEPLON 10 mg/1",
           "total": 13,
-          "approved": 1
+          "approved": 2
         },
         {
           "key": "ARMODAFINIL 250 mg/1",
@@ -15663,7 +15694,7 @@
         {
           "key": "ESTROGENS, ESTERIFIED 1.25 mg/1 + METHYLTESTOSTERONE 2.5 mg/1",
           "total": 12,
-          "approved": 1
+          "approved": 3
         },
         {
           "key": "ARMODAFINIL 150 mg/1",
@@ -15673,7 +15704,7 @@
         {
           "key": "BUTALBITAL 50 mg/1 + ACETAMINOPHEN 300 mg/1 + CAFFEINE 40 mg/1",
           "total": 11,
-          "approved": 1
+          "approved": 2
         },
         {
           "key": "CLOBAZAM 10 mg/1",
@@ -15723,12 +15754,12 @@
         {
           "key": "CLORAZEPATE DIPOTASSIUM 15 mg/1",
           "total": 10,
-          "approved": 1
+          "approved": 4
         },
         {
           "key": "TRIAZOLAM .25 mg/1",
           "total": 10,
-          "approved": 1
+          "approved": 2
         },
         {
           "key": "BRIVARACETAM 10 mg/1",
@@ -15768,7 +15799,7 @@
         {
           "key": "CLORAZEPATE DIPOTASSIUM 7.5 mg/1",
           "total": 7,
-          "approved": 1
+          "approved": 3
         },
         {
           "key": "TAPENTADOL HYDROCHLORIDE 100 mg/1",
@@ -15793,12 +15824,12 @@
         {
           "key": "CLORAZEPATE DIPOTASSIUM 3.75 mg/1",
           "total": 6,
-          "approved": 1
+          "approved": 2
         },
         {
           "key": "OXAZEPAM 15 mg/1",
           "total": 6,
-          "approved": 1
+          "approved": 2
         },
         {
           "key": "PERAMPANEL 10 mg/1",
@@ -15843,12 +15874,12 @@
         {
           "key": "OXAZEPAM 10 mg/1",
           "total": 5,
-          "approved": 1
+          "approved": 2
         },
         {
           "key": "OXAZEPAM 30 mg/1",
           "total": 5,
-          "approved": 1
+          "approved": 2
         },
         {
           "key": "TAPENTADOL HYDROCHLORIDE 75 mg/1",
@@ -16068,7 +16099,7 @@
         {
           "key": "ACETAMINOPHEN 325 mg/1 + BUTALBITAL 50 mg/1 + CAFFEINE 40 mg/1",
           "total": 1,
-          "approved": 0
+          "approved": 1
         },
         {
           "key": "ACETAMINOPHEN 325 mg/1 + DEXTROMETHORPHAN HYDROBROMIDE 10 mg/1 + GUAIFENESIN 200 mg/1 + PSEUDOEPHEDRINE HYDROCHLORIDE 30 mg/1",
@@ -16098,7 +16129,7 @@
         {
           "key": "BUTALBITAL 50 mg/1 + CAFFEINE 40 mg/1 + ACETAMINOPHEN 325 mg/1",
           "total": 1,
-          "approved": 0
+          "approved": 1
         },
         {
           "key": "CENOBAMATE 100 mg/1",
@@ -16438,28 +16469,28 @@
       ],
       "manufacturerLabelerCoverage": {
         "uniqueLabelers": 263,
-        "labelersWithPhotoCoverage": 23,
-        "labelerCoveragePct": 8.75,
+        "labelersWithPhotoCoverage": 41,
+        "labelerCoveragePct": 15.59,
         "details": [
           {
             "key": "Bryant Ranch Prepack",
             "total": 124,
-            "approved": 0
+            "approved": 12
           },
           {
             "key": "Proficient Rx LP",
             "total": 41,
-            "approved": 0
+            "approved": 4
           },
           {
             "key": "A-S Medication Solutions",
             "total": 39,
-            "approved": 0
+            "approved": 4
           },
           {
             "key": "PD-Rx Pharmaceuticals, Inc.",
             "total": 29,
-            "approved": 0
+            "approved": 2
           },
           {
             "key": "Aurobindo Pharma Limited",
@@ -16469,7 +16500,7 @@
           {
             "key": "Major Pharmaceuticals",
             "total": 22,
-            "approved": 2
+            "approved": 3
           },
           {
             "key": "Golden State Medical Supply, Inc.",
@@ -16479,17 +16510,17 @@
           {
             "key": "Aphena Pharma Solutions - Tennessee, LLC",
             "total": 20,
-            "approved": 1
+            "approved": 6
           },
           {
             "key": "Preferred Pharmaceuticals Inc.",
             "total": 20,
-            "approved": 0
+            "approved": 1
           },
           {
             "key": "REMEDYREPACK INC.",
             "total": 20,
-            "approved": 0
+            "approved": 2
           },
           {
             "key": "Sun Pharmaceutical Industries, Inc.",
@@ -16509,7 +16540,7 @@
           {
             "key": "NuCare Pharmaceuticals,Inc.",
             "total": 16,
-            "approved": 0
+            "approved": 2
           },
           {
             "key": "Walgreen Company",
@@ -16539,12 +16570,12 @@
           {
             "key": "American Health Packaging",
             "total": 13,
-            "approved": 0
+            "approved": 3
           },
           {
             "key": "Asclemed USA, Inc.",
             "total": 13,
-            "approved": 0
+            "approved": 1
           },
           {
             "key": "Calvin Scott & Co., Inc.",
@@ -16624,7 +16655,7 @@
           {
             "key": "Clinical Solutions Wholesale, LLC",
             "total": 9,
-            "approved": 0
+            "approved": 3
           },
           {
             "key": "Eisai Inc.",
@@ -16654,7 +16685,7 @@
           {
             "key": "AvKARE",
             "total": 8,
-            "approved": 0
+            "approved": 1
           },
           {
             "key": "Collegium Pharmaceutical, Inc.",
@@ -16704,7 +16735,7 @@
           {
             "key": "AvPAK",
             "total": 7,
-            "approved": 0
+            "approved": 1
           },
           {
             "key": "Bionpharma Inc.",
@@ -16794,7 +16825,7 @@
           {
             "key": "Advanced Rx Pharmacy of Tennessee, LLC",
             "total": 5,
-            "approved": 0
+            "approved": 1
           },
           {
             "key": "ASCLEMED USA INC.",
@@ -16814,12 +16845,12 @@
           {
             "key": "Coupler LLC",
             "total": 5,
-            "approved": 0
+            "approved": 2
           },
           {
             "key": "Direct_Rx",
             "total": 5,
-            "approved": 0
+            "approved": 1
           },
           {
             "key": "Exelan Pharmaceuticals, Inc",
@@ -16959,7 +16990,7 @@
           {
             "key": "Redpharm Drug",
             "total": 4,
-            "approved": 0
+            "approved": 1
           },
           {
             "key": "Rising Pharma Holdings, Inc.",
@@ -17094,7 +17125,7 @@
           {
             "key": "NuCare Pharmaceuticals, Inc.",
             "total": 3,
-            "approved": 0
+            "approved": 1
           },
           {
             "key": "Otsuka America Pharmaceutical, Inc.",
@@ -17464,7 +17495,7 @@
           {
             "key": "Cardinal Health 107, LLC",
             "total": 1,
-            "approved": 0
+            "approved": 1
           },
           {
             "key": "CARDINAL HEALTH 110, LLC DBA LEADER",
@@ -17762,17 +17793,17 @@
         {
           "key": "TABLET",
           "total": 471,
-          "approved": 22
+          "approved": 40
         },
         {
           "key": "TABLET, FILM COATED",
           "total": 329,
-          "approved": 10
+          "approved": 12
         },
         {
           "key": "CAPSULE",
           "total": 276,
-          "approved": 10
+          "approved": 33
         },
         {
           "key": "TABLET, FILM COATED, EXTENDED RELEASE",
@@ -17782,7 +17813,7 @@
         {
           "key": "TABLET, EXTENDED RELEASE",
           "total": 94,
-          "approved": 1
+          "approved": 4
         },
         {
           "key": "TABLET, MULTILAYER, EXTENDED RELEASE",
@@ -17807,7 +17838,7 @@
         {
           "key": "CAPSULE, GELATIN COATED",
           "total": 10,
-          "approved": 3
+          "approved": 6
         },
         {
           "key": "TABLET, SUGAR COATED",
@@ -17832,7 +17863,7 @@
         {
           "key": "30MGNOVEL123",
           "total": 18,
-          "approved": 1
+          "approved": 18
         },
         {
           "key": "L054",
@@ -17842,7 +17873,7 @@
         {
           "key": "44112",
           "total": 17,
-          "approved": 2
+          "approved": 3
         },
         {
           "key": "15MGNOVEL121",
@@ -17962,7 +17993,7 @@
         {
           "key": "LCI1695",
           "total": 8,
-          "approved": 1
+          "approved": 8
         },
         {
           "key": "R195",
@@ -18052,7 +18083,7 @@
         {
           "key": "T47",
           "total": 6,
-          "approved": 1
+          "approved": 4
         },
         {
           "key": "1072",
@@ -18252,12 +18283,12 @@
         {
           "key": "MUCINEX600",
           "total": 4,
-          "approved": 1
+          "approved": 4
         },
         {
           "key": "R076",
           "total": 4,
-          "approved": 1
+          "approved": 4
         },
         {
           "key": "RDY798",
@@ -18277,7 +18308,7 @@
         {
           "key": "T46",
           "total": 4,
-          "approved": 1
+          "approved": 3
         },
         {
           "key": "U1",
@@ -18322,7 +18353,7 @@
         {
           "key": "1490",
           "total": 3,
-          "approved": 1
+          "approved": 3
         },
         {
           "key": "20",
@@ -18392,7 +18423,7 @@
         {
           "key": "FIORICET",
           "total": 3,
-          "approved": 1
+          "approved": 2
         },
         {
           "key": "FORSLEEPM30MG",
@@ -18472,7 +18503,7 @@
         {
           "key": "MIA110",
           "total": 3,
-          "approved": 1
+          "approved": 2
         },
         {
           "key": "MOD100APO",
@@ -18522,7 +18553,7 @@
         {
           "key": "T45",
           "total": 3,
-          "approved": 1
+          "approved": 2
         },
         {
           "key": "U40",
@@ -18612,7 +18643,7 @@
         {
           "key": "54888",
           "total": 2,
-          "approved": 1
+          "approved": 2
         },
         {
           "key": "556SG",
@@ -18682,7 +18713,7 @@
         {
           "key": "93E9",
           "total": 2,
-          "approved": 1
+          "approved": 2
         },
         {
           "key": "A222",
@@ -18787,7 +18818,7 @@
         {
           "key": "G3718",
           "total": 2,
-          "approved": 1
+          "approved": 2
         },
         {
           "key": "G71",
@@ -19017,22 +19048,22 @@
         {
           "key": "R067",
           "total": 2,
-          "approved": 1
+          "approved": 2
         },
         {
           "key": "R069",
           "total": 2,
-          "approved": 1
+          "approved": 2
         },
         {
           "key": "R073",
           "total": 2,
-          "approved": 1
+          "approved": 2
         },
         {
           "key": "R077",
           "total": 2,
-          "approved": 1
+          "approved": 2
         },
         {
           "key": "RDY617",
@@ -19047,7 +19078,7 @@
         {
           "key": "SEARLE61",
           "total": 2,
-          "approved": 1
+          "approved": 2
         },
         {
           "key": "SU12",
@@ -20635,7 +20666,7 @@
         "Not verified/not scheduled": 6
       },
       "photographSource": {
-        "github_nlm_pillbox": 48
+        "github_nlm_pillbox": 97
       },
       "photographSourceDates": [
         "2020-08 (NLM Pillbox final archive)"

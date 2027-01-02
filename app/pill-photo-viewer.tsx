@@ -241,6 +241,11 @@ export function PillPhotoViewerButton({ record }: { record: PillRecord }) {
                   <p><b>Attribution:</b> {selectedView.attribution}</p>
                   <p><b>License:</b> Public domain (U.S. Government work / NLM Pillbox){selectedView.pageUrl ? <> · <a href={selectedView.pageUrl} target="_blank" rel="noopener noreferrer">View source record ↗</a></> : null}</p>
                   {selectedView.credit && <p><b>Provider credit:</b> {selectedView.credit}</p>}
+                  {(selectedPhoto.sharedPhotograph || selectedPhoto.sourceProductNdc !== selectedPhoto.productNdc) && selectedPhoto.sourceProductNdc && (
+                    <p className="pill-photo-meta-note" data-photo-shared-note>
+                      Verified repackaged/relabeled product reference: this record uses the approved source product photograph for NDC {selectedPhoto.sourceProductNdc}. Product equivalence is documented in DailyMed SPL{selectedPhoto.relationship?.splSetId ? ` ${selectedPhoto.relationship.splSetId}` : ''}{selectedPhoto.relationship?.splVersion ? ` v${selectedPhoto.relationship.splVersion}` : ''} under 21 CFR 207.53 and verified against strict physical characteristics. Original source attribution is preserved.
+                    </p>
+                  )}
                   {selectedPhoto.historicalReference && (
                     <p className="pill-photo-meta-note" data-photo-historical-note>
                       Historical reference photograph from the NLM Pillbox archive. Current product appearance may differ.

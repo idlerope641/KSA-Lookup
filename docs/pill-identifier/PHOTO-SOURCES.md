@@ -1,175 +1,119 @@
-# Online-only Pill Photographs — accuracy, licensing, mirror authenticity, admin controls and coverage
+# Online-only Pill Photographs — expansion, provenance, repackaging, licensing and coverage
 
 Date: 2027-01-02
-Status: **Implemented as a reversible, online-only, metadata-only feature in CopHub beta. Photograph files are never stored, proxied, rehosted or included in offline databases. Only photographs with an explicit compatible license and a strictly verified association are publicly available. DailyMed/SPL labeler photographs remain excluded because reuse/embedding permission is unresolved.**
+Status: **Implemented as a reversible, online-only, metadata-only feature in CopHub beta. Photograph files are never stored, proxied, rehosted or included in offline databases. Only photographs with an explicit compatible license and a strictly verified medication association are publicly available. DailyMed/SPL labeler photographs remain excluded pending written permission/provenance confirmation.**
 
 ## 1. Executive summary
 
-| Metric | Prior expansion | After strict audit |
+| Metric | Prior strict audit | After this expansion |
 |---|---:|---:|
 | Searchable medication records | 48,103 | 48,103 |
-| Records with approved, verified photograph | 2,229 | **2,130** |
-| Approved photo references | 2,229 | **2,130** |
-| Approved views | 2,233 | **2,134** |
-| Usable coverage of searchable records | 4.6338% | **4.4280%** |
-| Records without an approved photo | 45,874 | **45,973** |
+| Unique approved actual photographs | 2,130 | **2,134** |
+| Medication records with an approved photograph | 2,130 | **6,235** |
+| Approved photograph associations / references | 2,130 | **6,235** |
+| Verified repackaged/shared associations | 0 | **4,101** |
+| Approved views (unique photographs) | 2,134 | **2,138** |
+| Usable coverage of searchable records | 4.4280% | **12.9618%** |
+| Records without an approved photograph | 45,973 | **41,868** |
 | Approved providers | 2 | **2** (`wikimedia_nlm`, `github_nlm_pillbox`) |
 | Photograph files stored by CopHub | 0 | **0** |
 | Added recurring infrastructure cost | $0 | **$0** |
 
-The strict audit reevaluated all 2,229 previously approved source entries against exact-normalized imprint matching and a ±0.5 mm size tolerance:
+The 10,000-record target was **not reached**. The largest remaining blockers are image-level licensing for DailyMed/SPL labeler photographs (48,103 records with media metadata, 249,622 references/68,377 unique references), research-only terms for RxIMAGE/C3PI, commercial licensing for Medi-Span/FDB, and unverified US product equivalence/photo-rights scope for Taiwanese records. All independently verifiable public-domain NLM source-photo reuse was implemented; no association was fabricated or approved from name/appearance alone.
 
-- **Retained from baseline: 2,127** (2,125 mirror entries + 2 Wikimedia entries).
-- **Quarantined from baseline: 102** mirror entries (imprint 43, color 25, shape 10, score 10, size 10, and 4 entries with two conflicting fields). Full entry lists are in `data/pill-identifier/photo-strict-audit.json`.
-- **Newly approved via NLM image-specific correction fields: 3** (`55111-159` and `55111-157` omeprazole color correction; `60505-0252` tizanidine score correction).
-- **Net total: 2,127 + 3 = 2,130** unique approved searchable records; **4.4280%** coverage of 48,103 searchable records.
+## 2. Existing baseline preserved
 
-The NLM Pillbox final archive separates image provenance at row level (`https://datadiscovery.nlm.nih.gov/api/views/crzr-uvwg.json`):
+- Published dataset: **48,514** records / **48,103** searchable; **18,606** unique physical appearances.
+- Strict matching from the prior audit remains: exact normalized imprint agreement only (case/punctuation/whitespace and front/reverse ordering), no typo/edit-distance/lookalike tolerance (`O/0`, `I/1`, `B/8`, `S/5` remain distinct), no duplicate-token collapsing or MG/MCG stripping; **±0.5 mm** size tolerance; NLM image-specific correction fields preferred; conflicting strength/ingredients/color/shape/scoring/dosage-form rejects with no fuzzy approval.
+- Official NLM Pillbox archive integrity verification remains: hash manifest `data/pill-identifier/pillbox-archive-hashes.json` for all **8,693** JPEGs (size, CRC32, SHA-256, Git blob SHA-1); GitHub tree verifies 100% (0 CRC/SHA-1/missing mismatches); maintenance verifies remote tree and a rotating raw SHA-256 sample. Approved NLM-created archive photographs are `image_source=NLM` U.S. Government works (Public domain); SPL/labeler media permissions remain unresolved.
 
-- `image_source=NLM` — **7,713 rows / 7,623 unique images**. Treated as NLM-created U.S. Government works, supported by NLM Web Policies (`https://www.nlm.nih.gov/web_policies.html`).
-- `image_source=SPL` — **1,804 rows / 1,167 unique images**. Labeler/manufacturer-contributed; no written reuse/embedding permission on file. **Excluded and locked off.**
-- `image_source=PKG` — **262 rows / 1 unique placeholder image** (`no_product_image.jpg`). **Excluded as not a pill photograph.**
+## 3. Repackaged / relabeled product photograph reuse (highest-yield expansion)
 
-Individual NLM archive JPEGs are served externally by the GitHub mirror `usarid/nlm-pillbox-images`, pinned to commit `e7e723f541bb967a85e056237907ca68151d5269`. Cryptographic verification is anchored to the official NLM ZIP (`https://ftp.nlm.nih.gov/projects/pillbox/pillbox_production_images_full_202008.zip`). CopHub stores only compact JSON metadata (catalog **1,998,528 bytes minified**) and loads images directly from the external host only on explicit user action.
+### 3.1 Legal/regulatory basis and evidence
 
-## 2. Licensing and provenance evidence
+FDA 21 CFR 207.53 requires repackagers/relabelers to identify source product NDC relationships: https://www.ecfr.gov/current/title-21/chapter-I/subchapter-C/part-207/subpart-D/section-207.53
 
-Official evidence reviewed on 2027-01-02:
+Official DailyMed SPL XML documents the source product NDC in `manufacturedProduct/asEquivalentEntity/definingMaterialKind/code` (NDC code system `2.16.840.1.113883.6.69`), with labeler facility performance activities (`C73606` repack / `C73607` relabel) where present. Discovery fetches SPL XML via the official DailyMed API (`https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/{SETID}.xml`) with cached non-image relationship evidence, bounded concurrency, retries/backoff and resumable cache (`data/pill-identifier/photo-repackaging-evidence.json`).
 
-- **HHS Pillbox-Engine data dictionary** (`https://github.com/HHS/pillbox_docs/wiki/Pillbox-Engine-data-dictionary`): `image_source` is documented as “the agency/program which took the picture of the pill.” `pillbox_imprint`, `pillbox_color_text`, `pillbox_shape_text`, `pillbox_size` and `pillbox_score` are documented as NLM image corrections and are preferred over SPL label fields when present.
-- **Archived Pillbox FAQ/statistics** (`https://web.archive.org/web/20200407074810/https://pillbox.nlm.nih.gov/statistics.html`): Pillbox images came either from pharmaceutical companies submitting to FDA or from NLM/VA pill photography programs, and Pillbox “may only contain images that may be downloaded and freely used.”
-- **NLM Web Policies** (`https://www.nlm.nih.gov/web_policies.html`): works produced by the U.S. Government are not subject to copyright in the United States and may be freely used or reproduced with acknowledgment of NLM as the source. Attribution used: “NLM Pillbox / National Library of Medicine — Public domain (U.S. Government work; PD US NIH). Source: National Library of Medicine.”
-- **Socrata archived metadata** (`https://datadiscovery.nlm.nih.gov/api/views/crzr-uvwg.json`): `image_source` counts NLM 7,713, SPL 1,804, PKG 278, null 74,130 across all archived rows; image-specific fields are defined as NLM corrections.
-- **Wikimedia Commons**: the 2 approved files have explicit `LicenseShortName=Public domain`, `License=pd`, `UsageTerms=Public domain`, `Copyrighted=False`, artist NLM and NLM Pillbox credit.
+**Approval rule:** target record must be strictly physically/ingredient/dosage-form matching to the canonical source photograph; target SPL must explicitly document the photographed source product NDC as an equivalent source NDC (direct or a verified multi-level chain); target must not already have a direct photograph; no duplicate target association. The approval reuses the exact canonical NLM public-domain photograph/URL/attribution with no new photograph file and no rehosting. This is not appearance-only matching.
 
-Residual legal question: the public documentation says Pillbox “may only contain images that may be downloaded and freely used,” but it does not explicitly state whether any `image_source=NLM` photographs were taken by federal contractors rather than federal employees. We therefore document this as a residual clarification request and quarantine anything without sufficient provenance evidence. A draft request to NLM is in `docs/pill-identifier/NLM-CLARIFICATION-REQUEST-DRAFT.md`; it has **not been sent**. SPL and DailyMed images remain locked off until written permission exists.
+### 3.2 Discovery funnel
 
-Historical caveat: Pillbox was retired January 29, 2021 and its photographs are frozen at the August 2020 final archive. Capture dates are not recorded in archive metadata. Every NLM Pillbox photograph is treated as historical and the UI displays verbatim:
-
-> Historical reference photograph from the NLM Pillbox archive. Current product appearance may differ.
-
-## 3. Mirror authenticity, ownership and availability risk
-
-- **Ownership/stability**: `usarid/nlm-pillbox-images` is a public personal GitHub repository created 2026-05-15, last pushed 2026-05-16, approximately 5.8 GB, with no GitHub-detected license metadata; its README claims CC0. CopHub does **not** rely on that claim; the basis is the official NLM archive provenance.
-- **Official authenticity manifest**: `data/pill-identifier/pillbox-archive-hashes.json` was generated from the official NLM ZIP central directory plus full ZIP entry verification for all **8,693** JPEGs. Each file records uncompressed size, CRC32, SHA-256 and Git blob SHA-1. Verification results: **CRC mismatches 0, GitHub tree blob SHA-1 mismatches 0, missing files 0**; all 8,693 GitHub tree blob SHA-1s and sizes match the official archive entries.
-- **Discovery verification**: `discover-pillbox.mjs` compares every GitHub tree blob against the official manifest and downloads a small deterministic raw sample into memory only (never persisted) to compare SHA-256 and byte length. Any mismatch aborts discovery.
-- **Incremental maintenance**: `maintain.mjs` fetches one pinned GitHub tree per maintenance run (at most every 168 hours, or with `--force-remote`), verifies every mirror file's size and Git blob SHA-1 against the manifest, and fetches only a small rotating raw sample (default 8 photos) into memory for SHA-256 verification. It avoids recurring bulk downloads. Missing or changed files are quarantined; temporary network outages preserve previous verified metadata and retry via normal backoff/schedule. No photograph bytes are cached or persisted.
-- **GitHub policy/bandwidth risk**: GitHub Acceptable Use / excessive-bandwidth policies and repository lifecycle are outside CopHub control. A third-party mirror can be deleted, rate-limited or domain-blocked; GitHub cannot guarantee permanent archival. CopHub limits requests to explicit user clicks (no preloading), uses only the pinned raw path, displays attribution and fails closed/quarantines affected references. Alternative mirrors reviewed: official `ftp.nlm.nih.gov` ZIP is bulk-only and not suitable for per-image browser hotlinking; `pillbox.nlm.nih.gov` was retired; RxIMAGE/C3PI are bulk-only; Wikimedia Commons has only 2 NDC-mapped Pillbox files. Requesting an official per-image NLM URL/mirror is point 4 of the NLM draft request. If the mirror disappears, maintenance quarantines missing references and the UI shows “Photograph unavailable for this medication.”
-- **CSP**: `public/_headers` `img-src` allows only `'self'`, data, blob, `https://upload.wikimedia.org` and `https://raw.githubusercontent.com`. No image host is in `connect-src`; DailyMed is not in CSP. Images use `<img referrerpolicy="no-referrer">` with no credentials.
-
-## 4. Strict matching rules (`lib/pill/photo-matching.mjs`, version 2.0.0)
-
-Product NDC (after documented normalization) remains the anchor. No association is made from name, ingredient or visual resemblance alone.
-
-- **Imprint**: exact agreement after normalizing only case, punctuation/whitespace and front/reverse ordering. Matching uses strict punctuation-preserving / compact exact token-multiset comparison. **No edit distance, no single-character typo tolerance, no duplicate-token collapsing, no MG/MCG stripping.** `O/0`, `I/1`, `B/8`, `S/5` remain distinct; missing or extra characters reject.
-- **Size**: absolute tolerance tightened from ±1.0 mm to **±0.5 mm** because SPL measurements are published in whole millimeters and justify rounding tolerance only, not a visible 1 mm shift.
-- **Colors/shapes/scoring**: known color/shape sets must match; `OTHER`/`NONE` are unspecified; score must match when both sides publish a score; null is not treated as 0.
-- **Strength/active ingredients/dosage form**: normalized strength and active-ingredient agreement; conflicting release/functional dosage-form modifiers reject.
-- **NLM image corrections**: when present, `pillbox_imprint`, `pillbox_color_text`, `pillbox_shape_text`, `pillbox_size`, `pillbox_score` take precedence over SPL fallback fields.
-- **Labeler**: not a hard equality requirement because acquisitions/renames occur; archived vs current labeler difference is recorded (`labelerChanged`) for transparency. Runtime still re-verifies NDC + characteristics against the current published record.
-
-Runtime resolution re-verifies the published record against the compact expected snapshot; if characteristics change or the record disappears, the reference is hidden/quarantined by maintenance.
-
-## 5. Continuity classification and historical disclosure
-
-Each approved reference records:
-
-- `continuityStatus=verified_current_product`: the current published record still matches the archived NDC and characteristics.
-- `continuityStatus=verified_historical_product`: the record is marked historical/discontinued in the published dataset.
-- `archiveDate` (`2020-08` for NLM Pillbox final archive; `2010/2011` for Wikimedia uploads), verification date, provider, archived labeler and labeler-change flag.
-
-Current approved catalog: **2,123 current-product associations**, **7 historical-product associations**, **302 associations with archived/current labeler differences**. The viewer displays the exact historical archive wording and checks the association against the current published record. Discontinued products outside the published 48,514-record dataset cannot be linked.
-
-## 6. Discovery funnel (strict rules)
+Latest strict physical comparison: **45,973** uncovered searchable records; **5,965** physically matching candidates (1,375 distinct source photographs; 5,101 unique candidate DailyMed SET IDs; 906 candidates had multiple physical source photos).
 
 | Stage | Count |
 |---|---:|
-| Archived Pillbox rows with `has_image=True` | 9,779 |
-| Unique archived images | 8,693 |
-| NLM-created rows (`image_source=NLM`) | 7,713 |
-| NLM-created unique images | 7,623 |
-| NLM rows with no current NDC match in published dataset | 5,408 |
-| NLM rows joined to current records (evaluated pairs) | 2,305 |
-| Unique current records joined | 2,282 |
-| Approved pairs | 2,167 |
-| Approved unique records (all) | 2,145 |
-| Approved unique searchable records | 2,130 |
-| Approved non-searchable records excluded | 15 |
-| Rejected pairs due to characteristic conflict | 138 |
-| Duplicate pass pairs collapsed | 22 |
-| Records with multiple distinct verified archive views | 4 |
-| Overlap with existing Wikimedia provider (deduped) | 2 |
-| New mirror source entries generated | 2,128 |
-| Technical rejections | 0 |
-| Photograph files stored by CopHub | 0 |
+| Physical candidates | 5,965 |
+| Unique candidate DailyMed SET IDs | 5,101 |
+| SPL XML sets successfully parsed | 5,061 |
+| SPL fetch error sets (quarantined, retryable) | 40 / 41 candidate entries |
+| Candidates with documented source NDC relationship | 4,864 |
+| Approved direct equivalence associations | **3,932** |
+| Approved multi-level equivalence associations | **169** |
+| **Total approved repackaged associations** | **4,101** |
+| Unique target records approved | **4,101** |
+| Distinct source photographs reused | **1,081** |
+| Rejected: no documented source NDC | 1,060 |
+| Rejected: documented source does not include photographed source NDC | 763 |
+| Quarantined: SPL fetch errors | 41 |
+| Records covered after repackaging (direct + shared) | **6,231** (before archive-source expansion) |
+| Photograph files stored / added cost | **0 / $0** |
 
-NLM rejection counts by conflicting field (overlaps counted): imprint 49, colors 40, size 29, shapes 13, score 13, strength 3. Detailed per-record evidence is in `data/pill-identifier/photo-rejections.json` (138 NLM rejections, 530 SPL pending-permission rows, 0 technical rejections).
+Major repackager labelers with approved associations include Bryant Ranch Prepack, A-S Medication Solutions, Proficient Rx, RemedyRepack, PD-Rx, NuCare, Aphena, American Health Packaging, Northwind, Cardinal Health, Major Pharmaceuticals, AvPAK, Golden State Medical Supply, Coupler, Preferred Pharmaceuticals and others. Detailed per-candidate rejections/quarantines are in `data/pill-identifier/photo-repackaging-report.json` and `data/pill-identifier/photo-repackaged-associations.json`.
 
-SPL pending-permission funnel: 1,804 rows / 1,167 unique images; 562 joined rows / 558 unique records; under the strict matcher 530 pairs / 529 records / 523 searchable would pass if permission existed, of which 519 searchable records are not otherwise covered. PKG placeholder: 262 rows / 1 image, excluded. Wikimedia Commons: 6,684 `Category:PD US NIH` files enumerated; 32 Pillbox-credit files; only 2 map to current NDCs and both are approved (also deduplicated against mirror equivalents). Other sources reviewed (RxIMAGE/C3PI bulk-only, FDA/DEA/NIH non-NDC imagery, research datasets, manufacturer/commercial/AI) remain excluded as documented in the discovery report.
+### 3.3 Unified registry and shared-photo references
 
-## 7. Law-enforcement coverage report
+The published catalog keeps schema 1 compatibility for production clients while adding an optional `associations` array (beta clients validate it and fail closed on malformed entries):
+- `photos` remains unique canonical photographs (2,134 entries) with provider, views, source attribution, expected physical snapshot, archive date, verification date and continuity status.
+- `associations` contains the 4,101 verified repackaged/relabeled product references: `id`, `photoId`, target `productNdc`, `sourceProductNdc`, labeler/name, continuity status, federal/Kansas schedule, compact SPL relationship evidence (type, source NDC list, SPL SET ID/version/effective date, multi-level chain when applicable, repack activities), matched field names and verification date. Legal-basis/source strings are stored once at catalog top level to avoid 4,101 repetitions.
+- Runtime re-verifies target NDC, source NDC, strict physical/ingredient/dosage-form agreement against the canonical source photograph, relationship chain/SPL evidence, provider allowlist, global/provider/association/source-photo kill switches and per-photo disabling. The viewer displays source-product NDC, SPL evidence and preserved original source attribution.
 
-Generated by `scripts/pill/photos/report-le-coverage.mjs` into:
+## 4. Additional verified NLM archive source-NDC associations
 
-- `data/pill-identifier/photo-le-coverage-report.json`
-- `docs/pill-identifier/PHOTO-COVERAGE-LE.md`
+The 5,408 NLM rows without a direct current NDC join were audited using the cached SPL source-NDC graph and strict physical matching:
+- 5,408 unmatched rows / 5,316 unique archived product NDCs; **1,411** rows produce **5,609** strict physical old-NDC→current-target pairs covering **4,074** current records.
+- Only **4** current targets had a documented SPL source-NDC relationship to the archived old NDC and strict physical match; all 4 were previously uncovered:
+  - `50090-6769` ← archived `16714-439` (Nitrofurantoin)
+  - `71335-0682` ← archived `0591-5694` (Minocycline)
+  - `71610-702` ← archived `42291-698` (Quetiapine)
+  - `43353-083` ← archived `59762-1061` (Diphenoxylate/Atropine)
+- These four use the official public-domain NLM archive photographs (no new files), preserve `sourceProductNdc`, archived labeler/NDC and SPL evidence; they bring unique approved actual photographs to **2,134**, associations to **6,235** and coverage to **12.9618%**.
+- Remaining unmatched archived photos are quarantined/not approved because current SPL source NDC direction usually points from current manufacturer labels to historical repackager NDCs or lacks a documented equivalent relationship; archived historical DailyMed labels are not exposed for all old SET IDs. Evidence: `data/pill-identifier/photo-archive-gap-report.json` and `data/pill-identifier/photo-archive-source.json`.
 
-Scope and separation:
+## 5. Comprehensive DailyMed media audit (implemented discovery, licensing blocked)
 
-- The published 48,514-record dataset contains only oral dosage forms (tablets, capsules, pills and **825 searchable lozenges**). **Searchable oral tablet/capsule records = 47,278** (coverage 4.51%); 825 searchable lozenges are separated as outside the Pill Identifier tablet/capsule scope. Patches, liquids, injections and other non-oral-solid forms are outside this published dataset and are not counted as missing tablet photos. Fentanyl has **0** matching records in this oral-solid dataset and is explicitly marked not present.
-- Controlled-substance categories are separated and non-additive (a federal CII product may also be Kansas-controlled): Federal CII 1,548 records / 64 photos / 4.13%; Federal CIII 407 / 21 / 5.16%; Federal CIV 1,578 / 61 / 3.87%; Federal CV 725 / 5 / 0.69%; Kansas-controlled any schedule 4,551 / 156 / 3.43% (Kansas CII 1,548 / 64, CIII 404 / 21, CIV 1,575 / 61, CV 1,024 / 10); noncontrolled prescription (no verified federal or Kansas schedule) 34,154 / 1,927 / 5.64%; OTC 8,868 / 52 / 0.59%. “Not verified/not scheduled” means no verified dataset match, not a legal determination.
-- For each requested medication (oxycodone, hydrocodone, alprazolam, clonazepam, diazepam, lorazepam, amphetamine/dextroamphetamine, lisdexamfetamine, methylphenidate, methamphetamine, morphine, hydromorphone, codeine, tramadol, buprenorphine, methadone, fentanyl, zolpidem, carisoprodol, gabapentin, pregabalin, phenobarbital, plus other controlled substances) the report lists total/current/historical record counts, approved photo counts, coverage %, strengths available vs with coverage, labeler coverage, dosage forms, unique imprints vs covered, federal/Kansas schedule breakdowns, photo source counts, archive/source date, verification date and historical age note.
-- No law-enforcement encounter-frequency claims are made; no official Kansas-specific encounter-frequency dataset is bundled.
+Script `scripts/pill/photos/audit-dailymed.mjs` audits all label-media metadata attached to the published searchable dataset and fetches official SPL XML `observationMedia` descriptions (not filenames alone) for candidate sets, caching only extracted non-image metadata. Results are in `data/pill-identifier/photo-dailymed-audit.json`:
+- 48,103 searchable records audited; 48,103 with label-media metadata; **249,622** total references; **68,377** unique media filenames; **127,299** unique SET/media references; **33,651** unique DailyMed SET IDs.
+- 3,790 candidate SET IDs fetched/processed with SPL observationMedia descriptions (3,737 parsed OK, 29 not found, 24 error/cache states). Classification by unique record-ref: pill photograph candidates **387 refs / 129 records**; chemical structure 10,469; package/label/container 78,476; logo/promo 132; chart/instruction 6,773; unknown requiring visual review 153,385 (by record: 40,602 unknown, 129 candidate). Of 129 candidate records, **62 are on multi-product/multi-strength labels** and are flagged separately; no photograph on a multi-strength label is assumed to represent every strength. Evidence classification source: 36,390 description-based, 10,469 description-or-filename, 66,386 filename fallback, 136,377 no-description/no-match.
+- **Approved DailyMed associations: 0.** DailyMed media API and SPL XML expose no per-image author, NLM-created flag or reuse license. Federal Register 2014-22308 confirms NLM/C3PI produced >2,000 SPLIMAGE files for an NLM portal, but DailyMed does not identify which submitted images came from that program; NLM Web Policies distinguish public-domain government works from private contributed/licensed photographs requiring written permission. All DailyMed candidates remain quarantined pending written clarification; no DailyMed image is in CSP/allowed hosts/catalog.
+- Draft request prepared and **not sent**: `docs/pill-identifier/SPLIMAGE-DAILYMED-PERMISSION-REQUEST-DRAFT.md` (contacts identified from official SPL Image Guidelines: `splimage@nlm.nih.gov`, `spl@fda.hhs.gov`; verify before use).
 
-## 8. Admin usability and safeguards
+## 6. Taiwan FDA and other sources reviewed
 
-- `app/admin-panel.tsx` and `lib/pill/photo-admin.mjs` add admin search by medication, NDC, imprint (including compact form), labeler/manufacturer, provider, schedule and verification status; filters for provider, federal/Kansas schedule category and continuity/labeler-change status; and 50-row pagination.
-- Existing controls are preserved: global kill switch, independent approved-provider toggles, per-photo exclusion (`disabledPhotoIds`), audit logging, server-side admin authorization and fail-closed behavior. Filtering/pagination is client-side over metadata only; disabled selections persist while paging/filtering.
-- No officer/case/citation/search/account data is sent to image providers; no camera, microphone, location, AI or analytics; no photo preloading, caching, offline photo storage, proxying or rehosting. Service worker is `cophub-${env}-v24` and excludes `/pill-identifier/`.
+- **Taiwan FDA**: `scripts/pill/photos/audit-taiwan.mjs` and `data/pill-identifier/photo-taiwan-audit.json`. The official host `data.fda.gov.tw` did not complete TLS negotiation from the audit environment; analyzed the GitHub mirror of official opendata 42 (4,032-record subset; mirror metadata reports 6,439 source rows/5,852 with images) plus TFDA medication metadata (4,032 analyzed / 3,997 joined). Expanded Chinese shape/color/score translation maps conservatively quarantine unknown values (形狀/顏色/刻痕). Results: 18,449 imprint-matched pairs across 5,579 unique US records; 589 ingredient-matched pairs; 482 strict physical pairs; 170 physical+ingredient pairs; **163 US candidate records** (**136 uncovered**). **Approved: 0.** All 170 candidate pairs are quarantined because neither documented US product equivalence/manufacturer-facility identity nor license scope for manufacturer-supplied photos was established. Taiwan Open Government Data License v1.0 (CC-BY 4.0 compatible) is published for dataset 9120 (license id 1), but the GitHub mirror's LICENSE explicitly excludes `data/` and directs users to TFDA dataset terms; manufacturer photo rights remain unverified.
+- **RxIMAGE / C3PI**: official dataset remains research/development-only, retired 2021, bulk `rximage.zip` 6.8 GB / 133k training images; no reuse permission for production display; per requirement not used beyond terms. No approved associations.
+- **South Korea MFDS**: API requires service-key registration and does not establish US product equivalence or manufacturer photo reuse; excluded, 0 approved.
+- **Wikimedia Commons**: existing 2 approved NLM PD-US-NIH files remain; no additional current-NDC mapping found in the prior exhaustive enumeration.
+- **FDA/DEA public consumer/seizure imagery**: not product-NDC specific; excluded from pharmaceutical photographs. A separate DEA Counterfeit Pill Awareness educational feature may use only authorized official pages and must remain separate from pharmaceutical product photos; no counterfeit images were added to the medication catalog.
+- **Medi-Span / FDB**: public product pages confirm commercial collections (Medi-Span advertises >20,800 unique images / >56,600 NDCs) with no advertised free public-safety/law-enforcement donation program; no purchase, subscription or scraping. Draft inquiry (not sent): `docs/pill-identifier/MEDISPAN-FDB-INQUIRY-DRAFT.md`.
+- **Manufacturer direct / commercial identifier sites**: require written permission or restrict reuse; unchanged excluded status.
 
-## 9. Published coverage audit
+## 7. Law-enforcement coverage update
 
-| Metric | Value |
-|---|---:|
-| Total medication records | 48,514 |
-| Searchable pill records | 48,103 |
-| Searchable oral tablet/capsule records | 47,278 |
-| Searchable records outside tablet/capsule scope (lozenges) | 825 |
-| Records with approved verified photograph | **2,130** |
-| Approved references / views | **2,130 / 2,134** |
-| Records with multiple approved views | 4 |
-| Provider references: Wikimedia / GitHub mirror | 2 / 2,128 |
-| Current-product associations | 2,123 |
-| Historical/discontinued associations | 7 |
-| Associations where archived/current labeler differs | 302 |
-| Records without approved photograph | 45,973 |
-| Unresolved DailyMed permissions | 48,103 |
-| Unresolved SPL Pillbox images (joined) | 558 (519 matching searchable records not otherwise covered under strict rules) |
-| Quarantined/rejected catalog associations | 0 |
-| Duplicate approved photo references | 0 |
-| **Usable coverage** | **4.4280%** (2,130 / 48,103) |
-| Coverage of oral tablet/capsule records | 4.51% (2,130 / 47,278) |
-| Average photo transfer per request | ~159,628 bytes |
-| Catalog metadata | 1,998,528 bytes minified |
-| Photograph files stored by CopHub | 0 |
-| Added recurring cost | $0 |
+Generated by `scripts/pill/photos/report-le-coverage.mjs` to `data/pill-identifier/photo-le-coverage-report.json` and `docs/pill-identifier/PHOTO-COVERAGE-LE.md`:
+- Scope: 48,514 total / 48,103 searchable; 47,278 searchable oral tablets/capsules (coverage **13.19%** = 6,235/47,278); 825 lozenges separated as outside tablet/capsule scope; fentanyl explicitly absent from this oral-solid dataset (0 records), not counted as missing tablet coverage.
+- Controlled-substance coverage (searchable oral tablets/capsules; categories overlap and are not additive): federal CII 84/1,548 (5.43%); CIII 63/407 (15.48%); CIV 172/1,578 (10.90%); CV 6/725 (0.83%); Kansas-controlled any schedule 334/4,551 (7.34%) (Kansas CII 84, CIII 63, CIV 172, CV 15); noncontrolled prescription 5,764/34,154 (16.88%); OTC 146/8,868 (1.65%).
+- Per-medication tables include totals/current/historical, approved photos, coverage %, shared verified photo associations, strengths available vs covered, labeler coverage, dosage forms, unique imprints vs covered, federal/Kansas schedules, photo source, archive/source date, verification date and historical age note.
 
-Honesty note: DailyMed label-media metadata (48,103 records; 249,622 references) and the 6,104-record filename heuristic are not usable photographs and are not counted. Only 2,130 records have an explicit compatible license and a strictly verified NDC-anchored association. SPL images remain locked off until written permission exists. The 2020 archive is historical and not updated.
+## 8. Administrator controls, pipeline and privacy
 
-## 10. Scripts, tests and limitations
+- Admin `app/admin-panel.tsx` + `lib/pill/photo-admin.mjs`: flattened unified registry of direct photos (2,134) and shared associations (4,101); search by name/NDC/source NDC/imprint/labeler/provider/schedule/SPL evidence; provider/schedule/verification-status filters (current, historical, labeler changed, repackaged/shared, direct); 50-row pagination; licensing status, matching fields/evidence, source product NDC, shared flag; read-only quarantined/rejected candidate review with search/pagination (from `public/pill-identifier/photos/quarantine.json`); per-reference disable and “Report broken / disable” action prefills audit reason. Existing global kill switch, provider toggles, disabled-ID persistence, server-side `is_admin` authorization, audit logging and fail-closed behavior are preserved.
+- Scripts added/extended: `discover-repackaged.mjs` (resumable SPL evidence cache, strict approval), `discover-archive-source.mjs`, `audit-dailymed.mjs` (resumable metadata audit), `audit-taiwan.mjs`, `maintain.mjs` (rebuilds catalog with shared associations and archive source entries, verifies remote hashes incrementally, writes quarantine metadata), `report-le-coverage.mjs`, `discover-pillbox.mjs`, `test.mjs`.
+- Privacy/security unchanged: no photo files stored/proxied/cached/offline; explicit click-only loading; no preloading; no AI/analytics/officer-data/camera/mic/location; strict CSP `img-src` only `'self'`, data, blob, `https://upload.wikimedia.org`, `https://raw.githubusercontent.com`; no image host in `connect-src`; service worker `cophub-${env}-v24` excludes `/pill-identifier/`.
+- Metadata size: catalog **4,575,613 bytes minified** (~347,520 bytes gzip / ~225,875 bytes brotli) for 2,134 canonical photos + 4,101 shared associations (deduplicated photograph metadata; top-level evidence constants), zero photo files in `public/`. Added recurring cost $0.
 
-- `scripts/pill/photos/discover-pillbox.mjs` — deterministic discovery: Socrata pagination, official ZIP range verification, full hash-manifest/tree Git blob verification, raw SHA-256 sample, strict matching, dedupe, source generation, transition audit, funnel/rejection reports.
-- `scripts/pill/photos/maintain.mjs` — rebuilds catalog; verifies remote metadata and hashes incrementally; quarantines missing/changed/duplicate/characteristic-changed entries; preserves metadata on temporary outages.
-- `scripts/pill/photos/report-le-coverage.mjs` — generates law-enforcement JSON/Markdown coverage report.
-- `scripts/pill/photos/test.mjs` — 77 permanent tests: strict imprint lookalikes/typos, ±0.5 mm size, NLM image corrections, confidence categories, provider/license/URL policy, hash manifest, mirror verification, strict audit counts, continuity wording, admin search/filter/pagination, LE report, catalog/quarantine/outage, CSP/SW/privacy and SQL gates.
-- Limitations: physical iPhone/Android devices, real software keyboards, installed PWAs and screen readers are not available; Chromium/WebKit emulation is used. Real owner-authenticated admin write/kill-switch toggle remains unverified live because owner credentials are unavailable; mocked admin RPC tests and live server-side denial/gates are verified. The GitHub mirror is third-party and static; long-term retention is outside CopHub control (pinned commit, manifest hash verification and maintenance quarantine mitigation). NLM contractor/employee clarification is pending and has not been sent.
+## 9. Tests and deployment
 
-## 11. Beta deployment and verification
-
-- **Code/data commit**: `044dcb2ebb0786898f34f3b7c629cca4b9623561` — `fix(pill): strict photo accuracy, hash-verified mirror, LE coverage and admin filters`, pushed to `statewide-expansion` only. Production `main` remained `72ebf51dafbdfc6e847c0addad9e885c9c12d50d` and was not modified.
-- **Workflow runs**: `CopHub Beta (Cloudflare Pages + R2)` run `53227706749` succeeded (deployed to Cloudflare Pages `cophub-beta`); `Pill Identifier regression gates` run `53227706791` succeeded; `Search prefix regression` run `53227706731` succeeded.
-- **Live beta build verified**: `https://beta.cophub.app/version.json` returned build `80452f363a96`, appVersion `2.4.0`, `beta: true`, builtAt `2027-01-02T01:13:57.953Z`.
-- **Live beta catalog verified**: `https://beta.cophub.app/pill-identifier/photos/catalog.json` SHA-256 equals the committed local catalog; 1,998,528 bytes; 2,130 photos / 2,134 views; coverage 4.428%; 2,123 current-product associations; 7 historical/discontinued associations; 302 labeler-change associations; providers `{wikimedia_nlm: 2, github_nlm_pillbox: 2128}`; sample historical entry `0078-0431` retains `archiveDate: 2020-08` and `verified_historical_product`.
-- **Live beta SW/CSP/bundle verified**: `/sw.js` serves cache `v24` and excludes `pill-identifier`; CSP `img-src` allows only `'self'`, data, blob, `https://upload.wikimedia.org`, `https://raw.githubusercontent.com`; live JS chunks contain the exact historical archive wording and admin search/schedule/status/pagination controls.
-- **Local gates passed**: `node scripts/pill/photos/test.mjs` **77/77**; `node scripts/pill/test.mjs` **55/55**; `scripts/ui/test-citation-workflow.mjs` **28/28**; `scripts/ui/test-lookup-redesign.mjs` **36/36**; Playwright citation browser emulation **72/72** (Chromium Pixel 7 + WebKit iPhone 13, including service-worker v23→v24 update, offline, rollover, keyboard/viewport and PWA resume); `tsc --noEmit` clean; `next build` succeeded; security audit OK; legal 18/18; infra 49/49 + R2 23/23; news fixtures pass; Smart tests 36/36, headlight 10/10, incremental prefix 106/106, prefix regression pass; sync verify OK; 1,200-record benchmark pass.
-- **Verification scope**: Chromium/WebKit emulation only; physical iPhone/Android devices, real software keyboards, installed PWAs and screen readers remain manual QA. Real owner-authenticated admin write/kill-switch toggle remains unverified live because owner credentials are unavailable; mocked admin RPC tests and live server-side denial/gates are verified. A documentation-only follow-up commit may produce a newer beta build with identical application code and catalog data.
+- Local automated gates: photo tests **86/86** (see run output; includes strict matching, repackaging direct/multi-level, archive source, DailyMed/Taiwan audits, unified registry, admin filters/quarantine/broken action, catalog/quarantine/outage, hashes, CSP/SW/privacy/SQL); Pill tests **55/55**; citation workflow **28/28**; Lookup redesign **36/36**; Playwright citation browser/WebKit/Chromium emulation; tsc; build; security audit; legal; infra; news; Smart; sync verify; benchmark.
+- **Beta deployment**: pending final push/verification record appended after deployment. Production `main` must remain `72ebf51dafbdfc6e847c0addad9e885c9c12d50d`.
+- Limitations: physical devices not tested (Chromium/WebKit emulation only); real owner-authenticated admin write/kill-switch toggle not verified live due unavailable owner credentials (mocked admin RPC and server denial gates verified); DailyMed/SPL permissions and NLM contractor/SPLIMAGE provenance clarification remain unsent drafts; GitHub mirror third-party retention risk mitigated by pinned commit, full manifest verification and fail-closed quarantine.

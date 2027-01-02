@@ -58,6 +58,12 @@ jobs:
         run: |
           set -euo pipefail
           node scripts/pill/publish.mjs --source .pill-upstream --max-decline-pct 2 | tee /tmp/pill-publish-output.json
+      - name: Incremental repackaging, archive-gap and DailyMed metadata discovery (no image downloads)
+        run: |
+          node scripts/pill/photos/discover-repackaged.mjs --apply --concurrency=4 --max-age-days=30
+          node scripts/pill/photos/discover-archive-source.mjs --apply --cache-dir="$RUNNER_TEMP/pillbox-archive-source-cache"
+          node scripts/pill/photos/audit-dailymed.mjs --apply --concurrency=4 --max-age-days=30
+          node scripts/pill/photos/report-le-coverage.mjs
       - name: Maintain online-only pill photograph metadata (no image downloads; Commons metadata check throttled to 7 days)
         run: node scripts/pill/photos/maintain.mjs --check-remote
       - name: Pill Identifier regression tests

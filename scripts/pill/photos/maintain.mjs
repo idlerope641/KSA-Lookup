@@ -14,6 +14,8 @@ const args = process.argv.slice(2)
 const SOURCE_INDEX = path.join(ROOT, 'public', 'pill-identifier', 'search-index.json')
 const MANIFEST = path.join(ROOT, 'public', 'pill-identifier', 'manifest.json')
 const SOURCE_PHOTOS = path.join(ROOT, 'data', 'pill-identifier', 'photo-catalog-source.json')
+const SOURCE_ASSOCIATIONS = path.join(ROOT, 'data', 'pill-identifier', 'photo-repackaged-associations.json')
+const SOURCE_ARCHIVE = path.join(ROOT, 'data', 'pill-identifier', 'photo-archive-source.json')
 const HASH_MANIFEST = path.join(ROOT, 'data', 'pill-identifier', 'pillbox-archive-hashes.json')
 const OUT_CATALOG = path.join(ROOT, 'public', 'pill-identifier', 'photos', 'catalog.json')
 const MAINTENANCE = path.join(ROOT, 'data', 'pill-identifier', 'photo-maintenance.json')
@@ -129,6 +131,7 @@ function semanticCatalog(catalog) {
   if (!catalog) return ''
   return JSON.stringify({
     photos: (catalog.photos || []).map((p) => ({ ...p, verifiedAt: '' })),
+    associations: (catalog.associations || []).map((a) => ({ ...a, verifiedAt: '' })),
     stats: catalog.stats || {},
     providers: catalog.providers || [],
     disclaimer: catalog.disclaimer || '',
@@ -142,10 +145,14 @@ async function main() {
   const manifest = readJson(MANIFEST)
   const records = decodeIndex(readJson(SOURCE_INDEX))
   const source = readJson(SOURCE_PHOTOS)
+  const archiveSource = fs.existsSync(SOURCE_ARCHIVE) ? readJson(SOURCE_ARCHIVE) : null
+  const associationsSource = fs.existsSync(SOURCE_ASSOCIATIONS) ? readJson(SOURCE_ASSOCIATIONS) : null
   const previousCatalog = fs.existsSync(OUT_CATALOG) ? readJson(OUT_CATALOG) : null
   const previousMaintenance = fs.existsSync(MAINTENANCE) ? readJson(MAINTENANCE) : null
   const now = new Date().toISOString()
-  const sourcePhotos = Array.isArray(source?.photos) ? source.photos : []
+  const directSourcePhotos = Array.isArray(source?.photos) ? source.photos : []
+  const archiveSourcePhotos = Array.isArray(archiveSource?.photos) ? archiveSource.photos : []
+  const sourcePhotos = [...directSourcePhotos, ...archiveSourcePhotos.filter((p) => !directSourcePhotos.some((d) => d.id === p.id || d.productNdc === p.productNdc))]
 
   const archiveHashes = fs.existsSync(HASH_MANIFEST) ? readJson(HASH_MANIFEST) : null
   if (!archiveHashes?.files || archiveHashes.count !== Object.keys(archiveHashes.files).length) throw new Error(`Archive hash manifest missing or malformed: ${path.relative(ROOT, HASH_MANIFEST)}`)
@@ -272,8 +279,19 @@ async function main() {
       : { performed: false, dueAfterHours: Math.round(REMOTE_DUE_MS / 3600000), checkedAt: previousMaintenance?.lastRemoteCheckAt || null, reason: 'not_due', results: {} }
   }
 
-  const built = buildPublicCatalog({ records, manifest, sourcePhotos, previousCatalog, remoteResults, now })
+  const built = buildPublicCatalog({ records, manifest, sourcePhotos, associationsSource, previousCatalog, remoteResults, now })
   let catalog = built.catalog
+  // Public admin-only review metadata for quarantined/rejected candidates.
+  const REPACK_REPORT = path.join(ROOT, 'data', 'pill-identifier', 'photo-repackaging-report.json')
+  const QUARANTINE_OUT = path.join(ROOT, 'public', 'pill-identifier', 'photos', 'quarantine.json')
+  const repackReport = fs.existsSync(REPACK_REPORT) ? readJson(REPACK_REPORT) : null
+  const quarantineItems = [
+    ...built.quarantined.map((q) => ({ id: q.id, productNdc: q.productNdc, reason: q.reason })),
+    ...(Array.isArray(repackReport?.quarantined) ? repackReport.quarantined : []),
+    ...(Array.isArray(repackReport?.rejections) ? repackReport.rejections : []),
+  ].slice(0, 20000)
+  const quarantineText = JSON.stringify({ schema: 1, generatedAt: now, items: quarantineItems }) + '\n'
+  if (!fs.existsSync(QUARANTINE_OUT) || fs.readFileSync(QUARANTINE_OUT, 'utf8') !== quarantineText) atomicWrite(QUARANTINE_OUT, quarantineText)
   // Public catalog is a generated browser-consumed artifact; keep it compact
   // (gzip/brotli still applies at the edge) while source metadata and reports
   // remain readable JSON.
@@ -301,6 +319,7 @@ async function main() {
     remoteCheck,
     sourcePhotos: sourcePhotos.length,
     activePhotos: catalog.photos.length,
+    activeAssociations: Array.isArray(catalog.associations) ? catalog.associations.length : 0,
     quarantined: built.quarantined,
     dataVersion: manifest.version,
     recordsWithApprovedPhotograph: catalog.stats.recordsWithApprovedVerifiedPhotograph,
@@ -314,7 +333,7 @@ async function main() {
   }
   atomicWrite(MAINTENANCE, JSON.stringify(maintenance, null, 2) + '\n')
   console.log(JSON.stringify({
-    catalogChanged, activePhotos: catalog.photos.length, quarantined: built.quarantined.length,
+    catalogChanged, activePhotos: catalog.photos.length, activeAssociations: Array.isArray(catalog.associations) ? catalog.associations.length : 0, quarantined: built.quarantined.length,
     recordsWithApprovedPhotograph: catalog.stats.recordsWithApprovedVerifiedPhotograph,
     coveragePctOfSearchableRecords: catalog.stats.coveragePctOfSearchableRecords,
     approvedPhotoReferences: catalog.stats.approvedPhotoReferences,

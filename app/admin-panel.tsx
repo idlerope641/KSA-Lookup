@@ -1,7 +1,7 @@
 'use client'
 
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent, type PointerEvent as ReactPointerEvent } from 'react'
-import { adminPhotoImprint, adminPhotoLabelerChanged, filterAdminPhotos, paginateAdminPhotos, PHOTO_ADMIN_PAGE_SIZE } from '../lib/pill/photo-admin.mjs'
+import { adminPhotoImprint, adminPhotoLabelerChanged, adminPhotoLicenseStatus, buildAdminPhotoRows, filterAdminPhotos, paginateAdminPhotos, PHOTO_ADMIN_PAGE_SIZE } from '../lib/pill/photo-admin.mjs'
 import {
   adminAuditLog,
   adminApproveLegalDocument,
@@ -75,9 +75,17 @@ type AdminPhotoCatalog = {
     imprint?: string; imprintCompact?: string; labelerName?: string; archivedLabeler?: string;
     federalSchedule?: string | null; kansasSchedule?: string | null;
     continuityStatus?: string; labelerChanged?: boolean; sourceDate?: string; archiveDate?: string; historical?: boolean;
+    expected?: unknown; status?: string;
   }>
+  associations?: Array<any>
   stats?: Record<string, unknown>
 }
+type AdminQuarantineItem = {
+  id?: string; productNdc?: string; labelerName?: string; reason?: string; setId?: string | null;
+  photoId?: string; sourceProductNdc?: string; physicalPhotoIds?: string[]; documentedSourceNdcs?: string[];
+  physicalPhotoSourceNdcs?: string[]; sourceNdcs?: string[]; note?: string;
+}
+type AdminQuarantineFile = { schema?: number; generatedAt?: string; items?: AdminQuarantineItem[] }
 type StateRow = { state_id: string; availability: string; enabled: boolean; legal_database_version: string | null; notes: string | null }
 type AuditRow = { id: number; action: string; target_id: string | null; created_at: string; metadata: Record<string, unknown> }
 
@@ -286,9 +294,10 @@ export function AdminPanel({ session }: { session: CloudSession | null }) {
   const [photoAdminSchedule, setPhotoAdminSchedule] = useState('all')
   const [photoAdminStatus, setPhotoAdminStatus] = useState('all')
   const [photoAdminPage, setPhotoAdminPage] = useState(0)
+  const photoAdminRows = useMemo(() => buildAdminPhotoRows(photoCatalog), [photoCatalog])
   const photoAdminFiltered = useMemo(
-    () => filterAdminPhotos(photoCatalog?.photos || [], { query: photoAdminQuery, provider: photoAdminProvider, schedule: photoAdminSchedule, status: photoAdminStatus }),
-    [photoCatalog, photoAdminQuery, photoAdminProvider, photoAdminSchedule, photoAdminStatus],
+    () => filterAdminPhotos(photoAdminRows, { query: photoAdminQuery, provider: photoAdminProvider, schedule: photoAdminSchedule, status: photoAdminStatus }),
+    [photoAdminRows, photoAdminQuery, photoAdminProvider, photoAdminSchedule, photoAdminStatus],
   )
   const photoAdminPageData = useMemo(
     () => paginateAdminPhotos(photoAdminFiltered, photoAdminPage, PHOTO_ADMIN_PAGE_SIZE),
@@ -296,6 +305,17 @@ export function AdminPanel({ session }: { session: CloudSession | null }) {
   )
   useEffect(() => { setPhotoAdminPage(0) }, [photoAdminQuery, photoAdminProvider, photoAdminSchedule, photoAdminStatus, photoCatalog])
   const [photoCatalogError, setPhotoCatalogError] = useState('')
+  const [photoQuarantine, setPhotoQuarantine] = useState<AdminQuarantineItem[]>([])
+  const [photoQuarantineError, setPhotoQuarantineError] = useState('')
+  const [photoQuarantineQuery, setPhotoQuarantineQuery] = useState('')
+  const [photoQuarantinePage, setPhotoQuarantinePage] = useState(0)
+  const photoQuarantineFiltered = useMemo(() => {
+    const q = photoQuarantineQuery.trim().toLowerCase()
+    if (!q) return photoQuarantine
+    return photoQuarantine.filter((item) => JSON.stringify(item).toLowerCase().includes(q))
+  }, [photoQuarantine, photoQuarantineQuery])
+  const photoQuarantinePageData = useMemo(() => paginateAdminPhotos(photoQuarantineFiltered, photoQuarantinePage, PHOTO_ADMIN_PAGE_SIZE), [photoQuarantineFiltered, photoQuarantinePage])
+  useEffect(() => { setPhotoQuarantinePage(0) }, [photoQuarantineQuery, photoQuarantine])
   const [stats, setStats] = useState<AdminStats | null>(null)
   const [invitations, setInvitations] = useState<InvitationRow[]>([])
   const [profiles, setProfiles] = useState<ProfileRow[]>([])
@@ -402,20 +422,26 @@ export function AdminPanel({ session }: { session: CloudSession | null }) {
 
   const loadPillPhotos = useCallback(async () => {
     if (!session) return
-    setPhotoConfigLoading(true); setPhotoConfigError(''); setPhotoCatalogError('')
+    setPhotoConfigLoading(true); setPhotoConfigError(''); setPhotoCatalogError(''); setPhotoQuarantineError('')
     try {
-      const [cfg, catRaw] = await Promise.all([
+      const [cfg, catRaw, quarantineRaw] = await Promise.all([
         adminGetPillPhotoConfig(session),
         fetch(new URL('./pill-identifier/photos/catalog.json', document.baseURI).href, { cache: 'no-store', credentials: 'same-origin' })
           .then((r) => { if (!r.ok) throw new Error('Photo catalog metadata unavailable (HTTP ' + r.status + ').'); return r.json() }),
+        fetch(new URL('./pill-identifier/photos/quarantine.json', document.baseURI).href, { cache: 'no-store', credentials: 'same-origin' })
+          .then((r) => r.ok ? r.json() : { items: [] })
+          .catch(() => ({ items: [] })),
       ])
       applyPhotoConfig(cfg)
       const cat = validatePhotoCatalog(catRaw) as AdminPhotoCatalog | null
       setPhotoCatalog(cat)
       if (!cat) setPhotoCatalogError('Photo catalog metadata is invalid.')
+      const q = quarantineRaw && Array.isArray(quarantineRaw.items) ? quarantineRaw as AdminQuarantineFile : { items: [] }
+      setPhotoQuarantine(Array.isArray(q.items) ? q.items.filter((x) => x && typeof x === 'object').slice(0, 20000) : [])
     } catch (err) {
       setPhotoConfigError((err as Error)?.message || 'Could not load Pill Photograph settings.')
       setPhotoCatalogError((err as Error)?.message || 'Could not load photo catalog metadata.')
+      setPhotoQuarantineError((err as Error)?.message || 'Could not load quarantined candidates.')
     } finally { setPhotoConfigLoading(false) }
   }, [session, applyPhotoConfig])
 
@@ -1612,6 +1638,10 @@ export function AdminPanel({ session }: { session: CloudSession | null }) {
                   <div><span>DailyMed label-media metadata records</span><b>{num('recordsWithDailyMedLabelMediaMetadata')}</b></div>
                   <div><span>Records with approved verified photograph</span><b>{num('recordsWithApprovedVerifiedPhotograph')}</b></div>
                   <div><span>Usable photograph coverage</span><b>{String(st.coveragePctOfSearchableRecords ?? '—')}%</b></div>
+                  <div><span>Unique approved photographs</span><b>{num('uniqueApprovedPhotographs')}</b></div>
+                  <div><span>Verified repackaged/shared associations</span><b>{num('approvedRepackagedAssociations')}</b></div>
+                  <div><span>Records using shared verified photograph</span><b>{num('recordsWithSharedVerifiedPhotograph')}</b></div>
+                  <div><span>Source photographs reused</span><b>{num('sourcePhotographsReused')}</b></div>
                   <div><span>Approved photo references / views</span><b>{num('approvedPhotoReferences')} / {num('approvedPhotoViews')}</b></div>
                   <div><span>Records with multiple views</span><b>{num('recordsWithMultipleApprovedPhotographViews')}</b></div>
                   <div><span>DailyMed records with unresolved photo permissions</span><b>{num('recordsWithUnresolvedDailyMedPhotographPermissions')}</b></div>
@@ -1628,15 +1658,15 @@ export function AdminPanel({ session }: { session: CloudSession | null }) {
           <div className="admin-card" data-photo-references-card>
             <p className="admin-card-title">Verified photograph references</p>
             <p className="admin-note">Disable individual problematic references without redeployment. Disabled references are excluded from the public catalog lookup on the next request immediately. Search and filter the catalog by medication, NDC, imprint, labeler, provider, controlled-substance schedule or verification status.</p>
-            {photoCatalog?.photos?.length ? (
+            {photoAdminRows.length ? (
               <>
                 <div className="grid grid-cols-1 gap-2 sm:grid-cols-2" data-photo-admin-filters>
-                  <label className="admin-field sm:col-span-2">Search name, NDC, imprint, labeler, provider or schedule
+                  <label className="admin-field sm:col-span-2">Search name, NDC, source NDC, imprint, labeler, provider, schedule or SPL evidence
                     <input
                       className="admin-input"
                       value={photoAdminQuery}
                       onChange={(e) => setPhotoAdminQuery(e.target.value)}
-                      placeholder="e.g., oxycodone, 0603-5339, 5092V, Teva, NLM, CII"
+                      placeholder="e.g., oxycodone, 0603-5339, 5092V, Teva, NLM, CII, repack"
                       data-photo-admin-search
                       aria-label="Search photograph references"
                     />
@@ -1668,6 +1698,8 @@ export function AdminPanel({ session }: { session: CloudSession | null }) {
                       <option value="current">Verified current product association</option>
                       <option value="historical">Verified historical/discontinued association</option>
                       <option value="labeler_changed">Archived/current labeler differs</option>
+                      <option value="repackaged">Verified repackaged/shared association</option>
+                      <option value="direct">Direct source photograph only</option>
                     </select>
                   </label>
                 </div>
@@ -1681,26 +1713,63 @@ export function AdminPanel({ session }: { session: CloudSession | null }) {
                 {photoAdminPageData.items.length ? photoAdminPageData.items.map((photo) => {
                   const disabled = photoDraftDisabledIds.includes(photo.id)
                   return (
-                    <label key={photo.id} className="admin-check-row" data-photo-ref={photo.id}>
-                      <input
-                        type="checkbox"
-                        checked={!disabled}
-                        disabled={!photoConfig || photoSaving}
-                        onChange={(e) => {
-                          const enable = e.target.checked
-                          setPhotoDraftDisabledIds((prev) => enable ? prev.filter((x) => x !== photo.id) : [...new Set([...prev, photo.id])])
-                        }}
-                        data-photo-ref-toggle={photo.id}
-                      />
+                    <div key={photo.id} className="admin-check-row" data-photo-ref={photo.id} data-photo-row-type={photo.rowType || 'photograph'}>
+                      <label>
+                        <input
+                          type="checkbox"
+                          checked={!disabled}
+                          disabled={!photoConfig || photoSaving}
+                          onChange={(e) => {
+                            const enable = e.target.checked
+                            setPhotoDraftDisabledIds((prev) => enable ? prev.filter((x) => x !== photo.id) : [...new Set([...prev, photo.id])])
+                          }}
+                          data-photo-ref-toggle={photo.id}
+                        />
+                      </label>
                       <span>
-                        <b>{photo.name || 'Medication'} · NDC {photo.productNdc}{adminPhotoImprint(photo) ? ` · imprint ${adminPhotoImprint(photo)}` : ''}</b>
-                        <small>{photo.provider} · {photo.labelerName || photo.archivedLabeler || 'labeler unknown'} · {photo.federalSchedule ? `federal ${photo.federalSchedule}` : (photo.kansasSchedule ? `Kansas ${photo.kansasSchedule}` : 'no verified schedule')} · {photo.continuityStatus === 'verified_historical_product' ? 'historical/discontinued association' : 'current product verified'}{adminPhotoLabelerChanged(photo) ? ' · labeler changed' : ''} · {photo.views?.length || 0} view(s) · {photo.matchMethod || 'verified association'} · verified {photo.verifiedAt ? fmt(photo.verifiedAt) : '—'} · {disabled ? 'DISABLED' : 'available on request'}</small>
+                        <b>{photo.name || 'Medication'} · NDC {photo.productNdc}{adminPhotoImprint(photo) ? ` · imprint ${adminPhotoImprint(photo)}` : ''}{photo.sourceProductNdc && photo.sourceProductNdc !== photo.productNdc ? ` · source NDC ${photo.sourceProductNdc}` : ''}</b>
+                        <small>
+                          {photo.rowType === 'association' ? 'SHARED VERIFIED PHOTOGRAPH · ' : ''}
+                          {photo.provider} · {photo.labelerName || photo.archivedLabeler || 'labeler unknown'}
+                          {photo.sourceLabelerName && photo.sourceLabelerName !== photo.labelerName ? ` (source ${photo.sourceLabelerName})` : ''}
+                          {' · '}license {adminPhotoLicenseStatus(photo)}
+                          {' · '}{photo.federalSchedule ? `federal ${photo.federalSchedule}` : (photo.kansasSchedule ? `Kansas ${photo.kansasSchedule}` : 'no verified schedule')}
+                          {' · '}{photo.continuityStatus === 'verified_historical_product' ? 'historical/discontinued association' : 'current product verified'}
+                          {adminPhotoLabelerChanged(photo) ? ' · labeler changed' : ''}
+                          {' · '}{photo.views?.length || 0} view(s) · {photo.matchMethod || 'verified association'}
+                          {photo.rowType === 'association' && photo.relationship?.splSetId ? ` · SPL ${photo.relationship.splSetId} v${photo.relationship.splVersion || '?'} (${photo.relationship.type || 'equivalent'})` : ''}
+                          {photo.matchFields?.length ? ` · matched ${photo.matchFields.join(', ')}` : ''}
+                          {' · '}verified {photo.verifiedAt ? fmt(photo.verifiedAt) : '—'} · {disabled ? 'DISABLED' : 'available on request'}
+                        </small>
+                        {!disabled && <button type="button" className="admin-secondary admin-btn-sm" disabled={!photoConfig || photoSaving} onClick={() => { setPhotoDraftDisabledIds((prev) => [...new Set([...prev, photo.id])]); setPhotoDraftReason('Broken photograph reported by administrator; disabled pending review'); }} data-photo-report-broken={photo.id}>Report broken / disable</button>}
                       </span>
-                    </label>
+                    </div>
                   )
                 }) : <p className="admin-note">No approved photograph references match these filters.</p>}
               </>
             ) : <p className="admin-note">No verified approved photograph references are present in the catalog.</p>}
+          </div>
+
+          <div className="admin-card" data-photo-quarantine-card>
+            <p className="admin-card-title">Quarantined / rejected candidate review</p>
+            <p className="admin-note">Read-only review of candidates not published because evidence was incomplete, conflicting, unavailable or awaiting permission. Quarantined candidates never appear in the public catalog.</p>
+            {photoQuarantineError && <p className="admin-note" data-photo-quarantine-error>{photoQuarantineError}</p>}
+            <label className="admin-field">Search quarantined candidates
+              <input className="admin-input" value={photoQuarantineQuery} onChange={(e) => setPhotoQuarantineQuery(e.target.value)} placeholder="NDC, labeler, reason, SET ID" data-photo-quarantine-search />
+            </label>
+            <div className="admin-btn-row" data-photo-quarantine-pagination>
+              <button type="button" className="admin-secondary admin-btn-sm" disabled={photoQuarantinePageData.page <= 0} onClick={() => setPhotoQuarantinePage((p) => Math.max(0, p - 1))} data-photo-quarantine-prev>Previous 50</button>
+              <span className="admin-row-meta">Showing {photoQuarantinePageData.total ? photoQuarantinePageData.start + 1 : 0}–{photoQuarantinePageData.end} of {photoQuarantinePageData.total} quarantined candidates</span>
+              <button type="button" className="admin-secondary admin-btn-sm" disabled={photoQuarantinePageData.page + 1 >= photoQuarantinePageData.pages} onClick={() => setPhotoQuarantinePage((p) => p + 1)} data-photo-quarantine-next>Next 50</button>
+            </div>
+            {photoQuarantinePageData.items.length ? photoQuarantinePageData.items.map((item, idx) => (
+              <div key={item.id || item.productNdc || idx} className="admin-check-row" data-photo-quarantine-item={item.productNdc || item.id || idx}>
+                <span>
+                  <b>{item.name || item.productNdc || item.id || 'Candidate'} {item.productNdc ? `· NDC ${item.productNdc}` : ''}{item.sourceProductNdc ? ` · source NDC ${item.sourceProductNdc}` : ''}</b>
+                  <small>{item.labelerName ? `${item.labelerName} · ` : ''}{item.reason || 'quarantined'}{item.setId ? ` · SPL SET ${item.setId}` : ''}{item.photoId ? ` · photo ${item.photoId}` : ''}{item.documentedSourceNdcs?.length ? ` · documented source ${item.documentedSourceNdcs.join(', ')}` : ''}{item.physicalPhotoSourceNdcs?.length ? ` · physical photo source ${item.physicalPhotoSourceNdcs.join(', ')}` : ''}{item.note ? ` · ${item.note}` : ''}</small>
+                </span>
+              </div>
+            )) : <p className="admin-note">No quarantined candidates match this search.</p>}
           </div>
 
           <div className="admin-card" data-photo-save-card>
