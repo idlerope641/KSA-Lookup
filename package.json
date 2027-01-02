@@ -52,6 +52,7 @@
     "pill:photos": "node scripts/pill/photos/maintain.mjs",
     "pill:photos:test": "node scripts/pill/photos/test.mjs",
     "test:citation": "node scripts/ui/test-citation-workflow.mjs",
+    "test:desktop": "node scripts/ui/test-desktop-responsive.mjs",
     "test:citation:browser": "node scripts/ui/test-citation-browser.cjs"
   },
   "dependencies": {

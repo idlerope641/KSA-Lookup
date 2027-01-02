@@ -16,6 +16,7 @@ import type { DepartmentProfile } from '../lib/departments'
 import type { CitationRecord } from '../lib/citations'
 import { APP_META, formatUpdateDate, isBetaDeployment, type RuntimeBuildInfo } from '../lib/app-version'
 import { BRAND } from '../lib/branding'
+import { DESKTOP_INSTALL_GUIDE } from '../lib/desktop-ui.mjs'
 import { formatMonthDayYear } from '../lib/dates'
 import { applySourceStatusEvent, buildStatusRows, loadInitialSourceStatusState, refreshSourceStatusFromR2, SOURCE_STATUS_UPDATED_EVENT, type SourceStatusState } from '../lib/source-status'
 import { CLOUD_CONFIG, isR2Configured } from '../lib/cloud'
@@ -83,6 +84,9 @@ export function SettingsPanel({
   syncErrors,
   syncWarnings,
   proAccess,
+  sharedComputerMode,
+  onToggleSharedComputer,
+  onEndSharedSession,
 }: {
   settings: AppSettings
   setSettings: (updater: (value: AppSettings) => AppSettings) => void
@@ -116,6 +120,9 @@ export function SettingsPanel({
   syncErrors: number
   syncWarnings?: string[]
   proAccess: boolean
+  sharedComputerMode: boolean
+  onToggleSharedComputer: (enabled: boolean) => void
+  onEndSharedSession: () => void
 }) {
   const [open, setOpen] = useState({ appearance: false, account: false, offline: false, citation: false, about: false })
   const [cached, setCached] = useState<{ ksa: number; kar: number } | null>(null)
@@ -331,6 +338,33 @@ export function SettingsPanel({
           </div>
         </div>
       </div>
+
+      <p className="mb-2 mt-5 px-1 text-[12px] font-semibold uppercase tracking-wide text-slate-500">Shared Computer Privacy</p>
+      <div className="rounded-2xl border border-slate-800 bg-slate-900/70 p-4" data-shared-computer-settings>
+        <div className="flex items-start justify-between gap-3">
+          <div className="min-w-0">
+            <p className="text-[16px] font-semibold text-slate-100">Temporary shared-computer session</p>
+            <p className="mt-1 text-[13px] leading-snug text-slate-400">Optional mode for shared department computers. When enabled, new citation drafts and records stay in memory for this tab session only and are not saved to IndexedDB. Previously stored citations are preserved but hidden until you end the session. Closing a browser does not guarantee secure deletion; sign out and follow agency device procedures.</p>
+          </div>
+          <ToggleSwitch checked={sharedComputerMode} onChange={() => onToggleSharedComputer(!sharedComputerMode)} label="Temporary shared-computer session" />
+        </div>
+        {sharedComputerMode && (
+          <div className="mt-3 rounded-xl border border-amber-500/40 bg-amber-500/10 p-3 text-[13px] text-amber-100" role="status">
+            <b>Temporary session active.</b> New citations/drafts will not persist beyond this session. Existing stored records were not deleted and are hidden.
+            <button type="button" className="mt-2 block rounded-xl border border-amber-400/50 bg-amber-500/20 px-3 py-2 font-semibold text-amber-100" onClick={onEndSharedSession} data-shared-computer-end>End temporary session and clear temporary data</button>
+          </div>
+        )}
+      </div>
+
+      <p className="mb-2 mt-5 px-1 text-[12px] font-semibold uppercase tracking-wide text-slate-500">Install CopHub</p>
+      <details className="rounded-2xl border border-slate-800 bg-slate-900/70 p-4" data-desktop-install-guide>
+        <summary className="cursor-pointer text-[15px] font-semibold text-slate-100">Install on desktop or Home Screen</summary>
+        <p className="mt-2 text-[13px] leading-snug text-slate-400">Installing is optional and never required for Lookup. CopHub avoids repeated install prompts once dismissed.</p>
+        <ul className="mt-2 space-y-1.5 text-[13px] leading-snug text-slate-300">
+          {DESKTOP_INSTALL_GUIDE.map((line) => <li key={line}>{line}</li>)}
+          <li>iPhone/iPad Safari: Share &rarr; Add to Home Screen. Android Chrome: menu &rarr; Install app / Add to Home screen.</li>
+        </ul>
+      </details>
 
       <p className="mb-2 mt-5 px-1 text-[12px] font-semibold uppercase tracking-wide text-slate-500">About &amp; Support</p>
       <div className="rounded-2xl border border-slate-800 bg-slate-900/70 divide-y divide-slate-800">

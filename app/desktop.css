@@ -1,0 +1,176 @@
+/* CopHub responsive desktop/tablet layer. Mobile styles remain the base. */
+
+.desktop-sidebar { display: none; }
+.lookup-detail-pane { display: none; }
+.pill-detail-pane { display: none; }
+/* Desktop-only helpers remain hidden on mobile and tablet. */
+
+/* Tablet adaptation (768-1023): wider content, no stretched phone cards */
+@media (min-width: 768px) and (max-width: 1023px) {
+  .app-shell > .app-main { max-width: 960px; padding-left: 24px; padding-right: 24px; }
+  .lookup-dashboard .legal-category-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .lookup-dashboard .quick-tools-stack { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .quick-tool-card { min-height: 86px; }
+  .app-shell > .nav-tabs.app-tabbar { max-width: 720px; margin-inline: auto; border-radius: 16px 16px 0 0; }
+  [data-settings-redesign='open'], [data-legal-database='open'], [data-news-preferences='open'] { max-width: 920px !important; }
+  .admin-panel, .admin-section { max-width: 960px; margin-inline: auto; }
+  .cit-panel-card { max-width: 920px; margin-inline: auto; }
+}
+
+/* Desktop (>=1024px): persistent left sidebar, no mobile tab bar */
+@media (min-width: 1024px) {
+  :root { --desktop-sidebar-width: 248px; }
+  .app-shell { min-height: 100dvh; }
+  .desktop-sidebar {
+    position: fixed; inset: 0 auto 0 0; z-index: 70; width: var(--desktop-sidebar-width);
+    display: flex; flex-direction: column; gap: 8px; padding: 18px 12px 14px;
+    background: var(--surface); border-right: 1px solid var(--border);
+    overflow-y: auto; overscroll-behavior: contain; transition: width 180ms ease;
+  }
+  .desktop-sidebar[data-collapsed='true'] { width: 74px; padding-left: 10px; padding-right: 10px; }
+  .desktop-sidebar-brand { display: flex; align-items: center; gap: 9px; padding: 2px 4px 12px; border-bottom: 1px solid var(--separator); min-height: 58px; }
+  .desktop-sidebar[data-collapsed='true'] .desktop-sidebar-brand { justify-content: center; }
+  .desktop-sidebar-mark { width: 36px; height: 40px; object-fit: contain; flex: 0 0 auto; }
+  .desktop-sidebar-brandtext { display: flex; flex-direction: column; min-width: 0; flex: 1 1 auto; }
+  .desktop-sidebar-wordmark { font-size: 23px; font-weight: 800; letter-spacing: -0.035em; line-height: 1; color: var(--text-primary); white-space: nowrap; }
+  .desktop-sidebar-wordmark .brand-hub { color: var(--brand-gold); }
+  .desktop-sidebar-wordmark sup { font-size: 8px; color: var(--brand-gold); vertical-align: top; }
+  .desktop-sidebar-tagline { margin-top: 3px; font-size: 10px; color: var(--text-tertiary); white-space: nowrap; }
+  .desktop-sidebar-collapse { margin-left: auto; display: grid; place-items: center; width: 32px; height: 32px; flex: 0 0 auto; border: 1px solid var(--border); border-radius: 9px; background: var(--surface-raised); color: var(--text-secondary); cursor: pointer; }
+  .desktop-sidebar-collapse svg { width: 16px; height: 16px; }
+  .desktop-sidebar[data-collapsed='true'] .desktop-sidebar-collapse { position: absolute; top: 62px; right: -13px; width: 26px; height: 26px; border-radius: 50%; background: var(--surface); box-shadow: 0 2px 8px rgba(0,0,0,.2); }
+  .desktop-sidebar-nav { display: flex; flex-direction: column; gap: 4px; padding-top: 6px; }
+  .desktop-sidebar-item { position: relative; display: flex; align-items: center; gap: 11px; width: 100%; min-height: 44px; padding: 9px 11px; border: 1px solid transparent; border-radius: 11px; background: transparent; color: var(--text-secondary); font-size: 14px; font-weight: 600; text-align: left; cursor: pointer; }
+  .desktop-sidebar-item:hover { background: var(--surface-raised); color: var(--text-primary); }
+  .desktop-sidebar-item[aria-current='page'] { background: var(--accent-bg); border-color: var(--accent-border); color: var(--accent); }
+  .desktop-sidebar-item:focus-visible, .desktop-sidebar-collapse:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .desktop-sidebar-item:focus-visible:not([aria-current='page']) { background: var(--surface-raised); color: var(--text-primary); }
+  .desktop-sidebar-icon { width: 21px; height: 21px; flex: 0 0 auto; }
+  .desktop-sidebar-label { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .desktop-sidebar-badge { margin-left: auto; min-width: 18px; height: 18px; padding: 0 5px; display: inline-flex; align-items: center; justify-content: center; border-radius: 999px; background: #ff3b30; color: #fff; font-size: 10px; font-weight: 700; }
+  .desktop-sidebar[data-collapsed='true'] .desktop-sidebar-item { justify-content: center; padding-left: 0; padding-right: 0; }
+  .desktop-sidebar[data-collapsed='true'] .desktop-sidebar-badge { position: absolute; top: 4px; right: 5px; min-width: 14px; height: 14px; font-size: 8px; padding: 0 3px; }
+  .desktop-sidebar-footer { margin-top: auto; padding: 10px 6px 0; border-top: 1px solid var(--separator); display: flex; flex-direction: column; gap: 8px; }
+  .desktop-sidebar-shared { border: 1px solid var(--accent-border); background: var(--accent-bg); color: var(--accent); border-radius: 9px; padding: 6px 8px; font-size: 11px; font-weight: 650; line-height: 1.25; text-align: center; }
+  .desktop-sidebar-version { font-size: 10px; color: var(--text-quaternary); line-height: 1.25; }
+
+  /* Main shell offset */
+  .app-shell:has(.desktop-sidebar) > .app-main { margin-left: var(--desktop-sidebar-width); margin-right: 0 !important; max-width: none; min-height: 100dvh; padding: 24px 32px 36px !important; transition: margin-left 180ms ease; }
+  .app-shell:has(.desktop-sidebar[data-collapsed='true']) > .app-main { margin-left: 74px; }
+  .app-shell:has(.desktop-sidebar) > .nav-tabs.app-tabbar { display: none !important; }
+  .app-shell:has(.desktop-sidebar) > .app-main > .brand-header.app-header { display: none; }
+  .app-shell > .app-main { width: auto; }
+  .app-shell > .app-main > * { max-width: 1480px; width: 100%; margin-left: auto; margin-right: auto; }
+  .app-shell .lookup-screen-title { font-size: 30px; margin: 4px 0 12px; }
+  .app-shell .search-bar { max-width: none; min-height: 56px; padding-left: 18px; padding-right: 16px; border-radius: 16px; margin-bottom: 18px !important; }
+  .app-shell .search-input { font-size: 18px !important; height: 54px; }
+  .search-bar:focus-within { border-color: var(--accent) !important; box-shadow: 0 0 0 3px var(--accent-soft) !important; }
+  .search-input:focus, .search-input:focus-visible { outline: none !important; box-shadow: none !important; }
+
+  /* Dashboard */
+  .lookup-dashboard { gap: 20px; }
+  .lookup-dashboard .legal-category-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+  .lookup-dashboard .legal-category-card { min-height: 132px; padding: 18px 16px; border-radius: 16px; }
+  .lookup-dashboard .legal-category-title { font-size: 16px; }
+  .lookup-dashboard .quick-tools-stack { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+  .lookup-dashboard .quick-tool-card { min-height: 112px; padding: 16px; border-radius: 16px; }
+  .lookup-dashboard .quick-tool-title { font-size: 15px; }
+  .lookup-dashboard .quick-tool-subtitle { font-size: 12.5px; line-height: 1.35; }
+  .lookup-dashboard .quick-tool-chevron { display: none; }
+
+  /* Lookup split view */
+  .lookup-split-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; align-items: start; }
+  .lookup-results-list { margin: 0; }
+  @media (min-width: 1240px) {
+    .lookup-split-grid.has-detail { grid-template-columns: minmax(320px, 380px) minmax(0, 1fr); }
+    .lookup-split-grid.has-detail .lookup-detail-pane { display: block; position: sticky; top: 18px; max-height: calc(100dvh - 36px); overflow-y: auto; overscroll-behavior: contain; border: 1px solid var(--border); border-radius: 16px; background: var(--surface); padding: 6px; }
+    .lookup-split-grid.has-detail .lookup-results-list { max-height: calc(100dvh - 36px); overflow-y: auto; padding-right: 4px; }
+  }
+  .lookup-split-grid.can-split .lookup-results-list [data-offense-card] { cursor: pointer; }
+  .lookup-split-grid.can-split .lookup-results-list [data-offense-card]:hover { border-color: var(--accent-border) !important; }
+  .lookup-split-grid.can-split .lookup-results-list [data-offense-card][data-desktop-selected='true'] { border-color: var(--accent) !important; box-shadow: 0 0 0 1px var(--accent-border) !important; }
+  .desktop-detail-select { display: none; }
+  @media (min-width: 1240px) {
+    .lookup-split-grid.can-split .desktop-detail-select { display: inline-flex; align-items: center; }
+    .lookup-split-grid.can-split .lookup-results-list [data-offense-card][data-desktop-selected='true'] .desktop-detail-select { background: var(--accent); border-color: var(--accent); color: #fff; }
+  }
+  .lookup-split-grid.can-split .lookup-results-list [data-offense-card]:focus-within { border-color: var(--accent-border) !important; }
+  @media (min-width: 1240px) {
+    .lookup-split-grid.can-split .lookup-results-list [data-offense-card] .desktop-result-detail,
+    .lookup-split-grid.can-split .lookup-results-list [data-offense-card] details,
+    .lookup-split-grid.can-split .lookup-results-list [data-offense-card] .desktop-list-hide { display: none !important; }
+    .lookup-split-grid.can-split .lookup-results-list [data-offense-card] { padding: 12px !important; }
+    .lookup-split-grid.can-split .lookup-results-list [data-offense-card] h2 { font-size: 14px; }
+    .lookup-detail-pane [data-offense-card] { border: 0 !important; background: transparent !important; padding: 12px !important; }
+  }
+
+  /* Pill Identifier split view */
+  .pill-main { margin-left: var(--desktop-sidebar-width) !important; max-width: none !important; padding: 24px 32px 36px !important; }
+  .pill-workspace { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; align-items: start; }
+  @media (min-width: 1200px) {
+    .pill-workspace.has-detail { grid-template-columns: minmax(340px, 460px) minmax(0, 1fr); }
+    .pill-workspace.has-detail .pill-search-card { position: sticky; top: 16px; max-height: calc(100dvh - 32px); overflow-y: auto; }
+    .pill-detail-pane { display: block; position: sticky; top: 16px; max-height: calc(100dvh - 32px); overflow-y: auto; overscroll-behavior: contain; }
+    .pill-workspace.has-detail .pill-search-pane { min-width: 0; }
+  }
+  .pill-workspace .pill-search-card { border-radius: 16px; }
+
+  /* Settings secondary panel layout */
+  [data-settings-panel] [data-settings-redesign='open'], [data-legal-database='open'], [data-news-preferences='open'] { max-width: 1120px !important; padding-top: 28px !important; }
+  [data-settings-panel] .settings-expanded-white { padding: 10px 14px 14px; }
+
+  /* Citation desktop */
+  .cit-panel-card { border-radius: 16px; }
+  .citation-mode-switch { max-width: 440px; }
+  [data-tab='citation'] .cit-history-groups { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 14px; align-items: start; }
+  @media (min-width: 1280px) {
+    .cit-template-shell { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(320px, .85fr); gap: 18px; align-items: start; }
+    .cit-inline-summary { align-self: start; position: sticky; top: 16px; }
+  }
+  .citation-dock { left: calc(var(--desktop-sidebar-width) + 16px) !important; right: 16px; bottom: 16px !important; max-width: 560px !important; margin-left: auto !important; margin-right: 0 !important; }
+
+  /* Administrator desktop dashboard */
+  .admin-panel { max-width: 1480px; margin-inline: auto; padding-bottom: 30px; }
+  .admin-section { display: block; max-width: 1480px; }
+  .admin-section > * + * { margin-top: 14px; }
+  .admin-section [data-photo-coverage-card] .admin-photo-stats { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .admin-tabs { display: flex; flex-wrap: wrap; gap: 4px; }
+  .admin-tabs .segment-button { flex: 0 0 auto; padding-inline: 12px; }
+  .admin-card { padding: 18px !important; }
+  .admin-section[data-admin-section='overview'] .admin-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .admin-request-detail-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+  /* News/cheat sheet/readability */
+  [data-tab='sheet'] .grid, [data-news-list] { max-width: 1120px; margin-inline: auto; }
+
+  /* Shared computer notice */
+  .shared-computer-banner { max-width: 1480px; margin: 0 auto 12px; }
+}
+
+@media (min-width: 1440px) {
+  .app-shell:has(.desktop-sidebar) > .app-main { padding-left: 40px; padding-right: 40px; }
+  .lookup-dashboard .legal-category-grid, .lookup-dashboard .quick-tools-stack { gap: 16px; }
+}
+
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .lookup-dashboard .quick-tools-stack { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (min-width: 1920px) {
+  .app-shell > .app-main > * { max-width: 1640px; }
+  .pill-main > .pill-header, .pill-main > .pill-disclaimer, .pill-main > .pill-workspace { max-width: 1640px; width: 100%; margin-left: auto; margin-right: auto; }
+}
+
+@media (max-width: 1199px) {
+  .pill-search-pane-mobile-hidden { display: none !important; }
+  .pill-workspace.has-detail .pill-detail-pane { display: block; }
+}
+
+@media (max-width: 1023px) {
+  .desktop-sidebar { display: none !important; }
+  .shared-computer-banner { margin: 0 0 10px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .desktop-sidebar, .app-shell:has(.desktop-sidebar) > .app-main { transition: none; }
+}

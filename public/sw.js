@@ -15,7 +15,7 @@ const ENV =
     ? 'beta'
     : 'prod'
 const CACHE_PREFIX = `cophub-${ENV}-`
-const CACHE = `${CACHE_PREFIX}v24`
+const CACHE = `${CACHE_PREFIX}v25`
 const calendarFiles = new Map()
 // Pre-isolation legacy workers used unscoped kslaw cache names. Each
 // environment owns only the legacy caches it actually created.

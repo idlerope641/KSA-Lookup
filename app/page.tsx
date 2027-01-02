@@ -59,11 +59,13 @@ const STATUTE_GUIDES = ((statuteGuidesData as { guides?: Record<string, StatuteG
 import searchMeta from '../data/search-meta.json'
 import karFullCoverage from '../data/kar-full/coverage.json'
 import { BRAND } from '../lib/branding'
+import { installBannerCopy } from '../lib/desktop-ui.mjs'
 import { LegalProvider } from './legal-provider'
 import { LegalAcceptanceGate, LegalSyncBanner } from './legal-acceptance-gate'
 import { LookupAccuracyNotice, ReportInaccuracyButton } from './feature-notice'
 import PillIdentifier from './pill-identifier'
 import { LookupDashboard } from './lookup-dashboard'
+import { DesktopSidebar } from './desktop-sidebar'
 import { categoryById, categoryResultFilter, filterForCategory, isDashboardVisible, navTabs, shouldRestoreDashboardOnQueryChange, tabLabel, type LookupCategoryId } from '../lib/lookup-ui.mjs'
 import { chooseChargeGroupIndex, findChargeLocation, scrollDeltaForVisibility, shouldShowCitationBasket, shouldShowInstallBanner } from '../lib/citation-workflow.mjs'
 
@@ -110,6 +112,10 @@ function PageInner() {
   const searchAllOverride = searchMode === 'all'
   const [citations, setCitations] = useState<Offense[][]>([[]])
   const [savedCitations, setSavedCitations] = useState<CitationRecord[]>([])
+  const [sessionCitations, setSessionCitations] = useState<CitationRecord[]>([])
+  const [sharedComputerMode, setSharedComputerMode] = useState(false)
+  const [sharedComputerNotice, setSharedComputerNotice] = useState('')
+  const [desktopSelectedKey, setDesktopSelectedKey] = useState<string | null>(null)
   const [citationsLoaded, setCitationsLoaded] = useState(false)
   const [citationsStorageError, setCitationsStorageError] = useState(false)
   const [selectedCitationId, setSelectedCitationId] = useState<string | null>(null)
@@ -353,6 +359,26 @@ function PageInner() {
   useEffect(() => {
     if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {})
   }, [])
+
+  useEffect(() => {
+    try { setSharedComputerMode(sessionStorage.getItem('cophub.sharedComputerMode') === '1') } catch {}
+  }, [])
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && !e.altKey && e.key.toLowerCase() === 'k') {
+        e.preventDefault()
+        if (screen !== 'main') setScreen('main')
+        setTab('lookup')
+        window.setTimeout(() => {
+          const input = document.querySelector<HTMLInputElement>('.lookup-panel input.search-input, input.search-input')
+          input?.focus(); input?.select()
+        }, 90)
+      }
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [screen])
 
   useEffect(() => {
     let alive = true
@@ -980,6 +1006,7 @@ function PageInner() {
   const hasCharges = charged
   const showCitationDock = shouldShowCitationBasket({ tab, screen, hasCharges, keyboardOpen })
   const showInstallBanner = shouldShowInstallBanner({ standalone, dismissed: installDismissed, keyboardOpen, showCitationBasket: showCitationDock })
+  const installCopy = installBannerCopy(typeof navigator === 'undefined' ? '' : navigator.userAgent)
   const citationDockStyle = { '--citation-dock-height': `${Math.max(0, citationDockHeight || 170)}px` } as CSSProperties
   const inBasketEverywhere = (o: Offense) => citations.some((g) => g.some((b) => keyOf(b) === keyOf(o)))
   const importedOffenseCards = useMemo(() => (proAccess ? importedOffensesFromFines(activeFines) : []), [activeFines, proAccess])
@@ -1140,27 +1167,38 @@ function PageInner() {
       createdAt: new Date().toISOString(),
       history: [],
     }
-    await saveCitationRecord(record)
-    setSavedCitations((list) => [record, ...list].sort((a, b) => b.createdAt.localeCompare(a.createdAt)))
+    if (sharedComputerMode) {
+      setSessionCitations((list) => [record, ...list].sort((a, b) => b.createdAt.localeCompare(a.createdAt)))
+    } else {
+      await saveCitationRecord(record)
+      setSavedCitations((list) => [record, ...list].sort((a, b) => b.createdAt.localeCompare(a.createdAt)))
+    }
     if (groupIndex >= 0) setCitations((groups) => groups.map((g, i) => (i === groupIndex ? [] : g)))
     setSaveGroup(null)
   }
 
   async function updateSavedCitation(id: string, fields: CitationFields) {
     if (!proAccess) throw new Error('CopHub Pro is required to edit citations. Your saved citations are preserved.')
-    const existing = savedCitations.find((r) => r.id === id)
+    const sourceList = sharedComputerMode ? sessionCitations : savedCitations
+    const existing = sourceList.find((r) => r.id === id)
     if (!existing) throw new Error('Citation not found')
     const nextFields: CitationFields = { ...fields, infractions: enrichChargesText(fields.infractions) }
     const updated = applyCitationEdit(existing, nextFields)
     if (updated === existing) return
-    await saveCitationRecord(updated)
-    setSavedCitations((list) => list.map((r) => (r.id === id ? updated : r)))
+    if (sharedComputerMode) setSessionCitations((list) => list.map((r) => (r.id === id ? updated : r)))
+    else {
+      await saveCitationRecord(updated)
+      setSavedCitations((list) => list.map((r) => (r.id === id ? updated : r)))
+    }
   }
 
   async function removeSavedCitation(id: string) {
     if (!proAccess) { requirePro('managing citations'); return }
-    await deleteCitationRecord(id)
-    setSavedCitations((list) => list.filter((r) => r.id !== id))
+    if (sharedComputerMode) setSessionCitations((list) => list.filter((r) => r.id !== id))
+    else {
+      await deleteCitationRecord(id)
+      setSavedCitations((list) => list.filter((r) => r.id !== id))
+    }
     setSelectedCitationId(null)
   }
 
@@ -1196,12 +1234,40 @@ function PageInner() {
     openSettingsTab()
   }
 
+  function setSharedComputer(enabled: boolean) {
+    setSharedComputerMode(enabled)
+    try { if (enabled) sessionStorage.setItem('cophub.sharedComputerMode', '1'); else sessionStorage.removeItem('cophub.sharedComputerMode') } catch {}
+    if (enabled) {
+      setSessionCitations([])
+      setSelectedCitationId(null)
+      setSharedComputerNotice('Shared-computer temporary session enabled. New citation records and drafts stay in memory only for this tab session; existing stored citations are hidden but not deleted.')
+    } else {
+      setSessionCitations([])
+      setCitations([])
+      setSelectedCitationId(null)
+      setSharedComputerNotice('Shared-computer temporary session ended. Temporary citation records and drafts were cleared from this tab session; existing stored citations are available again.')
+    }
+  }
+
+  function endSharedComputerSession() {
+    setSessionCitations([])
+    setSelectedCitationId(null)
+    setCitations([])
+    try { sessionStorage.removeItem('cophub.sharedComputerMode') } catch {}
+    setSharedComputerMode(false)
+    setSharedComputerNotice('Temporary session cleared. Existing stored citations were preserved and are available again. Closing a browser is not guaranteed to securely delete information; sign out and follow agency device procedures on shared computers.')
+  }
+
   function handleImported(rows: CitationRecord[]) {
     const next = rows.map((r) => enrichCitationRecordCharges(r))
-    for (let i = 0; i < next.length; i++) {
-      if (next[i] !== rows[i]) void saveCitationRecord(next[i]).catch(() => {})
+    if (sharedComputerMode) {
+      setSessionCitations(next)
+    } else {
+      for (let i = 0; i < next.length; i++) {
+        if (next[i] !== rows[i]) void saveCitationRecord(next[i]).catch(() => {})
+      }
+      setSavedCitations(next)
     }
-    setSavedCitations(next)
     setCitationsLoaded(true)
     setCitationsStorageError(false)
     setSelectedCitationId(null)
@@ -1409,6 +1475,53 @@ function PageInner() {
   }, [browseCategory, department, displayShown])
   const showCityEmpty = browseCategory === 'city' && (!department || (!q.trim() && cityOrdinanceItems.length === 0))
 
+  const displayedCitations = sharedComputerMode ? sessionCitations : savedCitations
+
+  const runSearchForCategory = (id: LookupCategoryId) => {
+    openCategory(id)
+  }
+
+  const selectedLookupOffense = (() => {
+    const match = visibleShown.find((o) => keyOf(o) === desktopSelectedKey)
+    if (match && !isLegalReference(match)) return match
+    return visibleShown.find((o) => !isLegalReference(o)) || null
+  })()
+
+  const renderLookupCard = (o: Offense, desktopDetailMode: 'list' | 'detail' = 'detail') => {
+    const k = keyOf(o)
+    if (isLegalReference(o)) {
+      return (
+        <ReferenceCard
+          key={desktopDetailMode === 'list' ? k : 'detail-' + k}
+          o={o}
+          fav={favs.includes(k)}
+          onFav={() => toggleFav(k)}
+          showAliases={settings.aliases}
+          compact={settings.compact}
+        />
+      )
+    }
+    return (
+      <Card
+        key={desktopDetailMode === 'list' ? k : 'detail-' + k}
+        o={o}
+        fav={favs.includes(k)}
+        onFav={() => toggleFav(k)}
+        showAliases={settings.aliases}
+        compact={settings.compact}
+        inBasket={inBasketEverywhere(o)}
+        onTier={(fine, tier) => setFine(o, fine, tier)}
+        atLimit={false}
+        onAdd={(fine, tier) => addCharge(o, fine, tier)}
+        courtCost={calcDepartment?.courtCost ?? 0}
+        departmentName={calcDepartment ? calcDepartment.shortName || calcDepartment.name : ''}
+        desktopDetailMode={desktopDetailMode}
+        selected={selectedLookupOffense ? keyOf(selectedLookupOffense) === k : false}
+        onSelect={() => setDesktopSelectedKey(k)}
+      />
+    )
+  }
+
   const withLegalGate = (node: React.ReactNode) => (
     <>
       {node}
@@ -1421,7 +1534,12 @@ function PageInner() {
   }
 
   if (screen === 'pill') {
-    return withLegalGate(<PillIdentifier onBack={() => setScreen('main')} />)
+    return withLegalGate(
+      <div className="app-shell desktop-subshell">
+        <DesktopSidebar tab={tab} adminVerified={adminVerified} unread={unread} sharedComputerMode={sharedComputerMode} onSelectTab={(t) => { setScreen('main'); setTab(t) }} />
+        <PillIdentifier onBack={() => setScreen('main')} />
+      </div>
+    )
   }
 
   if (screen === 'news-prefs') {
@@ -1429,8 +1547,23 @@ function PageInner() {
   }
 
   return withLegalGate(
-    <div className="app-shell" data-nav-hidden={navHidden ? 'true' : 'false'} data-keyboard-open={keyboardOpen ? 'true' : 'false'} data-citation-dock-active={showCitationDock ? 'true' : 'false'} style={citationDockStyle}>
+    <div className="app-shell" data-nav-hidden={navHidden ? 'true' : 'false'} data-keyboard-open={keyboardOpen ? 'true' : 'false'} data-citation-dock-active={showCitationDock ? 'true' : 'false'} data-shared-computer={sharedComputerMode ? 'true' : 'false'} style={citationDockStyle}>
+      <DesktopSidebar tab={tab} adminVerified={adminVerified} unread={unread} sharedComputerMode={sharedComputerMode} onSelectTab={(t) => { setTab(t); if (t === 'lookup' && tab === 'lookup') resetLookup(); if (t !== 'lookup' && screen !== 'main') setScreen('main') }} />
       <div className="app-main mx-auto flex min-h-dvh max-w-2xl flex-col px-4 pt-[calc(env(safe-area-inset-top)+14px)]">
+      {sharedComputerMode && (
+        <div className="shared-computer-banner" role="status" data-shared-computer-banner>
+          <div className="rounded-2xl border border-amber-500/40 bg-amber-500/10 p-3 text-[13px] text-amber-100">
+            <b>Shared-computer temporary session active.</b> New citation drafts and records stay in this tab session only and are not persisted to IndexedDB. Existing stored citations are hidden but preserved. Closing a browser is not guaranteed to securely delete information.
+            <button type="button" className="ml-2 font-semibold text-amber-200 underline" onClick={endSharedComputerSession} data-shared-end-session>End temporary session</button>
+          </div>
+        </div>
+      )}
+      {sharedComputerNotice && (
+        <div className="mb-3 rounded-xl border border-[color:var(--accent-border)] bg-[var(--accent-bg)] px-3 py-2 text-[13px] text-[color:var(--text-primary)]" role="status" data-shared-computer-notice>
+          {sharedComputerNotice}
+          <button type="button" onClick={() => setSharedComputerNotice('')} className="ml-2 font-semibold text-[color:var(--accent)]">Dismiss</button>
+        </div>
+      )}
       <header className="brand-header app-header mb-2 flex items-center justify-between gap-2 pr-1">
         <div className="brand-lockup">
           <img src="./icons/cophub-emblem.svg" alt="" className="brand-mark" width={42} height={46} />
@@ -1595,34 +1728,22 @@ function PageInner() {
                 </p>
               </div>
             )}
-            <ul className="space-y-3">
-              {visibleShown.map((o) =>
-                isLegalReference(o) ? (
-                  <ReferenceCard
-                    key={keyOf(o)}
-                    o={o}
-                    fav={favs.includes(keyOf(o))}
-                    onFav={() => toggleFav(keyOf(o))}
-                    showAliases={settings.aliases}
-                    compact={settings.compact}
-                  />
-                ) : (
-                  <Card
-                    key={keyOf(o)}
-                    o={o}
-                    fav={favs.includes(keyOf(o))}
-                    onFav={() => toggleFav(keyOf(o))}
-                    showAliases={settings.aliases}
-                    compact={settings.compact}
-                    inBasket={inBasketEverywhere(o)}
-                    onTier={(fine, tier) => setFine(o, fine, tier)}
-                    atLimit={false}
-                    onAdd={(fine, tier) => addCharge(o, fine, tier)}
-                    courtCost={calcDepartment?.courtCost ?? 0}
-                    departmentName={calcDepartment ? calcDepartment.shortName || calcDepartment.name : ''}
-                  />
-                ),
-              )}
+            <div className={`lookup-split-grid ${selectedLookupOffense ? 'has-detail can-split' : ''}`} data-lookup-split>
+            <ul
+              className="space-y-3 lookup-results-list"
+              data-lookup-results-list
+              onKeyDown={(e) => {
+                if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return
+                const cards = Array.from(e.currentTarget.querySelectorAll<HTMLElement>(':scope > [data-offense-card]'))
+                const current = (e.target as HTMLElement).closest<HTMLElement>('[data-offense-card]')
+                const idx = current ? cards.indexOf(current) : -1
+                const target = cards[idx + (e.key === 'ArrowDown' ? 1 : -1)]
+                if (!target) return
+                e.preventDefault()
+                target.querySelector<HTMLElement>('button, a, summary, [tabindex]')?.focus()
+              }}
+            >
+              {visibleShown.map((o) => renderLookupCard(o, 'list'))}
               {!displayShown.length && !searching && (!q.trim() && filter === 'All' ? (
                 <li className="lookup-empty-state">
                   <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7" /><path d="m16 16 5 5" strokeLinecap="round" /></svg>
@@ -1662,7 +1783,15 @@ function PageInner() {
                   )}
                 </li>
               ))}
+            
             </ul>
+            {selectedLookupOffense && (
+              <aside className="lookup-detail-pane" data-lookup-detail-pane aria-label="Selected result detail">
+                <p className="px-2 pt-1 text-[11px] font-semibold uppercase tracking-wide text-[color:var(--text-tertiary)]">Selected result</p>
+                {renderLookupCard(selectedLookupOffense, 'detail')}
+              </aside>
+            )}
+            </div>
             {hasMoreResults && (
               <div className="mt-3 flex flex-col items-center gap-1.5">
                 <p className="text-[11px] text-[color:var(--text-tertiary)]" data-search-showing>Showing {visibleShown.length} of {displayShown.length} results</p>
@@ -1703,7 +1832,7 @@ function PageInner() {
       {visitedTabs.has('citation') && (
       <div hidden={tab !== 'citation'}>
         {!proAccess ? (
-          <FreeRecordsView citations={savedCitations} />
+          <FreeRecordsView citations={displayedCitations} />
         ) : (
         <>
         <div className="citation-mode-switch segmented-control" role="tablist" aria-label="Citations and Court Calendar">
@@ -1731,7 +1860,8 @@ function PageInner() {
         </div>
         <div hidden={citationView !== 'citations'}>
           <CitationsPanel
-            records={savedCitations}
+            records={displayedCitations}
+            temporaryMode={sharedComputerMode}
             loaded={citationsLoaded}
             storageError={citationsStorageError}
             selectedId={selectedCitationId}
@@ -1810,7 +1940,7 @@ function PageInner() {
               try { localStorage.setItem(FAV_KEY, JSON.stringify(next)) } catch {}
             }}
             onResetAppearance={() => setSettings({ theme: 'dark', size: 'normal', aliases: true, compact: false })}
-            citationRecordCount={savedCitations.length}
+            citationRecordCount={displayedCitations.length}
             citationsLoaded={citationsLoaded}
             citationStorageError={citationsStorageError}
             lastExportAt={lastExportAt}
@@ -1825,6 +1955,9 @@ function PageInner() {
             syncErrors={sync.errors.length}
             syncWarnings={syncWarnings}
             proAccess={proAccess}
+            sharedComputerMode={sharedComputerMode}
+            onToggleSharedComputer={(enabled) => setSharedComputer(enabled)}
+            onEndSharedSession={endSharedComputerSession}
           />
         </div>
       )}
@@ -1898,9 +2031,9 @@ function PageInner() {
           data-install-banner
         >
           <div className="grow">
-            <p className="text-[13.5px] font-bold tracking-[-0.01em]">Add {BRAND.productName} to your Home Screen</p>
+                        <p className="text-[13.5px] font-bold tracking-[-0.01em]">{installCopy.title}</p>
             <p className="mt-0.5 text-[12.5px] leading-snug text-slate-400">
-              Tap Share, then <b>Add to Home Screen</b> — it opens full screen and searches offline.
+              {installCopy.body}
             </p>
           </div>
           <button
@@ -2258,13 +2391,13 @@ const ReferenceCard = memo(function ReferenceCard({ o, fav, onFav, showAliases, 
         </div>
       </details>
       {showAliases && !!o.aliases.length && (
-        <p className="mt-2 text-[11px] text-slate-500">Also: {o.aliases.join(' · ')}</p>
+        <p className="mt-2 text-[11px] text-slate-500 desktop-list-hide">Also: {o.aliases.join(' · ')}</p>
       )}
     </li>
   )
 })
 
-const Card = memo(function Card({ o, fav, onFav, showAliases, compact, inBasket, onAdd, onTier, atLimit, courtCost, departmentName }: { o: Offense; fav: boolean; onFav: () => void; showAliases: boolean; compact: boolean; inBasket: boolean; onAdd: (fine?: string, tier?: FineTier) => void; onTier: (fine: string, tier?: FineTier) => void; atLimit: boolean; courtCost: number; departmentName: string }) {
+const Card = memo(function Card({ o, fav, onFav, showAliases, compact, inBasket, onAdd, onTier, atLimit, courtCost, departmentName, desktopDetailMode = 'detail', selected = false, onSelect }: { o: Offense; fav: boolean; onFav: () => void; showAliases: boolean; compact: boolean; inBasket: boolean; onAdd: (fine?: string, tier?: FineTier) => void; onTier: (fine: string, tier?: FineTier) => void; atLimit: boolean; courtCost: number; departmentName: string; desktopDetailMode?: 'list' | 'detail'; selected?: boolean; onSelect?: () => void }) {
   // Imported schedules may provide explicit tiers; legacy sheet strings such as
   // "1st: $400.00, 2nd: $800.00" are parsed into the same structure.
   const tiers = o.fine_tiers?.length ? o.fine_tiers : parseFineTiers(o.fine)
@@ -2279,7 +2412,7 @@ const Card = memo(function Card({ o, fav, onFav, showAliases, compact, inBasket,
   const type = o.imported_fine ? { text: 'Imported local', cls: 'border-amber-500/40 bg-amber-500/10 text-amber-300' } : TYPE_LABEL[o.offense_type]
   const st = statuteFor(o.ksa_code)
   return (
-    <li className="rounded-2xl border border-slate-800 bg-slate-900/70 p-3" data-offense-card={keyOf(o)}>
+    <li className="rounded-2xl border border-slate-800 bg-slate-900/70 p-3" data-offense-card={keyOf(o)} data-desktop-selected={selected ? 'true' : undefined} data-desktop-mode={desktopDetailMode} onClick={(e) => { if (onSelect && !(e.target as HTMLElement).closest('button,a,summary,input,select,textarea,label')) onSelect() }}>
       <div className="mb-2 flex items-start gap-2">
         <div className="flex grow flex-wrap gap-1.5">
           {o.ksa_code && (
@@ -2312,6 +2445,16 @@ const Card = memo(function Card({ o, fav, onFav, showAliases, compact, inBasket,
       </div>
 
       <h2 className="text-[17px] font-bold leading-snug">{o.title}</h2>
+      {desktopDetailMode === 'list' && onSelect && (
+        <button
+          type="button"
+          onClick={onSelect}
+          className="desktop-detail-select mt-1.5 rounded-lg border border-blue-500/40 bg-blue-600/10 px-2.5 py-1 text-[12px] font-semibold text-blue-200"
+          aria-label={`View details for ${o.title}`}
+        >
+          View details
+        </button>
+      )}
 
       <div className="mt-1.5 flex flex-wrap items-center gap-1.5 text-[11px]">
         <span className={`rounded-full border px-2 py-0.5 font-semibold ${type.cls}`}>{type.text}</span>
@@ -2376,7 +2519,7 @@ const Card = memo(function Card({ o, fav, onFav, showAliases, compact, inBasket,
       )}
 
       {tiers && tiers.length > 1 && (
-        <div className="mt-2 flex flex-wrap gap-2">
+        <div className="mt-2 flex flex-wrap gap-2 desktop-list-hide">
           {tiers.map((t, i) => (
             <button
               key={`${t.label}-${i}`}
@@ -2395,7 +2538,7 @@ const Card = memo(function Card({ o, fav, onFav, showAliases, compact, inBasket,
       {!compact && (() => {
         const guide = o.ksa_code ? STATUTE_GUIDES[o.ksa_code] : undefined
         return (
-          <div className="mt-2 space-y-2" data-statute-requirements data-requirements-status={guide ? 'source-summary-available' : 'official-text-only'}>
+          <div className="mt-2 space-y-2 desktop-result-detail" data-statute-requirements data-requirements-status={guide ? 'source-summary-available' : 'official-text-only'}>
             <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">Statutory Requirements</p>
             {guide ? (
               <>
@@ -2434,14 +2577,14 @@ const Card = memo(function Card({ o, fav, onFav, showAliases, compact, inBasket,
       })()}
 
       {o.quick_notes && (
-        <div className="mt-2 rounded-xl bg-slate-800/70 p-2">
+        <div className="mt-2 rounded-xl bg-slate-800/70 p-2 desktop-result-detail">
           <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">Quick notes</p>
           <p className="text-sm text-slate-300">{o.quick_notes}</p>
         </div>
       )}
 
       {st && (
-        <details className="mt-2 rounded-xl border border-slate-800 bg-slate-900/60 p-2">
+        <details className="mt-2 rounded-xl border border-slate-800 bg-slate-900/60 p-2 desktop-result-detail">
           <summary className="cursor-pointer text-[11px] font-semibold uppercase tracking-wide text-slate-500">
             Official statute {st?.repealed ? '(repealed)' : ''} — open source
           </summary>

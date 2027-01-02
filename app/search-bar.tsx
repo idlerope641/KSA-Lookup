@@ -121,6 +121,17 @@ export function SearchBar({
           window.setTimeout(() => window.scrollTo(0, window.scrollY), 500)
         }}
         onKeyDown={(e) => {
+          if (e.nativeEvent.isComposing) return
+          if (e.key === 'Escape') {
+            e.preventDefault()
+            if (textRef.current) {
+              committedRef.current = ''
+              change('')
+            } else {
+              e.currentTarget.blur()
+            }
+            return
+          }
           if (e.key === 'Enter' || e.key === 'Go') e.currentTarget.blur()
         }}
       />

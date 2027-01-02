@@ -656,9 +656,8 @@ export default function PillIdentifier({ onBack }: { onBack: () => void }) {
 
         <div className="pill-disclaimer visible" role="note" data-pill-disclaimer>{PILL_DISCLAIMER}</div>
 
-        {selected ? (
-          <PillDetail item={selected} sharedExactCount={out?.exactCount ?? 0} onBack={() => setSelected(null)} onCopy={copyReference} onViewOfficial={openOfficial} copyLabel={copyLabel} />
-        ) : (
+        <div className={`pill-workspace${selected ? ' has-detail' : ''}`} data-pill-workspace>
+        <div className={`pill-search-pane${selected ? ' pill-search-pane-mobile-hidden' : ''}`} data-pill-search-pane>
           <>
             {loadState === 'error' && (
               <div className="pill-alert danger" role="alert" data-pill-load-error>
@@ -881,7 +880,13 @@ export default function PillIdentifier({ onBack }: { onBack: () => void }) {
               )}
             </section>
           </>
+        </div>
+        {selected && (
+          <aside className="pill-detail-pane" data-pill-detail-pane aria-label="Selected medication details">
+            <PillDetail item={selected} sharedExactCount={out?.exactCount ?? 0} onBack={() => setSelected(null)} onCopy={copyReference} onViewOfficial={openOfficial} copyLabel={copyLabel} />
+          </aside>
         )}
+        </div>
 
         {toast && <div className="pill-toast" role="status" aria-live="polite">{toast}</div>}
       </div>

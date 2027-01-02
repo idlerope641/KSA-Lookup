@@ -123,9 +123,12 @@ export function WelcomeDialog({
         </ul>
 
         <details className="mt-3 rounded-xl border border-slate-800 bg-slate-900/60 p-3 text-[12px] text-slate-300">
-          <summary className="cursor-pointer font-semibold text-slate-100">Add to Home Screen (iPhone &amp; Android)</summary>
+          <summary className="cursor-pointer font-semibold text-slate-100">Install CopHub (desktop &amp; mobile)</summary>
           <p className="mt-2"><b>iPhone/iPad:</b> Open this page in Safari, tap the Share button, then choose <b>Add to Home Screen</b>.</p>
           <p className="mt-1"><b>Android:</b> Open this page in Chrome, tap the menu (⋮), then choose <b>Add to Home screen</b> or <b>Install app</b>.</p>
+          <p className="mt-2"><b>Windows / macOS Chrome or Edge:</b> use the install icon in the address bar, or open the browser menu and choose <b>Install CopHub</b>.</p>
+          <p className="mt-1"><b>macOS Safari (Sonoma or later):</b> choose <b>File &rarr; Add to Dock</b>.</p>
+          <p className="mt-1"><b>Firefox desktop:</b> install is not supported; use Chrome, Edge, or Safari Add to Dock, or keep CopHub open in a tab.</p>
           <p className="mt-1">After the first load, the app and downloaded legal databases work offline.</p>
         </details>
 

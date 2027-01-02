@@ -329,12 +329,14 @@ function CitationTemplateForm({
   onSave,
   onBasket,
   onViewHistory,
+  temporaryMode = false,
 }: {
   charges: CitationCharge[]
   courtCost: number
   onSave: (fields: CitationFields) => Promise<void>
   onBasket: () => void
   onViewHistory?: () => void
+  temporaryMode?: boolean
 }) {
   const [values, setValues] = useState<CitationFields>(() => ({
     caseNumber: '',
@@ -361,9 +363,10 @@ function CitationTemplateForm({
     charges.length
   )
 
-  // Restore an unfinished auto-saved draft.
+  // Restore an unfinished auto-saved draft (skipped in shared temporary mode).
   useEffect(() => {
     let alive = true
+    if (temporaryMode) { setHydrated(true); return () => { alive = false } }
     loadCitationDraft()
       .then((d) => {
         if (!alive) return
@@ -381,6 +384,7 @@ function CitationTemplateForm({
   // Automatic IndexedDB draft saving while the officer types.
   useEffect(() => {
     if (!hydrated) return
+    if (temporaryMode) { setDraftState('idle'); return }
     let cancelled = false
     const timer = window.setTimeout(async () => {
       if (cancelled) return
@@ -415,7 +419,7 @@ function CitationTemplateForm({
       cancelled = true
       window.clearTimeout(timer)
     }
-  }, [hydrated, values, autoInfractions])
+  }, [hydrated, values, autoInfractions, temporaryMode])
 
   function update(next: CitationFields) {
     setValues(next)
@@ -443,10 +447,12 @@ function CitationTemplateForm({
       })
       setValues({ caseNumber: '', personName: '', date: centralDateInput(), infractions: '', officerNotes: '' })
       setDraftState('idle')
-      try {
-        await clearCitationDraft()
-      } catch {}
-      setSavedNote('Citation saved to history.')
+      if (!temporaryMode) {
+        try {
+          await clearCitationDraft()
+        } catch {}
+      }
+      setSavedNote(temporaryMode ? 'Citation saved to temporary session history only.' : 'Citation saved to history.')
     } catch {
       setError('Could not save this citation on this device. Your entry is preserved.')
     } finally {
@@ -455,7 +461,9 @@ function CitationTemplateForm({
   }
 
   const draftLabel =
-    draftState === 'saving'
+    temporaryMode
+      ? 'Temporary session — draft not saved'
+      : draftState === 'saving'
       ? 'Saving draft...'
       : draftState === 'saved'
         ? 'Draft auto-saved'
@@ -852,6 +860,7 @@ export function CitationsPanel({
   newCitationRequest = 0,
   onAddToCalendar,
   onOpenAppointment,
+  temporaryMode = false,
 }: {
   records: CitationRecord[]
   loaded: boolean
@@ -868,6 +877,7 @@ export function CitationsPanel({
   newCitationRequest?: number
   onAddToCalendar?: (citationId: string) => void
   onOpenAppointment?: (appointmentId: string) => void
+  temporaryMode?: boolean
 }) {
   const [view, setView] = useState<CitationView>('new')
   const [query, setQuery] = useState('')
@@ -1114,15 +1124,18 @@ export function CitationsPanel({
 
       <div id="cit-panel-new" role="tabpanel" aria-labelledby="cit-tab-new" hidden={view !== 'new'}>
         <CitationTemplateForm
+          key={temporaryMode ? 'temporary-session-form' : 'persistent-form'}
           charges={charges}
           courtCost={courtCost}
           onSave={onSave}
           onBasket={onBasket}
           onViewHistory={() => setView('history')}
+          temporaryMode={temporaryMode}
         />
       </div>
 
       <div id="cit-panel-history" role="tabpanel" aria-labelledby="cit-tab-history" hidden={view !== 'history'}>
+        {temporaryMode && <p className="cit-alert cit-alert-info" role="status" data-cit-temporary-notice><b>Temporary shared-computer session:</b> citations shown here are in memory only for this tab session and are not saved to this device. Existing stored citations remain untouched and hidden.</p>}
         <div className="cit-history-head">
           <h2 className="cit-history-title">Citation History</h2>
           <span className="cit-history-count">{records.length} saved</span>
