@@ -1,0 +1,4334 @@
+{
+  "schema": 1,
+  "generatedAt": "2027-01-02T03:56:59.067Z",
+  "status": "audit_complete_zero_approved",
+  "source": {
+    "dataset": "Generic Colombian Pharmaceutical Pills",
+    "creator": "Selene Niño Pan",
+    "doi": "10.5281/zenodo.18176706",
+    "doiUrl": "https://doi.org/10.5281/zenodo.18176706",
+    "zenodoApi": "https://zenodo.org/api/records/18176706",
+    "nlmCatalog": "https://datasetcatalog.nlm.nih.gov/dataset?q=0001943412",
+    "publicationDate": "2026-01-07",
+    "license": {
+      "id": "CC-BY-4.0",
+      "name": "Creative Commons Attribution 4.0 International",
+      "url": "https://creativecommons.org/licenses/by/4.0/",
+      "legalCodeUrl": "https://creativecommons.org/licenses/by/4.0/legalcode.en",
+      "verifiedFrom": [
+        "Zenodo API record 18176706 metadata.license.id=cc-by-4.0",
+        "Zenodo record page metadata Creative Commons Attribution 4.0 International",
+        "Creative Commons legal code"
+      ],
+      "commercialReuseAllowed": true,
+      "attributionRequired": true,
+      "attributionFields": [
+        "creator",
+        "copyright notice (if supplied)",
+        "license notice and link",
+        "disclaimer notice",
+        "modification indication"
+      ],
+      "shareAlikeRequired": false,
+      "endorsementRestriction": true,
+      "verified": true
+    },
+    "citationRequested": "S. Niño, C. C. Lara, S. Garavito, and J. A. Chaparro. \"Generic Colombian Pharmaceutical Pills: Detection and Classification using Edge AI\". 2025.",
+    "archive": {
+      "filename": "dataset_edgeIa_medDetection.zip",
+      "bytes": 247004297,
+      "publishedMd5": "deefc321b425bb2ce200ff9447205116",
+      "downloadedMd5": "deefc321b425bb2ce200ff9447205116",
+      "checksumVerified": true,
+      "individualRemoteImageUrls": false,
+      "zenodoIiiFManifestCanvasCount": 0,
+      "note": "Zenodo exposes one ZIP archive URL and an empty IIIF canvas sequence; individual images inside the ZIP have no stable per-image remote URLs."
+    },
+    "attributionForAnyFutureReuse": {
+      "creditLine": "Selene Niño Pan — Generic Colombian Pharmaceutical Pills (Zenodo, DOI 10.5281/zenodo.18176706), licensed CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Citation requested: S. Niño, C. C. Lara, S. Garavito, and J. A. Chaparro, \"Generic Colombian Pharmaceutical Pills: Detection and Classification using Edge AI\", 2025.",
+      "modificationsDisclosure": "No source photographs are hosted, resized, cropped, or redistributed by CopHub. CopHub performed local non-destructive quality/inventory analysis only; no dataset image files were committed or stored.",
+      "hostedInCopHub": false
+    }
+  },
+  "translations": {
+    "Acetaminofén": "Acetaminophen (paracetamol)",
+    "Colageno": "Collagen (dietary supplement)",
+    "Complejo_B": "Vitamin B complex (dietary supplement)",
+    "Esomeprazol": "Esomeprazole",
+    "Flunarizina": "Flunarizine",
+    "varias": "Various/mixed pills (all five same product appearances)",
+    "varias_pastas_fondo_blanco": "Various pills on white background",
+    "varias_sinFondo": "Various pills, background removed",
+    "Toma_1_to_5": "Photo session/take 1-5",
+    "sinFondo": "Background removed duplicate variant",
+    "foto": "Photo",
+    "CITE": "Citation/attribution notice PDF (one page)",
+    "note": "No other metadata, CSV, JSON, license, or README files are present in the archive; folder/file names and CITE.pdf are the only supplied metadata."
+  },
+  "imageAnalysis": {
+    "schema": 1,
+    "sourceDataset": "Generic Colombian Pharmaceutical Pills (Zenodo 18176706)",
+    "zipFilename": "dataset_edgeIa_medDetection.zip",
+    "zipBytes": 247004297,
+    "zipMd5": "deefc321b425bb2ce200ff9447205116",
+    "zipEntriesIncludingDirectories": 10287,
+    "rootFiles": [
+      "CITE.pdf"
+    ],
+    "totalFiles": 10262,
+    "pdfCount": 1,
+    "imageCount": 10261,
+    "jpgCount": 5284,
+    "pngCount": 4977,
+    "categoryCounts": {
+      "singleGrayOriginalJpg": 4995,
+      "singleBackgroundRemovedPng": 4963,
+      "singleWhiteBackgroundJpg": 40,
+      "multiPillGrayJpg": 209,
+      "multiPillWhiteBackgroundJpg": 40,
+      "multiPillBackgroundRemovedPng": 14,
+      "multiPillTotal": 263,
+      "singleProductImages": 9998,
+      "imagesTotal": 10261,
+      "backgroundRemovedTotal": 4977
+    },
+    "integrity": {
+      "validImages": 10240,
+      "invalidImages": 21,
+      "zeroByteImages": 17,
+      "invalidDecodeImages": 4,
+      "invalidFiles": [
+        {
+          "file": "Acetaminofén/Toma_1/foto_417.jpg",
+          "reason": "zero_byte",
+          "bytes": 0
+        },
+        {
+          "file": "Acetaminofén/Toma_1/foto_418.jpg",
+          "reason": "zero_byte",
+          "bytes": 0
+        },
+        {
+          "file": "Colageno/Toma_5/Toma_5/foto_810.jpg",
+          "reason": "invalid_decode",
+          "bytes": 31032
+        },
+        {
+          "file": "Colageno/Toma_5/Toma_5/foto_811.jpg",
+          "reason": "zero_byte",
+          "bytes": 0
+        },
+        {
+          "file": "Colageno/Toma_5/Toma_5/foto_812.jpg",
+          "reason": "zero_byte",
+          "bytes": 0
+        },
+        {
+          "file": "Colageno/Toma_5/Toma_5/foto_825.jpg",
+          "reason": "zero_byte",
+          "bytes": 0
+        },
+        {
+          "file": "Colageno/Toma_5/Toma_5/foto_826.jpg",
+          "reason": "zero_byte",
+          "bytes": 0
+        },
+        {
+          "file": "Colageno/Toma_5/Toma_5/foto_827.jpg",
+          "reason": "zero_byte",
+          "bytes": 0
+        },
+        {
+          "file": "Colageno/Toma_5/Toma_5/foto_828.jpg",
+          "reason": "zero_byte",
+          "bytes": 0
+        },
+        {
+          "file": "Colageno/Toma_5/Toma_5/foto_906.jpg",
+          "reason": "zero_byte",
+          "bytes": 0
+        },
+        {
+          "file": "Colageno/Toma_5/Toma_5/foto_907.jpg",
+          "reason": "zero_byte",
+          "bytes": 0
+        },
+        {
+          "file": "Colageno/Toma_5/Toma_5/foto_908.jpg",
+          "reason": "zero_byte",
+          "bytes": 0
+        },
+        {
+          "file": "Colageno/Toma_5/Toma_5/foto_909.jpg",
+          "reason": "zero_byte",
+          "bytes": 0
+        },
+        {
+          "file": "Colageno/Toma_5/Toma_5/foto_910.jpg",
+          "reason": "zero_byte",
+          "bytes": 0
+        },
+        {
+          "file": "Flunarizina/Toma_4/foto_124.jpg",
+          "reason": "invalid_decode",
+          "bytes": 79834
+        },
+        {
+          "file": "Flunarizina/Toma_4/foto_405.jpg",
+          "reason": "invalid_decode",
+          "bytes": 35609
+        },
+        {
+          "file": "Flunarizina/Toma_4/foto_406.jpg",
+          "reason": "zero_byte",
+          "bytes": 0
+        },
+        {
+          "file": "Flunarizina/Toma_4/foto_407.jpg",
+          "reason": "zero_byte",
+          "bytes": 0
+        },
+        {
+          "file": "Flunarizina/Toma_4/foto_408.jpg",
+          "reason": "zero_byte",
+          "bytes": 0
+        },
+        {
+          "file": "Flunarizina/Toma_4/foto_616.jpg",
+          "reason": "invalid_decode",
+          "bytes": 43274
+        },
+        {
+          "file": "Flunarizina/Toma_4/foto_617.jpg",
+          "reason": "zero_byte",
+          "bytes": 0
+        }
+      ]
+    },
+    "duplicates": {
+      "exactDuplicateValidGroups": 6,
+      "exactRedundantValidFiles": 6,
+      "exactDuplicateGroups": [
+        [
+          "varias/foto_7_1928.jpg",
+          "varias/foto_7_1937.jpg"
+        ],
+        [
+          "varias/foto_8_1930.jpg",
+          "varias/foto_8_1938.jpg"
+        ],
+        [
+          "varias/foto_9_1913.jpg",
+          "varias/foto_9_1939.jpg"
+        ],
+        [
+          "varias_sinFondo/foto_7_1928.png",
+          "varias_sinFondo/foto_7_1937.png"
+        ],
+        [
+          "varias_sinFondo/foto_8_1930.png",
+          "varias_sinFondo/foto_8_1938.png"
+        ],
+        [
+          "varias_sinFondo/foto_9_1913.png",
+          "varias_sinFondo/foto_9_1939.png"
+        ]
+      ],
+      "backgroundRemovedFiles": 4977,
+      "backgroundRemovedSinglePillFiles": 4963,
+      "backgroundRemovedMultiPillFiles": 14,
+      "validPairedSingleMasks": 4958,
+      "nearEmptyBackgroundMasks": 5
+    },
+    "folderStats": {
+      "Acetaminofén/Toma_1": {
+        "files": 1000,
+        "images": 1000,
+        "validImages": 998,
+        "zeroByte": 2,
+        "invalidDecode": 0
+      },
+      "Acetaminofén_sinFondo": {
+        "files": 998,
+        "images": 998,
+        "validImages": 998,
+        "zeroByte": 0,
+        "invalidDecode": 0
+      },
+      "Colageno/Toma_5/Toma_5": {
+        "files": 999,
+        "images": 999,
+        "validImages": 987,
+        "zeroByte": 11,
+        "invalidDecode": 1
+      },
+      "Colageno_sinFondo": {
+        "files": 985,
+        "images": 985,
+        "validImages": 985,
+        "zeroByte": 0,
+        "invalidDecode": 0
+      },
+      "Complejo_B/Toma_2": {
+        "files": 1000,
+        "images": 1000,
+        "validImages": 1000,
+        "zeroByte": 0,
+        "invalidDecode": 0
+      },
+      "Complejo_B_sinFondo": {
+        "files": 1000,
+        "images": 1000,
+        "validImages": 1000,
+        "zeroByte": 0,
+        "invalidDecode": 0
+      },
+      "Esomeprazol/Toma_3": {
+        "files": 1000,
+        "images": 1000,
+        "validImages": 1000,
+        "zeroByte": 0,
+        "invalidDecode": 0
+      },
+      "Esomeprazol_sinFondo": {
+        "files": 997,
+        "images": 997,
+        "validImages": 997,
+        "zeroByte": 0,
+        "invalidDecode": 0
+      },
+      "Flunarizina/Toma_4": {
+        "files": 996,
+        "images": 996,
+        "validImages": 989,
+        "zeroByte": 4,
+        "invalidDecode": 3
+      },
+      "Flunarizina_sinFondo": {
+        "files": 983,
+        "images": 983,
+        "validImages": 983,
+        "zeroByte": 0,
+        "invalidDecode": 0
+      },
+      "varias": {
+        "files": 209,
+        "images": 209,
+        "validImages": 209,
+        "zeroByte": 0,
+        "invalidDecode": 0
+      },
+      "varias_pastas_fondo_blanco/varias_pastas_blanco/Acetaminofen": {
+        "files": 20,
+        "images": 20,
+        "validImages": 20,
+        "zeroByte": 0,
+        "invalidDecode": 0
+      },
+      "varias_pastas_fondo_blanco/varias_pastas_blanco/Colageno": {
+        "files": 20,
+        "images": 20,
+        "validImages": 20,
+        "zeroByte": 0,
+        "invalidDecode": 0
+      },
+      "varias_pastas_fondo_blanco/varias_pastas_blanco/Varias": {
+        "files": 40,
+        "images": 40,
+        "validImages": 40,
+        "zeroByte": 0,
+        "invalidDecode": 0
+      },
+      "varias_sinFondo": {
+        "files": 14,
+        "images": 14,
+        "validImages": 14,
+        "zeroByte": 0,
+        "invalidDecode": 0
+      }
+    },
+    "products": {
+      "Acetaminofen": {
+        "originalFolder": "Acetaminofén/Toma_1",
+        "backgroundRemovedFolder": "Acetaminofén_sinFondo",
+        "whiteBackgroundFolder": "varias_pastas_fondo_blanco/varias_pastas_blanco/Acetaminofen",
+        "originalJpgFiles": 1000,
+        "originalValidJpgFiles": 998,
+        "backgroundRemovedPngFiles": 998,
+        "whiteBackgroundSingleProductJpgFiles": 20,
+        "commonStems": 998,
+        "validPairedMasks": 998,
+        "nearEmptyBackgroundMasks": 0,
+        "origOnlyStems": [
+          "foto_417",
+          "foto_418"
+        ],
+        "bgOnlyStems": [],
+        "medianPillPx": [
+          54,
+          55
+        ],
+        "maxPillPx": [
+          72,
+          72
+        ],
+        "maxPillPxIncludingOutliers": [
+          72,
+          72
+        ],
+        "clippedFrames": 6,
+        "nearDuplicateClustersDhashLe6": 32,
+        "consecutiveNearDuplicatePairsLe4": 369,
+        "consecutiveDhashMedian": 5,
+        "medianPillColorRgb": [
+          255,
+          255,
+          255
+        ],
+        "backgroundMaskOutliers": [],
+        "bestSharpFrames": [
+          "foto_702.jpg",
+          "foto_912.jpg",
+          "foto_741.jpg",
+          "foto_710.jpg",
+          "foto_971.jpg",
+          "foto_875.jpg",
+          "foto_924.jpg",
+          "foto_942.jpg",
+          "foto_902.jpg",
+          "foto_841.jpg",
+          "foto_723.jpg",
+          "foto_783.jpg"
+        ]
+      },
+      "Colageno": {
+        "originalFolder": "Colageno/Toma_5/Toma_5",
+        "backgroundRemovedFolder": "Colageno_sinFondo",
+        "whiteBackgroundFolder": "varias_pastas_fondo_blanco/varias_pastas_blanco/Colageno",
+        "originalJpgFiles": 999,
+        "originalValidJpgFiles": 987,
+        "backgroundRemovedPngFiles": 985,
+        "whiteBackgroundSingleProductJpgFiles": 20,
+        "commonStems": 985,
+        "validPairedMasks": 982,
+        "nearEmptyBackgroundMasks": 3,
+        "origOnlyStems": [
+          "foto_609",
+          "foto_628",
+          "foto_810",
+          "foto_811",
+          "foto_812",
+          "foto_825",
+          "foto_826",
+          "foto_827",
+          "foto_828",
+          "foto_906",
+          "foto_907",
+          "foto_908",
+          "foto_909",
+          "foto_910"
+        ],
+        "bgOnlyStems": [],
+        "medianPillPx": [
+          71,
+          70
+        ],
+        "maxPillPx": [
+          91,
+          94
+        ],
+        "maxPillPxIncludingOutliers": [
+          91,
+          94
+        ],
+        "clippedFrames": 2,
+        "nearDuplicateClustersDhashLe6": 455,
+        "consecutiveNearDuplicatePairsLe4": 53,
+        "consecutiveDhashMedian": 11,
+        "medianPillColorRgb": [
+          255,
+          255,
+          226
+        ],
+        "backgroundMaskOutliers": [],
+        "bestSharpFrames": [
+          "foto_34.jpg",
+          "foto_688.jpg",
+          "foto_767.jpg",
+          "foto_344.jpg",
+          "foto_33.jpg",
+          "foto_43.jpg",
+          "foto_322.jpg",
+          "foto_73.jpg",
+          "foto_460.jpg",
+          "foto_766.jpg",
+          "foto_342.jpg",
+          "foto_672.jpg"
+        ]
+      },
+      "Complejo_B": {
+        "originalFolder": "Complejo_B/Toma_2",
+        "backgroundRemovedFolder": "Complejo_B_sinFondo",
+        "whiteBackgroundFolder": null,
+        "originalJpgFiles": 1000,
+        "originalValidJpgFiles": 1000,
+        "backgroundRemovedPngFiles": 1000,
+        "whiteBackgroundSingleProductJpgFiles": 0,
+        "commonStems": 1000,
+        "validPairedMasks": 1000,
+        "nearEmptyBackgroundMasks": 0,
+        "origOnlyStems": [],
+        "bgOnlyStems": [],
+        "medianPillPx": [
+          36,
+          36
+        ],
+        "maxPillPx": [
+          42,
+          40
+        ],
+        "maxPillPxIncludingOutliers": [
+          42,
+          40
+        ],
+        "clippedFrames": 0,
+        "nearDuplicateClustersDhashLe6": 14,
+        "consecutiveNearDuplicatePairsLe4": 824,
+        "consecutiveDhashMedian": 2,
+        "medianPillColorRgb": [
+          254,
+          255,
+          91
+        ],
+        "backgroundMaskOutliers": [],
+        "bestSharpFrames": [
+          "foto_531.jpg",
+          "foto_15.jpg",
+          "foto_6.jpg",
+          "foto_37.jpg",
+          "foto_12.jpg",
+          "foto_207.jpg",
+          "foto_510.jpg",
+          "foto_757.jpg",
+          "foto_47.jpg",
+          "foto_549.jpg",
+          "foto_796.jpg",
+          "foto_32.jpg"
+        ]
+      },
+      "Esomeprazol": {
+        "originalFolder": "Esomeprazol/Toma_3",
+        "backgroundRemovedFolder": "Esomeprazol_sinFondo",
+        "whiteBackgroundFolder": null,
+        "originalJpgFiles": 1000,
+        "originalValidJpgFiles": 1000,
+        "backgroundRemovedPngFiles": 997,
+        "whiteBackgroundSingleProductJpgFiles": 0,
+        "commonStems": 997,
+        "validPairedMasks": 995,
+        "nearEmptyBackgroundMasks": 2,
+        "origOnlyStems": [
+          "foto_317",
+          "foto_697",
+          "foto_725"
+        ],
+        "bgOnlyStems": [],
+        "medianPillPx": [
+          27,
+          28
+        ],
+        "maxPillPx": [
+          37,
+          35
+        ],
+        "maxPillPxIncludingOutliers": [
+          37,
+          35
+        ],
+        "clippedFrames": 6,
+        "nearDuplicateClustersDhashLe6": 16,
+        "consecutiveNearDuplicatePairsLe4": 800,
+        "consecutiveDhashMedian": 3,
+        "medianPillColorRgb": [
+          254,
+          217,
+          172
+        ],
+        "backgroundMaskOutliers": [],
+        "bestSharpFrames": [
+          "foto_827.jpg",
+          "foto_808.jpg",
+          "foto_786.jpg",
+          "foto_921.jpg",
+          "foto_802.jpg",
+          "foto_780.jpg",
+          "foto_790.jpg",
+          "foto_982.jpg",
+          "foto_862.jpg",
+          "foto_841.jpg",
+          "foto_788.jpg",
+          "foto_891.jpg"
+        ]
+      },
+      "Flunarizina": {
+        "originalFolder": "Flunarizina/Toma_4",
+        "backgroundRemovedFolder": "Flunarizina_sinFondo",
+        "whiteBackgroundFolder": null,
+        "originalJpgFiles": 996,
+        "originalValidJpgFiles": 989,
+        "backgroundRemovedPngFiles": 983,
+        "whiteBackgroundSingleProductJpgFiles": 0,
+        "commonStems": 983,
+        "validPairedMasks": 983,
+        "nearEmptyBackgroundMasks": 0,
+        "origOnlyStems": [
+          "foto_48",
+          "foto_124",
+          "foto_355",
+          "foto_374",
+          "foto_405",
+          "foto_406",
+          "foto_407",
+          "foto_408",
+          "foto_483",
+          "foto_552",
+          "foto_616",
+          "foto_617",
+          "foto_935"
+        ],
+        "bgOnlyStems": [],
+        "medianPillPx": [
+          41,
+          51
+        ],
+        "maxPillPx": [
+          60,
+          60
+        ],
+        "maxPillPxIncludingOutliers": [
+          341,
+          154
+        ],
+        "clippedFrames": 6,
+        "nearDuplicateClustersDhashLe6": 47,
+        "consecutiveNearDuplicatePairsLe4": 683,
+        "consecutiveDhashMedian": 3,
+        "medianPillColorRgb": [
+          214,
+          145,
+          132
+        ],
+        "backgroundMaskOutliers": [
+          "foto_304.jpg"
+        ],
+        "bestSharpFrames": [
+          "foto_469.jpg",
+          "foto_439.jpg",
+          "foto_456.jpg",
+          "foto_444.jpg",
+          "foto_411.jpg",
+          "foto_419.jpg",
+          "foto_461.jpg",
+          "foto_460.jpg",
+          "foto_454.jpg",
+          "foto_458.jpg",
+          "foto_470.jpg",
+          "foto_471.jpg"
+        ]
+      }
+    },
+    "distinctMedications": 5,
+    "multiPillPillTypes": 5
+  },
+  "distinctMedications": {
+    "count": 5,
+    "names": [
+      "Acetaminophen (Acetaminofén)",
+      "Collagen (Colageno)",
+      "Vitamin B complex (Complejo B)",
+      "Esomeprazole (Esomeprazol)",
+      "Flunarizine (Flunarizina)"
+    ],
+    "categories": {
+      "drugSubstances": 3,
+      "dietarySupplements": 2
+    },
+    "multiPillContainsSameFiveAppearances": true
+  },
+  "verificationMatrix": [
+    {
+      "id": "colombia_acetaminofen",
+      "folder": "Acetaminofén",
+      "spanishName": "Acetaminofén",
+      "englishTranslation": "Acetaminophen (paracetamol)",
+      "uspCategory": "analgesic/antipyretic; non-controlled; OTC single-ingredient",
+      "observedAppearance": "White oblong/oval tablet; scored tablet with circular emblem and short dash-like marks visible only in 20 white-background photos; gray-background frames are overexposed and show no transcribable imprint.",
+      "verification": {
+        "activeIngredients": "folder label only; salt/combination not documented",
+        "strength": "not provided and not legible",
+        "manufacturer": "not provided; INVIMA lists multiple holders/manufacturers",
+        "manufacturingFacility": "not provided; cannot tie to INVIMA nombrerol/tiporol",
+        "dosageForm": "visually inferred coated/uncoated oval tablet; not documented",
+        "releaseMechanism": "not documented (immediate vs extended release unknown)",
+        "exactImprint": "not transcribable; circular emblem and short dashes are low-resolution and not an exact text match to any US imprint",
+        "color": "white (visual only; gray-series overexposed)",
+        "shape": "oval/oblong tablet (visual)",
+        "dimensions": "unknown; no scale reference (pill approximately 27-72 px in 640x480 frames)",
+        "scoring": "scored in white-background series; original series overexposed/unconfirmed",
+        "registrationAndEquivalence": "no INVIMA registration/brand/strength in dataset; no documented US product equivalence"
+      },
+      "rejectionReasons": [
+        "missing_exact_imprint",
+        "missing_strength",
+        "missing_manufacturer_and_facility",
+        "missing_invima_registration_link",
+        "no_documented_us_product_equivalence",
+        "low_resolution_and_lighting_inconsistency",
+        "dimensions_unscaled"
+      ]
+    },
+    {
+      "id": "colombia_colageno",
+      "folder": "Colageno",
+      "spanishName": "Colageno",
+      "englishTranslation": "Collagen (dietary supplement)",
+      "uspCategory": "dietary supplement; not a US FDA-approved drug product",
+      "observedAppearance": "Tan/beige hard capsule with dark printed text crossing the shell (not reliably legible); gray-background frames appear overexposed white/yellow and do not preserve the tan color or print.",
+      "verification": {
+        "activeIngredients": "folder label only (collagen); source/hydrolysis/peptide form and other ingredients not documented",
+        "strength": "not provided and not legible",
+        "manufacturer": "not provided",
+        "manufacturingFacility": "not provided",
+        "dosageForm": "visually inferred hard capsule; not documented",
+        "releaseMechanism": "not applicable/not documented",
+        "exactImprint": "partial printed text visible in white-background frames but not legible enough to transcribe",
+        "color": "tan/beige in white-background series vs overexposed white/yellow in gray series (inconsistent)",
+        "shape": "capsule (visual)",
+        "dimensions": "unknown; no scale reference (pill approximately 32-94 px)",
+        "scoring": "none observed; capsule shell seam visible",
+        "registrationAndEquivalence": "no INVIMA registration/brand in dataset; INVIMA medication registry has 3 hydrolyzed-collagen powder rows; 254 dietary-supplement rows exist and are not identifiable to this capsule; no US equivalent"
+      },
+      "rejectionReasons": [
+        "missing_exact_imprint",
+        "missing_strength",
+        "missing_manufacturer_and_facility",
+        "missing_invima_registration_link",
+        "no_documented_us_product_equivalence",
+        "supplement_not_us_drug_catalog_match",
+        "color_inconsistent_between_sessions"
+      ]
+    },
+    {
+      "id": "colombia_complejo_b",
+      "folder": "Complejo_B",
+      "spanishName": "Complejo B",
+      "englishTranslation": "Vitamin B complex (dietary supplement)",
+      "uspCategory": "dietary supplement/vitamin combination; not controlled",
+      "observedAppearance": "Yellow round tablet with no visible imprint or score; tiny pill (~36 px median, 34-42 px) in 640x480 frames.",
+      "verification": {
+        "activeIngredients": "folder label only; individual B vitamins and other ingredients not documented",
+        "strength": "not provided",
+        "manufacturer": "not provided",
+        "manufacturingFacility": "not provided",
+        "dosageForm": "visually inferred round tablet; not documented",
+        "releaseMechanism": "not documented",
+        "exactImprint": "no visible imprint in any inspected frame",
+        "color": "yellow (visual only)",
+        "shape": "round tablet (visual)",
+        "dimensions": "unknown; no scale reference (pill 34-42 px)",
+        "scoring": "not scored visible; no score line observed",
+        "registrationAndEquivalence": "no INVIMA registration/brand in dataset; INVIMA has many B-complex registrations/supplements with multiple strengths and forms; no specific product linkage; no documented US equivalence"
+      },
+      "rejectionReasons": [
+        "missing_exact_imprint",
+        "missing_strength",
+        "missing_manufacturer_and_facility",
+        "missing_invima_registration_link",
+        "no_documented_us_product_equivalence",
+        "supplement_combination_composition_unknown"
+      ]
+    },
+    {
+      "id": "colombia_esomeprazol",
+      "folder": "Esomeprazol",
+      "spanishName": "Esomeprazol",
+      "englishTranslation": "Esomeprazole",
+      "uspCategory": "proton-pump inhibitor; non-controlled",
+      "observedAppearance": "Pale peach/orange oval tablet with no visible imprint or score; tiny pill (~27x28 px median, 19-37 px) in 640x480 frames.",
+      "verification": {
+        "activeIngredients": "folder label only; esomeprazole salt (magnesium/sodium) not documented",
+        "strength": "not provided (20 vs 40 mg unknown)",
+        "manufacturer": "not provided; INVIMA lists many holders/manufacturers",
+        "manufacturingFacility": "not provided; cannot tie to INVIMA nombrerol/tiporol",
+        "dosageForm": "visually inferred oval tablet; not documented; US single-ingredient esomeprazole tablets are delayed-release",
+        "releaseMechanism": "not documented; delayed/enteric release cannot be verified from image",
+        "exactImprint": "no visible imprint in any inspected frame",
+        "color": "pale peach/orange (visual only; lighting-dependent)",
+        "shape": "oval tablet (visual)",
+        "dimensions": "unknown; no scale reference (pill 19-37 px)",
+        "scoring": "no score visible",
+        "registrationAndEquivalence": "no INVIMA registration/brand/strength in dataset; INVIMA oral forms include 20/40 mg capsules and delayed-release tablets; no documented US equivalence"
+      },
+      "rejectionReasons": [
+        "missing_exact_imprint",
+        "missing_strength",
+        "missing_release_mechanism",
+        "missing_manufacturer_and_facility",
+        "missing_invima_registration_link",
+        "no_documented_us_product_equivalence",
+        "very_low_pill_resolution"
+      ]
+    },
+    {
+      "id": "colombia_flunarizina",
+      "folder": "Flunarizina",
+      "spanishName": "Flunarizina",
+      "englishTranslation": "Flunarizine",
+      "uspCategory": "calcium-channel blocker (antivertigo/migraine); non-controlled; not FDA-approved in the US",
+      "observedAppearance": "Red/pale-gray capsule in gray-background frames; black/red capsule in white-background multi-pill frames; white areas inside red half appear to be capsule contents/reflections rather than confirmed printed text.",
+      "verification": {
+        "activeIngredients": "folder label only; flunarizine hydrochloride/dichloride salt not documented",
+        "strength": "not provided (5 vs 10 mg unknown)",
+        "manufacturer": "not provided; INVIMA lists multiple holders/manufacturers",
+        "manufacturingFacility": "not provided; cannot tie to INVIMA nombrerol/tiporol",
+        "dosageForm": "visually inferred hard capsule; INVIMA has 5 mg hard capsules (6 rows) and 5/10 mg tablets",
+        "releaseMechanism": "not documented",
+        "exactImprint": "no transcribable imprint confirmed",
+        "color": "red with pale-gray/black half depending on lighting/session (inconsistent)",
+        "shape": "capsule (visual)",
+        "dimensions": "unknown; no scale reference (pill approximately 20-80 px; one background-mask artifact 341x154 px)",
+        "scoring": "not scored",
+        "registrationAndEquivalence": "no INVIMA registration/brand/strength in dataset; INVIMA has 41 flunarizine rows (tablets 5/10 mg; hard capsules 5 mg); US Pill Identifier has 0 flunarizine records"
+      },
+      "rejectionReasons": [
+        "missing_exact_imprint",
+        "missing_strength",
+        "missing_manufacturer_and_facility",
+        "missing_invima_registration_link",
+        "no_us_product_exists_in_searchable_dataset",
+        "color_inconsistent_between_sessions",
+        "background_mask_outlier_in_one_frame"
+      ]
+    }
+  ],
+  "invima": {
+    "retrievedAt": "2027-01-02T03:56:59.067Z",
+    "sources": {
+      "currentMedications": "https://www.datos.gov.co/resource/i7cb-raxc.json (CÓDIGO ÚNICO DE MEDICAMENTOS VIGENTES, INVIMA; data updated 2026-11-16)",
+      "dietarySupplements": "https://www.datos.gov.co/resource/uqkt-7tia.json (REGISTROS SANITARIOS DE SUPLEMENTOS DIETARIOS, INVIMA; data updated 2026-05-18)",
+      "publicConsultation": "https://consultaregistro.invima.gov.co/ConsultasCapcha/consultas/consreg_encabcum.jsp"
+    },
+    "summary": {
+      "acetaminophen": {
+        "ingredientRowsUnaccented": 5014,
+        "ingredientRowsAccented": 368,
+        "tabletRows": 3608,
+        "tabletStrengths": [
+          {
+            "cantidad": "325",
+            "unidadmedida": "mg",
+            "count": "1515"
+          },
+          {
+            "cantidad": "500",
+            "unidadmedida": "mg",
+            "count": "1349"
+          },
+          {
+            "cantidad": "250",
+            "unidadmedida": "mg",
+            "count": "583"
+          },
+          {
+            "cantidad": "373.58",
+            "unidadmedida": "mg",
+            "count": "48"
+          },
+          {
+            "cantidad": "350",
+            "unidadmedida": "mg",
+            "count": "30"
+          },
+          {
+            "cantidad": "500",
+            "unidadmedida": "mg.",
+            "count": "27"
+          },
+          {
+            "cantidad": "100",
+            "unidadmedida": "mg",
+            "count": "26"
+          },
+          {
+            "cantidad": "361.111",
+            "unidadmedida": "mg",
+            "count": "12"
+          }
+        ],
+        "sampleRegistrations": [
+          {
+            "producto": "ACERADOX®",
+            "titular": "EVE DISTRIBUCIONES S.A.S",
+            "registrosanitario": "INVIMA 2019M-0018881",
+            "estadoregistro": "Vigente",
+            "formafarmaceutica": "TABLETA",
+            "cantidad": "500",
+            "unidadmedida": "mg",
+            "nombrerol": "LABORATORIOS DEMAC LTDA.",
+            "tiporol": "FABRICANTE"
+          },
+          {
+            "producto": "ACETAMINOFEN 500 MG",
+            "titular": "AMERICAN GENERICS S.A.S.",
+            "registrosanitario": "INVIMA 2023M-0002317-R3",
+            "estadoregistro": "Vigente",
+            "formafarmaceutica": "TABLETA",
+            "cantidad": "500",
+            "unidadmedida": "mg",
+            "nombrerol": "LABORATORIO FRANCO COLOMBIANO - LAFRANCOL S.A.S.",
+            "tiporol": "IMPORTADOR"
+          },
+          {
+            "producto": "ACETAMINOFEN 500 MG",
+            "titular": "AMERICAN GENERICS S.A.S.",
+            "registrosanitario": "INVIMA 2023M-0002317-R3",
+            "estadoregistro": "Vigente",
+            "formafarmaceutica": "TABLETA",
+            "cantidad": "500",
+            "unidadmedida": "mg",
+            "nombrerol": "LABORATORIO FRANCO COLOMBIANO LAFRANCOL S.A.S.",
+            "tiporol": "FABRICANTE"
+          },
+          {
+            "producto": "ACETAMINOFEN 500 MG",
+            "titular": "AMERICAN GENERICS S.A.S.",
+            "registrosanitario": "INVIMA 2023M-0002317-R3",
+            "estadoregistro": "Vigente",
+            "formafarmaceutica": "TABLETA",
+            "cantidad": "500",
+            "unidadmedida": "mg",
+            "nombrerol": "SHENZHOU JIHENG PHARMACEUTICAL CO.. LTD.",
+            "tiporol": "FABRICANTE"
+          }
+        ]
+      },
+      "esomeprazole": {
+        "ingredientRows": 2633,
+        "oralForms": [
+          {
+            "formafarmaceutica": "CAPSULA DURA",
+            "cantidad": "20",
+            "unidadmedida": "mg",
+            "count": "938"
+          },
+          {
+            "formafarmaceutica": "CAPSULA DURA",
+            "cantidad": "40",
+            "unidadmedida": "mg",
+            "count": "929"
+          },
+          {
+            "formafarmaceutica": "TABLETA DE LIBERACION RETARDADA",
+            "cantidad": "20",
+            "unidadmedida": "mg",
+            "count": "138"
+          },
+          {
+            "formafarmaceutica": "TABLETA DE LIBERACION RETARDADA",
+            "cantidad": "40",
+            "unidadmedida": "mg",
+            "count": "134"
+          },
+          {
+            "formafarmaceutica": "CAPSULA DURA",
+            "cantidad": "10",
+            "unidadmedida": "mg",
+            "count": "72"
+          },
+          {
+            "formafarmaceutica": "TABLETA CON RECUBRIMIENTO ENTÉRICO",
+            "cantidad": "40",
+            "unidadmedida": "mg",
+            "count": "70"
+          },
+          {
+            "formafarmaceutica": "TABLETA CON CUBIERTA ENTERICA CON PELICULA",
+            "cantidad": "20",
+            "unidadmedida": "mg",
+            "count": "62"
+          },
+          {
+            "formafarmaceutica": "TABLETA DE LIBERACIÓN MODIFICADA",
+            "cantidad": "20",
+            "unidadmedida": "mg",
+            "count": "53"
+          },
+          {
+            "formafarmaceutica": "TABLETA CON CUBIERTA ENTERICA CON PELICULA",
+            "cantidad": "40",
+            "unidadmedida": "mg",
+            "count": "50"
+          },
+          {
+            "formafarmaceutica": "TABLETA CON RECUBRIMIENTO ENTÉRICO",
+            "cantidad": "20",
+            "unidadmedida": "mg",
+            "count": "48"
+          }
+        ],
+        "sampleRegistrations": [
+          {
+            "producto": "ESIO® 20MG",
+            "titular": "EUROFARMA COLOMBIA S.A.S.",
+            "registrosanitario": "INVIMA 2025M-0021883",
+            "estadoregistro": "Vigente",
+            "formafarmaceutica": "TABLETA CON RECUBRIMIENTO ENTÉRICO",
+            "cantidad": "20",
+            "unidadmedida": "mg",
+            "nombrerol": "GENFAR DESARROLLO Y MANUFACTURA S.A.",
+            "tiporol": "FABRICANTE"
+          },
+          {
+            "producto": "ESIO® 40MG",
+            "titular": "EUROFARMA COLOMBIA S.A.S.",
+            "registrosanitario": "INVIMA 2025M-0022084",
+            "estadoregistro": "Vigente",
+            "formafarmaceutica": "TABLETA CON RECUBRIMIENTO ENTÉRICO",
+            "cantidad": "40",
+            "unidadmedida": "mg",
+            "nombrerol": "GENFAR DESARROLLO Y MANUFACTURA S.A.",
+            "tiporol": "FABRICANTE"
+          },
+          {
+            "producto": "ESOMEPRAZOL 20 MG",
+            "titular": "PROCAPS S.A.",
+            "registrosanitario": "INVIMA 2019M-0015025-R1",
+            "estadoregistro": "Vigente",
+            "formafarmaceutica": "TABLETA DE LIBERACION RETARDADA",
+            "cantidad": "20",
+            "unidadmedida": "mg",
+            "nombrerol": "PROCAPS S.A",
+            "tiporol": "FABRICANTE"
+          },
+          {
+            "producto": "ESOMEPRAZOL20 MG",
+            "titular": "AMERICAN GENERICS S.A.S.",
+            "registrosanitario": "INVIMA 2023M-0008618-R2",
+            "estadoregistro": "Vigente",
+            "formafarmaceutica": "TABLETA RECUBIERTA",
+            "cantidad": "20",
+            "unidadmedida": "mg",
+            "nombrerol": "LABORATORIO FRANCO COLOMBIANO - LAFRANCOL S.A.S.",
+            "tiporol": "FABRICANTE"
+          }
+        ]
+      },
+      "flunarizine": {
+        "ingredientRows": 41,
+        "forms": [
+          {
+            "formafarmaceutica": "TABLETA",
+            "cantidad": "10",
+            "unidadmedida": "mg",
+            "count": "30"
+          },
+          {
+            "formafarmaceutica": "CAPSULA DURA",
+            "cantidad": "5",
+            "unidadmedida": "mg",
+            "count": "6"
+          },
+          {
+            "formafarmaceutica": "TABLETA",
+            "cantidad": "5",
+            "unidadmedida": "mg",
+            "count": "5"
+          }
+        ],
+        "sampleRegistrations": [
+          {
+            "producto": "FLUI-DEX 10 MG",
+            "titular": "PATMAR S.A.",
+            "registrosanitario": "INVIMA 2022M-0011510-R2",
+            "estadoregistro": "Vigente",
+            "formafarmaceutica": "TABLETA",
+            "cantidad": "10",
+            "unidadmedida": "mg",
+            "nombrerol": "COASPHARMA S.A.S.",
+            "tiporol": "FABRICANTE"
+          },
+          {
+            "producto": "FLUNARIZINA 10 MG",
+            "titular": "TECNOQUIMICAS S.A.",
+            "registrosanitario": "INVIMA 2023M-002010-R3",
+            "estadoregistro": "Vigente",
+            "formafarmaceutica": "TABLETA",
+            "cantidad": "10",
+            "unidadmedida": "mg",
+            "nombrerol": "TECNOQUIMICAS S.A. PLANTA JAMUNDI",
+            "tiporol": "FABRICANTE"
+          },
+          {
+            "producto": "FLUNARIZINA 10 MG TABLETAS",
+            "titular": "PENTACOOP S.A.",
+            "registrosanitario": "INVIMA 2020M-0010656-R1",
+            "estadoregistro": "Vigente",
+            "formafarmaceutica": "TABLETA",
+            "cantidad": "10",
+            "unidadmedida": "mg",
+            "nombrerol": "COASPHARMA S.A.S.",
+            "tiporol": "FABRICANTE"
+          },
+          {
+            "producto": "FLUNARIZINA 10MG TABLETAS.",
+            "titular": "MEMPHIS PRODUCTS S.A.",
+            "registrosanitario": "INVIMA 2023M-012728-R4",
+            "estadoregistro": "Vigente",
+            "formafarmaceutica": "TABLETA",
+            "cantidad": "10",
+            "unidadmedida": "mg",
+            "nombrerol": "COLOMPACK S.A.",
+            "tiporol": "FABRICANTE"
+          },
+          {
+            "producto": "FLUNARIZINA5 MG",
+            "titular": "TECNOQUIMICAS S.A.",
+            "registrosanitario": "INVIMA 2022M-002015-R3",
+            "estadoregistro": "Vigente",
+            "formafarmaceutica": "CAPSULA DURA",
+            "cantidad": "5",
+            "unidadmedida": "mg",
+            "nombrerol": "TECNOQUIMICAS S.A. PLANTA JAMUNDI",
+            "tiporol": "FABRICANTE"
+          }
+        ]
+      },
+      "collagen": {
+        "medicationRows": 3,
+        "medicationSamples": [
+          {
+            "producto": "FLEXURE COMPLEX",
+            "titular": "PROCAPS S.A.",
+            "registrosanitario": "RSM-EXP-2023M-0019130-R1",
+            "estadoregistro": "Vigente",
+            "principioactivo": "COLAGENO HIDROLIZADO",
+            "cantidad": "10",
+            "unidadmedida": "g",
+            "formafarmaceutica": "POLVO PARA RECONSTITUIR A SOLUCION ORAL",
+            "nombrerol": "PROCAPS S.A.",
+            "tiporol": "FABRICANTE"
+          }
+        ],
+        "dietarySupplementRows": 254,
+        "dietarySupplementSamples": [
+          {
+            "producto": "100% COLAGENO HIDROLIZADO 2.5G + ACIDO ASCORBICO 0.5G + VITAMINA D3 0.5G + BIOTINA 0.0005G (NOVABELLE PLUS)",
+            "marca": "NOVABELLE PLUS",
+            "titular": "NOVAMED S.A.S.",
+            "registro_sanitario": "SD2021-0004599",
+            "estado_registro": "Vigente",
+            "forma_farmaceutica": "POLVO PARA RECONSTITUIR A SOLUCION ORAL"
+          },
+          {
+            "producto": "AVON LIFE COLAGENO PEPTIDO BEBIBLE",
+            "marca": "AVONLIFE",
+            "titular": "AVON COLOMBIA LTDA",
+            "registro_sanitario": "N.A.",
+            "estado_registro": "Negado",
+            "forma_farmaceutica": "SOLUCION ORAL"
+          },
+          {
+            "producto": "AVON NUTRA ESSENTIALS SUPLEMENTO DIETARIO BIOTINA CON COLAGENO, VITAMINA C Y L-GLUTATION. MARCA: AVON NUTRA ESSENTIALS",
+            "marca": "AVON NUTRA ESSENTIALS",
+            "titular": "AVON COLOMBIA S.A.S",
+            "registro_sanitario": "SD2016-0003793",
+            "estado_registro": "Perdida Fuerza Ejec",
+            "forma_farmaceutica": "TABLETA"
+          },
+          {
+            "producto": "AVON NUTRA ESSENTIALS SUPLEMENTO DIETARIO CALCIO CON MAGNESIO, VITAMINA C Y D, COLAGENO Y L-GLUTATION. MARCA: AVON NUTRA ESSENTIALS",
+            "marca": "AVON NUTRA ESSENTIALS",
+            "titular": "AVON COLOMBIA S.A.S",
+            "registro_sanitario": "SD2016-0003794",
+            "estado_registro": "Perdida Fuerza Ejec",
+            "forma_farmaceutica": "TABLETA"
+          }
+        ]
+      },
+      "bComplex": {
+        "atcRows": 646,
+        "oralForms": [
+          {
+            "formafarmaceutica": "TABLETA CUBIERTA (GRAGEA)",
+            "count": "48"
+          },
+          {
+            "formafarmaceutica": "TABLETA RECUBIERTA",
+            "count": "48"
+          },
+          {
+            "formafarmaceutica": "JARABE",
+            "count": "16"
+          }
+        ],
+        "sampleRegistrations": [
+          {
+            "producto": "COMPLEJO B ECAR GRAGEAS",
+            "titular": "LABORATORIOS ECAR S.A.",
+            "registrosanitario": "INVIMA 2022M-002341-R4",
+            "estadoregistro": "Vigente",
+            "principioactivo": "NICOTINAMIDA (NIACINAMIDA)",
+            "cantidad": "20",
+            "unidadmedida": "mg",
+            "formafarmaceutica": "TABLETA CUBIERTA (GRAGEA)",
+            "nombrerol": "LABORATORIOS ECAR S.A.",
+            "tiporol": "FABRICANTE"
+          },
+          {
+            "producto": "COMPLEJO B ECAR GRAGEAS",
+            "titular": "LABORATORIOS ECAR S.A.",
+            "registrosanitario": "INVIMA 2022M-002341-R4",
+            "estadoregistro": "Vigente",
+            "principioactivo": "PIRIDOXINA CLOHIDRATO (VITAMINA B6)",
+            "cantidad": "20",
+            "unidadmedida": "mg",
+            "formafarmaceutica": "TABLETA CUBIERTA (GRAGEA)",
+            "nombrerol": "LABORATORIOS ECAR S.A.",
+            "tiporol": "FABRICANTE"
+          },
+          {
+            "producto": "COMPLEJO B ECAR GRAGEAS",
+            "titular": "LABORATORIOS ECAR S.A.",
+            "registrosanitario": "INVIMA 2022M-002341-R4",
+            "estadoregistro": "Vigente",
+            "principioactivo": "RIBOFLAVINA (VITAMINA B2)",
+            "cantidad": "3",
+            "unidadmedida": "mg",
+            "formafarmaceutica": "TABLETA CUBIERTA (GRAGEA)",
+            "nombrerol": "LABORATORIOS ECAR S.A.",
+            "tiporol": "FABRICANTE"
+          },
+          {
+            "producto": "COMPLEJO B ECAR GRAGEAS",
+            "titular": "LABORATORIOS ECAR S.A.",
+            "registrosanitario": "INVIMA 2022M-002341-R4",
+            "estadoregistro": "Vigente",
+            "principioactivo": "TIAMINA MONONITRATO (VITAMINA B1)",
+            "cantidad": "10",
+            "unidadmedida": "mg",
+            "formafarmaceutica": "TABLETA CUBIERTA (GRAGEA)",
+            "nombrerol": "LABORATORIOS ECAR S.A.",
+            "tiporol": "FABRICANTE"
+          }
+        ],
+        "dietarySupplementRows": 424
+      }
+    },
+    "conclusion": "INVIMA open data confirms multiple current registered products for each ingredient class, including matching dosage forms (flunarizine 5 mg hard capsules; esomeprazole 20/40 mg delayed-release oral forms; acetaminophen 500 mg tablets; B-complex tablets; collagen supplements). Because the dataset supplies no brand, registration number, strength, manufacturer, facility, or exact imprint, no photographed product can be tied to a specific INVIMA registration. No equivalence to a US product is documented."
+  },
+  "usCrossReference": {
+    "dataset": {
+      "searchableRecords": 48103,
+      "totalRecords": 48514,
+      "existingCoveredRecords": 6235,
+      "existingCoveragePct": 12.9618,
+      "existingApprovedPhotographs": 2134,
+      "existingApprovedAssociations": 4101,
+      "existingApprovedPhotoReferences": 6235
+    },
+    "acetaminophen": {
+      "anyIngredient": {
+        "label": "acetaminophen any searchable",
+        "total": 2486,
+        "covered": 63,
+        "uncovered": 2423,
+        "controlled": 515,
+        "queueUncovered": 2366,
+        "queuePriorities": {
+          "high": 433,
+          "medium": 26,
+          "normal": 1907
+        },
+        "samples": [
+          {
+            "ndc": "0031-8744",
+            "brand": "Robitussin Maximum Strength Severe Multi-Symptom 7 in 1 Relief Nighttime",
+            "generic": "acetaminophen, dextromethorphan hydrobromide, and doxylamine succinate",
+            "labeler": "Haleon US Holdings LLC",
+            "strength": "ACETAMINOPHEN 325 mg/1 + DEXTROMETHORPHAN HYDROBROMIDE 15 mg/1 + DOXYLAMINE SUCCINATE 6.25 mg/1",
+            "form": "CAPSULE, LIQUID FILLED",
+            "imprint": "R",
+            "colors": [
+              "GREEN"
+            ],
+            "shapes": [
+              "OVAL"
+            ],
+            "sizeMm": 16,
+            "score": 1,
+            "covered": false,
+            "schedule": null,
+            "queuePriority": "normal"
+          },
+          {
+            "ndc": "0031-9301",
+            "brand": "Robitussin Direct Sore Throat Pain",
+            "generic": "acetaminophen",
+            "labeler": "Haleon US Holdings LLC",
+            "strength": "ACETAMINOPHEN 500 mg/1",
+            "form": "TABLET, COATED",
+            "imprint": "44;175",
+            "colors": [
+              "WHITE"
+            ],
+            "shapes": [
+              "OVAL"
+            ],
+            "sizeMm": 17,
+            "score": 1,
+            "covered": false,
+            "schedule": null,
+            "queuePriority": "medium"
+          },
+          {
+            "ndc": "0054-0650",
+            "brand": "Butalbital, Acetaminophen, Caffeine and Codeine Phosphate",
+            "generic": "Butalbital, Acetaminophen, Caffeine and Codeine Phosphate",
+            "labeler": "Hikma Pharmaceuticals USA Inc.",
+            "strength": "BUTALBITAL 50 mg/1 + ACETAMINOPHEN 300 mg/1 + CAFFEINE 40 mg/1 + CODEINE PHOSPHATE 30 mg/1",
+            "form": "CAPSULE",
+            "imprint": "54;640",
+            "colors": [
+              "BLUE"
+            ],
+            "shapes": [
+              "CAPSULE"
+            ],
+            "sizeMm": 22,
+            "score": 1,
+            "covered": false,
+            "schedule": "CIII",
+            "queuePriority": "high"
+          },
+          {
+            "ndc": "0054-3000",
+            "brand": "Butalbital, Acetaminophen, Caffeine and Codeine Phosphate",
+            "generic": "Butalbital, Acetaminophen, Caffeine and Codeine Phosphate",
+            "labeler": "Hikma Pharmaceuticals USA Inc.",
+            "strength": "BUTALBITAL 50 mg/1 + ACETAMINOPHEN 325 mg/1 + CAFFEINE 40 mg/1 + CODEINE PHOSPHATE 30 mg/1",
+            "form": "CAPSULE",
+            "imprint": "54;066",
+            "colors": [
+              "BLUE"
+            ],
+            "shapes": [
+              "CAPSULE"
+            ],
+            "sizeMm": 22,
+            "score": 1,
+            "covered": false,
+            "schedule": "CIII",
+            "queuePriority": "high"
+          },
+          {
+            "ndc": "0067-0111",
+            "brand": "Theraflu Severe Cold Relief Soft Chews",
+            "generic": "Acetaminophen, Dextromethorphan HBr",
+            "labeler": "Haleon US Holdings LLC",
+            "strength": "ACETAMINOPHEN 325 mg/1 + DEXTROMETHORPHAN HYDROBROMIDE 10 mg/1",
+            "form": "TABLET, CHEWABLE",
+            "imprint": "T",
+            "colors": [
+              "RED"
+            ],
+            "shapes": [
+              "ROUND"
+            ],
+            "sizeMm": 21,
+            "score": 1,
+            "covered": false,
+            "schedule": null,
+            "queuePriority": "normal"
+          },
+          {
+            "ndc": "0067-0112",
+            "brand": "Theraflu Severe Cold Relief Nighttime Soft Chews",
+            "generic": "Acetaminophen, Diphenhydramine HCl",
+            "labeler": "Haleon US Holdings LLC",
+            "strength": "ACETAMINOPHEN 325 mg/1 + DIPHENHYDRAMINE HYDROCHLORIDE 12.5 mg/1",
+            "form": "TABLET, CHEWABLE",
+            "imprint": "N",
+            "colors": [
+              "RED"
+            ],
+            "shapes": [
+              "ROUND"
+            ],
+            "sizeMm": 21,
+            "score": 1,
+            "covered": false,
+            "schedule": null,
+            "queuePriority": "normal"
+          },
+          {
+            "ndc": "0067-2000",
+            "brand": "Excedrin Extra Strength Pain Reliever",
+            "generic": "Acetaminophen, Aspirin (NSAID), and Caffeine",
+            "labeler": "Haleon US Holdings LLC",
+            "strength": "ACETAMINOPHEN 250 mg/1 + ASPIRIN 250 mg/1 + CAFFEINE 65 mg/1",
+            "form": "TABLET, FILM COATED",
+            "imprint": "E",
+            "colors": [
+              "WHITE"
+            ],
+            "shapes": [
+              "CAPSULE"
+            ],
+            "sizeMm": 18,
+            "score": 1,
+            "covered": false,
+            "schedule": null,
+            "queuePriority": "normal"
+          },
+          {
+            "ndc": "0067-2001",
+            "brand": "Excedrin Extra Strength Pain Reliever",
+            "generic": "Acetaminophen, Aspirin (NSAID), and Caffeine",
+            "labeler": "Haleon US Holdings LLC",
+            "strength": "ACETAMINOPHEN 250 mg/1 + ASPIRIN 250 mg/1 + CAFFEINE 65 mg/1",
+            "form": "TABLET, FILM COATED",
+            "imprint": "E",
+            "colors": [
+              "WHITE"
+            ],
+            "shapes": [
+              "CAPSULE"
+            ],
+            "sizeMm": 16,
+            "score": 1,
+            "covered": false,
+            "schedule": null,
+            "queuePriority": "normal"
+          },
+          {
+            "ndc": "0067-2002",
+            "brand": "Excedrin Extra Strength Headache",
+            "generic": "Acetaminophen, Aspirin (NSAID), Caffeine",
+            "labeler": "Haleon US Holdings LLC",
+            "strength": "ACETAMINOPHEN 250 mg/1 + ASPIRIN 250 mg/1 + CAFFEINE 65 mg/1",
+            "form": "TABLET, FILM COATED",
+            "imprint": "E",
+            "colors": [
+              "WHITE"
+            ],
+            "shapes": [
+              "CAPSULE"
+            ],
+            "sizeMm": 18,
+            "score": 1,
+            "covered": false,
+            "schedule": null,
+            "queuePriority": "normal"
+          },
+          {
+            "ndc": "0067-2003",
+            "brand": "Excedrin Extra Strength Headache",
+            "generic": "Acetaminophen, Aspirin (NSAID), Caffeine",
+            "labeler": "Haleon US Holdings LLC",
+            "strength": "ACETAMINOPHEN 250 mg/1 + ASPIRIN 250 mg/1 + CAFFEINE 65 mg/1",
+            "form": "TABLET, FILM COATED",
+            "imprint": "ES",
+            "colors": [
+              "WHITE"
+            ],
+            "shapes": [
+              "CAPSULE"
+            ],
+            "sizeMm": 18,
+            "score": 1,
+            "covered": false,
+            "schedule": null,
+            "queuePriority": "normal"
+          }
+        ]
+      },
+      "singleIngredient": {
+        "label": "single-ingredient acetaminophen",
+        "total": 711,
+        "covered": 2,
+        "uncovered": 709,
+        "controlled": 0,
+        "queueUncovered": 662,
+        "queuePriorities": {
+          "high": 0,
+          "medium": 5,
+          "normal": 657
+        },
+        "samples": [
+          {
+            "ndc": "0031-9301",
+            "brand": "Robitussin Direct Sore Throat Pain",
+            "generic": "acetaminophen",
+            "labeler": "Haleon US Holdings LLC",
+            "strength": "ACETAMINOPHEN 500 mg/1",
+            "form": "TABLET, COATED",
+            "imprint": "44;175",
+            "colors": [
+              "WHITE"
+            ],
+            "shapes": [
+              "OVAL"
+            ],
+            "sizeMm": 17,
+            "score": 1,
+            "covered": false,
+            "schedule": null,
+            "queuePriority": "medium"
+          },
+          {
+            "ndc": "0067-2200",
+            "brand": "Excedrin Rapid Relief",
+            "generic": "acetaminophen",
+            "labeler": "Haleon US Holdings LLC",
+            "strength": "ACETAMINOPHEN 500 mg/1",
+            "form": "TABLET",
+            "imprint": "R",
+            "colors": [
+              "WHITE"
+            ],
+            "shapes": [
+              "OVAL"
+            ],
+            "sizeMm": 17,
+            "score": 1,
+            "covered": false,
+            "schedule": null,
+            "queuePriority": "normal"
+          },
+          {
+            "ndc": "0113-0025",
+            "brand": "Good Sense Pain Relief",
+            "generic": "Acetaminophen",
+            "labeler": "L. Perrigo Company",
+            "strength": "ACETAMINOPHEN 500 mg/1",
+            "form": "TABLET, FILM COATED",
+            "imprint": "3S0",
+            "colors": [
+              "RED"
+            ],
+            "shapes": [
+              "CAPSULE"
+            ],
+            "sizeMm": 18,
+            "score": 1,
+            "covered": false,
+            "schedule": null,
+            "queuePriority": "normal"
+          },
+          {
+            "ndc": "0113-0044",
+            "brand": "Good Sense Pain Relief",
+            "generic": "Acetaminophen",
+            "labeler": "L. Perrigo Company",
+            "strength": "ACETAMINOPHEN 650 mg/1",
+            "form": "TABLET, FILM COATED, EXTENDED RELEASE",
+            "imprint": "L544",
+            "colors": [
+              "WHITE"
+            ],
+            "shapes": [
+              "OVAL"
+            ],
+            "sizeMm": 19,
+            "score": 1,
+            "covered": false,
+            "schedule": null,
+            "queuePriority": "normal"
+          },
+          {
+            "ndc": "0113-0403",
+            "brand": "good sense pain relief",
+            "generic": "Acetaminophen",
+            "labeler": "L. Perrigo Company",
+            "strength": "ACETAMINOPHEN 325 mg/1",
+            "form": "TABLET",
+            "imprint": "325MG;L403",
+            "colors": [
+              "WHITE"
+            ],
+            "shapes": [
+              "ROUND"
+            ],
+            "sizeMm": 10,
+            "score": 1,
+            "covered": false,
+            "schedule": null,
+            "queuePriority": "normal"
+          },
+          {
+            "ndc": "0113-0484",
+            "brand": "Good Sense Pain Relief",
+            "generic": "Acetaminophen",
+            "labeler": "L. Perrigo Company",
+            "strength": "ACETAMINOPHEN 500 mg/1",
+            "form": "TABLET",
+            "imprint": "L484",
+            "colors": [
+              "WHITE"
+            ],
+            "shapes": [
+              "OVAL"
+            ],
+            "sizeMm": 16,
+            "score": 1,
+            "covered": false,
+            "schedule": null,
+            "queuePriority": "normal"
+          },
+          {
+            "ndc": "0113-0544",
+            "brand": "good sense pain relief arthritis pain",
+            "generic": "Acetaminophen",
+            "labeler": "L. Perrigo Company",
+            "strength": "ACETAMINOPHEN 650 mg/1",
+            "form": "TABLET, FILM COATED, EXTENDED RELEASE",
+            "imprint": "L544",
+            "colors": [
+              "WHITE"
+            ],
+            "shapes": [
+              "OVAL"
+            ],
+            "sizeMm": 19,
+            "score": 1,
+            "covered": false,
+            "schedule": null,
+            "queuePriority": "normal"
+          },
+          {
+            "ndc": "0113-1889",
+            "brand": "good sense pain relief",
+            "generic": "acetaminophen",
+            "labeler": "L. Perrigo Company",
+            "strength": "ACETAMINOPHEN 500 mg/1",
+            "form": "TABLET, FILM COATED",
+            "imprint": "L31G",
+            "colors": [
+              "RED"
+            ],
+            "shapes": [
+              "ROUND"
+            ],
+            "sizeMm": 11,
+            "score": 1,
+            "covered": false,
+            "schedule": null,
+            "queuePriority": "normal"
+          },
+          {
+            "ndc": "0113-1975",
+            "brand": "Good Sense Pain Relief",
+            "generic": "Acetaminophen",
+            "labeler": "L. Perrigo Company",
+            "strength": "ACETAMINOPHEN 500 mg/1",
+            "form": "TABLET",
+            "imprint": "L484",
+            "colors": [
+              "WHITE"
+            ],
+            "shapes": [
+              "OVAL"
+            ],
+            "sizeMm": 16,
+            "score": 1,
+            "covered": false,
+            "schedule": null,
+            "queuePriority": "normal"
+          },
+          {
+            "ndc": "0135-0609",
+            "brand": "PANADOL Extra Strength",
+            "generic": "acetaminophen",
+            "labeler": "Haleon US Holdings LLC",
+            "strength": "ACETAMINOPHEN 500 mg/1",
+            "form": "TABLET, FILM COATED",
+            "imprint": null,
+            "colors": [
+              "WHITE"
+            ],
+            "shapes": [
+              "OVAL"
+            ],
+            "sizeMm": 17,
+            "score": 1,
+            "covered": false,
+            "schedule": null,
+            "queuePriority": "normal"
+          }
+        ]
+      },
+      "singleIngredientWhiteOvalTablet": {
+        "label": "single-ingredient acetaminophen white oval/capsule tablet",
+        "total": 319,
+        "covered": 1,
+        "uncovered": 318,
+        "controlled": 0,
+        "queueUncovered": 286,
+        "queuePriorities": {
+          "high": 0,
+          "medium": 4,
+          "normal": 282
+        },
+        "samples": [
+          {
+            "ndc": "0031-9301",
+            "brand": "Robitussin Direct Sore Throat Pain",
+            "generic": "acetaminophen",
+            "labeler": "Haleon US Holdings LLC",
+            "strength": "ACETAMINOPHEN 500 mg/1",
+            "form": "TABLET, COATED",
+            "imprint": "44;175",
+            "colors": [
+              "WHITE"
+            ],
+            "shapes": [
+              "OVAL"
+            ],
+            "sizeMm": 17,
+            "score": 1,
+            "covered": false,
+            "schedule": null,
+            "queuePriority": "medium"
+          },
+          {
+            "ndc": "0067-2200",
+            "brand": "Excedrin Rapid Relief",
+            "generic": "acetaminophen",
+            "labeler": "Haleon US Holdings LLC",
+            "strength": "ACETAMINOPHEN 500 mg/1",
+            "form": "TABLET",
+            "imprint": "R",
+            "colors": [
+              "WHITE"
+            ],
+            "shapes": [
+              "OVAL"
+            ],
+            "sizeMm": 17,
+            "score": 1,
+            "covered": false,
+            "schedule": null,
+            "queuePriority": "normal"
+          },
+          {
+            "ndc": "0113-0044",
+            "brand": "Good Sense Pain Relief",
+            "generic": "Acetaminophen",
+            "labeler": "L. Perrigo Company",
+            "strength": "ACETAMINOPHEN 650 mg/1",
+            "form": "TABLET, FILM COATED, EXTENDED RELEASE",
+            "imprint": "L544",
+            "colors": [
+              "WHITE"
+            ],
+            "shapes": [
+              "OVAL"
+            ],
+            "sizeMm": 19,
+            "score": 1,
+            "covered": false,
+            "schedule": null,
+            "queuePriority": "normal"
+          },
+          {
+            "ndc": "0113-0484",
+            "brand": "Good Sense Pain Relief",
+            "generic": "Acetaminophen",
+            "labeler": "L. Perrigo Company",
+            "strength": "ACETAMINOPHEN 500 mg/1",
+            "form": "TABLET",
+            "imprint": "L484",
+            "colors": [
+              "WHITE"
+            ],
+            "shapes": [
+              "OVAL"
+            ],
+            "sizeMm": 16,
+            "score": 1,
+            "covered": false,
+            "schedule": null,
+            "queuePriority": "normal"
+          },
+          {
+            "ndc": "0113-0544",
+            "brand": "good sense pain relief arthritis pain",
+            "generic": "Acetaminophen",
+            "labeler": "L. Perrigo Company",
+            "strength": "ACETAMINOPHEN 650 mg/1",
+            "form": "TABLET, FILM COATED, EXTENDED RELEASE",
+            "imprint": "L544",
+            "colors": [
+              "WHITE"
+            ],
+            "shapes": [
+              "OVAL"
+            ],
+            "sizeMm": 19,
+            "score": 1,
+            "covered": false,
+            "schedule": null,
+            "queuePriority": "normal"
+          },
+          {
+            "ndc": "0113-1975",
+            "brand": "Good Sense Pain Relief",
+            "generic": "Acetaminophen",
+            "labeler": "L. Perrigo Company",
+            "strength": "ACETAMINOPHEN 500 mg/1",
+            "form": "TABLET",
+            "imprint": "L484",
+            "colors": [
+              "WHITE"
+            ],
+            "shapes": [
+              "OVAL"
+            ],
+            "sizeMm": 16,
+            "score": 1,
+            "covered": false,
+            "schedule": null,
+            "queuePriority": "normal"
+          },
+          {
+            "ndc": "0135-0609",
+            "brand": "PANADOL Extra Strength",
+            "generic": "acetaminophen",
+            "labeler": "Haleon US Holdings LLC",
+            "strength": "ACETAMINOPHEN 500 mg/1",
+            "form": "TABLET, FILM COATED",
+            "imprint": null,
+            "colors": [
+              "WHITE"
+            ],
+            "shapes": [
+              "OVAL"
+            ],
+            "sizeMm": 17,
+            "score": 1,
+            "covered": false,
+            "schedule": null,
+            "queuePriority": "normal"
+          },
+          {
+            "ndc": "0135-7011",
+            "brand": "PANADOL Extra Strength",
+            "generic": "acetaminophen",
+            "labeler": "Haleon US Holdings LLC",
+            "strength": "ACETAMINOPHEN 500 mg/1",
+            "form": "TABLET, FILM COATED",
+            "imprint": "PAN;ES",
+            "colors": [
+              "WHITE"
+            ],
+            "shapes": [
+              "OVAL"
+            ],
+            "sizeMm": 17,
+            "score": 1,
+            "covered": false,
+            "schedule": null,
+            "queuePriority": "normal"
+          },
+          {
+            "ndc": "0280-8090",
+            "brand": "Midol Long Lasting Relief",
+            "generic": "Acetaminophen",
+            "labeler": "Bayer HealthCare LLC.",
+            "strength": "ACETAMINOPHEN 650 mg/1",
+            "form": "TABLET, EXTENDED RELEASE",
+            "imprint": "MLLR",
+            "colors": [
+              "WHITE"
+            ],
+            "shapes": [
+              "OVAL"
+            ],
+            "sizeMm": 18,
+            "score": 1,
+            "covered": false,
+            "schedule": null,
+            "queuePriority": "normal"
+          },
+          {
+            "ndc": "0363-0175",
+            "brand": "Pain Reliever Extra Strength",
+            "generic": "Acetaminophen",
+            "labeler": "Walgreen Company",
+            "strength": "ACETAMINOPHEN 500 mg/1",
+            "form": "TABLET, FILM COATED",
+            "imprint": "44;175",
+            "colors": [
+              "WHITE"
+            ],
+            "shapes": [
+              "OVAL"
+            ],
+            "sizeMm": 17,
+            "score": 1,
+            "covered": false,
+            "schedule": null,
+            "queuePriority": null
+          }
+        ]
+      },
+      "singleIngredientWhiteOvalScored": {
+        "label": "single-ingredient acetaminophen white oval scored",
+        "total": 2,
+        "covered": 0,
+        "uncovered": 2,
+        "controlled": 0,
+        "queueUncovered": 2,
+        "queuePriorities": {
+          "high": 0,
+          "medium": 0,
+          "normal": 2
+        },
+        "samples": [
+          {
+            "ndc": "85786-102",
+            "brand": "Dr Simi Pain Relief 100",
+            "generic": "Acetaminophen",
+            "labeler": "Farmacias De Similares TX LLC",
+            "strength": "ACETAMINOPHEN 500 mg/1",
+            "form": "TABLET, COATED",
+            "imprint": "S500",
+            "colors": [
+              "WHITE"
+            ],
+            "shapes": [
+              "CAPSULE"
+            ],
+            "sizeMm": 17,
+            "score": 2,
+            "covered": false,
+            "schedule": null,
+            "queuePriority": "normal"
+          },
+          {
+            "ndc": "85786-103",
+            "brand": "Dr Simi Pain Relief",
+            "generic": "Acetaminophen",
+            "labeler": "Farmacias De Similares TX LLC",
+            "strength": "ACETAMINOPHEN 325 mg/1",
+            "form": "TABLET, COATED",
+            "imprint": "S325",
+            "colors": [
+              "WHITE"
+            ],
+            "shapes": [
+              "CAPSULE"
+            ],
+            "sizeMm": 17,
+            "score": 2,
+            "covered": false,
+            "schedule": null,
+            "queuePriority": "normal"
+          }
+        ]
+      }
+    },
+    "esomeprazole": {
+      "anyIngredient": {
+        "label": "esomeprazole searchable",
+        "total": 244,
+        "covered": 3,
+        "uncovered": 241,
+        "controlled": 0,
+        "queueUncovered": 241,
+        "queuePriorities": {
+          "high": 0,
+          "medium": 1,
+          "normal": 240
+        },
+        "samples": [
+          {
+            "ndc": "0113-0651",
+            "brand": "good sense esomeprazole magnesium",
+            "generic": "esomeprazole",
+            "labeler": "L. Perrigo Company",
+            "strength": "ESOMEPRAZOLE 20 mg/1",
+            "form": "CAPSULE, DELAYED RELEASE",
+            "imprint": "7U4",
+            "colors": [
+              "BLUE"
+            ],
+            "shapes": [
+              "CAPSULE"
+            ],
+            "sizeMm": 11,
+            "score": 1,
+            "covered": false,
+            "schedule": null,
+            "queuePriority": "normal"
+          },
+          {
+            "ndc": "0113-0898",
+            "brand": "Good Sense Esomeprazole Magnesium",
+            "generic": "Esomeprazole",
+            "labeler": "L. Perrigo Company",
+            "strength": "ESOMEPRAZOLE 20 mg/1",
+            "form": "CAPSULE, DELAYED RELEASE",
+            "imprint": "L898",
+            "colors": [
+              "BLUE"
+            ],
+            "shapes": [
+              "CAPSULE"
+            ],
+            "sizeMm": 14,
+            "score": 1,
+            "covered": false,
+            "schedule": null,
+            "queuePriority": "normal"
+          },
+          {
+            "ndc": "0113-2022",
+            "brand": "good sense esomeprazole magnesium",
+            "generic": "esomeprazole",
+            "labeler": "L. Perrigo Company",
+            "strength": "ESOMEPRAZOLE 20 mg/1",
+            "form": "CAPSULE, DELAYED RELEASE",
+            "imprint": "L898",
+            "colors": [
+              "BLUE"
+            ],
+            "shapes": [
+              "CAPSULE"
+            ],
+            "sizeMm": 14,
+            "score": 1,
+            "covered": false,
+            "schedule": null,
+            "queuePriority": "normal"
+          },
+          {
+            "ndc": "0186-5020",
+            "brand": "NEXIUM",
+            "generic": "Esomeprazole magnesium",
+            "labeler": "AstraZeneca Pharmaceuticals LP",
+            "strength": "ESOMEPRAZOLE MAGNESIUM TRIHYDRATE 20 mg/1",
+            "form": "CAPSULE, DELAYED RELEASE",
+            "imprint": "NEXIUM20mg",
+            "colors": [
+              "PURPLE"
+            ],
+            "shapes": [
+              "CAPSULE"
+            ],
+            "sizeMm": 14,
+            "score": 1,
+            "covered": true,
+            "schedule": null,
+            "queuePriority": null
+          },
+          {
+            "ndc": "0186-5040",
+            "brand": "NEXIUM",
+            "generic": "Esomeprazole magnesium",
+            "labeler": "AstraZeneca Pharmaceuticals LP",
+            "strength": "ESOMEPRAZOLE MAGNESIUM TRIHYDRATE 40 mg/1",
+            "form": "CAPSULE, DELAYED RELEASE",
+            "imprint": "NEXIUM40mg",
+            "colors": [
+              "PURPLE"
+            ],
+            "shapes": [
+              "CAPSULE"
+            ],
+            "sizeMm": 14,
+            "score": 1,
+            "covered": false,
+            "schedule": null,
+            "queuePriority": "medium"
+          },
+          {
+            "ndc": "0363-0361",
+            "brand": "Esomeprazole Magnesium",
+            "generic": "Esomeprazole Magnesium",
+            "labeler": "WALGREEN CO.",
+            "strength": "ESOMEPRAZOLE MAGNESIUM DIHYDRATE 20 mg/1",
+            "form": "TABLET, DELAYED RELEASE",
+            "imprint": "K;12",
+            "colors": [
+              "PINK"
+            ],
+            "shapes": [
+              "OVAL"
+            ],
+            "sizeMm": 13,
+            "score": 1,
+            "covered": false,
+            "schedule": null,
+            "queuePriority": "normal"
+          },
+          {
+            "ndc": "0363-0508",
+            "brand": "Esomeprazole Magnesium",
+            "generic": "Esomeprazole Magnesium",
+            "labeler": "WALGREEN CO.",
+            "strength": "ESOMEPRAZOLE MAGNESIUM DIHYDRATE 20 mg/1",
+            "form": "CAPSULE, DELAYED RELEASE",
+            "imprint": "I81",
+            "colors": [
+              "WHITE"
+            ],
+            "shapes": [
+              "CAPSULE"
+            ],
+            "sizeMm": 14,
+            "score": 1,
+            "covered": false,
+            "schedule": null,
+            "queuePriority": "normal"
+          },
+          {
+            "ndc": "0363-0772",
+            "brand": "Esomeprazole Magnesium",
+            "generic": "Esomeprazole Magnesium",
+            "labeler": "WALGREENS COMPANY",
+            "strength": "ESOMEPRAZOLE MAGNESIUM 20 mg/1",
+            "form": "CAPSULE, DELAYED RELEASE",
+            "imprint": "RDY;496",
+            "colors": [
+              "BLUE"
+            ],
+            "shapes": [
+              "CAPSULE"
+            ],
+            "sizeMm": 14,
+            "score": 1,
+            "covered": false,
+            "schedule": null,
+            "queuePriority": "normal"
+          },
+          {
+            "ndc": "0363-1353",
+            "brand": "Esomeprazole Magnesium",
+            "generic": "Esomeprazole Magnesium",
+            "labeler": "Walgreens",
+            "strength": "ESOMEPRAZOLE MAGNESIUM 20 mg/1",
+            "form": "TABLET, DELAYED RELEASE",
+            "imprint": "I",
+            "colors": [
+              "PINK"
+            ],
+            "shapes": [
+              "CAPSULE"
+            ],
+            "sizeMm": 14,
+            "score": 1,
+            "covered": false,
+            "schedule": null,
+            "queuePriority": "normal"
+          },
+          {
+            "ndc": "0363-1699",
+            "brand": "Esomeprazole Magnesium",
+            "generic": "esomeprazole magnesium dihydrate",
+            "labeler": "Walgreen Company",
+            "strength": "ESOMEPRAZOLE 20 mg/1",
+            "form": "CAPSULE, DELAYED RELEASE",
+            "imprint": "7U4",
+            "colors": [
+              "BLUE"
+            ],
+            "shapes": [
+              "CAPSULE"
+            ],
+            "sizeMm": 11,
+            "score": 1,
+            "covered": false,
+            "schedule": null,
+            "queuePriority": "normal"
+          }
+        ]
+      },
+      "singleIngredient": {
+        "label": "single-ingredient esomeprazole",
+        "total": 223,
+        "covered": 3,
+        "uncovered": 220,
+        "controlled": 0,
+        "queueUncovered": 220,
+        "queuePriorities": {
+          "high": 0,
+          "medium": 1,
+          "normal": 219
+        },
+        "samples": [
+          {
+            "ndc": "0113-0651",
+            "brand": "good sense esomeprazole magnesium",
+            "generic": "esomeprazole",
+            "labeler": "L. Perrigo Company",
+            "strength": "ESOMEPRAZOLE 20 mg/1",
+            "form": "CAPSULE, DELAYED RELEASE",
+            "imprint": "7U4",
+            "colors": [
+              "BLUE"
+            ],
+            "shapes": [
+              "CAPSULE"
+            ],
+            "sizeMm": 11,
+            "score": 1,
+            "covered": false,
+            "schedule": null,
+            "queuePriority": "normal"
+          },
+          {
+            "ndc": "0113-0898",
+            "brand": "Good Sense Esomeprazole Magnesium",
+            "generic": "Esomeprazole",
+            "labeler": "L. Perrigo Company",
+            "strength": "ESOMEPRAZOLE 20 mg/1",
+            "form": "CAPSULE, DELAYED RELEASE",
+            "imprint": "L898",
+            "colors": [
+              "BLUE"
+            ],
+            "shapes": [
+              "CAPSULE"
+            ],
+            "sizeMm": 14,
+            "score": 1,
+            "covered": false,
+            "schedule": null,
+            "queuePriority": "normal"
+          },
+          {
+            "ndc": "0113-2022",
+            "brand": "good sense esomeprazole magnesium",
+            "generic": "esomeprazole",
+            "labeler": "L. Perrigo Company",
+            "strength": "ESOMEPRAZOLE 20 mg/1",
+            "form": "CAPSULE, DELAYED RELEASE",
+            "imprint": "L898",
+            "colors": [
+              "BLUE"
+            ],
+            "shapes": [
+              "CAPSULE"
+            ],
+            "sizeMm": 14,
+            "score": 1,
+            "covered": false,
+            "schedule": null,
+            "queuePriority": "normal"
+          },
+          {
+            "ndc": "0186-5020",
+            "brand": "NEXIUM",
+            "generic": "Esomeprazole magnesium",
+            "labeler": "AstraZeneca Pharmaceuticals LP",
+            "strength": "ESOMEPRAZOLE MAGNESIUM TRIHYDRATE 20 mg/1",
+            "form": "CAPSULE, DELAYED RELEASE",
+            "imprint": "NEXIUM20mg",
+            "colors": [
+              "PURPLE"
+            ],
+            "shapes": [
+              "CAPSULE"
+            ],
+            "sizeMm": 14,
+            "score": 1,
+            "covered": true,
+            "schedule": null,
+            "queuePriority": null
+          },
+          {
+            "ndc": "0186-5040",
+            "brand": "NEXIUM",
+            "generic": "Esomeprazole magnesium",
+            "labeler": "AstraZeneca Pharmaceuticals LP",
+            "strength": "ESOMEPRAZOLE MAGNESIUM TRIHYDRATE 40 mg/1",
+            "form": "CAPSULE, DELAYED RELEASE",
+            "imprint": "NEXIUM40mg",
+            "colors": [
+              "PURPLE"
+            ],
+            "shapes": [
+              "CAPSULE"
+            ],
+            "sizeMm": 14,
+            "score": 1,
+            "covered": false,
+            "schedule": null,
+            "queuePriority": "medium"
+          },
+          {
+            "ndc": "0363-0361",
+            "brand": "Esomeprazole Magnesium",
+            "generic": "Esomeprazole Magnesium",
+            "labeler": "WALGREEN CO.",
+            "strength": "ESOMEPRAZOLE MAGNESIUM DIHYDRATE 20 mg/1",
+            "form": "TABLET, DELAYED RELEASE",
+            "imprint": "K;12",
+            "colors": [
+              "PINK"
+            ],
+            "shapes": [
+              "OVAL"
+            ],
+            "sizeMm": 13,
+            "score": 1,
+            "covered": false,
+            "schedule": null,
+            "queuePriority": "normal"
+          },
+          {
+            "ndc": "0363-0508",
+            "brand": "Esomeprazole Magnesium",
+            "generic": "Esomeprazole Magnesium",
+            "labeler": "WALGREEN CO.",
+            "strength": "ESOMEPRAZOLE MAGNESIUM DIHYDRATE 20 mg/1",
+            "form": "CAPSULE, DELAYED RELEASE",
+            "imprint": "I81",
+            "colors": [
+              "WHITE"
+            ],
+            "shapes": [
+              "CAPSULE"
+            ],
+            "sizeMm": 14,
+            "score": 1,
+            "covered": false,
+            "schedule": null,
+            "queuePriority": "normal"
+          },
+          {
+            "ndc": "0363-0772",
+            "brand": "Esomeprazole Magnesium",
+            "generic": "Esomeprazole Magnesium",
+            "labeler": "WALGREENS COMPANY",
+            "strength": "ESOMEPRAZOLE MAGNESIUM 20 mg/1",
+            "form": "CAPSULE, DELAYED RELEASE",
+            "imprint": "RDY;496",
+            "colors": [
+              "BLUE"
+            ],
+            "shapes": [
+              "CAPSULE"
+            ],
+            "sizeMm": 14,
+            "score": 1,
+            "covered": false,
+            "schedule": null,
+            "queuePriority": "normal"
+          },
+          {
+            "ndc": "0363-1353",
+            "brand": "Esomeprazole Magnesium",
+            "generic": "Esomeprazole Magnesium",
+            "labeler": "Walgreens",
+            "strength": "ESOMEPRAZOLE MAGNESIUM 20 mg/1",
+            "form": "TABLET, DELAYED RELEASE",
+            "imprint": "I",
+            "colors": [
+              "PINK"
+            ],
+            "shapes": [
+              "CAPSULE"
+            ],
+            "sizeMm": 14,
+            "score": 1,
+            "covered": false,
+            "schedule": null,
+            "queuePriority": "normal"
+          },
+          {
+            "ndc": "0363-1699",
+            "brand": "Esomeprazole Magnesium",
+            "generic": "esomeprazole magnesium dihydrate",
+            "labeler": "Walgreen Company",
+            "strength": "ESOMEPRAZOLE 20 mg/1",
+            "form": "CAPSULE, DELAYED RELEASE",
+            "imprint": "7U4",
+            "colors": [
+              "BLUE"
+            ],
+            "shapes": [
+              "CAPSULE"
+            ],
+            "sizeMm": 11,
+            "score": 1,
+            "covered": false,
+            "schedule": null,
+            "queuePriority": "normal"
+          }
+        ]
+      },
+      "singleIngredientWarmOvalTablet": {
+        "label": "single-ingredient esomeprazole pink/orange/yellow oval/capsule tablet",
+        "total": 9,
+        "covered": 0,
+        "uncovered": 9,
+        "controlled": 0,
+        "queueUncovered": 9,
+        "queuePriorities": {
+          "high": 0,
+          "medium": 0,
+          "normal": 9
+        },
+        "samples": [
+          {
+            "ndc": "0363-0361",
+            "brand": "Esomeprazole Magnesium",
+            "generic": "Esomeprazole Magnesium",
+            "labeler": "WALGREEN CO.",
+            "strength": "ESOMEPRAZOLE MAGNESIUM DIHYDRATE 20 mg/1",
+            "form": "TABLET, DELAYED RELEASE",
+            "imprint": "K;12",
+            "colors": [
+              "PINK"
+            ],
+            "shapes": [
+              "OVAL"
+            ],
+            "sizeMm": 13,
+            "score": 1,
+            "covered": false,
+            "schedule": null,
+            "queuePriority": "normal"
+          },
+          {
+            "ndc": "0363-1353",
+            "brand": "Esomeprazole Magnesium",
+            "generic": "Esomeprazole Magnesium",
+            "labeler": "Walgreens",
+            "strength": "ESOMEPRAZOLE MAGNESIUM 20 mg/1",
+            "form": "TABLET, DELAYED RELEASE",
+            "imprint": "I",
+            "colors": [
+              "PINK"
+            ],
+            "shapes": [
+              "CAPSULE"
+            ],
+            "sizeMm": 14,
+            "score": 1,
+            "covered": false,
+            "schedule": null,
+            "queuePriority": "normal"
+          },
+          {
+            "ndc": "43598-069",
+            "brand": "Esomeprazole Magnesium",
+            "generic": "Esomeprazole Magnesium",
+            "labeler": "Dr. Reddys Laboratories Inc",
+            "strength": "ESOMEPRAZOLE MAGNESIUM 20 mg/1",
+            "form": "TABLET, DELAYED RELEASE",
+            "imprint": "I",
+            "colors": [
+              "PINK"
+            ],
+            "shapes": [
+              "CAPSULE"
+            ],
+            "sizeMm": 14,
+            "score": 1,
+            "covered": false,
+            "schedule": null,
+            "queuePriority": "normal"
+          },
+          {
+            "ndc": "51316-088",
+            "brand": "Esomeprazole Magnesium",
+            "generic": "Esomeprazole Magnesium",
+            "labeler": "CVS Pharmacy, Inc.",
+            "strength": "ESOMEPRAZOLE MAGNESIUM DIHYDRATE 20 mg/1",
+            "form": "TABLET, DELAYED RELEASE",
+            "imprint": "K;12",
+            "colors": [
+              "PINK"
+            ],
+            "shapes": [
+              "OVAL"
+            ],
+            "sizeMm": 13,
+            "score": 1,
+            "covered": false,
+            "schedule": null,
+            "queuePriority": "normal"
+          },
+          {
+            "ndc": "51316-563",
+            "brand": "Esomeprazole Magnesium",
+            "generic": "Esomeprazole Magnesium",
+            "labeler": "CVS Pharmacy",
+            "strength": "ESOMEPRAZOLE MAGNESIUM 20 mg/1",
+            "form": "TABLET, DELAYED RELEASE",
+            "imprint": "I",
+            "colors": [
+              "PINK"
+            ],
+            "shapes": [
+              "CAPSULE"
+            ],
+            "sizeMm": 14,
+            "score": 1,
+            "covered": false,
+            "schedule": null,
+            "queuePriority": "normal"
+          },
+          {
+            "ndc": "58602-840",
+            "brand": "Esomeprazole Magnesium",
+            "generic": "Esomeprazole Magnesium",
+            "labeler": "Aurohealth LLC",
+            "strength": "ESOMEPRAZOLE MAGNESIUM DIHYDRATE 20 mg/1",
+            "form": "TABLET, DELAYED RELEASE",
+            "imprint": "K;12",
+            "colors": [
+              "PINK"
+            ],
+            "shapes": [
+              "OVAL"
+            ],
+            "sizeMm": 13,
+            "score": 1,
+            "covered": false,
+            "schedule": null,
+            "queuePriority": "normal"
+          },
+          {
+            "ndc": "70000-0695",
+            "brand": "Esomeprazole Magnesium",
+            "generic": "Esomeprazole Magnesium",
+            "labeler": "Cardinal Health",
+            "strength": "ESOMEPRAZOLE MAGNESIUM DIHYDRATE 20 mg/1",
+            "form": "TABLET, DELAYED RELEASE",
+            "imprint": "K;12",
+            "colors": [
+              "PINK"
+            ],
+            "shapes": [
+              "OVAL"
+            ],
+            "sizeMm": 13,
+            "score": 1,
+            "covered": false,
+            "schedule": null,
+            "queuePriority": "normal"
+          },
+          {
+            "ndc": "72036-982",
+            "brand": "Esomeprazole",
+            "generic": "Esomeprazole Magnesium",
+            "labeler": "HARRIS TEETER",
+            "strength": "ESOMEPRAZOLE MAGNESIUM 20 mg/1",
+            "form": "TABLET",
+            "imprint": "RG;50",
+            "colors": [
+              "PINK"
+            ],
+            "shapes": [
+              "OVAL"
+            ],
+            "sizeMm": 14,
+            "score": 1,
+            "covered": false,
+            "schedule": null,
+            "queuePriority": "normal"
+          },
+          {
+            "ndc": "75907-119",
+            "brand": "Esomeprazole Magnesium",
+            "generic": "Esomeprazole Magnesium",
+            "labeler": "Dr. Reddys Laboratories Inc",
+            "strength": "ESOMEPRAZOLE MAGNESIUM 20 mg/1",
+            "form": "TABLET, DELAYED RELEASE",
+            "imprint": "I",
+            "colors": [
+              "PINK"
+            ],
+            "shapes": [
+              "CAPSULE"
+            ],
+            "sizeMm": 14,
+            "score": 1,
+            "covered": false,
+            "schedule": null,
+            "queuePriority": "normal"
+          }
+        ]
+      }
+    },
+    "flunarizine": {
+      "anyIngredient": {
+        "label": "flunarizine searchable",
+        "total": 0,
+        "covered": 0,
+        "uncovered": 0,
+        "controlled": 0,
+        "queueUncovered": 0,
+        "queuePriorities": {
+          "high": 0,
+          "medium": 0,
+          "normal": 0
+        },
+        "samples": []
+      }
+    },
+    "collagen": {
+      "anyIngredient": {
+        "label": "collagen/gelatin searchable",
+        "total": 1,
+        "covered": 0,
+        "uncovered": 1,
+        "controlled": 0,
+        "queueUncovered": 1,
+        "queuePriorities": {
+          "high": 0,
+          "medium": 0,
+          "normal": 1
+        },
+        "samples": [
+          {
+            "ndc": "83004-002",
+            "brand": "Hair Growth",
+            "generic": "saw palmetto, black pepper, reynoutria japonica root, equisetum arvense top, marine collagen, soluble",
+            "labeler": "Rida LLC",
+            "strength": "SAW PALMETTO 3 [hp_X]/1 + BLACK PEPPER 3 [hp_X]/1 + REYNOUTRIA JAPONICA ROOT 5 [hp_X]/1 + EQUISETUM ARVENSE TOP 2 [hp_X]/1 + MARINE COLLAGEN, SOLUBLE 4 [hp_X]/1",
+            "form": "CAPSULE",
+            "imprint": null,
+            "colors": [
+              "WHITE"
+            ],
+            "shapes": [
+              "BULLET"
+            ],
+            "sizeMm": 2,
+            "score": 1,
+            "covered": false,
+            "schedule": null,
+            "queuePriority": "normal"
+          }
+        ]
+      }
+    },
+    "bComplex": {
+      "nameOrIngredients": {
+        "label": "B-complex/vitamin B name or >=3 B vitamins",
+        "total": 113,
+        "covered": 1,
+        "uncovered": 112,
+        "controlled": 0,
+        "queueUncovered": 112,
+        "queuePriorities": {
+          "high": 0,
+          "medium": 3,
+          "normal": 109
+        },
+        "samples": [
+          {
+            "ndc": "0178-0821",
+            "brand": "CitraNatal 90 DHA",
+            "generic": "Vitamin C, Calcium, Iron, Vitamin D3, Vitamin E, Thiamin, Riboflavin, Niacinamide, Vitamin B6, Folic Acid, Iodine, Zinc, Copper, Docusate Sodium",
+            "labeler": "Mission Pharmacal Company",
+            "strength": "ASCORBIC ACID 120 mg/1 + IRON 85 mg/1 + .ALPHA.-TOCOPHEROL ACETATE 30 [iU]/1 + THIAMINE 3 mg/1 + NIACINAMIDE 20 mg/1 + PYRIDOXINE HYDROCHLORIDE 20 mg/1 + FOLIC ACID 1 mg/1 + ZINC OXIDE 25 mg/1 + CUPRIC OXIDE 2 mg/1 + DOCUSATE SODIUM 50 mg/1 + CALCIUM CITRATE 159 mg/1 + THIAMINE MONONITRATE 4.54 mg/1 + POTASSIUM IODIDE 150 ug/1 + FERROUS GLUCONATE 5 mg/1 + VITAMIN D 400 [iU]/1 + RIBOFLAVIN 3.4 mg/1",
+            "form": "TABLET",
+            "imprint": "CN;90;0821",
+            "colors": [
+              "BROWN"
+            ],
+            "shapes": [
+              "CAPSULE"
+            ],
+            "sizeMm": 10,
+            "score": 2,
+            "covered": false,
+            "schedule": null,
+            "queuePriority": "normal"
+          },
+          {
+            "ndc": "0642-0070",
+            "brand": "Vitafol One",
+            "generic": "Prenatal Supplement with DHA",
+            "labeler": "Exeltis USA, Inc.",
+            "strength": "VITAMIN A 330 ug/1 + ASCORBIC ACID 30 mg/1 + THIAMINE MONONITRATE 1.6 mg/1 + RIBOFLAVIN 1.8 mg/1 + NIACIN 15 mg/1 + PYRIDOXINE HYDROCHLORIDE 2.5 mg/1 + CYANOCOBALAMIN .012 mg/1 + FOLIC ACID 1700 ug/1 + IODINE .15 mg/1 + MAGNESIUM 20 mg/1 + ZINC 25 mg/1 + COPPER 2 mg/1 + VITAMIN D 25 ug/1 + OMEGA-3 FATTY ACIDS 200 mg/1 + .ALPHA.-TOCOPHEROL 9 mg/1 + IRON 29 mg/1",
+            "form": "CAPSULE, GELATIN COATED",
+            "imprint": "EV0070",
+            "colors": [
+              "BLUE"
+            ],
+            "shapes": [
+              "OVAL"
+            ],
+            "sizeMm": 10,
+            "score": 1,
+            "covered": false,
+            "schedule": null,
+            "queuePriority": "normal"
+          },
+          {
+            "ndc": "0642-0093",
+            "brand": "Vitafol Ultra",
+            "generic": "Doconexent, Niacinamide, .Alpha.-Tocopherol Acetate, DL-, Cholecalciferol, .Beta.-Carotene, Ascorbic Acid, Thiamine Mononitrate, Riboflavin, Pyridoxine Hydrochloride, Cyanocobalamin, Iron, Zinc Oxide, Cupric Oxide, Potassium Iodide, Magnesium Oxide, Folic Acid, and Levomefolate Calcium",
+            "labeler": "Exeltis USA, Inc.",
+            "strength": "DOCONEXENT 200 mg/1 + NIACINAMIDE 15 mg/1 + .ALPHA.-TOCOPHEROL ACETATE, DL- 9 mg/1 + CHOLECALCIFEROL 25 ug/1 + BETA CAROTENE 330 ug/1 + ASCORBIC ACID 30 mg/1 + THIAMINE MONONITRATE 1.6 mg/1 + RIBOFLAVIN 1.8 mg/1 + PYRIDOXINE HYDROCHLORIDE 2.5 mg/1 + CYANOCOBALAMIN 12 ug/1 + IRON 29 mg/1 + ZINC OXIDE 25 mg/1 + CUPRIC OXIDE 2 mg/1 + POTASSIUM IODIDE 150 ug/1 + MAGNESIUM OXIDE 20 mg/1 + FOLIC ACID 680 ug/1 + LEVOMEFOLATE CALCIUM 1020 ug/1",
+            "form": "CAPSULE, LIQUID FILLED",
+            "imprint": "EV0093",
+            "colors": [
+              "BLUE"
+            ],
+            "shapes": [
+              "OVAL"
+            ],
+            "sizeMm": 12,
+            "score": 1,
+            "covered": false,
+            "schedule": null,
+            "queuePriority": "normal"
+          },
+          {
+            "ndc": "0642-0207",
+            "brand": "Strovite One Caplets",
+            "generic": "Vitamin A, Calcium Pantothenate, Ascorbic Acid, Cholecalciferol, .Alpha.-Tocopherol Succinate, D-, Thiamine, Riboflavin, Niacinamide, Pyridoxine Hydrochloride, Folic Acid, Biotin, Cyanocobalamin, Selenium, Magnesium Oxide, Zinc Oxide, Cupric Sulfate, Manganese, Chromium, .Alpha.-Lipoic Acid, and Lutein",
+            "labeler": "Exeltis USA, Inc.",
+            "strength": "MANGANESE 1.5 mg/1 + VITAMIN A 900 ug/1 + CALCIUM PANTOTHENATE 7.5 mg/1 + ASCORBIC ACID 300 mg/1 + CHOLECALCIFEROL 25 ug/1 + .ALPHA.-TOCOPHEROL SUCCINATE, D- 45 ug/1 + THIAMINE 20 mg/1 + RIBOFLAVIN 5 mg/1 + NIACINAMIDE 25 mg/1 + PYRIDOXINE HYDROCHLORIDE 25 mg/1 + FOLIC ACID 1700 ug/1 + BIOTIN 100 ug/1 + CYANOCOBALAMIN 50 ug/1 + SELENIUM 100 ug/1 + MAGNESIUM OXIDE 50 mg/1 + ZINC OXIDE 25 mg/1 + CUPRIC SULFATE 1.5 mg/1 + CHROMIUM 50 ug/1 + ALPHA LIPOIC ACID 15 mg/1 + LUTEIN 5 mg/1",
+            "form": "TABLET",
+            "imprint": "EV0207",
+            "colors": [
+              "WHITE"
+            ],
+            "shapes": [
+              "OVAL"
+            ],
+            "sizeMm": 19,
+            "score": 1,
+            "covered": false,
+            "schedule": null,
+            "queuePriority": "normal"
+          },
+          {
+            "ndc": "0642-7473",
+            "brand": "Vitafol Fe Plus",
+            "generic": "DOCONEXENT, NIACINAMIDE, .ALPHA.-TOCOPHEROL ACETATE, DL-, CHOLECALCIFEROL, BETA CAROTENE, ASCORBIC ACID, THIAMINE MONONITRATE, Riboflavin, Pyridoxine Hydrochloride, CYANOCOBALAMIN, Iron, ZINC OXIDE, CUPRIC OXIDE, POTASSIUM IODIDE, MAGNESIUM OXIDE, Folic Acid, and LEVOMEFOLATE CALCIUM",
+            "labeler": "Exeltis USA, Inc.",
+            "strength": "DOCONEXENT 200 mg/1 + NIACINAMIDE 15 mg/1 + .ALPHA.-TOCOPHEROL ACETATE, DL- 9 mg/1 + CHOLECALCIFEROL 25 mg/1 + BETA CAROTENE 330 ug/1 + ASCORBIC ACID 60 mg/1 + THIAMINE MONONITRATE 1.6 mg/1 + RIBOFLAVIN 1.8 mg/1 + PYRIDOXINE HYDROCHLORIDE 2.5 mg/1 + CYANOCOBALAMIN 25 ug/1 + IRON 90 mg/1 + ZINC OXIDE 25 mg/1 + CUPRIC OXIDE 2 mg/1 + POTASSIUM IODIDE 150 ug/1 + MAGNESIUM OXIDE 20 mg/1 + FOLIC ACID 680 mg/1 + LEVOMEFOLATE CALCIUM 1020 ug/1",
+            "form": "CAPSULE, LIQUID FILLED",
+            "imprint": "EV0096",
+            "colors": [
+              "PURPLE"
+            ],
+            "shapes": [
+              "OVAL"
+            ],
+            "sizeMm": 17,
+            "score": 1,
+            "covered": false,
+            "schedule": null,
+            "queuePriority": "normal"
+          },
+          {
+            "ndc": "10542-010",
+            "brand": "Dialyvite",
+            "generic": "Ascorbic Acid, Thiamine, Riboflavin, Niacinamide, Pyridoxine, Folic Acid, Cobalamin, Biotin, Pantothenic Acid",
+            "labeler": "Hillestad Pharmaceuticals USA",
+            "strength": "ASCORBIC ACID 100 mg/1 + THIAMINE MONONITRATE 1.5 mg/1 + RIBOFLAVIN 1.7 mg/1 + NIACINAMIDE 20 mg/1 + PYRIDOXINE HYDROCHLORIDE 10 mg/1 + FOLIC ACID 1 mg/1 + COBALAMIN 6 ug/1 + BIOTIN 300 ug/1 + CALCIUM PANTOTHENATE 10 mg/1",
+            "form": "TABLET, COATED",
+            "imprint": "H",
+            "colors": [
+              "PINK"
+            ],
+            "shapes": [
+              "ROUND"
+            ],
+            "sizeMm": 11,
+            "score": 1,
+            "covered": true,
+            "schedule": null,
+            "queuePriority": null
+          },
+          {
+            "ndc": "10542-011",
+            "brand": "Dialyvite 5000",
+            "generic": "Ascorbic Acid, Tocopheryl Acid Succinate, Thiamine, Riboflavin, Niacinamide, Pyridoxine, Folic Acid, Cobalamin, Biotin, Pantothenic Acid, Zinc, Selenium",
+            "labeler": "Hillestad Pharmaceuticals USA",
+            "strength": "ASCORBIC ACID 100 mg/1 + THIAMINE MONONITRATE 1.5 mg/1 + RIBOFLAVIN 1.7 mg/1 + NIACINAMIDE 20 mg/1 + PYRIDOXINE HYDROCHLORIDE 50 mg/1 + FOLIC ACID 5 mg/1 + COBALAMIN 2 mg/1 + BIOTIN 300 ug/1 + CALCIUM PANTOTHENATE 10 mg/1 + ZINC CITRATE 25 mg/1 + .ALPHA.-TOCOPHEROL SUCCINATE, D- 30 [iU]/1 + SELENOCYSTEINE 70 ug/1",
+            "form": "TABLET, COATED",
+            "imprint": "H",
+            "colors": [
+              "PURPLE"
+            ],
+            "shapes": [
+              "ROUND"
+            ],
+            "sizeMm": 11,
+            "score": 1,
+            "covered": false,
+            "schedule": null,
+            "queuePriority": "normal"
+          },
+          {
+            "ndc": "13925-116",
+            "brand": "Se-Natal 19",
+            "generic": ".beta.-carotene, ascorbic acid, cholecalciferol, .alpha.-tocopherol acetate, dl-, thiamine, riboflavin, niacinamide, pyridoxine hydrochloride, folic acid, cyanocobalamin, calcium pantothenate, calcium carbonate, ferrous fumarate, zinc oxide and docusate sodium",
+            "labeler": "Seton Pharmaceuticals",
+            "strength": ".BETA.-CAROTENE 1000 [iU]/1 + ASCORBIC ACID 100 mg/1 + CHOLECALCIFEROL 400 [iU]/1 + .ALPHA.-TOCOPHEROL ACETATE, DL- 30 mg/1 + THIAMINE 3 mg/1 + RIBOFLAVIN 3 mg/1 + NIACINAMIDE 15 mg/1 + PYRIDOXINE HYDROCHLORIDE 20 mg/1 + FOLIC ACID 1 mg/1 + CYANOCOBALAMIN 12 ug/1 + CALCIUM PANTOTHENATE 7 mg/1 + CALCIUM CARBONATE 200 mg/1 + FERROUS FUMARATE 29 mg/1 + ZINC OXIDE 20 mg/1 + DOCUSATE SODIUM 25 mg/1",
+            "form": "TABLET",
+            "imprint": "TL019",
+            "colors": [
+              "WHITE"
+            ],
+            "shapes": [
+              "CAPSULE"
+            ],
+            "sizeMm": 19,
+            "score": 1,
+            "covered": false,
+            "schedule": null,
+            "queuePriority": "normal"
+          },
+          {
+            "ndc": "13925-117",
+            "brand": "Se-Natal 19 Chewable",
+            "generic": "Vitamins and Minerals",
+            "labeler": "Seton Pharmaceuticals",
+            "strength": "FOLIC ACID 1 mg/1 + .BETA.-CAROTENE 1000 [iU]/1 + CALCIUM ASCORBATE 100 mg/1 + CHOLECALCIFEROL 400 [iU]/1 + .ALPHA.-TOCOPHEROL ACETATE, DL- 30 [iU]/1 + THIAMINE MONONITRATE 3 mg/1 + RIBOFLAVIN 3 mg/1 + NIACINAMIDE 15 mg/1 + PYRIDOXINE HYDROCHLORIDE 20 mg/1 + CYANOCOBALAMIN 12 ug/1 + CALCIUM PANTOTHENATE 7 mg/1 + CALCIUM CARBONATE 200 mg/1 + FERROUS FUMARATE 29 mg/1 + ZINC OXIDE 20 mg/1",
+            "form": "TABLET, CHEWABLE",
+            "imprint": "TL015",
+            "colors": [
+              "BROWN"
+            ],
+            "shapes": [
+              "ROUND"
+            ],
+            "sizeMm": 12,
+            "score": 1,
+            "covered": false,
+            "schedule": null,
+            "queuePriority": "normal"
+          },
+          {
+            "ndc": "13925-118",
+            "brand": "Se-Tan PLUS",
+            "generic": "MULTIVITAMIN/MINERAL",
+            "labeler": "Seton Pharmaceuticals",
+            "strength": "FERROUS FUMARATE 162 mg/1 + IRON DEXTRAN 115.2 mg/1 + SODIUM ASCORBATE 200 mg/1 + THIAMINE MONONITRATE 10 mg/1 + RIBOFLAVIN 6 mg/1 + PYRIDOXINE HYDROCHLORIDE 5 mg/1 + CYANOCOBALAMIN 15 ug/1 + FOLIC ACID 1 mg/1 + NIACINAMIDE 30 ug/1 + CALCIUM PANTOTHENATE 10 mg/1 + ZINC SULFATE 18.2 mg/1 + MANGANESE SULFATE 1.3 mg/1 + CUPRIC SULFATE .8 mg/1",
+            "form": "CAPSULE, GELATIN COATED",
+            "imprint": "T503",
+            "colors": [
+              "WHITE"
+            ],
+            "shapes": [
+              "CAPSULE"
+            ],
+            "sizeMm": 23,
+            "score": 1,
+            "covered": false,
+            "schedule": null,
+            "queuePriority": "normal"
+          }
+        ]
+      },
+      "yellowRound": {
+        "label": "B-complex/vitamin B yellow round",
+        "total": 12,
+        "covered": 0,
+        "uncovered": 12,
+        "controlled": 0,
+        "queueUncovered": 12,
+        "queuePriorities": {
+          "high": 0,
+          "medium": 0,
+          "normal": 12
+        },
+        "samples": [
+          {
+            "ndc": "58657-163",
+            "brand": "Multivitamin with Fluoride",
+            "generic": ".ALPHA.-TOCOPHEROL ACETATE, DL-, ASCORBIC ACID, CYANOCOBALAMIN, FOLIC ACID, NIACIN, PYRIDOXINE, RIBOFLAVIN, SODIUM FLUORIDE, THIAMINE MONONITRATE, VITAMIN A and VITAMIN D",
+            "labeler": "Method Pharmaceuticals, LLC",
+            "strength": "VITAMIN A 2500 [iU]/1 + ASCORBIC ACID 60 mg/1 + VITAMIN D 400 [iU]/1 + .ALPHA.-TOCOPHEROL ACETATE, DL- 15 [iU]/1 + THIAMINE MONONITRATE 1.05 mg/1 + RIBOFLAVIN 1.2 mg/1 + NIACIN 13.5 mg/1 + PYRIDOXINE 1.05 mg/1 + FOLIC ACID 300 ug/1 + CYANOCOBALAMIN 4.5 ug/1 + SODIUM FLUORIDE .25 mg/1",
+            "form": "TABLET, CHEWABLE",
+            "imprint": "M163",
+            "colors": [
+              "YELLOW"
+            ],
+            "shapes": [
+              "ROUND"
+            ],
+            "sizeMm": 9,
+            "score": 1,
+            "covered": false,
+            "schedule": null,
+            "queuePriority": "normal"
+          },
+          {
+            "ndc": "58657-164",
+            "brand": "Multivitamin with Fluoride",
+            "generic": ".ALPHA.-TOCOPHEROL ACETATE, DL-, ASCORBIC ACID, CYANOCOBALAMIN, FOLIC ACID, NIACIN, PYRIDOXINE, RIBOFLAVIN, SODIUM FLUORIDE, THIAMINE MONONITRATE, VITAMIN A and VITAMIN D",
+            "labeler": "Method Pharmaceuticals, LLC",
+            "strength": "VITAMIN A 2500 [iU]/1 + ASCORBIC ACID 60 mg/1 + VITAMIN D 400 [iU]/1 + .ALPHA.-TOCOPHEROL ACETATE, DL- 15 [iU]/1 + THIAMINE MONONITRATE 1.05 mg/1 + RIBOFLAVIN 1.2 mg/1 + NIACIN 13.5 mg/1 + PYRIDOXINE 1.05 mg/1 + FOLIC ACID 300 ug/1 + CYANOCOBALAMIN 4.5 ug/1 + SODIUM FLUORIDE .5 mg/1",
+            "form": "TABLET, CHEWABLE",
+            "imprint": "M164",
+            "colors": [
+              "YELLOW"
+            ],
+            "shapes": [
+              "ROUND"
+            ],
+            "sizeMm": 9,
+            "score": 1,
+            "covered": false,
+            "schedule": null,
+            "queuePriority": "normal"
+          },
+          {
+            "ndc": "58657-165",
+            "brand": "Multivitamin with Fluoride",
+            "generic": ".ALPHA.-TOCOPHEROL ACETATE, DL-, ASCORBIC ACID, CYANOCOBALAMIN, FOLIC ACID, NIACIN, PYRIDOXINE, RIBOFLAVIN, SODIUM FLUORIDE, THIAMINE MONONITRATE, VITAMIN A and VITAMIN D",
+            "labeler": "Method Pharmaceuticals, LLC",
+            "strength": "VITAMIN A 2500 [iU]/1 + ASCORBIC ACID 60 mg/1 + VITAMIN D 400 [iU]/1 + .ALPHA.-TOCOPHEROL ACETATE, DL- 15 [iU]/1 + THIAMINE MONONITRATE 1.05 mg/1 + RIBOFLAVIN 1.2 mg/1 + NIACIN 13.5 mg/1 + PYRIDOXINE 1.05 mg/1 + FOLIC ACID 300 ug/1 + CYANOCOBALAMIN 4.5 ug/1 + SODIUM FLUORIDE 1 mg/1",
+            "form": "TABLET, CHEWABLE",
+            "imprint": "M165",
+            "colors": [
+              "YELLOW"
+            ],
+            "shapes": [
+              "ROUND"
+            ],
+            "sizeMm": 9,
+            "score": 1,
+            "covered": false,
+            "schedule": null,
+            "queuePriority": "normal"
+          },
+          {
+            "ndc": "63629-1134",
+            "brand": "Multivitamin with Fluoride",
+            "generic": ".ALPHA.-TOCOPHEROL ACETATE, DL-, ASCORBIC ACID, CYANOCOBALAMIN, FOLIC ACID, NIACIN, PYRIDOXINE, RIBOFLAVIN, SODIUM FLUORIDE, THIAMINE MONONITRATE, VITAMIN A and VITAMIN D",
+            "labeler": "Bryant Ranch Prepack",
+            "strength": "VITAMIN A 2500 [iU]/1 + ASCORBIC ACID 60 mg/1 + VITAMIN D 400 [iU]/1 + .ALPHA.-TOCOPHEROL ACETATE, DL- 15 [iU]/1 + THIAMINE MONONITRATE 1.05 mg/1 + RIBOFLAVIN 1.2 mg/1 + NIACIN 13.5 mg/1 + PYRIDOXINE 1.05 mg/1 + FOLIC ACID 300 ug/1 + CYANOCOBALAMIN 4.5 ug/1 + SODIUM FLUORIDE .25 mg/1",
+            "form": "TABLET, CHEWABLE",
+            "imprint": "M163",
+            "colors": [
+              "YELLOW"
+            ],
+            "shapes": [
+              "ROUND"
+            ],
+            "sizeMm": 9,
+            "score": 1,
+            "covered": false,
+            "schedule": null,
+            "queuePriority": "normal"
+          },
+          {
+            "ndc": "63629-1135",
+            "brand": "Multivitamin with Fluoride",
+            "generic": ".ALPHA.-TOCOPHEROL ACETATE, DL-, ASCORBIC ACID, CYANOCOBALAMIN, FOLIC ACID, NIACIN, PYRIDOXINE, RIBOFLAVIN, SODIUM FLUORIDE, THIAMINE MONONITRATE, VITAMIN A and VITAMIN D",
+            "labeler": "Bryant Ranch Prepack",
+            "strength": "VITAMIN A 2500 [iU]/1 + ASCORBIC ACID 60 mg/1 + VITAMIN D 400 [iU]/1 + .ALPHA.-TOCOPHEROL ACETATE, DL- 15 [iU]/1 + THIAMINE MONONITRATE 1.05 mg/1 + RIBOFLAVIN 1.2 mg/1 + NIACIN 13.5 mg/1 + PYRIDOXINE 1.05 mg/1 + FOLIC ACID 300 ug/1 + CYANOCOBALAMIN 4.5 ug/1 + SODIUM FLUORIDE .25 mg/1",
+            "form": "TABLET, CHEWABLE",
+            "imprint": "M163",
+            "colors": [
+              "YELLOW"
+            ],
+            "shapes": [
+              "ROUND"
+            ],
+            "sizeMm": 9,
+            "score": 1,
+            "covered": false,
+            "schedule": null,
+            "queuePriority": "normal"
+          },
+          {
+            "ndc": "63629-1136",
+            "brand": "Multivitamin with Fluoride",
+            "generic": ".ALPHA.-TOCOPHEROL ACETATE, DL-, ASCORBIC ACID, CYANOCOBALAMIN, FOLIC ACID, NIACIN, PYRIDOXINE, RIBOFLAVIN, SODIUM FLUORIDE, THIAMINE MONONITRATE, VITAMIN A and VITAMIN D",
+            "labeler": "Bryant Ranch Prepack",
+            "strength": "VITAMIN A 2500 [iU]/1 + ASCORBIC ACID 60 mg/1 + VITAMIN D 400 [iU]/1 + .ALPHA.-TOCOPHEROL ACETATE, DL- 15 [iU]/1 + THIAMINE MONONITRATE 1.05 mg/1 + RIBOFLAVIN 1.2 mg/1 + NIACIN 13.5 mg/1 + PYRIDOXINE 1.05 mg/1 + FOLIC ACID 300 ug/1 + CYANOCOBALAMIN 4.5 ug/1 + SODIUM FLUORIDE .5 mg/1",
+            "form": "TABLET, CHEWABLE",
+            "imprint": "M164",
+            "colors": [
+              "YELLOW"
+            ],
+            "shapes": [
+              "ROUND"
+            ],
+            "sizeMm": 9,
+            "score": 1,
+            "covered": false,
+            "schedule": null,
+            "queuePriority": "normal"
+          },
+          {
+            "ndc": "63629-1137",
+            "brand": "Multivitamin with Fluoride",
+            "generic": ".ALPHA.-TOCOPHEROL ACETATE, DL-, ASCORBIC ACID, CYANOCOBALAMIN, FOLIC ACID, NIACIN, PYRIDOXINE, RIBOFLAVIN, SODIUM FLUORIDE, THIAMINE MONONITRATE, VITAMIN A and VITAMIN D",
+            "labeler": "Bryant Ranch Prepack",
+            "strength": "VITAMIN A 2500 [iU]/1 + ASCORBIC ACID 60 mg/1 + VITAMIN D 400 [iU]/1 + .ALPHA.-TOCOPHEROL ACETATE, DL- 15 [iU]/1 + THIAMINE MONONITRATE 1.05 mg/1 + RIBOFLAVIN 1.2 mg/1 + NIACIN 13.5 mg/1 + PYRIDOXINE 1.05 mg/1 + FOLIC ACID 300 ug/1 + CYANOCOBALAMIN 4.5 ug/1 + SODIUM FLUORIDE .5 mg/1",
+            "form": "TABLET, CHEWABLE",
+            "imprint": "M164",
+            "colors": [
+              "YELLOW"
+            ],
+            "shapes": [
+              "ROUND"
+            ],
+            "sizeMm": 9,
+            "score": 1,
+            "covered": false,
+            "schedule": null,
+            "queuePriority": "normal"
+          },
+          {
+            "ndc": "63629-1138",
+            "brand": "Multivitamin with Fluoride",
+            "generic": ".ALPHA.-TOCOPHEROL ACETATE, DL-, ASCORBIC ACID, CYANOCOBALAMIN, FOLIC ACID, NIACIN, PYRIDOXINE, RIBOFLAVIN, SODIUM FLUORIDE, THIAMINE MONONITRATE, VITAMIN A and VITAMIN D",
+            "labeler": "Bryant Ranch Prepack",
+            "strength": "VITAMIN A 2500 [iU]/1 + ASCORBIC ACID 60 mg/1 + VITAMIN D 400 [iU]/1 + .ALPHA.-TOCOPHEROL ACETATE, DL- 15 [iU]/1 + THIAMINE MONONITRATE 1.05 mg/1 + RIBOFLAVIN 1.2 mg/1 + NIACIN 13.5 mg/1 + PYRIDOXINE 1.05 mg/1 + FOLIC ACID 300 ug/1 + CYANOCOBALAMIN 4.5 ug/1 + SODIUM FLUORIDE 1 mg/1",
+            "form": "TABLET, CHEWABLE",
+            "imprint": "M165",
+            "colors": [
+              "YELLOW"
+            ],
+            "shapes": [
+              "ROUND"
+            ],
+            "sizeMm": 9,
+            "score": 1,
+            "covered": false,
+            "schedule": null,
+            "queuePriority": "normal"
+          },
+          {
+            "ndc": "63629-1139",
+            "brand": "Multivitamin with Fluoride",
+            "generic": ".ALPHA.-TOCOPHEROL ACETATE, DL-, ASCORBIC ACID, CYANOCOBALAMIN, FOLIC ACID, NIACIN, PYRIDOXINE, RIBOFLAVIN, SODIUM FLUORIDE, THIAMINE MONONITRATE, VITAMIN A and VITAMIN D",
+            "labeler": "Bryant Ranch Prepack",
+            "strength": "VITAMIN A 2500 [iU]/1 + ASCORBIC ACID 60 mg/1 + VITAMIN D 400 [iU]/1 + .ALPHA.-TOCOPHEROL ACETATE, DL- 15 [iU]/1 + THIAMINE MONONITRATE 1.05 mg/1 + RIBOFLAVIN 1.2 mg/1 + NIACIN 13.5 mg/1 + PYRIDOXINE 1.05 mg/1 + FOLIC ACID 300 ug/1 + CYANOCOBALAMIN 4.5 ug/1 + SODIUM FLUORIDE 1 mg/1",
+            "form": "TABLET, CHEWABLE",
+            "imprint": "M165",
+            "colors": [
+              "YELLOW"
+            ],
+            "shapes": [
+              "ROUND"
+            ],
+            "sizeMm": 9,
+            "score": 1,
+            "covered": false,
+            "schedule": null,
+            "queuePriority": "normal"
+          },
+          {
+            "ndc": "72162-1655",
+            "brand": "Multivitamin with Fluoride",
+            "generic": ".ALPHA.-TOCOPHEROL ACETATE, DL-, ASCORBIC ACID, CYANOCOBALAMIN, FOLIC ACID, NIACIN, PYRIDOXINE, RIBOFLAVIN, SODIUM FLUORIDE, THIAMINE MONONITRATE, VITAMIN A and VITAMIN D",
+            "labeler": "Bryant Ranch Prepack",
+            "strength": "VITAMIN A 2500 [iU]/1 + ASCORBIC ACID 60 mg/1 + VITAMIN D 400 [iU]/1 + .ALPHA.-TOCOPHEROL ACETATE, DL- 15 [iU]/1 + THIAMINE MONONITRATE 1.05 mg/1 + RIBOFLAVIN 1.2 mg/1 + NIACIN 13.5 mg/1 + PYRIDOXINE 1.05 mg/1 + FOLIC ACID 300 ug/1 + CYANOCOBALAMIN 4.5 ug/1 + SODIUM FLUORIDE .25 mg/1",
+            "form": "TABLET, CHEWABLE",
+            "imprint": "M163",
+            "colors": [
+              "YELLOW"
+            ],
+            "shapes": [
+              "ROUND"
+            ],
+            "sizeMm": 9,
+            "score": 1,
+            "covered": false,
+            "schedule": null,
+            "queuePriority": "normal"
+          }
+        ]
+      }
+    },
+    "screening": {
+      "ingredientOrNameScreenedRecords": 2844,
+      "appearanceScreenedCandidateRecords": 23,
+      "appearanceCandidateGroups": {
+        "acetaminophen": 2,
+        "esomeprazole": 9,
+        "b_complex": 12,
+        "flunarizine": 0,
+        "collagen": 0
+      },
+      "appearanceCandidatesUncovered": 23,
+      "appearanceCandidatesControlled": 0,
+      "appearanceCandidateQueuePriorities": {
+        "normal": 23
+      },
+      "verifiedProductMatches": 0,
+      "candidateRecords": [
+        {
+          "productNdc": "85786-102",
+          "brand": "Dr Simi Pain Relief 100",
+          "generic": "Acetaminophen",
+          "labeler": "Farmacias De Similares TX LLC",
+          "strength": "ACETAMINOPHEN 500 mg/1",
+          "dosageForm": "TABLET, COATED",
+          "imprint": "S500",
+          "colors": [
+            "WHITE"
+          ],
+          "shapes": [
+            "CAPSULE"
+          ],
+          "sizeMm": 17,
+          "scoreValue": 2,
+          "controlled": null,
+          "alreadyCovered": false,
+          "queuePriority": "normal",
+          "candidateGroup": "acetaminophen",
+          "reason": "exact_imprint_strength_size_registration_and_us_equivalence_unverified"
+        },
+        {
+          "productNdc": "85786-103",
+          "brand": "Dr Simi Pain Relief",
+          "generic": "Acetaminophen",
+          "labeler": "Farmacias De Similares TX LLC",
+          "strength": "ACETAMINOPHEN 325 mg/1",
+          "dosageForm": "TABLET, COATED",
+          "imprint": "S325",
+          "colors": [
+            "WHITE"
+          ],
+          "shapes": [
+            "CAPSULE"
+          ],
+          "sizeMm": 17,
+          "scoreValue": 2,
+          "controlled": null,
+          "alreadyCovered": false,
+          "queuePriority": "normal",
+          "candidateGroup": "acetaminophen",
+          "reason": "exact_imprint_strength_size_registration_and_us_equivalence_unverified"
+        },
+        {
+          "productNdc": "0363-0361",
+          "brand": "Esomeprazole Magnesium",
+          "generic": "Esomeprazole Magnesium",
+          "labeler": "WALGREEN CO.",
+          "strength": "ESOMEPRAZOLE MAGNESIUM DIHYDRATE 20 mg/1",
+          "dosageForm": "TABLET, DELAYED RELEASE",
+          "imprint": "K;12",
+          "colors": [
+            "PINK"
+          ],
+          "shapes": [
+            "OVAL"
+          ],
+          "sizeMm": 13,
+          "scoreValue": 1,
+          "controlled": null,
+          "alreadyCovered": false,
+          "queuePriority": "normal",
+          "candidateGroup": "esomeprazole",
+          "reason": "exact_imprint_strength_release_mechanism_size_registration_and_us_equivalence_unverified"
+        },
+        {
+          "productNdc": "0363-1353",
+          "brand": "Esomeprazole Magnesium",
+          "generic": "Esomeprazole Magnesium",
+          "labeler": "Walgreens",
+          "strength": "ESOMEPRAZOLE MAGNESIUM 20 mg/1",
+          "dosageForm": "TABLET, DELAYED RELEASE",
+          "imprint": "I",
+          "colors": [
+            "PINK"
+          ],
+          "shapes": [
+            "CAPSULE"
+          ],
+          "sizeMm": 14,
+          "scoreValue": 1,
+          "controlled": null,
+          "alreadyCovered": false,
+          "queuePriority": "normal",
+          "candidateGroup": "esomeprazole",
+          "reason": "exact_imprint_strength_release_mechanism_size_registration_and_us_equivalence_unverified"
+        },
+        {
+          "productNdc": "43598-069",
+          "brand": "Esomeprazole Magnesium",
+          "generic": "Esomeprazole Magnesium",
+          "labeler": "Dr. Reddys Laboratories Inc",
+          "strength": "ESOMEPRAZOLE MAGNESIUM 20 mg/1",
+          "dosageForm": "TABLET, DELAYED RELEASE",
+          "imprint": "I",
+          "colors": [
+            "PINK"
+          ],
+          "shapes": [
+            "CAPSULE"
+          ],
+          "sizeMm": 14,
+          "scoreValue": 1,
+          "controlled": null,
+          "alreadyCovered": false,
+          "queuePriority": "normal",
+          "candidateGroup": "esomeprazole",
+          "reason": "exact_imprint_strength_release_mechanism_size_registration_and_us_equivalence_unverified"
+        },
+        {
+          "productNdc": "51316-088",
+          "brand": "Esomeprazole Magnesium",
+          "generic": "Esomeprazole Magnesium",
+          "labeler": "CVS Pharmacy, Inc.",
+          "strength": "ESOMEPRAZOLE MAGNESIUM DIHYDRATE 20 mg/1",
+          "dosageForm": "TABLET, DELAYED RELEASE",
+          "imprint": "K;12",
+          "colors": [
+            "PINK"
+          ],
+          "shapes": [
+            "OVAL"
+          ],
+          "sizeMm": 13,
+          "scoreValue": 1,
+          "controlled": null,
+          "alreadyCovered": false,
+          "queuePriority": "normal",
+          "candidateGroup": "esomeprazole",
+          "reason": "exact_imprint_strength_release_mechanism_size_registration_and_us_equivalence_unverified"
+        },
+        {
+          "productNdc": "51316-563",
+          "brand": "Esomeprazole Magnesium",
+          "generic": "Esomeprazole Magnesium",
+          "labeler": "CVS Pharmacy",
+          "strength": "ESOMEPRAZOLE MAGNESIUM 20 mg/1",
+          "dosageForm": "TABLET, DELAYED RELEASE",
+          "imprint": "I",
+          "colors": [
+            "PINK"
+          ],
+          "shapes": [
+            "CAPSULE"
+          ],
+          "sizeMm": 14,
+          "scoreValue": 1,
+          "controlled": null,
+          "alreadyCovered": false,
+          "queuePriority": "normal",
+          "candidateGroup": "esomeprazole",
+          "reason": "exact_imprint_strength_release_mechanism_size_registration_and_us_equivalence_unverified"
+        },
+        {
+          "productNdc": "58602-840",
+          "brand": "Esomeprazole Magnesium",
+          "generic": "Esomeprazole Magnesium",
+          "labeler": "Aurohealth LLC",
+          "strength": "ESOMEPRAZOLE MAGNESIUM DIHYDRATE 20 mg/1",
+          "dosageForm": "TABLET, DELAYED RELEASE",
+          "imprint": "K;12",
+          "colors": [
+            "PINK"
+          ],
+          "shapes": [
+            "OVAL"
+          ],
+          "sizeMm": 13,
+          "scoreValue": 1,
+          "controlled": null,
+          "alreadyCovered": false,
+          "queuePriority": "normal",
+          "candidateGroup": "esomeprazole",
+          "reason": "exact_imprint_strength_release_mechanism_size_registration_and_us_equivalence_unverified"
+        },
+        {
+          "productNdc": "70000-0695",
+          "brand": "Esomeprazole Magnesium",
+          "generic": "Esomeprazole Magnesium",
+          "labeler": "Cardinal Health",
+          "strength": "ESOMEPRAZOLE MAGNESIUM DIHYDRATE 20 mg/1",
+          "dosageForm": "TABLET, DELAYED RELEASE",
+          "imprint": "K;12",
+          "colors": [
+            "PINK"
+          ],
+          "shapes": [
+            "OVAL"
+          ],
+          "sizeMm": 13,
+          "scoreValue": 1,
+          "controlled": null,
+          "alreadyCovered": false,
+          "queuePriority": "normal",
+          "candidateGroup": "esomeprazole",
+          "reason": "exact_imprint_strength_release_mechanism_size_registration_and_us_equivalence_unverified"
+        },
+        {
+          "productNdc": "72036-982",
+          "brand": "Esomeprazole",
+          "generic": "Esomeprazole Magnesium",
+          "labeler": "HARRIS TEETER",
+          "strength": "ESOMEPRAZOLE MAGNESIUM 20 mg/1",
+          "dosageForm": "TABLET",
+          "imprint": "RG;50",
+          "colors": [
+            "PINK"
+          ],
+          "shapes": [
+            "OVAL"
+          ],
+          "sizeMm": 14,
+          "scoreValue": 1,
+          "controlled": null,
+          "alreadyCovered": false,
+          "queuePriority": "normal",
+          "candidateGroup": "esomeprazole",
+          "reason": "exact_imprint_strength_release_mechanism_size_registration_and_us_equivalence_unverified"
+        },
+        {
+          "productNdc": "75907-119",
+          "brand": "Esomeprazole Magnesium",
+          "generic": "Esomeprazole Magnesium",
+          "labeler": "Dr. Reddys Laboratories Inc",
+          "strength": "ESOMEPRAZOLE MAGNESIUM 20 mg/1",
+          "dosageForm": "TABLET, DELAYED RELEASE",
+          "imprint": "I",
+          "colors": [
+            "PINK"
+          ],
+          "shapes": [
+            "CAPSULE"
+          ],
+          "sizeMm": 14,
+          "scoreValue": 1,
+          "controlled": null,
+          "alreadyCovered": false,
+          "queuePriority": "normal",
+          "candidateGroup": "esomeprazole",
+          "reason": "exact_imprint_strength_release_mechanism_size_registration_and_us_equivalence_unverified"
+        },
+        {
+          "productNdc": "58657-163",
+          "brand": "Multivitamin with Fluoride",
+          "generic": ".ALPHA.-TOCOPHEROL ACETATE, DL-, ASCORBIC ACID, CYANOCOBALAMIN, FOLIC ACID, NIACIN, PYRIDOXINE, RIBOFLAVIN, SODIUM FLUORIDE, THIAMINE MONONITRATE, VITAMIN A and VITAMIN D",
+          "labeler": "Method Pharmaceuticals, LLC",
+          "strength": "VITAMIN A 2500 [iU]/1 + ASCORBIC ACID 60 mg/1 + VITAMIN D 400 [iU]/1 + .ALPHA.-TOCOPHEROL ACETATE, DL- 15 [iU]/1 + THIAMINE MONONITRATE 1.05 mg/1 + RIBOFLAVIN 1.2 mg/1 + NIACIN 13.5 mg/1 + PYRIDOXINE 1.05 mg/1 + FOLIC ACID 300 ug/1 + CYANOCOBALAMIN 4.5 ug/1 + SODIUM FLUORIDE .25 mg/1",
+          "dosageForm": "TABLET, CHEWABLE",
+          "imprint": "M163",
+          "colors": [
+            "YELLOW"
+          ],
+          "shapes": [
+            "ROUND"
+          ],
+          "sizeMm": 9,
+          "scoreValue": 1,
+          "controlled": null,
+          "alreadyCovered": false,
+          "queuePriority": "normal",
+          "candidateGroup": "b_complex",
+          "reason": "active_ingredient_mismatch_and_exact_imprint_strength_registration_and_us_equivalence_unverified"
+        },
+        {
+          "productNdc": "58657-164",
+          "brand": "Multivitamin with Fluoride",
+          "generic": ".ALPHA.-TOCOPHEROL ACETATE, DL-, ASCORBIC ACID, CYANOCOBALAMIN, FOLIC ACID, NIACIN, PYRIDOXINE, RIBOFLAVIN, SODIUM FLUORIDE, THIAMINE MONONITRATE, VITAMIN A and VITAMIN D",
+          "labeler": "Method Pharmaceuticals, LLC",
+          "strength": "VITAMIN A 2500 [iU]/1 + ASCORBIC ACID 60 mg/1 + VITAMIN D 400 [iU]/1 + .ALPHA.-TOCOPHEROL ACETATE, DL- 15 [iU]/1 + THIAMINE MONONITRATE 1.05 mg/1 + RIBOFLAVIN 1.2 mg/1 + NIACIN 13.5 mg/1 + PYRIDOXINE 1.05 mg/1 + FOLIC ACID 300 ug/1 + CYANOCOBALAMIN 4.5 ug/1 + SODIUM FLUORIDE .5 mg/1",
+          "dosageForm": "TABLET, CHEWABLE",
+          "imprint": "M164",
+          "colors": [
+            "YELLOW"
+          ],
+          "shapes": [
+            "ROUND"
+          ],
+          "sizeMm": 9,
+          "scoreValue": 1,
+          "controlled": null,
+          "alreadyCovered": false,
+          "queuePriority": "normal",
+          "candidateGroup": "b_complex",
+          "reason": "active_ingredient_mismatch_and_exact_imprint_strength_registration_and_us_equivalence_unverified"
+        },
+        {
+          "productNdc": "58657-165",
+          "brand": "Multivitamin with Fluoride",
+          "generic": ".ALPHA.-TOCOPHEROL ACETATE, DL-, ASCORBIC ACID, CYANOCOBALAMIN, FOLIC ACID, NIACIN, PYRIDOXINE, RIBOFLAVIN, SODIUM FLUORIDE, THIAMINE MONONITRATE, VITAMIN A and VITAMIN D",
+          "labeler": "Method Pharmaceuticals, LLC",
+          "strength": "VITAMIN A 2500 [iU]/1 + ASCORBIC ACID 60 mg/1 + VITAMIN D 400 [iU]/1 + .ALPHA.-TOCOPHEROL ACETATE, DL- 15 [iU]/1 + THIAMINE MONONITRATE 1.05 mg/1 + RIBOFLAVIN 1.2 mg/1 + NIACIN 13.5 mg/1 + PYRIDOXINE 1.05 mg/1 + FOLIC ACID 300 ug/1 + CYANOCOBALAMIN 4.5 ug/1 + SODIUM FLUORIDE 1 mg/1",
+          "dosageForm": "TABLET, CHEWABLE",
+          "imprint": "M165",
+          "colors": [
+            "YELLOW"
+          ],
+          "shapes": [
+            "ROUND"
+          ],
+          "sizeMm": 9,
+          "scoreValue": 1,
+          "controlled": null,
+          "alreadyCovered": false,
+          "queuePriority": "normal",
+          "candidateGroup": "b_complex",
+          "reason": "active_ingredient_mismatch_and_exact_imprint_strength_registration_and_us_equivalence_unverified"
+        },
+        {
+          "productNdc": "63629-1134",
+          "brand": "Multivitamin with Fluoride",
+          "generic": ".ALPHA.-TOCOPHEROL ACETATE, DL-, ASCORBIC ACID, CYANOCOBALAMIN, FOLIC ACID, NIACIN, PYRIDOXINE, RIBOFLAVIN, SODIUM FLUORIDE, THIAMINE MONONITRATE, VITAMIN A and VITAMIN D",
+          "labeler": "Bryant Ranch Prepack",
+          "strength": "VITAMIN A 2500 [iU]/1 + ASCORBIC ACID 60 mg/1 + VITAMIN D 400 [iU]/1 + .ALPHA.-TOCOPHEROL ACETATE, DL- 15 [iU]/1 + THIAMINE MONONITRATE 1.05 mg/1 + RIBOFLAVIN 1.2 mg/1 + NIACIN 13.5 mg/1 + PYRIDOXINE 1.05 mg/1 + FOLIC ACID 300 ug/1 + CYANOCOBALAMIN 4.5 ug/1 + SODIUM FLUORIDE .25 mg/1",
+          "dosageForm": "TABLET, CHEWABLE",
+          "imprint": "M163",
+          "colors": [
+            "YELLOW"
+          ],
+          "shapes": [
+            "ROUND"
+          ],
+          "sizeMm": 9,
+          "scoreValue": 1,
+          "controlled": null,
+          "alreadyCovered": false,
+          "queuePriority": "normal",
+          "candidateGroup": "b_complex",
+          "reason": "active_ingredient_mismatch_and_exact_imprint_strength_registration_and_us_equivalence_unverified"
+        },
+        {
+          "productNdc": "63629-1135",
+          "brand": "Multivitamin with Fluoride",
+          "generic": ".ALPHA.-TOCOPHEROL ACETATE, DL-, ASCORBIC ACID, CYANOCOBALAMIN, FOLIC ACID, NIACIN, PYRIDOXINE, RIBOFLAVIN, SODIUM FLUORIDE, THIAMINE MONONITRATE, VITAMIN A and VITAMIN D",
+          "labeler": "Bryant Ranch Prepack",
+          "strength": "VITAMIN A 2500 [iU]/1 + ASCORBIC ACID 60 mg/1 + VITAMIN D 400 [iU]/1 + .ALPHA.-TOCOPHEROL ACETATE, DL- 15 [iU]/1 + THIAMINE MONONITRATE 1.05 mg/1 + RIBOFLAVIN 1.2 mg/1 + NIACIN 13.5 mg/1 + PYRIDOXINE 1.05 mg/1 + FOLIC ACID 300 ug/1 + CYANOCOBALAMIN 4.5 ug/1 + SODIUM FLUORIDE .25 mg/1",
+          "dosageForm": "TABLET, CHEWABLE",
+          "imprint": "M163",
+          "colors": [
+            "YELLOW"
+          ],
+          "shapes": [
+            "ROUND"
+          ],
+          "sizeMm": 9,
+          "scoreValue": 1,
+          "controlled": null,
+          "alreadyCovered": false,
+          "queuePriority": "normal",
+          "candidateGroup": "b_complex",
+          "reason": "active_ingredient_mismatch_and_exact_imprint_strength_registration_and_us_equivalence_unverified"
+        },
+        {
+          "productNdc": "63629-1136",
+          "brand": "Multivitamin with Fluoride",
+          "generic": ".ALPHA.-TOCOPHEROL ACETATE, DL-, ASCORBIC ACID, CYANOCOBALAMIN, FOLIC ACID, NIACIN, PYRIDOXINE, RIBOFLAVIN, SODIUM FLUORIDE, THIAMINE MONONITRATE, VITAMIN A and VITAMIN D",
+          "labeler": "Bryant Ranch Prepack",
+          "strength": "VITAMIN A 2500 [iU]/1 + ASCORBIC ACID 60 mg/1 + VITAMIN D 400 [iU]/1 + .ALPHA.-TOCOPHEROL ACETATE, DL- 15 [iU]/1 + THIAMINE MONONITRATE 1.05 mg/1 + RIBOFLAVIN 1.2 mg/1 + NIACIN 13.5 mg/1 + PYRIDOXINE 1.05 mg/1 + FOLIC ACID 300 ug/1 + CYANOCOBALAMIN 4.5 ug/1 + SODIUM FLUORIDE .5 mg/1",
+          "dosageForm": "TABLET, CHEWABLE",
+          "imprint": "M164",
+          "colors": [
+            "YELLOW"
+          ],
+          "shapes": [
+            "ROUND"
+          ],
+          "sizeMm": 9,
+          "scoreValue": 1,
+          "controlled": null,
+          "alreadyCovered": false,
+          "queuePriority": "normal",
+          "candidateGroup": "b_complex",
+          "reason": "active_ingredient_mismatch_and_exact_imprint_strength_registration_and_us_equivalence_unverified"
+        },
+        {
+          "productNdc": "63629-1137",
+          "brand": "Multivitamin with Fluoride",
+          "generic": ".ALPHA.-TOCOPHEROL ACETATE, DL-, ASCORBIC ACID, CYANOCOBALAMIN, FOLIC ACID, NIACIN, PYRIDOXINE, RIBOFLAVIN, SODIUM FLUORIDE, THIAMINE MONONITRATE, VITAMIN A and VITAMIN D",
+          "labeler": "Bryant Ranch Prepack",
+          "strength": "VITAMIN A 2500 [iU]/1 + ASCORBIC ACID 60 mg/1 + VITAMIN D 400 [iU]/1 + .ALPHA.-TOCOPHEROL ACETATE, DL- 15 [iU]/1 + THIAMINE MONONITRATE 1.05 mg/1 + RIBOFLAVIN 1.2 mg/1 + NIACIN 13.5 mg/1 + PYRIDOXINE 1.05 mg/1 + FOLIC ACID 300 ug/1 + CYANOCOBALAMIN 4.5 ug/1 + SODIUM FLUORIDE .5 mg/1",
+          "dosageForm": "TABLET, CHEWABLE",
+          "imprint": "M164",
+          "colors": [
+            "YELLOW"
+          ],
+          "shapes": [
+            "ROUND"
+          ],
+          "sizeMm": 9,
+          "scoreValue": 1,
+          "controlled": null,
+          "alreadyCovered": false,
+          "queuePriority": "normal",
+          "candidateGroup": "b_complex",
+          "reason": "active_ingredient_mismatch_and_exact_imprint_strength_registration_and_us_equivalence_unverified"
+        },
+        {
+          "productNdc": "63629-1138",
+          "brand": "Multivitamin with Fluoride",
+          "generic": ".ALPHA.-TOCOPHEROL ACETATE, DL-, ASCORBIC ACID, CYANOCOBALAMIN, FOLIC ACID, NIACIN, PYRIDOXINE, RIBOFLAVIN, SODIUM FLUORIDE, THIAMINE MONONITRATE, VITAMIN A and VITAMIN D",
+          "labeler": "Bryant Ranch Prepack",
+          "strength": "VITAMIN A 2500 [iU]/1 + ASCORBIC ACID 60 mg/1 + VITAMIN D 400 [iU]/1 + .ALPHA.-TOCOPHEROL ACETATE, DL- 15 [iU]/1 + THIAMINE MONONITRATE 1.05 mg/1 + RIBOFLAVIN 1.2 mg/1 + NIACIN 13.5 mg/1 + PYRIDOXINE 1.05 mg/1 + FOLIC ACID 300 ug/1 + CYANOCOBALAMIN 4.5 ug/1 + SODIUM FLUORIDE 1 mg/1",
+          "dosageForm": "TABLET, CHEWABLE",
+          "imprint": "M165",
+          "colors": [
+            "YELLOW"
+          ],
+          "shapes": [
+            "ROUND"
+          ],
+          "sizeMm": 9,
+          "scoreValue": 1,
+          "controlled": null,
+          "alreadyCovered": false,
+          "queuePriority": "normal",
+          "candidateGroup": "b_complex",
+          "reason": "active_ingredient_mismatch_and_exact_imprint_strength_registration_and_us_equivalence_unverified"
+        },
+        {
+          "productNdc": "63629-1139",
+          "brand": "Multivitamin with Fluoride",
+          "generic": ".ALPHA.-TOCOPHEROL ACETATE, DL-, ASCORBIC ACID, CYANOCOBALAMIN, FOLIC ACID, NIACIN, PYRIDOXINE, RIBOFLAVIN, SODIUM FLUORIDE, THIAMINE MONONITRATE, VITAMIN A and VITAMIN D",
+          "labeler": "Bryant Ranch Prepack",
+          "strength": "VITAMIN A 2500 [iU]/1 + ASCORBIC ACID 60 mg/1 + VITAMIN D 400 [iU]/1 + .ALPHA.-TOCOPHEROL ACETATE, DL- 15 [iU]/1 + THIAMINE MONONITRATE 1.05 mg/1 + RIBOFLAVIN 1.2 mg/1 + NIACIN 13.5 mg/1 + PYRIDOXINE 1.05 mg/1 + FOLIC ACID 300 ug/1 + CYANOCOBALAMIN 4.5 ug/1 + SODIUM FLUORIDE 1 mg/1",
+          "dosageForm": "TABLET, CHEWABLE",
+          "imprint": "M165",
+          "colors": [
+            "YELLOW"
+          ],
+          "shapes": [
+            "ROUND"
+          ],
+          "sizeMm": 9,
+          "scoreValue": 1,
+          "controlled": null,
+          "alreadyCovered": false,
+          "queuePriority": "normal",
+          "candidateGroup": "b_complex",
+          "reason": "active_ingredient_mismatch_and_exact_imprint_strength_registration_and_us_equivalence_unverified"
+        },
+        {
+          "productNdc": "72162-1655",
+          "brand": "Multivitamin with Fluoride",
+          "generic": ".ALPHA.-TOCOPHEROL ACETATE, DL-, ASCORBIC ACID, CYANOCOBALAMIN, FOLIC ACID, NIACIN, PYRIDOXINE, RIBOFLAVIN, SODIUM FLUORIDE, THIAMINE MONONITRATE, VITAMIN A and VITAMIN D",
+          "labeler": "Bryant Ranch Prepack",
+          "strength": "VITAMIN A 2500 [iU]/1 + ASCORBIC ACID 60 mg/1 + VITAMIN D 400 [iU]/1 + .ALPHA.-TOCOPHEROL ACETATE, DL- 15 [iU]/1 + THIAMINE MONONITRATE 1.05 mg/1 + RIBOFLAVIN 1.2 mg/1 + NIACIN 13.5 mg/1 + PYRIDOXINE 1.05 mg/1 + FOLIC ACID 300 ug/1 + CYANOCOBALAMIN 4.5 ug/1 + SODIUM FLUORIDE .25 mg/1",
+          "dosageForm": "TABLET, CHEWABLE",
+          "imprint": "M163",
+          "colors": [
+            "YELLOW"
+          ],
+          "shapes": [
+            "ROUND"
+          ],
+          "sizeMm": 9,
+          "scoreValue": 1,
+          "controlled": null,
+          "alreadyCovered": false,
+          "queuePriority": "normal",
+          "candidateGroup": "b_complex",
+          "reason": "active_ingredient_mismatch_and_exact_imprint_strength_registration_and_us_equivalence_unverified"
+        },
+        {
+          "productNdc": "72162-1656",
+          "brand": "Multivitamin with Fluoride",
+          "generic": ".ALPHA.-TOCOPHEROL ACETATE, DL-, ASCORBIC ACID, CYANOCOBALAMIN, FOLIC ACID, NIACIN, PYRIDOXINE, RIBOFLAVIN, SODIUM FLUORIDE, THIAMINE MONONITRATE, VITAMIN A and VITAMIN D",
+          "labeler": "Bryant Ranch Prepack",
+          "strength": "VITAMIN A 2500 [iU]/1 + ASCORBIC ACID 60 mg/1 + VITAMIN D 400 [iU]/1 + .ALPHA.-TOCOPHEROL ACETATE, DL- 15 [iU]/1 + THIAMINE MONONITRATE 1.05 mg/1 + RIBOFLAVIN 1.2 mg/1 + NIACIN 13.5 mg/1 + PYRIDOXINE 1.05 mg/1 + FOLIC ACID 300 ug/1 + CYANOCOBALAMIN 4.5 ug/1 + SODIUM FLUORIDE .5 mg/1",
+          "dosageForm": "TABLET, CHEWABLE",
+          "imprint": "M164",
+          "colors": [
+            "YELLOW"
+          ],
+          "shapes": [
+            "ROUND"
+          ],
+          "sizeMm": 9,
+          "scoreValue": 1,
+          "controlled": null,
+          "alreadyCovered": false,
+          "queuePriority": "normal",
+          "candidateGroup": "b_complex",
+          "reason": "active_ingredient_mismatch_and_exact_imprint_strength_registration_and_us_equivalence_unverified"
+        },
+        {
+          "productNdc": "72162-1657",
+          "brand": "Multivitamin with Fluoride",
+          "generic": ".ALPHA.-TOCOPHEROL ACETATE, DL-, ASCORBIC ACID, CYANOCOBALAMIN, FOLIC ACID, NIACIN, PYRIDOXINE, RIBOFLAVIN, SODIUM FLUORIDE, THIAMINE MONONITRATE, VITAMIN A and VITAMIN D",
+          "labeler": "Bryant Ranch Prepack",
+          "strength": "VITAMIN A 2500 [iU]/1 + ASCORBIC ACID 60 mg/1 + VITAMIN D 400 [iU]/1 + .ALPHA.-TOCOPHEROL ACETATE, DL- 15 [iU]/1 + THIAMINE MONONITRATE 1.05 mg/1 + RIBOFLAVIN 1.2 mg/1 + NIACIN 13.5 mg/1 + PYRIDOXINE 1.05 mg/1 + FOLIC ACID 300 ug/1 + CYANOCOBALAMIN 4.5 ug/1 + SODIUM FLUORIDE 1 mg/1",
+          "dosageForm": "TABLET, CHEWABLE",
+          "imprint": "M165",
+          "colors": [
+            "YELLOW"
+          ],
+          "shapes": [
+            "ROUND"
+          ],
+          "sizeMm": 9,
+          "scoreValue": 1,
+          "controlled": null,
+          "alreadyCovered": false,
+          "queuePriority": "normal",
+          "candidateGroup": "b_complex",
+          "reason": "active_ingredient_mismatch_and_exact_imprint_strength_registration_and_us_equivalence_unverified"
+        }
+      ]
+    }
+  },
+  "hostingEvaluation": {
+    "individualRemoteImageUrlsAvailable": false,
+    "evaluatedOptions": [
+      {
+        "option": "Zenodo IIIF/individual file URLs",
+        "free": true,
+        "selected": false,
+        "reason": "Record exposes one 247 MB ZIP; IIIF manifest contains zero canvases; no stable per-image URL."
+      },
+      {
+        "option": "GitHub public repository/releases mirror",
+        "free": true,
+        "selected": false,
+        "reason": "Feasible technically (existing NLM mirror pattern) but creates permanent CopHub-controlled photograph storage and large binary repository burden; requires owner approval and was not done."
+      },
+      {
+        "option": "Cloudflare R2/Pages",
+        "free": true,
+        "selected": false,
+        "reason": "Existing infrastructure has free-tier limits; storing photographs would be permanent CopHub storage and could create recurring overage costs; requires owner approval and was not done."
+      },
+      {
+        "option": "Wikimedia Commons",
+        "free": true,
+        "selected": false,
+        "reason": "CC BY 4.0 is compatible, but uploads require an account, notability/project-scope review, and permanent third-party hosting; no photographs approved for integration, so no upload initiated."
+      },
+      {
+        "option": "Internet Archive",
+        "free": true,
+        "selected": false,
+        "reason": "Free public hosting with CC BY 4.0 attribution is possible but requires account/organization upload, permanent third-party copy, and owner approval; not needed while 0 photographs are verified."
+      }
+    ],
+    "selectedHosting": null,
+    "photoFilesStoredInCopHub": 0,
+    "recurringCostUsd": 0,
+    "requiresOwnerApprovalBeforeAnyHosting": true
+  },
+  "funnel": {
+    "totalImagesDownloaded": 10261,
+    "archiveFilesIncludingPdf": 10262,
+    "distinctMedicationsRepresented": 5,
+    "originalSinglePillJpgFiles": 4995,
+    "decodableOriginalSinglePillJpgFiles": 4974,
+    "cleanUnclippedPairedSinglePillFrames": 4938,
+    "singleProductWhiteBackgroundJpgFiles": 40,
+    "originalUsablePhotographs": 0,
+    "backgroundRemovedDuplicateFiles": 4977,
+    "exactRedundantDuplicateFiles": 6,
+    "multiPillPhotographFiles": 263,
+    "corruptOrInvalidImageFiles": 21,
+    "usMedicationCandidatesIngredientScreened": 2844,
+    "usAppearanceCandidateRecords": 23,
+    "appearanceCandidateBreakdown": {
+      "acetaminophen": 2,
+      "esomeprazole": 9,
+      "b_complex": 12,
+      "flunarizine": 0,
+      "collagen": 0
+    },
+    "verifiedProductMatches": 0,
+    "rejectedOrQuarantinedProductGroups": 5,
+    "rejectedOrQuarantinedAppearanceCandidates": 23,
+    "additionalUniquePhotographs": 0,
+    "additionalCoveredMedicationRecords": 0,
+    "existingApprovedPhotographs": 2134,
+    "existingVerifiedAssociations": 4101,
+    "existingApprovedPhotoReferences": 6235,
+    "updatedPhotographCoveragePct": 12.9618,
+    "controlledSubstanceCoverageImprovement": 0,
+    "photoFilesStored": 0,
+    "recurringCostUsd": 0
+  },
+  "quarantinedCandidates": [
+    {
+      "id": "colombia_acetaminofen",
+      "folder": "Acetaminofén",
+      "spanishName": "Acetaminofén",
+      "englishTranslation": "Acetaminophen (paracetamol)",
+      "observedAppearance": "White oblong/oval tablet; scored tablet with circular emblem and short dash-like marks visible only in 20 white-background photos; gray-background frames are overexposed and show no transcribable imprint.",
+      "rejectionReasons": [
+        "missing_exact_imprint",
+        "missing_strength",
+        "missing_manufacturer_and_facility",
+        "missing_invima_registration_link",
+        "no_documented_us_product_equivalence",
+        "low_resolution_and_lighting_inconsistency",
+        "dimensions_unscaled"
+      ],
+      "verification": {
+        "activeIngredients": "folder label only; salt/combination not documented",
+        "strength": "not provided and not legible",
+        "manufacturer": "not provided; INVIMA lists multiple holders/manufacturers",
+        "manufacturingFacility": "not provided; cannot tie to INVIMA nombrerol/tiporol",
+        "dosageForm": "visually inferred coated/uncoated oval tablet; not documented",
+        "releaseMechanism": "not documented (immediate vs extended release unknown)",
+        "exactImprint": "not transcribable; circular emblem and short dashes are low-resolution and not an exact text match to any US imprint",
+        "color": "white (visual only; gray-series overexposed)",
+        "shape": "oval/oblong tablet (visual)",
+        "dimensions": "unknown; no scale reference (pill approximately 27-72 px in 640x480 frames)",
+        "scoring": "scored in white-background series; original series overexposed/unconfirmed",
+        "registrationAndEquivalence": "no INVIMA registration/brand/strength in dataset; no documented US product equivalence"
+      },
+      "approved": false,
+      "representsUsRecord": null
+    },
+    {
+      "id": "colombia_colageno",
+      "folder": "Colageno",
+      "spanishName": "Colageno",
+      "englishTranslation": "Collagen (dietary supplement)",
+      "observedAppearance": "Tan/beige hard capsule with dark printed text crossing the shell (not reliably legible); gray-background frames appear overexposed white/yellow and do not preserve the tan color or print.",
+      "rejectionReasons": [
+        "missing_exact_imprint",
+        "missing_strength",
+        "missing_manufacturer_and_facility",
+        "missing_invima_registration_link",
+        "no_documented_us_product_equivalence",
+        "supplement_not_us_drug_catalog_match",
+        "color_inconsistent_between_sessions"
+      ],
+      "verification": {
+        "activeIngredients": "folder label only (collagen); source/hydrolysis/peptide form and other ingredients not documented",
+        "strength": "not provided and not legible",
+        "manufacturer": "not provided",
+        "manufacturingFacility": "not provided",
+        "dosageForm": "visually inferred hard capsule; not documented",
+        "releaseMechanism": "not applicable/not documented",
+        "exactImprint": "partial printed text visible in white-background frames but not legible enough to transcribe",
+        "color": "tan/beige in white-background series vs overexposed white/yellow in gray series (inconsistent)",
+        "shape": "capsule (visual)",
+        "dimensions": "unknown; no scale reference (pill approximately 32-94 px)",
+        "scoring": "none observed; capsule shell seam visible",
+        "registrationAndEquivalence": "no INVIMA registration/brand in dataset; INVIMA medication registry has 3 hydrolyzed-collagen powder rows; 254 dietary-supplement rows exist and are not identifiable to this capsule; no US equivalent"
+      },
+      "approved": false,
+      "representsUsRecord": null
+    },
+    {
+      "id": "colombia_complejo_b",
+      "folder": "Complejo_B",
+      "spanishName": "Complejo B",
+      "englishTranslation": "Vitamin B complex (dietary supplement)",
+      "observedAppearance": "Yellow round tablet with no visible imprint or score; tiny pill (~36 px median, 34-42 px) in 640x480 frames.",
+      "rejectionReasons": [
+        "missing_exact_imprint",
+        "missing_strength",
+        "missing_manufacturer_and_facility",
+        "missing_invima_registration_link",
+        "no_documented_us_product_equivalence",
+        "supplement_combination_composition_unknown"
+      ],
+      "verification": {
+        "activeIngredients": "folder label only; individual B vitamins and other ingredients not documented",
+        "strength": "not provided",
+        "manufacturer": "not provided",
+        "manufacturingFacility": "not provided",
+        "dosageForm": "visually inferred round tablet; not documented",
+        "releaseMechanism": "not documented",
+        "exactImprint": "no visible imprint in any inspected frame",
+        "color": "yellow (visual only)",
+        "shape": "round tablet (visual)",
+        "dimensions": "unknown; no scale reference (pill 34-42 px)",
+        "scoring": "not scored visible; no score line observed",
+        "registrationAndEquivalence": "no INVIMA registration/brand in dataset; INVIMA has many B-complex registrations/supplements with multiple strengths and forms; no specific product linkage; no documented US equivalence"
+      },
+      "approved": false,
+      "representsUsRecord": null
+    },
+    {
+      "id": "colombia_esomeprazol",
+      "folder": "Esomeprazol",
+      "spanishName": "Esomeprazol",
+      "englishTranslation": "Esomeprazole",
+      "observedAppearance": "Pale peach/orange oval tablet with no visible imprint or score; tiny pill (~27x28 px median, 19-37 px) in 640x480 frames.",
+      "rejectionReasons": [
+        "missing_exact_imprint",
+        "missing_strength",
+        "missing_release_mechanism",
+        "missing_manufacturer_and_facility",
+        "missing_invima_registration_link",
+        "no_documented_us_product_equivalence",
+        "very_low_pill_resolution"
+      ],
+      "verification": {
+        "activeIngredients": "folder label only; esomeprazole salt (magnesium/sodium) not documented",
+        "strength": "not provided (20 vs 40 mg unknown)",
+        "manufacturer": "not provided; INVIMA lists many holders/manufacturers",
+        "manufacturingFacility": "not provided; cannot tie to INVIMA nombrerol/tiporol",
+        "dosageForm": "visually inferred oval tablet; not documented; US single-ingredient esomeprazole tablets are delayed-release",
+        "releaseMechanism": "not documented; delayed/enteric release cannot be verified from image",
+        "exactImprint": "no visible imprint in any inspected frame",
+        "color": "pale peach/orange (visual only; lighting-dependent)",
+        "shape": "oval tablet (visual)",
+        "dimensions": "unknown; no scale reference (pill 19-37 px)",
+        "scoring": "no score visible",
+        "registrationAndEquivalence": "no INVIMA registration/brand/strength in dataset; INVIMA oral forms include 20/40 mg capsules and delayed-release tablets; no documented US equivalence"
+      },
+      "approved": false,
+      "representsUsRecord": null
+    },
+    {
+      "id": "colombia_flunarizina",
+      "folder": "Flunarizina",
+      "spanishName": "Flunarizina",
+      "englishTranslation": "Flunarizine",
+      "observedAppearance": "Red/pale-gray capsule in gray-background frames; black/red capsule in white-background multi-pill frames; white areas inside red half appear to be capsule contents/reflections rather than confirmed printed text.",
+      "rejectionReasons": [
+        "missing_exact_imprint",
+        "missing_strength",
+        "missing_manufacturer_and_facility",
+        "missing_invima_registration_link",
+        "no_us_product_exists_in_searchable_dataset",
+        "color_inconsistent_between_sessions",
+        "background_mask_outlier_in_one_frame"
+      ],
+      "verification": {
+        "activeIngredients": "folder label only; flunarizine hydrochloride/dichloride salt not documented",
+        "strength": "not provided (5 vs 10 mg unknown)",
+        "manufacturer": "not provided; INVIMA lists multiple holders/manufacturers",
+        "manufacturingFacility": "not provided; cannot tie to INVIMA nombrerol/tiporol",
+        "dosageForm": "visually inferred hard capsule; INVIMA has 5 mg hard capsules (6 rows) and 5/10 mg tablets",
+        "releaseMechanism": "not documented",
+        "exactImprint": "no transcribable imprint confirmed",
+        "color": "red with pale-gray/black half depending on lighting/session (inconsistent)",
+        "shape": "capsule (visual)",
+        "dimensions": "unknown; no scale reference (pill approximately 20-80 px; one background-mask artifact 341x154 px)",
+        "scoring": "not scored",
+        "registrationAndEquivalence": "no INVIMA registration/brand/strength in dataset; INVIMA has 41 flunarizine rows (tablets 5/10 mg; hard capsules 5 mg); US Pill Identifier has 0 flunarizine records"
+      },
+      "approved": false,
+      "representsUsRecord": null
+    }
+  ],
+  "rejectedAppearanceCandidates": [
+    {
+      "productNdc": "85786-102",
+      "brand": "Dr Simi Pain Relief 100",
+      "generic": "Acetaminophen",
+      "labeler": "Farmacias De Similares TX LLC",
+      "strength": "ACETAMINOPHEN 500 mg/1",
+      "dosageForm": "TABLET, COATED",
+      "imprint": "S500",
+      "colors": [
+        "WHITE"
+      ],
+      "shapes": [
+        "CAPSULE"
+      ],
+      "sizeMm": 17,
+      "scoreValue": 2,
+      "controlled": null,
+      "alreadyCovered": false,
+      "queuePriority": "normal",
+      "candidateGroup": "acetaminophen",
+      "reason": "exact_imprint_strength_size_registration_and_us_equivalence_unverified"
+    },
+    {
+      "productNdc": "85786-103",
+      "brand": "Dr Simi Pain Relief",
+      "generic": "Acetaminophen",
+      "labeler": "Farmacias De Similares TX LLC",
+      "strength": "ACETAMINOPHEN 325 mg/1",
+      "dosageForm": "TABLET, COATED",
+      "imprint": "S325",
+      "colors": [
+        "WHITE"
+      ],
+      "shapes": [
+        "CAPSULE"
+      ],
+      "sizeMm": 17,
+      "scoreValue": 2,
+      "controlled": null,
+      "alreadyCovered": false,
+      "queuePriority": "normal",
+      "candidateGroup": "acetaminophen",
+      "reason": "exact_imprint_strength_size_registration_and_us_equivalence_unverified"
+    },
+    {
+      "productNdc": "0363-0361",
+      "brand": "Esomeprazole Magnesium",
+      "generic": "Esomeprazole Magnesium",
+      "labeler": "WALGREEN CO.",
+      "strength": "ESOMEPRAZOLE MAGNESIUM DIHYDRATE 20 mg/1",
+      "dosageForm": "TABLET, DELAYED RELEASE",
+      "imprint": "K;12",
+      "colors": [
+        "PINK"
+      ],
+      "shapes": [
+        "OVAL"
+      ],
+      "sizeMm": 13,
+      "scoreValue": 1,
+      "controlled": null,
+      "alreadyCovered": false,
+      "queuePriority": "normal",
+      "candidateGroup": "esomeprazole",
+      "reason": "exact_imprint_strength_release_mechanism_size_registration_and_us_equivalence_unverified"
+    },
+    {
+      "productNdc": "0363-1353",
+      "brand": "Esomeprazole Magnesium",
+      "generic": "Esomeprazole Magnesium",
+      "labeler": "Walgreens",
+      "strength": "ESOMEPRAZOLE MAGNESIUM 20 mg/1",
+      "dosageForm": "TABLET, DELAYED RELEASE",
+      "imprint": "I",
+      "colors": [
+        "PINK"
+      ],
+      "shapes": [
+        "CAPSULE"
+      ],
+      "sizeMm": 14,
+      "scoreValue": 1,
+      "controlled": null,
+      "alreadyCovered": false,
+      "queuePriority": "normal",
+      "candidateGroup": "esomeprazole",
+      "reason": "exact_imprint_strength_release_mechanism_size_registration_and_us_equivalence_unverified"
+    },
+    {
+      "productNdc": "43598-069",
+      "brand": "Esomeprazole Magnesium",
+      "generic": "Esomeprazole Magnesium",
+      "labeler": "Dr. Reddys Laboratories Inc",
+      "strength": "ESOMEPRAZOLE MAGNESIUM 20 mg/1",
+      "dosageForm": "TABLET, DELAYED RELEASE",
+      "imprint": "I",
+      "colors": [
+        "PINK"
+      ],
+      "shapes": [
+        "CAPSULE"
+      ],
+      "sizeMm": 14,
+      "scoreValue": 1,
+      "controlled": null,
+      "alreadyCovered": false,
+      "queuePriority": "normal",
+      "candidateGroup": "esomeprazole",
+      "reason": "exact_imprint_strength_release_mechanism_size_registration_and_us_equivalence_unverified"
+    },
+    {
+      "productNdc": "51316-088",
+      "brand": "Esomeprazole Magnesium",
+      "generic": "Esomeprazole Magnesium",
+      "labeler": "CVS Pharmacy, Inc.",
+      "strength": "ESOMEPRAZOLE MAGNESIUM DIHYDRATE 20 mg/1",
+      "dosageForm": "TABLET, DELAYED RELEASE",
+      "imprint": "K;12",
+      "colors": [
+        "PINK"
+      ],
+      "shapes": [
+        "OVAL"
+      ],
+      "sizeMm": 13,
+      "scoreValue": 1,
+      "controlled": null,
+      "alreadyCovered": false,
+      "queuePriority": "normal",
+      "candidateGroup": "esomeprazole",
+      "reason": "exact_imprint_strength_release_mechanism_size_registration_and_us_equivalence_unverified"
+    },
+    {
+      "productNdc": "51316-563",
+      "brand": "Esomeprazole Magnesium",
+      "generic": "Esomeprazole Magnesium",
+      "labeler": "CVS Pharmacy",
+      "strength": "ESOMEPRAZOLE MAGNESIUM 20 mg/1",
+      "dosageForm": "TABLET, DELAYED RELEASE",
+      "imprint": "I",
+      "colors": [
+        "PINK"
+      ],
+      "shapes": [
+        "CAPSULE"
+      ],
+      "sizeMm": 14,
+      "scoreValue": 1,
+      "controlled": null,
+      "alreadyCovered": false,
+      "queuePriority": "normal",
+      "candidateGroup": "esomeprazole",
+      "reason": "exact_imprint_strength_release_mechanism_size_registration_and_us_equivalence_unverified"
+    },
+    {
+      "productNdc": "58602-840",
+      "brand": "Esomeprazole Magnesium",
+      "generic": "Esomeprazole Magnesium",
+      "labeler": "Aurohealth LLC",
+      "strength": "ESOMEPRAZOLE MAGNESIUM DIHYDRATE 20 mg/1",
+      "dosageForm": "TABLET, DELAYED RELEASE",
+      "imprint": "K;12",
+      "colors": [
+        "PINK"
+      ],
+      "shapes": [
+        "OVAL"
+      ],
+      "sizeMm": 13,
+      "scoreValue": 1,
+      "controlled": null,
+      "alreadyCovered": false,
+      "queuePriority": "normal",
+      "candidateGroup": "esomeprazole",
+      "reason": "exact_imprint_strength_release_mechanism_size_registration_and_us_equivalence_unverified"
+    },
+    {
+      "productNdc": "70000-0695",
+      "brand": "Esomeprazole Magnesium",
+      "generic": "Esomeprazole Magnesium",
+      "labeler": "Cardinal Health",
+      "strength": "ESOMEPRAZOLE MAGNESIUM DIHYDRATE 20 mg/1",
+      "dosageForm": "TABLET, DELAYED RELEASE",
+      "imprint": "K;12",
+      "colors": [
+        "PINK"
+      ],
+      "shapes": [
+        "OVAL"
+      ],
+      "sizeMm": 13,
+      "scoreValue": 1,
+      "controlled": null,
+      "alreadyCovered": false,
+      "queuePriority": "normal",
+      "candidateGroup": "esomeprazole",
+      "reason": "exact_imprint_strength_release_mechanism_size_registration_and_us_equivalence_unverified"
+    },
+    {
+      "productNdc": "72036-982",
+      "brand": "Esomeprazole",
+      "generic": "Esomeprazole Magnesium",
+      "labeler": "HARRIS TEETER",
+      "strength": "ESOMEPRAZOLE MAGNESIUM 20 mg/1",
+      "dosageForm": "TABLET",
+      "imprint": "RG;50",
+      "colors": [
+        "PINK"
+      ],
+      "shapes": [
+        "OVAL"
+      ],
+      "sizeMm": 14,
+      "scoreValue": 1,
+      "controlled": null,
+      "alreadyCovered": false,
+      "queuePriority": "normal",
+      "candidateGroup": "esomeprazole",
+      "reason": "exact_imprint_strength_release_mechanism_size_registration_and_us_equivalence_unverified"
+    },
+    {
+      "productNdc": "75907-119",
+      "brand": "Esomeprazole Magnesium",
+      "generic": "Esomeprazole Magnesium",
+      "labeler": "Dr. Reddys Laboratories Inc",
+      "strength": "ESOMEPRAZOLE MAGNESIUM 20 mg/1",
+      "dosageForm": "TABLET, DELAYED RELEASE",
+      "imprint": "I",
+      "colors": [
+        "PINK"
+      ],
+      "shapes": [
+        "CAPSULE"
+      ],
+      "sizeMm": 14,
+      "scoreValue": 1,
+      "controlled": null,
+      "alreadyCovered": false,
+      "queuePriority": "normal",
+      "candidateGroup": "esomeprazole",
+      "reason": "exact_imprint_strength_release_mechanism_size_registration_and_us_equivalence_unverified"
+    },
+    {
+      "productNdc": "58657-163",
+      "brand": "Multivitamin with Fluoride",
+      "generic": ".ALPHA.-TOCOPHEROL ACETATE, DL-, ASCORBIC ACID, CYANOCOBALAMIN, FOLIC ACID, NIACIN, PYRIDOXINE, RIBOFLAVIN, SODIUM FLUORIDE, THIAMINE MONONITRATE, VITAMIN A and VITAMIN D",
+      "labeler": "Method Pharmaceuticals, LLC",
+      "strength": "VITAMIN A 2500 [iU]/1 + ASCORBIC ACID 60 mg/1 + VITAMIN D 400 [iU]/1 + .ALPHA.-TOCOPHEROL ACETATE, DL- 15 [iU]/1 + THIAMINE MONONITRATE 1.05 mg/1 + RIBOFLAVIN 1.2 mg/1 + NIACIN 13.5 mg/1 + PYRIDOXINE 1.05 mg/1 + FOLIC ACID 300 ug/1 + CYANOCOBALAMIN 4.5 ug/1 + SODIUM FLUORIDE .25 mg/1",
+      "dosageForm": "TABLET, CHEWABLE",
+      "imprint": "M163",
+      "colors": [
+        "YELLOW"
+      ],
+      "shapes": [
+        "ROUND"
+      ],
+      "sizeMm": 9,
+      "scoreValue": 1,
+      "controlled": null,
+      "alreadyCovered": false,
+      "queuePriority": "normal",
+      "candidateGroup": "b_complex",
+      "reason": "active_ingredient_mismatch_and_exact_imprint_strength_registration_and_us_equivalence_unverified"
+    },
+    {
+      "productNdc": "58657-164",
+      "brand": "Multivitamin with Fluoride",
+      "generic": ".ALPHA.-TOCOPHEROL ACETATE, DL-, ASCORBIC ACID, CYANOCOBALAMIN, FOLIC ACID, NIACIN, PYRIDOXINE, RIBOFLAVIN, SODIUM FLUORIDE, THIAMINE MONONITRATE, VITAMIN A and VITAMIN D",
+      "labeler": "Method Pharmaceuticals, LLC",
+      "strength": "VITAMIN A 2500 [iU]/1 + ASCORBIC ACID 60 mg/1 + VITAMIN D 400 [iU]/1 + .ALPHA.-TOCOPHEROL ACETATE, DL- 15 [iU]/1 + THIAMINE MONONITRATE 1.05 mg/1 + RIBOFLAVIN 1.2 mg/1 + NIACIN 13.5 mg/1 + PYRIDOXINE 1.05 mg/1 + FOLIC ACID 300 ug/1 + CYANOCOBALAMIN 4.5 ug/1 + SODIUM FLUORIDE .5 mg/1",
+      "dosageForm": "TABLET, CHEWABLE",
+      "imprint": "M164",
+      "colors": [
+        "YELLOW"
+      ],
+      "shapes": [
+        "ROUND"
+      ],
+      "sizeMm": 9,
+      "scoreValue": 1,
+      "controlled": null,
+      "alreadyCovered": false,
+      "queuePriority": "normal",
+      "candidateGroup": "b_complex",
+      "reason": "active_ingredient_mismatch_and_exact_imprint_strength_registration_and_us_equivalence_unverified"
+    },
+    {
+      "productNdc": "58657-165",
+      "brand": "Multivitamin with Fluoride",
+      "generic": ".ALPHA.-TOCOPHEROL ACETATE, DL-, ASCORBIC ACID, CYANOCOBALAMIN, FOLIC ACID, NIACIN, PYRIDOXINE, RIBOFLAVIN, SODIUM FLUORIDE, THIAMINE MONONITRATE, VITAMIN A and VITAMIN D",
+      "labeler": "Method Pharmaceuticals, LLC",
+      "strength": "VITAMIN A 2500 [iU]/1 + ASCORBIC ACID 60 mg/1 + VITAMIN D 400 [iU]/1 + .ALPHA.-TOCOPHEROL ACETATE, DL- 15 [iU]/1 + THIAMINE MONONITRATE 1.05 mg/1 + RIBOFLAVIN 1.2 mg/1 + NIACIN 13.5 mg/1 + PYRIDOXINE 1.05 mg/1 + FOLIC ACID 300 ug/1 + CYANOCOBALAMIN 4.5 ug/1 + SODIUM FLUORIDE 1 mg/1",
+      "dosageForm": "TABLET, CHEWABLE",
+      "imprint": "M165",
+      "colors": [
+        "YELLOW"
+      ],
+      "shapes": [
+        "ROUND"
+      ],
+      "sizeMm": 9,
+      "scoreValue": 1,
+      "controlled": null,
+      "alreadyCovered": false,
+      "queuePriority": "normal",
+      "candidateGroup": "b_complex",
+      "reason": "active_ingredient_mismatch_and_exact_imprint_strength_registration_and_us_equivalence_unverified"
+    },
+    {
+      "productNdc": "63629-1134",
+      "brand": "Multivitamin with Fluoride",
+      "generic": ".ALPHA.-TOCOPHEROL ACETATE, DL-, ASCORBIC ACID, CYANOCOBALAMIN, FOLIC ACID, NIACIN, PYRIDOXINE, RIBOFLAVIN, SODIUM FLUORIDE, THIAMINE MONONITRATE, VITAMIN A and VITAMIN D",
+      "labeler": "Bryant Ranch Prepack",
+      "strength": "VITAMIN A 2500 [iU]/1 + ASCORBIC ACID 60 mg/1 + VITAMIN D 400 [iU]/1 + .ALPHA.-TOCOPHEROL ACETATE, DL- 15 [iU]/1 + THIAMINE MONONITRATE 1.05 mg/1 + RIBOFLAVIN 1.2 mg/1 + NIACIN 13.5 mg/1 + PYRIDOXINE 1.05 mg/1 + FOLIC ACID 300 ug/1 + CYANOCOBALAMIN 4.5 ug/1 + SODIUM FLUORIDE .25 mg/1",
+      "dosageForm": "TABLET, CHEWABLE",
+      "imprint": "M163",
+      "colors": [
+        "YELLOW"
+      ],
+      "shapes": [
+        "ROUND"
+      ],
+      "sizeMm": 9,
+      "scoreValue": 1,
+      "controlled": null,
+      "alreadyCovered": false,
+      "queuePriority": "normal",
+      "candidateGroup": "b_complex",
+      "reason": "active_ingredient_mismatch_and_exact_imprint_strength_registration_and_us_equivalence_unverified"
+    },
+    {
+      "productNdc": "63629-1135",
+      "brand": "Multivitamin with Fluoride",
+      "generic": ".ALPHA.-TOCOPHEROL ACETATE, DL-, ASCORBIC ACID, CYANOCOBALAMIN, FOLIC ACID, NIACIN, PYRIDOXINE, RIBOFLAVIN, SODIUM FLUORIDE, THIAMINE MONONITRATE, VITAMIN A and VITAMIN D",
+      "labeler": "Bryant Ranch Prepack",
+      "strength": "VITAMIN A 2500 [iU]/1 + ASCORBIC ACID 60 mg/1 + VITAMIN D 400 [iU]/1 + .ALPHA.-TOCOPHEROL ACETATE, DL- 15 [iU]/1 + THIAMINE MONONITRATE 1.05 mg/1 + RIBOFLAVIN 1.2 mg/1 + NIACIN 13.5 mg/1 + PYRIDOXINE 1.05 mg/1 + FOLIC ACID 300 ug/1 + CYANOCOBALAMIN 4.5 ug/1 + SODIUM FLUORIDE .25 mg/1",
+      "dosageForm": "TABLET, CHEWABLE",
+      "imprint": "M163",
+      "colors": [
+        "YELLOW"
+      ],
+      "shapes": [
+        "ROUND"
+      ],
+      "sizeMm": 9,
+      "scoreValue": 1,
+      "controlled": null,
+      "alreadyCovered": false,
+      "queuePriority": "normal",
+      "candidateGroup": "b_complex",
+      "reason": "active_ingredient_mismatch_and_exact_imprint_strength_registration_and_us_equivalence_unverified"
+    },
+    {
+      "productNdc": "63629-1136",
+      "brand": "Multivitamin with Fluoride",
+      "generic": ".ALPHA.-TOCOPHEROL ACETATE, DL-, ASCORBIC ACID, CYANOCOBALAMIN, FOLIC ACID, NIACIN, PYRIDOXINE, RIBOFLAVIN, SODIUM FLUORIDE, THIAMINE MONONITRATE, VITAMIN A and VITAMIN D",
+      "labeler": "Bryant Ranch Prepack",
+      "strength": "VITAMIN A 2500 [iU]/1 + ASCORBIC ACID 60 mg/1 + VITAMIN D 400 [iU]/1 + .ALPHA.-TOCOPHEROL ACETATE, DL- 15 [iU]/1 + THIAMINE MONONITRATE 1.05 mg/1 + RIBOFLAVIN 1.2 mg/1 + NIACIN 13.5 mg/1 + PYRIDOXINE 1.05 mg/1 + FOLIC ACID 300 ug/1 + CYANOCOBALAMIN 4.5 ug/1 + SODIUM FLUORIDE .5 mg/1",
+      "dosageForm": "TABLET, CHEWABLE",
+      "imprint": "M164",
+      "colors": [
+        "YELLOW"
+      ],
+      "shapes": [
+        "ROUND"
+      ],
+      "sizeMm": 9,
+      "scoreValue": 1,
+      "controlled": null,
+      "alreadyCovered": false,
+      "queuePriority": "normal",
+      "candidateGroup": "b_complex",
+      "reason": "active_ingredient_mismatch_and_exact_imprint_strength_registration_and_us_equivalence_unverified"
+    },
+    {
+      "productNdc": "63629-1137",
+      "brand": "Multivitamin with Fluoride",
+      "generic": ".ALPHA.-TOCOPHEROL ACETATE, DL-, ASCORBIC ACID, CYANOCOBALAMIN, FOLIC ACID, NIACIN, PYRIDOXINE, RIBOFLAVIN, SODIUM FLUORIDE, THIAMINE MONONITRATE, VITAMIN A and VITAMIN D",
+      "labeler": "Bryant Ranch Prepack",
+      "strength": "VITAMIN A 2500 [iU]/1 + ASCORBIC ACID 60 mg/1 + VITAMIN D 400 [iU]/1 + .ALPHA.-TOCOPHEROL ACETATE, DL- 15 [iU]/1 + THIAMINE MONONITRATE 1.05 mg/1 + RIBOFLAVIN 1.2 mg/1 + NIACIN 13.5 mg/1 + PYRIDOXINE 1.05 mg/1 + FOLIC ACID 300 ug/1 + CYANOCOBALAMIN 4.5 ug/1 + SODIUM FLUORIDE .5 mg/1",
+      "dosageForm": "TABLET, CHEWABLE",
+      "imprint": "M164",
+      "colors": [
+        "YELLOW"
+      ],
+      "shapes": [
+        "ROUND"
+      ],
+      "sizeMm": 9,
+      "scoreValue": 1,
+      "controlled": null,
+      "alreadyCovered": false,
+      "queuePriority": "normal",
+      "candidateGroup": "b_complex",
+      "reason": "active_ingredient_mismatch_and_exact_imprint_strength_registration_and_us_equivalence_unverified"
+    },
+    {
+      "productNdc": "63629-1138",
+      "brand": "Multivitamin with Fluoride",
+      "generic": ".ALPHA.-TOCOPHEROL ACETATE, DL-, ASCORBIC ACID, CYANOCOBALAMIN, FOLIC ACID, NIACIN, PYRIDOXINE, RIBOFLAVIN, SODIUM FLUORIDE, THIAMINE MONONITRATE, VITAMIN A and VITAMIN D",
+      "labeler": "Bryant Ranch Prepack",
+      "strength": "VITAMIN A 2500 [iU]/1 + ASCORBIC ACID 60 mg/1 + VITAMIN D 400 [iU]/1 + .ALPHA.-TOCOPHEROL ACETATE, DL- 15 [iU]/1 + THIAMINE MONONITRATE 1.05 mg/1 + RIBOFLAVIN 1.2 mg/1 + NIACIN 13.5 mg/1 + PYRIDOXINE 1.05 mg/1 + FOLIC ACID 300 ug/1 + CYANOCOBALAMIN 4.5 ug/1 + SODIUM FLUORIDE 1 mg/1",
+      "dosageForm": "TABLET, CHEWABLE",
+      "imprint": "M165",
+      "colors": [
+        "YELLOW"
+      ],
+      "shapes": [
+        "ROUND"
+      ],
+      "sizeMm": 9,
+      "scoreValue": 1,
+      "controlled": null,
+      "alreadyCovered": false,
+      "queuePriority": "normal",
+      "candidateGroup": "b_complex",
+      "reason": "active_ingredient_mismatch_and_exact_imprint_strength_registration_and_us_equivalence_unverified"
+    },
+    {
+      "productNdc": "63629-1139",
+      "brand": "Multivitamin with Fluoride",
+      "generic": ".ALPHA.-TOCOPHEROL ACETATE, DL-, ASCORBIC ACID, CYANOCOBALAMIN, FOLIC ACID, NIACIN, PYRIDOXINE, RIBOFLAVIN, SODIUM FLUORIDE, THIAMINE MONONITRATE, VITAMIN A and VITAMIN D",
+      "labeler": "Bryant Ranch Prepack",
+      "strength": "VITAMIN A 2500 [iU]/1 + ASCORBIC ACID 60 mg/1 + VITAMIN D 400 [iU]/1 + .ALPHA.-TOCOPHEROL ACETATE, DL- 15 [iU]/1 + THIAMINE MONONITRATE 1.05 mg/1 + RIBOFLAVIN 1.2 mg/1 + NIACIN 13.5 mg/1 + PYRIDOXINE 1.05 mg/1 + FOLIC ACID 300 ug/1 + CYANOCOBALAMIN 4.5 ug/1 + SODIUM FLUORIDE 1 mg/1",
+      "dosageForm": "TABLET, CHEWABLE",
+      "imprint": "M165",
+      "colors": [
+        "YELLOW"
+      ],
+      "shapes": [
+        "ROUND"
+      ],
+      "sizeMm": 9,
+      "scoreValue": 1,
+      "controlled": null,
+      "alreadyCovered": false,
+      "queuePriority": "normal",
+      "candidateGroup": "b_complex",
+      "reason": "active_ingredient_mismatch_and_exact_imprint_strength_registration_and_us_equivalence_unverified"
+    },
+    {
+      "productNdc": "72162-1655",
+      "brand": "Multivitamin with Fluoride",
+      "generic": ".ALPHA.-TOCOPHEROL ACETATE, DL-, ASCORBIC ACID, CYANOCOBALAMIN, FOLIC ACID, NIACIN, PYRIDOXINE, RIBOFLAVIN, SODIUM FLUORIDE, THIAMINE MONONITRATE, VITAMIN A and VITAMIN D",
+      "labeler": "Bryant Ranch Prepack",
+      "strength": "VITAMIN A 2500 [iU]/1 + ASCORBIC ACID 60 mg/1 + VITAMIN D 400 [iU]/1 + .ALPHA.-TOCOPHEROL ACETATE, DL- 15 [iU]/1 + THIAMINE MONONITRATE 1.05 mg/1 + RIBOFLAVIN 1.2 mg/1 + NIACIN 13.5 mg/1 + PYRIDOXINE 1.05 mg/1 + FOLIC ACID 300 ug/1 + CYANOCOBALAMIN 4.5 ug/1 + SODIUM FLUORIDE .25 mg/1",
+      "dosageForm": "TABLET, CHEWABLE",
+      "imprint": "M163",
+      "colors": [
+        "YELLOW"
+      ],
+      "shapes": [
+        "ROUND"
+      ],
+      "sizeMm": 9,
+      "scoreValue": 1,
+      "controlled": null,
+      "alreadyCovered": false,
+      "queuePriority": "normal",
+      "candidateGroup": "b_complex",
+      "reason": "active_ingredient_mismatch_and_exact_imprint_strength_registration_and_us_equivalence_unverified"
+    },
+    {
+      "productNdc": "72162-1656",
+      "brand": "Multivitamin with Fluoride",
+      "generic": ".ALPHA.-TOCOPHEROL ACETATE, DL-, ASCORBIC ACID, CYANOCOBALAMIN, FOLIC ACID, NIACIN, PYRIDOXINE, RIBOFLAVIN, SODIUM FLUORIDE, THIAMINE MONONITRATE, VITAMIN A and VITAMIN D",
+      "labeler": "Bryant Ranch Prepack",
+      "strength": "VITAMIN A 2500 [iU]/1 + ASCORBIC ACID 60 mg/1 + VITAMIN D 400 [iU]/1 + .ALPHA.-TOCOPHEROL ACETATE, DL- 15 [iU]/1 + THIAMINE MONONITRATE 1.05 mg/1 + RIBOFLAVIN 1.2 mg/1 + NIACIN 13.5 mg/1 + PYRIDOXINE 1.05 mg/1 + FOLIC ACID 300 ug/1 + CYANOCOBALAMIN 4.5 ug/1 + SODIUM FLUORIDE .5 mg/1",
+      "dosageForm": "TABLET, CHEWABLE",
+      "imprint": "M164",
+      "colors": [
+        "YELLOW"
+      ],
+      "shapes": [
+        "ROUND"
+      ],
+      "sizeMm": 9,
+      "scoreValue": 1,
+      "controlled": null,
+      "alreadyCovered": false,
+      "queuePriority": "normal",
+      "candidateGroup": "b_complex",
+      "reason": "active_ingredient_mismatch_and_exact_imprint_strength_registration_and_us_equivalence_unverified"
+    },
+    {
+      "productNdc": "72162-1657",
+      "brand": "Multivitamin with Fluoride",
+      "generic": ".ALPHA.-TOCOPHEROL ACETATE, DL-, ASCORBIC ACID, CYANOCOBALAMIN, FOLIC ACID, NIACIN, PYRIDOXINE, RIBOFLAVIN, SODIUM FLUORIDE, THIAMINE MONONITRATE, VITAMIN A and VITAMIN D",
+      "labeler": "Bryant Ranch Prepack",
+      "strength": "VITAMIN A 2500 [iU]/1 + ASCORBIC ACID 60 mg/1 + VITAMIN D 400 [iU]/1 + .ALPHA.-TOCOPHEROL ACETATE, DL- 15 [iU]/1 + THIAMINE MONONITRATE 1.05 mg/1 + RIBOFLAVIN 1.2 mg/1 + NIACIN 13.5 mg/1 + PYRIDOXINE 1.05 mg/1 + FOLIC ACID 300 ug/1 + CYANOCOBALAMIN 4.5 ug/1 + SODIUM FLUORIDE 1 mg/1",
+      "dosageForm": "TABLET, CHEWABLE",
+      "imprint": "M165",
+      "colors": [
+        "YELLOW"
+      ],
+      "shapes": [
+        "ROUND"
+      ],
+      "sizeMm": 9,
+      "scoreValue": 1,
+      "controlled": null,
+      "alreadyCovered": false,
+      "queuePriority": "normal",
+      "candidateGroup": "b_complex",
+      "reason": "active_ingredient_mismatch_and_exact_imprint_strength_registration_and_us_equivalence_unverified"
+    }
+  ],
+  "remainingLimitations": [
+    "No readable exact imprint, strength, manufacturer/facility, INVIMA registration number or US-equivalence document is present in the dataset.",
+    "Only 5 generic product labels are represented; the 10,261 images are mostly repeated video frames and background-removed duplicates rather than 10,000 distinct medications.",
+    "Original archive gives no individual stable image URLs; any future hosting of verified photos would require explicit owner approval and a permanent-hosting decision.",
+    "Physical-device and clinical verification are out of scope; pill photographs are visual reference only and cannot establish chemical composition."
+  ],
+  "notes": [
+    "Dataset downloaded in full (247,004,297 bytes; published MD5 matched) to a temporary local research directory and not committed to the repository.",
+    "Every archive directory, filename, image file and CITE.pdf was inventoried; 21 corrupt/zero-byte images, 4,977 background-removed duplicate files, 263 multi-pill files and 6 redundant exact-duplicate pairs were identified.",
+    "Licensing is CC BY 4.0 (commercial reuse allowed with attribution, link to license, modification disclosure and no endorsement implication); attribution is recorded in provider registry and this report even though no photographs are hosted.",
+    "Strict matching was not lowered: 0 Colombian photographs were approved; all existing 6,235 photograph references and 12.9618% coverage remain unchanged."
+  ]
+}

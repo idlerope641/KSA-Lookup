@@ -10706,8 +10706,8 @@
   "coveragePctOfSearchableRecords": 12.9618,
   "estimatedAveragePhotoBytes": 159697,
   "photoFilesStored": 0,
-  "catalogMetadataBytes": 4575613,
-  "catalogMetadataSha256": "f9b488cd5ce3bce254c7d251b4a8ee74b3b0115dae2194a3abd4d210ee4a316e",
+  "catalogMetadataBytes": 4577374,
+  "catalogMetadataSha256": "24441fcc7aee44eb247465ac51097056df70e93e3601abadadb074bed2962b80",
   "stats": {
     "totalRecords": 48514,
     "recordsWithDailyMedSetId": 48144,

@@ -40,7 +40,7 @@ Branch: `feat/desktop-responsive-20270102` (merged to `statewide-expansion`, bet
   - Platform-aware dismissible install copy (`lib/desktop-ui.mjs`): Windows/macOS Chrome or Edge address-bar/browser install, macOS Safari `File → Add to Dock` (Sonoma or later), Firefox desktop alternatives, and existing Home Screen copy for mobile.
   - Static desktop/mobile instructions also in Settings and the Welcome guide; no repeated prompts beyond the existing dismissible banner.
 - **Service worker**:
-  - Cache bumped `v24 → v25` so installed apps pick up desktop CSS/JS without stale assets.
+  - Cache bumped `v24 → v25` for the desktop release and then `v25 → v26` for the Colombian photograph audit/provider metadata so installed apps pick up updated assets without stale chunks.
   - Existing cache isolation, offline behavior, pill data/photo exclusion, and IndexedDB/localStorage preservation unchanged.
 
 ## Automated verification (local, 2027-01-02)
@@ -59,7 +59,7 @@ Branch: `feat/desktop-responsive-20270102` (merged to `statewide-expansion`, bet
   - WebKit: 39 checks passed across all 9 viewports plus desktop split/Escape/mobile Pill checks.
   - `webkit-lookup-split-1440.png` updated to capture the actual split view.
   - Firefox was not installed in the available Playwright browser cache (`ms-playwright` contained Chromium and WebKit only), so Firefox could not be exercised locally.
-- Existing mobile browser harness `test-citation-browser.cjs`: 72 passed, 0 failed (Chromium Android and WebKit iPhone emulation, including v25 service-worker update and offline reload).
+- Existing mobile browser harness `test-citation-browser.cjs`: 72 passed, 0 failed (Chromium Android and WebKit iPhone emulation, including v26 service-worker update and offline reload).
 - **Testing is browser/device emulation, not physical-device testing.** Physical desktop/mobile devices were not available in this environment.
 - Desktop admin layout was captured using mocked admin RPC/verification in the browser harness; no owner credentials were available for authenticated live admin writes. Existing server-side admin fail-closed behavior and migrations are unchanged.
 

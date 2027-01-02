@@ -84,9 +84,9 @@ check('Firefox desktop guidance avoids impossible install claim and offers alter
 check('install banner uses platform copy and Settings/Welcome expose non-repeating desktop instructions', page.includes('const installCopy = installBannerCopy(') && page.includes('{installCopy.title}') && page.includes('{installCopy.body}') && settings.includes('data-desktop-install-guide') && settings.includes('DESKTOP_INSTALL_GUIDE') && DESKTOP_INSTALL_GUIDE.some((x) => x.includes('Chrome or Edge')) && DESKTOP_INSTALL_GUIDE.some((x) => x.includes('Add to Dock')) && welcome.includes('Install CopHub (desktop &amp; mobile)') && welcome.includes('Add to Dock'))
 
 // ---- Service worker update safety ----
-check('service worker cache bumped to v25 for desktop assets without clearing user data', sw.includes('const CACHE = `${CACHE_PREFIX}v25`') && !/indexedDB|localStorage\.clear|sessionStorage/.test(sw))
+check('service worker cache bumped to v26 without clearing user data', sw.includes('const CACHE = `${CACHE_PREFIX}v26`') && !/indexedDB|localStorage\.clear|sessionStorage/.test(sw))
 check('service worker still excludes Pill Identifier data/photos from automatic caching', sw.includes('(?:ksa-full|kar-full|pill-identifier)') && !sw.includes('upload.wikimedia.org') && !sw.includes('raw.githubusercontent.com'))
-check('regression tests expect the v25 service worker update', read('scripts/pill/test.mjs').includes("sw.includes('v25')") && read('scripts/pill/photos/test.mjs').includes("sw.includes('v25')") && read('scripts/ui/test-citation-browser.cjs').includes('`${swPrefix}-v25`'))
+check('regression tests expect the v26 service worker update', read('scripts/pill/test.mjs').includes("sw.includes('v26')") && read('scripts/pill/photos/test.mjs').includes("sw.includes('v26')") && read('scripts/ui/test-citation-browser.cjs').includes('`${swPrefix}-v26`'))
 
 console.log(`\nDESKTOP RESPONSIVE TESTS: ${passed} passed, ${failed} failed`)
 process.exitCode = failed ? 1 : 0
