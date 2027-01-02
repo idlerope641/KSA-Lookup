@@ -241,7 +241,14 @@ export function PillPhotoViewerButton({ record }: { record: PillRecord }) {
                   <p><b>Attribution:</b> {selectedView.attribution}</p>
                   <p><b>License:</b> Public domain (U.S. Government work / NLM Pillbox){selectedView.pageUrl ? <> · <a href={selectedView.pageUrl} target="_blank" rel="noopener noreferrer">View source record ↗</a></> : null}</p>
                   {selectedView.credit && <p><b>Provider credit:</b> {selectedView.credit}</p>}
-                  {selectedPhoto.historicalReference && <p className="pill-photo-meta-note">Historical NLM Pillbox reference image (archived 2020); current product appearance may differ. Verify against official labeling and agency-approved testing.</p>}
+                  {selectedPhoto.historicalReference && (
+                    <p className="pill-photo-meta-note" data-photo-historical-note>
+                      Historical reference photograph from the NLM Pillbox archive. Current product appearance may differ.
+                      {selectedPhoto.sourceDate || selectedPhoto.archiveDate ? ` Source/archive date: ${selectedPhoto.sourceDate || selectedPhoto.archiveDate}.` : ''}
+                      {' '}Association checked against the current published record ({selectedPhoto.continuityStatus === 'verified_historical_product' ? 'historical/discontinued product record' : 'current product NDC and archived characteristics'}).
+                      Verify against official labeling and agency-approved testing.
+                    </p>
+                  )}
                 </div>
               </>
             )}

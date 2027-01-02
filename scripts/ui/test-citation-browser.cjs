@@ -482,17 +482,17 @@ async function offlineReloadWorkflow(browser, engine) {
   const label = engine === 'webkit' ? 'iPhone WebKit emulation' : 'Android Chromium emulation'
   const { context, page, errors } = await newContext(browser, engine, { theme: 'light', serviceWorkers: 'allow' })
   const swPrefix = new URL(BASE).hostname === 'beta.cophub.app' || new URL(BASE).hostname.endsWith('.pages.dev') ? 'cophub-beta' : 'cophub-prod'
-  const oldCacheName = `${swPrefix}-v22`
-  const newCacheName = `${swPrefix}-v23`
-  // Simulate an existing installed PWA that still has the previous v22 cache
-  // and local data; the v23 worker must activate, replace the old cache and
+  const oldCacheName = `${swPrefix}-v23`
+  const newCacheName = `${swPrefix}-v24`
+  // Simulate an existing installed PWA that still has the previous v23 cache
+  // and local data; the v24 worker must activate, replace the old cache and
   // leave localStorage/IndexedDB data intact.
   await context.addInitScript(([oldName]) => {
     try {
       localStorage.setItem('__swUpdateProbe', 'keep-me')
       if (typeof caches !== 'undefined' && !sessionStorage.getItem('__seededOldV22')) {
         sessionStorage.setItem('__seededOldV22', '1')
-        caches.open(oldName).then((c) => c.put(new Request(location.origin + '/__old_v22_sentinel__'), new Response('old-v22'))).catch(() => {})
+        caches.open(oldName).then((c) => c.put(new Request(location.origin + '/__old_v22_sentinel__'), new Response('old-v23'))).catch(() => {})
       }
     } catch {}
   }, [oldCacheName])
@@ -513,7 +513,7 @@ async function offlineReloadWorkflow(browser, engine) {
     const localStorageKeep = localStorage.getItem('__swUpdateProbe')
     return { keys, localStorageKeep, hasNew: keys.includes(newName), hasOld: keys.includes(oldName) }
   }, [oldCacheName, newCacheName])
-  check(`${label} service-worker update: v23 installs/activates, old v22 cache removed, localStorage preserved`, cacheInfo.hasNew && !cacheInfo.hasOld && cacheInfo.localStorageKeep === 'keep-me', JSON.stringify(cacheInfo))
+  check(`${label} service-worker update: v24 installs/activates, old v23 cache removed, localStorage preserved`, cacheInfo.hasNew && !cacheInfo.hasOld && cacheInfo.localStorageKeep === 'keep-me', JSON.stringify(cacheInfo))
   await context.setOffline(true)
   await page.reload({ waitUntil: 'load', timeout: 60000 }).catch(() => {})
   await sleep(600)

@@ -25,10 +25,11 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import os from 'node:os'
+import crypto from 'node:crypto'
 import { fileURLToPath } from 'node:url'
 import { decodeIndex } from '../../../lib/pill/codec.mjs'
 import {
-  PHOTO_MATCH_METHOD, PHOTO_MATCH_VERSION,
+  PHOTO_MATCH_METHOD, PHOTO_MATCH_TOLERANCES, PHOTO_MATCH_VERSION,
   evaluatePhotoAssociation, productNdcCandidates, snapshotFromPillboxRow, snapshotFromRecord,
 } from '../../../lib/pill/photo-matching.mjs'
 
@@ -46,6 +47,7 @@ const CACHE_DIR = CACHE_ARG
 const SOURCE_INDEX = path.join(ROOT, 'public', 'pill-identifier', 'search-index.json')
 const MANIFEST = path.join(ROOT, 'public', 'pill-identifier', 'manifest.json')
 const SOURCE_PHOTOS = path.join(ROOT, 'data', 'pill-identifier', 'photo-catalog-source.json')
+const HASH_MANIFEST = path.join(ROOT, 'data', 'pill-identifier', 'pillbox-archive-hashes.json')
 const REPORT_OUT = path.join(ROOT, 'data', 'pill-identifier', 'photo-discovery-report.json')
 const REJECTIONS_OUT = path.join(ROOT, 'data', 'pill-identifier', 'photo-rejections.json')
 const USER_AGENT = 'CopHub-Pill-Photo-Discovery/1.0 (https://beta.cophub.app; support@cophub.app)'
@@ -171,13 +173,14 @@ async function getOfficialZipCentralDirectory() {
   const entries = []
   let p = 0
   while (p + 46 <= cd.length && cd.readUInt32LE(p) === 0x02014b50) {
+    const crc32 = cd.readUInt32LE(p + 16)
     const csize = cd.readUInt32LE(p + 20)
     const usize = cd.readUInt32LE(p + 24)
     const nameLen = cd.readUInt16LE(p + 28)
     const extraLen = cd.readUInt16LE(p + 30)
     const commentLen = cd.readUInt16LE(p + 32)
     const name = cd.slice(p + 46, p + 46 + nameLen).toString('utf8')
-    entries.push({ name, csize, usize })
+    entries.push({ name, crc32: crc32.toString(16).padStart(8, '0'), csize, usize })
     p += 46 + nameLen + extraLen + commentLen
   }
   if (entries.length !== entriesCount) throw new Error(`NLM ZIP central directory parsed ${entries.length} of ${entriesCount} entries`)
@@ -198,10 +201,16 @@ function screenshotShape(snapshot) {
 
 function safeIdPart(value) { return String(value).replace(/[^0-9A-Za-z]+/g, '_').replace(/^_+|_+$/g, '') }
 
+function normalizedLabeler(value) {
+  return String(value ?? '').toUpperCase().replace(/[^A-Z0-9]+/g, ' ').replace(/\b(?:INC|LLC|LTD|CORP|CORPORATION|COMPANY|CO|PHARMACEUTICALS?|PHARMA|USA|US|LP|PLC)\b/g, ' ').replace(/\s+/g, ' ').trim()
+}
+
 function buildSourceEntry({ record, rows, evidence, mirrorByName }) {
   const firstRow = rows[0]
   const images = [...new Set(rows.map((r) => r.splimage).filter(Boolean))].sort()
   const matchFields = ['ndc', ...Object.entries(evidence.fields).filter(([key, val]) => key !== 'ndc' && val?.status === 'match').map(([key]) => key)]
+  const labelerChanged = !!firstRow.author && normalizedLabeler(firstRow.author) !== normalizedLabeler(record.labelerName)
+  const continuityStatus = record.historical === true ? 'verified_historical_product' : 'verified_current_product'
   const views = images.map((image, index) => {
     const file = `${image}.jpg`
     const mirror = mirrorByName.get(file)
@@ -224,6 +233,10 @@ function buildSourceEntry({ record, rows, evidence, mirrorByName }) {
     name: record.brandName || record.genericName || '',
     archivedLabeler: firstRow.author || '',
     archivedNdc: firstRow.product_code || '',
+    sourceDate: '2020-08 (NLM Pillbox final archive)',
+    archiveDate: '2020-08',
+    continuityStatus,
+    labelerChanged,
     associationConfidence: evidence.confidence,
     matchFields,
     expected: {
@@ -270,18 +283,29 @@ async function main() {
   ])
   const rows = Number.isFinite(LIMIT) ? allRows.slice(0, LIMIT) : allRows
   const mirrorJpgs = githubTree.tree.filter((x) => x.type === 'blob' && /^images\/[^/]+\.jpg$/.test(x.path))
-  const mirrorByName = new Map(mirrorJpgs.map((x) => [x.path.slice('images/'.length), { name: x.path, size: x.size }]))
+  const mirrorByName = new Map(mirrorJpgs.map((x) => [x.path.slice('images/'.length), { name: x.path, size: x.size, sha: x.sha }]))
+  if (!fs.existsSync(HASH_MANIFEST)) throw new Error(`Missing archive hash manifest: ${path.relative(ROOT, HASH_MANIFEST)}`)
+  const archiveHashes = readJson(HASH_MANIFEST)
+  if (!archiveHashes?.files || archiveHashes.count !== Object.keys(archiveHashes.files).length) throw new Error('Archive hash manifest is malformed')
+  const manifestByName = new Map(Object.entries(archiveHashes.files))
 
   let mirrorVerification = { performed: false }
   if (!SKIP_MIRROR_VERIFY) {
     const zipEntries = await getOfficialZipCentralDirectory()
     const zipByName = new Map(zipEntries.map((e) => [e.name, e]))
     let sameNameAndSize = 0
+    let sameCrc32 = 0
+    let sameGitBlobSha1 = 0
     const mismatches = []
     for (const zipEntry of zipEntries) {
       const mirror = mirrorByName.get(zipEntry.name)
-      if (mirror && mirror.size === zipEntry.usize) sameNameAndSize++
-      else mismatches.push({ name: zipEntry.name, zipUsize: zipEntry.usize, mirrorSize: mirror?.size ?? null })
+      const expected = manifestByName.get(zipEntry.name)
+      if (mirror && expected && mirror.size === zipEntry.usize && expected.size === zipEntry.usize) sameNameAndSize++
+      else mismatches.push({ name: zipEntry.name, reason: 'name_or_size', zipUsize: zipEntry.usize, mirrorSize: mirror?.size ?? null })
+      if (expected && expected.crc32 === zipEntry.crc32) sameCrc32++
+      else mismatches.push({ name: zipEntry.name, reason: 'crc32', zipCrc: zipEntry.crc32, manifestCrc: expected?.crc32 ?? null })
+      if (mirror && expected && mirror.sha === expected.gitSha1) sameGitBlobSha1++
+      else mismatches.push({ name: zipEntry.name, reason: 'git_blob_sha1', mirrorSha: mirror?.sha ?? null, manifestGit: expected?.gitSha1 ?? null })
     }
     const mirrorOnly = mirrorJpgs.filter((x) => !zipByName.has(x.path.slice('images/'.length))).map((x) => x.path)
     mirrorVerification = {
@@ -291,13 +315,36 @@ async function main() {
       mirrorRef: GITHUB_MIRROR_REF,
       officialZipEntries: zipEntries.length,
       mirrorJpgs: mirrorJpgs.length,
+      hashManifestEntries: archiveHashes.count,
       sameNameAndSize,
+      sameCrc32,
+      sameGitBlobSha1,
       mismatches: mismatches.length,
       mirrorOnly: mirrorOnly.length,
       sampleMismatches: mismatches.slice(0, 10),
-      verifiedIdentical: mismatches.length === 0 && mirrorOnly.length === 0 && sameNameAndSize === zipEntries.length && mirrorJpgs.length === zipEntries.length,
+      hashManifestVerifiedAt: archiveHashes.verifiedAt || null,
+      verifiedIdentical: mismatches.length === 0 && mirrorOnly.length === 0 && sameNameAndSize === zipEntries.length && sameCrc32 === zipEntries.length && sameGitBlobSha1 === zipEntries.length && mirrorJpgs.length === zipEntries.length,
     }
-    if (!mirrorVerification.verifiedIdentical) throw new Error('GitHub mirror is not identical in filenames/byte sizes to official NLM ZIP')
+    if (!mirrorVerification.verifiedIdentical) throw new Error('GitHub mirror failed cryptographic verification against official NLM ZIP manifest')
+    // Incremental raw-content sample: download a small deterministic sample
+    // into memory only (never persisted) and compare SHA-256 to the manifest.
+    const rawSample = Number(process.env.PILL_PHOTO_RAW_SAMPLE || '5')
+    const sampleNames = [...mirrorByName.keys()].sort().filter((_, i, arr) => rawSample > 0 && i % Math.max(1, Math.floor(arr.length / rawSample)) === 0).slice(0, rawSample)
+    let rawChecked = 0
+    let rawMatches = 0
+    const rawFailures = []
+    for (const name of sampleNames) {
+      const expected = manifestByName.get(name)
+      const url = `${GITHUB_RAW_PREFIX}${encodeURIComponent(name)}`
+      const res = await fetchWithRetry(url, { headers: { Accept: 'image/jpeg' }, timeoutMs: 30000, attempts: 3 }, `mirror raw sample ${name}`)
+      const bytes = Buffer.from(await res.arrayBuffer())
+      const sha = crypto.createHash('sha256').update(bytes).digest('hex')
+      rawChecked++
+      if (sha === expected?.sha256 && bytes.length === expected?.size) rawMatches++
+      else rawFailures.push({ name, expectedSha256: expected?.sha256 || null, actualSha256: sha, actualBytes: bytes.length })
+    }
+    mirrorVerification.rawSample = { checked: rawChecked, matches: rawMatches, mismatches: rawFailures.length, sampleNames, failures: rawFailures }
+    if (rawFailures.length) throw new Error('GitHub mirror raw image hash mismatch in sample: ' + JSON.stringify(rawFailures.slice(0, 3)))
   }
 
   const bySource = {
@@ -409,6 +456,73 @@ async function main() {
     }
   }
 
+  // Continuity / historical reliability classification for approved records.
+  const continuity = {
+    verified_current_product: 0,
+    verified_historical_product: 0,
+    labeler_changed: 0,
+    labeler_changed_current: 0,
+    labeler_changed_historical: 0,
+    source_archive_date: '2020-08',
+    source_capture_date: 'not recorded in archive metadata',
+  }
+  const labelerExamples = []
+  for (const group of nlmPassGroups.values()) {
+    if (!searchable(group.record)) continue
+    const row = group.rows[0]
+    const changed = !!row.author && normalizedLabeler(row.author) !== normalizedLabeler(group.record.labelerName)
+    if (group.record.historical === true) continuity.verified_historical_product++
+    else continuity.verified_current_product++
+    if (changed) {
+      continuity.labeler_changed++
+      if (group.record.historical === true) continuity.labeler_changed_historical++
+      else continuity.labeler_changed_current++
+      if (labelerExamples.length < 25) labelerExamples.push({ productNdc: group.record.productNdc, archivedLabeler: row.author || '', currentLabeler: group.record.labelerName || '', historicalRecord: group.record.historical === true, ndcContinuityAndChainFieldsVerified: true })
+    }
+  }
+  continuity.labeler_change_examples = labelerExamples
+
+  // Audit of the previous approved source against the stricter rules. This is
+  // captured before source replacement so the report preserves what changed.
+  const previousMirror = existingPhotos.filter((p) => p.provider === PROVIDER)
+  const previousByNdc = new Map(previousMirror.map((p) => [p.productNdc, p]))
+  const newPassSearchableNdcs = new Set([...nlmPassGroups.values()].filter((g) => searchable(g.record)).map((g) => g.record.productNdc))
+  const rejectionByNdc = new Map()
+  for (const rejection of nlmRejections) if (!rejectionByNdc.has(rejection.productNdc)) rejectionByNdc.set(rejection.productNdc, rejection)
+  const quarantinedFromPrevious = []
+  for (const photo of previousMirror) {
+    if (newPassSearchableNdcs.has(photo.productNdc)) continue
+    const rejection = rejectionByNdc.get(photo.productNdc)
+    quarantinedFromPrevious.push({
+      id: photo.id,
+      productNdc: photo.productNdc,
+      name: photo.name || '',
+      reasons: rejection?.reasons || ['no_strict_match'],
+      fields: rejection?.fields || null,
+      archived: rejection?.archived || null,
+      current: rejection?.current || null,
+    })
+  }
+  const newlyApprovedStrict = [...newPassSearchableNdcs].filter((ndc) => !previousByNdc.has(ndc) && !existingOtherNdcs.has(ndc))
+  const strictQuarantineReasonCounts = {}
+  for (const q of quarantinedFromPrevious) {
+    const key = q.reasons.join('+') || 'unknown'
+    strictQuarantineReasonCounts[key] = (strictQuarantineReasonCounts[key] || 0) + 1
+  }
+  const strictAudit = {
+    baselineSourceEntries: existingPhotos.length,
+    baselineMirrorEntries: previousMirror.length,
+    baselineOtherProviderEntries: existingOtherNdcs.size,
+    retainedFromBaseline: existingOtherNdcs.size + (previousMirror.length - quarantinedFromPrevious.length),
+    quarantinedFromBaseline: quarantinedFromPrevious.length,
+    quarantineReasonCounts: strictQuarantineReasonCounts,
+    newlyApprovedByStricterImageSpecificFields: newlyApprovedStrict.length,
+    newlyApprovedNdcs: newlyApprovedStrict,
+    finalApprovedUniqueSearchable: null, // filled below after source generation
+    finalCoveragePct: null,
+    quarantined: quarantinedFromPrevious,
+  }
+
   const passSearchableNdcs = [...bySource.NLM.passSearchableRecords]
   const overlapWithOtherProviders = passSearchableNdcs.filter((ndc) => existingOtherNdcs.has(ndc))
   const newMirrorApprovedRecords = passSearchableNdcs.length - overlapWithOtherProviders.length
@@ -417,6 +531,8 @@ async function main() {
   const duplicatePairCount = bySource.NLM.passPairs - bySource.NLM.passRecords.size
 
   const allApprovedNdcs = new Set([...existingOtherNdcs, ...generatedNdcs])
+  strictAudit.finalApprovedUniqueSearchable = allApprovedNdcs.size
+  strictAudit.finalCoveragePct = datasetSearchable ? Math.round((allApprovedNdcs.size / datasetSearchable) * 1000000) / 10000 : 0
   const splWouldMatchNew = [...bySource.SPL.wouldPassSearchableRecords].filter((ndc) => !allApprovedNdcs.has(ndc))
 
   const bySourceSummary = Object.fromEntries(Object.entries(bySource).map(([key, v]) => [key, {
@@ -487,6 +603,7 @@ async function main() {
         rejectionFieldCounts,
         duplicatePassPairsCollapsed: duplicatePairCount,
         multipleDistinctMirrorViews: [...nlmPassGroups.values()].filter((g) => new Set(g.rows.map((r) => r.splimage)).size > 1).length,
+        continuity,
       },
       splPendingPermission: {
         rows: bySource.SPL.rows,
@@ -524,6 +641,7 @@ async function main() {
         addedRecurringCostUsd: 0,
       },
     },
+    strictAccuracyAudit: strictAudit,
     sourcesReviewed: {
       nlmPillboxArchive: 'Official NLM data: Pillbox archived data Socrata crzr-uvwg (has_image=true rows) + final ZIP pillbox_production_images_full_202008.zip (8,693 JPEGs). Originally NLM-sourced image rows are U.S. Government works; SPL rows are labeler-contributed and excluded.',
       mirror: `https://github.com/${GITHUB_REPO} — original images/ directory only (no background-removed derivatives); filenames and byte sizes verified identical to the official NLM ZIP central directory.`,
@@ -550,8 +668,39 @@ async function main() {
     note: 'NLM rejections are exact-NDC candidates whose archived Pillbox physical/drug characteristics conflict with the current published record. SPL images are excluded solely for unresolved labeler permission and are not public.',
   }
 
+  // Preserve the one-time strictness-transition audit when discovery is later
+  // re-run against an already-strict source catalog (baseline == final).
+  const auditPath = path.join(ROOT, 'data', 'pill-identifier', 'photo-strict-audit.json')
+  let existingAudit = null
+  try { existingAudit = readJson(auditPath) } catch { existingAudit = null }
+  const preserveTransitionAudit = strictAudit.quarantinedFromBaseline === 0 && (existingAudit?.summary?.quarantinedFromBaseline || 0) > 0 && Array.isArray(existingAudit?.quarantined)
+  if (preserveTransitionAudit) {
+    report.strictAccuracyAudit = { ...existingAudit.summary, quarantined: existingAudit.quarantined }
+  }
   writeJson(REPORT_OUT, report)
   writeJson(REJECTIONS_OUT, rejections)
+  if (!preserveTransitionAudit) {
+    writeJson(auditPath, {
+      schema: 1,
+      generatedAt: report.generatedAt,
+      matchVersion: PHOTO_MATCH_VERSION,
+      matchMethod: PHOTO_MATCH_METHOD,
+      tolerances: PHOTO_MATCH_TOLERANCES,
+      summary: {
+        baselineSourceEntries: strictAudit.baselineSourceEntries,
+        baselineMirrorEntries: strictAudit.baselineMirrorEntries,
+        baselineOtherProviderEntries: strictAudit.baselineOtherProviderEntries,
+        retainedFromBaseline: strictAudit.retainedFromBaseline,
+        quarantinedFromBaseline: strictAudit.quarantinedFromBaseline,
+        newlyApprovedByStricterImageSpecificFields: strictAudit.newlyApprovedByStricterImageSpecificFields,
+        newlyApprovedNdcs: strictAudit.newlyApprovedNdcs,
+        finalApprovedUniqueSearchable: strictAudit.finalApprovedUniqueSearchable,
+        finalCoveragePct: strictAudit.finalCoveragePct,
+        quarantineReasonCounts: strictQuarantineReasonCounts,
+      },
+      quarantined: strictAudit.quarantined,
+    })
+  }
 
   if (APPLY) {
     const merged = {

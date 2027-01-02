@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "generatedAt": "2027-01-01T23:35:51.850Z",
+  "generatedAt": "2027-01-02T01:01:06.071Z",
   "matchVersion": "2.0.0",
   "matchMethod": "ndc_normalized_plus_imprint_color_shape_size_score_strength_dosage_form_v2",
   "provider": "github_nlm_pillbox",
@@ -22,11 +22,28 @@
     "mirrorRef": "e7e723f541bb967a85e056237907ca68151d5269",
     "officialZipEntries": 8693,
     "mirrorJpgs": 8693,
+    "hashManifestEntries": 8693,
     "sameNameAndSize": 8693,
+    "sameCrc32": 8693,
+    "sameGitBlobSha1": 8693,
     "mismatches": 0,
     "mirrorOnly": 0,
     "sampleMismatches": [],
-    "verifiedIdentical": true
+    "hashManifestVerifiedAt": "2027-01-02T00:54:00.720093Z",
+    "verifiedIdentical": true,
+    "rawSample": {
+      "checked": 5,
+      "matches": 5,
+      "mismatches": 0,
+      "sampleNames": [
+        "0.1_Fludrocortisone_Acetate_Tablet.jpg",
+        "001850129.jpg",
+        "007811030.jpg",
+        "498840304.jpg",
+        "605053670.jpg"
+      ],
+      "failures": []
+    }
   },
   "funnel": {
     "availablePillboxRowsWithImage": 9779,
@@ -38,12 +55,12 @@
         "uniqueArchivedProducts": 7598,
         "joinedCurrentPairs": 2305,
         "joinedCurrentRecords": 2282,
-        "passPairs": 2266,
-        "passUniqueRecords": 2244,
-        "passSearchableRecords": 2229,
+        "passPairs": 2167,
+        "passUniqueRecords": 2145,
+        "passSearchableRecords": 2130,
         "passNonSearchableRecords": 15,
-        "rejectedPairs": 39,
-        "rejectedUniqueRecords": 39,
+        "rejectedPairs": 138,
+        "rejectedUniqueRecords": 138,
         "noCurrentNdcRows": 5408
       },
       "SPL": {
@@ -52,9 +69,9 @@
         "uniqueArchivedProducts": 1739,
         "joinedCurrentPairs": 562,
         "joinedCurrentRecords": 558,
-        "wouldPassPairsIfPermissioned": 556,
-        "wouldPassRecordsIfPermissioned": 552,
-        "wouldPassSearchableIfPermissioned": 546
+        "wouldPassPairsIfPermissioned": 530,
+        "wouldPassRecordsIfPermissioned": 529,
+        "wouldPassSearchableIfPermissioned": 523
       },
       "PKG": {
         "rows": 262,
@@ -79,40 +96,232 @@
       "rowsJoinedToCurrentRecords": 2305,
       "uniqueCurrentRecordsJoined": 2282,
       "evaluatedPairs": 2305,
-      "approvedPairs": 2266,
-      "approvedUniqueRecordsAll": 2244,
-      "approvedUniqueSearchableRecords": 2229,
+      "approvedPairs": 2167,
+      "approvedUniqueRecordsAll": 2145,
+      "approvedUniqueSearchableRecords": 2130,
       "approvedUniqueNonSearchableRecordsExcluded": 15,
-      "rejectedPairs": 39,
-      "rejectedUniqueRecords": 39,
+      "rejectedPairs": 138,
+      "rejectedUniqueRecords": 138,
       "rejectionReasonCounts": {
-        "color_mismatch": 13,
-        "size_mismatch": 17,
-        "imprint_mismatch": 1,
-        "score_mismatch": 4,
-        "shape_mismatch": 1,
-        "strength_mismatch": 3
+        "shape_mismatch": 11,
+        "color_mismatch+shape_mismatch": 1,
+        "color_mismatch": 34,
+        "size_mismatch": 25,
+        "shape_mismatch+size_mismatch": 1,
+        "imprint_mismatch": 44,
+        "score_mismatch": 13,
+        "imprint_mismatch+color_mismatch": 3,
+        "imprint_mismatch+size_mismatch": 2,
+        "color_mismatch+size_mismatch": 1,
+        "strength_mismatch": 2,
+        "color_mismatch+strength_mismatch": 1
       },
       "rejectionFieldCounts": {
-        "colors": 13,
-        "sizeMm": 17,
-        "imprint": 1,
-        "scoreValue": 4,
-        "shapes": 1,
+        "shapes": 13,
+        "colors": 40,
+        "sizeMm": 29,
+        "imprint": 49,
+        "scoreValue": 13,
         "strength": 3
       },
       "duplicatePassPairsCollapsed": 22,
-      "multipleDistinctMirrorViews": 4
+      "multipleDistinctMirrorViews": 4,
+      "continuity": {
+        "verified_current_product": 2123,
+        "verified_historical_product": 7,
+        "labeler_changed": 302,
+        "labeler_changed_current": 301,
+        "labeler_changed_historical": 1,
+        "source_archive_date": "2020-08",
+        "source_capture_date": "not recorded in archive metadata",
+        "labeler_change_examples": [
+          {
+            "productNdc": "54092-387",
+            "archivedLabeler": "Shire US Manufacturing Inc.",
+            "currentLabeler": "Takeda Pharmaceuticals America, Inc.",
+            "historicalRecord": false,
+            "ndcContinuityAndChainFieldsVerified": true
+          },
+          {
+            "productNdc": "23155-148",
+            "archivedLabeler": "Heritage Pharmaceuticals Inc.",
+            "currentLabeler": "Heritage Pharmaceuticals Inc. d/b/a Avet Pharmaceuticals Inc.",
+            "historicalRecord": false,
+            "ndcContinuityAndChainFieldsVerified": true
+          },
+          {
+            "productNdc": "64980-104",
+            "archivedLabeler": "Rising Pharmaceuticals, Inc.",
+            "currentLabeler": "Rising Pharma Holdings, Inc.",
+            "historicalRecord": false,
+            "ndcContinuityAndChainFieldsVerified": true
+          },
+          {
+            "productNdc": "0574-0791",
+            "archivedLabeler": "Paddock Laboratories, LLC",
+            "currentLabeler": "Padagis US LLC",
+            "historicalRecord": false,
+            "ndcContinuityAndChainFieldsVerified": true
+          },
+          {
+            "productNdc": "0115-2790",
+            "archivedLabeler": "Global Pharmaceuticals, Division of Impax Laboratories, Inc.",
+            "currentLabeler": "Amneal Pharmaceuticals of New York LLC",
+            "historicalRecord": false,
+            "ndcContinuityAndChainFieldsVerified": true
+          },
+          {
+            "productNdc": "63402-306",
+            "archivedLabeler": "Sunovion Pharmaceuticals Inc.",
+            "currentLabeler": "Sumitomo Pharma America, Inc.",
+            "historicalRecord": false,
+            "ndcContinuityAndChainFieldsVerified": true
+          },
+          {
+            "productNdc": "51672-4132",
+            "archivedLabeler": "Taro Pharmaceuticals U.S.A., Inc.",
+            "currentLabeler": "Sun Pharmaceutical Industries, Inc.",
+            "historicalRecord": false,
+            "ndcContinuityAndChainFieldsVerified": true
+          },
+          {
+            "productNdc": "0054-0140",
+            "archivedLabeler": "West-Ward Pharmaceuticals Corp",
+            "currentLabeler": "Hikma Pharmaceuticals USA Inc.",
+            "historicalRecord": false,
+            "ndcContinuityAndChainFieldsVerified": true
+          },
+          {
+            "productNdc": "51672-4111",
+            "archivedLabeler": "Taro Pharmaceuticals U.S.A., Inc.",
+            "currentLabeler": "Sun Pharmaceutical Industries, Inc.",
+            "historicalRecord": false,
+            "ndcContinuityAndChainFieldsVerified": true
+          },
+          {
+            "productNdc": "45802-486",
+            "archivedLabeler": "Perrigo New York Inc",
+            "currentLabeler": "Padagis Israel Pharmaceuticals Ltd",
+            "historicalRecord": false,
+            "ndcContinuityAndChainFieldsVerified": true
+          },
+          {
+            "productNdc": "0054-0383",
+            "archivedLabeler": "West-Ward Pharmaceuticals Corp.",
+            "currentLabeler": "Hikma Pharmaceuticals USA Inc.",
+            "historicalRecord": false,
+            "ndcContinuityAndChainFieldsVerified": true
+          },
+          {
+            "productNdc": "24338-110",
+            "archivedLabeler": "Arbor Pharmaceuticals, Inc.",
+            "currentLabeler": "Azurity Pharmaceuticals, Inc. (formerly Arbor Pharmaceuticals)",
+            "historicalRecord": false,
+            "ndcContinuityAndChainFieldsVerified": true
+          },
+          {
+            "productNdc": "23155-246",
+            "archivedLabeler": "Heritage Pharmaceuticals Inc.",
+            "currentLabeler": "Heritage Pharmaceuticals Inc. d/b/a Avet Pharmaceuticals Inc.",
+            "historicalRecord": false,
+            "ndcContinuityAndChainFieldsVerified": true
+          },
+          {
+            "productNdc": "51672-4034",
+            "archivedLabeler": "Taro Pharmaceuticals U.S.A., Inc.",
+            "currentLabeler": "Sun Pharmaceutical Industries, Inc.",
+            "historicalRecord": false,
+            "ndcContinuityAndChainFieldsVerified": true
+          },
+          {
+            "productNdc": "0603-5485",
+            "archivedLabeler": "Par Pharmaceutical",
+            "currentLabeler": "Par Health USA, LLC",
+            "historicalRecord": false,
+            "ndcContinuityAndChainFieldsVerified": true
+          },
+          {
+            "productNdc": "0054-4179",
+            "archivedLabeler": "West-Ward Pharmaceuticals Corp.",
+            "currentLabeler": "Hikma Pharmaceuticals USA, Inc.",
+            "historicalRecord": false,
+            "ndcContinuityAndChainFieldsVerified": true
+          },
+          {
+            "productNdc": "54092-063",
+            "archivedLabeler": "Shire US Manufacturing Inc.",
+            "currentLabeler": "Takeda Pharmaceuticals America, Inc.",
+            "historicalRecord": false,
+            "ndcContinuityAndChainFieldsVerified": true
+          },
+          {
+            "productNdc": "0603-5484",
+            "archivedLabeler": "Par Pharmaceutical",
+            "currentLabeler": "Par Health USA, LLC",
+            "historicalRecord": false,
+            "ndcContinuityAndChainFieldsVerified": true
+          },
+          {
+            "productNdc": "23155-017",
+            "archivedLabeler": "Heritage Pharmaceuticals Inc.",
+            "currentLabeler": "Heritage Pharmaceuticals Inc. d/b/a Avet Pharmaceuticals Inc.",
+            "historicalRecord": false,
+            "ndcContinuityAndChainFieldsVerified": true
+          },
+          {
+            "productNdc": "0054-2531",
+            "archivedLabeler": "West-Ward Pharmaceuticals Corp",
+            "currentLabeler": "Hikma Pharmaceuticals USA Inc.",
+            "historicalRecord": false,
+            "ndcContinuityAndChainFieldsVerified": true
+          },
+          {
+            "productNdc": "16571-402",
+            "archivedLabeler": "Rising Pharmaceuticals, Inc.",
+            "currentLabeler": "Rising Pharma Holdings, Inc.",
+            "historicalRecord": false,
+            "ndcContinuityAndChainFieldsVerified": true
+          },
+          {
+            "productNdc": "0185-0211",
+            "archivedLabeler": "Eon Labs, Inc.",
+            "currentLabeler": "Sandoz Inc",
+            "historicalRecord": false,
+            "ndcContinuityAndChainFieldsVerified": true
+          },
+          {
+            "productNdc": "0603-5486",
+            "archivedLabeler": "Par Pharmaceutical",
+            "currentLabeler": "Par Health USA, LLC",
+            "historicalRecord": false,
+            "ndcContinuityAndChainFieldsVerified": true
+          },
+          {
+            "productNdc": "0603-3582",
+            "archivedLabeler": "Par Pharmaceutical",
+            "currentLabeler": "Par Health USA, LLC",
+            "historicalRecord": false,
+            "ndcContinuityAndChainFieldsVerified": true
+          },
+          {
+            "productNdc": "51672-4130",
+            "archivedLabeler": "Taro Pharmaceuticals U.S.A., Inc.",
+            "currentLabeler": "Sun Pharmaceutical Industries, Inc.",
+            "historicalRecord": false,
+            "ndcContinuityAndChainFieldsVerified": true
+          }
+        ]
+      }
     },
     "splPendingPermission": {
       "rows": 1804,
       "uniqueImages": 1167,
       "rowsJoinedToCurrentRecords": 562,
       "uniqueCurrentRecordsJoined": 558,
-      "wouldPassCharacteristicMatchPairs": 556,
-      "wouldPassUniqueRecords": 552,
-      "wouldPassSearchableRecords": 546,
-      "wouldPassSearchableRecordsNotYetCoveredByApprovedSource": 542,
+      "wouldPassCharacteristicMatchPairs": 530,
+      "wouldPassUniqueRecords": 529,
+      "wouldPassSearchableRecords": 523,
+      "wouldPassSearchableRecordsNotYetCoveredByApprovedSource": 519,
       "excludedReason": "image_source=SPL: labeler/manufacturer-contributed photographs may be copyrighted; no written reuse/embedding permission on file; server-side provider locked off."
     },
     "pkgExcluded": {
@@ -126,19 +335,6302 @@
       "existingOtherProviderApprovedReferences": 2,
       "existingOtherProviderCoveredRecords": 2,
       "overlapBetweenMirrorPassSearchableAndExistingOtherProviders": 2,
-      "generatedMirrorSourceEntries": 2227,
-      "generatedMirrorApprovedRecords": 2227,
+      "generatedMirrorSourceEntries": 2128,
+      "generatedMirrorApprovedRecords": 2128,
       "technicalRejections": 0,
-      "totalApprovedPhotoReferences": 2229,
-      "totalApprovedUniqueRecords": 2229,
-      "totalApprovedUniqueSearchableRecords": 2229,
+      "totalApprovedPhotoReferences": 2130,
+      "totalApprovedUniqueRecords": 2130,
+      "totalApprovedUniqueSearchableRecords": 2130,
       "searchableDenominator": 48103,
-      "coveragePctOfSearchableRecords": 4.6338,
-      "recordsWithoutApprovedPhotograph": 45874,
+      "coveragePctOfSearchableRecords": 4.428,
+      "recordsWithoutApprovedPhotograph": 45973,
       "mirrorProviderUnresolvedPermissionsRecords": 558,
       "totalPhotoFilesStoredByCopHub": 0,
       "addedRecurringCostUsd": 0
     }
+  },
+  "strictAccuracyAudit": {
+    "baselineSourceEntries": 2229,
+    "baselineMirrorEntries": 2227,
+    "baselineOtherProviderEntries": 2,
+    "retainedFromBaseline": 2127,
+    "quarantinedFromBaseline": 102,
+    "newlyApprovedByStricterImageSpecificFields": 3,
+    "newlyApprovedNdcs": [
+      "55111-157",
+      "55111-159",
+      "60505-0252"
+    ],
+    "finalApprovedUniqueSearchable": 2130,
+    "quarantineReasonCounts": {
+      "color_mismatch": 25,
+      "shape_mismatch": 10,
+      "score_mismatch": 10,
+      "imprint_mismatch": 43,
+      "size_mismatch": 10,
+      "color_mismatch+shape_mismatch": 1,
+      "imprint_mismatch+size_mismatch": 2,
+      "imprint_mismatch+color_mismatch": 1
+    },
+    "quarantined": [
+      {
+        "id": "pillbox_nlm_0002_3250",
+        "productNdc": "0002-3250",
+        "name": "Strattera",
+        "reasons": [
+          "color_mismatch"
+        ],
+        "fields": {
+          "ndc": {
+            "status": "match"
+          },
+          "imprint": {
+            "status": "match"
+          },
+          "colors": {
+            "status": "mismatch",
+            "detail": {
+              "source": "ORANGE",
+              "target": [
+                "WHITE",
+                "BROWN"
+              ]
+            }
+          },
+          "shapes": {
+            "status": "match"
+          },
+          "sizeMm": {
+            "status": "match"
+          },
+          "scoreValue": {
+            "status": "match"
+          },
+          "strength": {
+            "status": "match"
+          },
+          "dosageForm": {
+            "status": "match"
+          }
+        },
+        "archived": {
+          "imprint": "LILLY;3250;80;mg",
+          "colors": "ORANGE",
+          "shapes": "CAPSULE",
+          "sizeMm": 18,
+          "scoreValue": 1,
+          "strength": "Atomoxetine hydrochloride 80 mg;",
+          "dosageForm": "C25158"
+        },
+        "current": {
+          "imprint": "LILLY;3250;80;mg",
+          "colors": [
+            "WHITE",
+            "BROWN"
+          ],
+          "shapes": [
+            "CAPSULE"
+          ],
+          "sizeMm": 18,
+          "scoreValue": 1,
+          "strength": "ATOMOXETINE HYDROCHLORIDE 80 mg/1",
+          "dosageForm": "CAPSULE"
+        }
+      },
+      {
+        "id": "pillbox_nlm_0002_4462",
+        "productNdc": "0002-4462",
+        "name": "Cialis",
+        "reasons": [
+          "shape_mismatch"
+        ],
+        "fields": {
+          "ndc": {
+            "status": "match"
+          },
+          "imprint": {
+            "status": "match"
+          },
+          "colors": {
+            "status": "match"
+          },
+          "shapes": {
+            "status": "mismatch",
+            "detail": {
+              "source": "TEAR",
+              "target": [
+                "OVAL"
+              ]
+            }
+          },
+          "sizeMm": {
+            "status": "match"
+          },
+          "scoreValue": {
+            "status": "match"
+          },
+          "strength": {
+            "status": "match"
+          },
+          "dosageForm": {
+            "status": "match"
+          }
+        },
+        "archived": {
+          "imprint": "C;5",
+          "colors": "YELLOW",
+          "shapes": "TEAR",
+          "sizeMm": 10,
+          "scoreValue": 1,
+          "strength": "Tadalafil 5 mg;",
+          "dosageForm": "C42931"
+        },
+        "current": {
+          "imprint": "C;5",
+          "colors": [
+            "YELLOW"
+          ],
+          "shapes": [
+            "OVAL"
+          ],
+          "sizeMm": 10,
+          "scoreValue": 1,
+          "strength": "TADALAFIL 5 mg/1",
+          "dosageForm": "TABLET, FILM COATED"
+        }
+      },
+      {
+        "id": "pillbox_nlm_0002_4463",
+        "productNdc": "0002-4463",
+        "name": "Cialis",
+        "reasons": [
+          "shape_mismatch"
+        ],
+        "fields": {
+          "ndc": {
+            "status": "match"
+          },
+          "imprint": {
+            "status": "match"
+          },
+          "colors": {
+            "status": "match"
+          },
+          "shapes": {
+            "status": "mismatch",
+            "detail": {
+              "source": "TEAR",
+              "target": [
+                "OVAL"
+              ]
+            }
+          },
+          "sizeMm": {
+            "status": "match"
+          },
+          "scoreValue": {
+            "status": "match"
+          },
+          "strength": {
+            "status": "match"
+          },
+          "dosageForm": {
+            "status": "match"
+          }
+        },
+        "archived": {
+          "imprint": "C;10",
+          "colors": "YELLOW",
+          "shapes": "TEAR",
+          "sizeMm": 11,
+          "scoreValue": 1,
+          "strength": "Tadalafil 10 mg;",
+          "dosageForm": "C42931"
+        },
+        "current": {
+          "imprint": "C;10",
+          "colors": [
+            "YELLOW"
+          ],
+          "shapes": [
+            "OVAL"
+          ],
+          "sizeMm": 11,
+          "scoreValue": 1,
+          "strength": "TADALAFIL 10 mg/1",
+          "dosageForm": "TABLET, FILM COATED"
+        }
+      },
+      {
+        "id": "pillbox_nlm_0002_4464",
+        "productNdc": "0002-4464",
+        "name": "Cialis",
+        "reasons": [
+          "shape_mismatch"
+        ],
+        "fields": {
+          "ndc": {
+            "status": "match"
+          },
+          "imprint": {
+            "status": "match"
+          },
+          "colors": {
+            "status": "match"
+          },
+          "shapes": {
+            "status": "mismatch",
+            "detail": {
+              "source": "TEAR",
+              "target": [
+                "OVAL"
+              ]
+            }
+          },
+          "sizeMm": {
+            "status": "match"
+          },
+          "scoreValue": {
+            "status": "match"
+          },
+          "strength": {
+            "status": "match"
+          },
+          "dosageForm": {
+            "status": "match"
+          }
+        },
+        "archived": {
+          "imprint": "C;20",
+          "colors": "YELLOW",
+          "shapes": "TEAR",
+          "sizeMm": 12,
+          "scoreValue": 1,
+          "strength": "Tadalafil 20 mg;",
+          "dosageForm": "C42931"
+        },
+        "current": {
+          "imprint": "C;20",
+          "colors": [
+            "YELLOW"
+          ],
+          "shapes": [
+            "OVAL"
+          ],
+          "sizeMm": 12,
+          "scoreValue": 1,
+          "strength": "TADALAFIL 20 mg/1",
+          "dosageForm": "TABLET, FILM COATED"
+        }
+      },
+      {
+        "id": "pillbox_nlm_0009_0022",
+        "productNdc": "0009-0022",
+        "name": "Medrol",
+        "reasons": [
+          "score_mismatch"
+        ],
+        "fields": {
+          "ndc": {
+            "status": "match"
+          },
+          "imprint": {
+            "status": "match"
+          },
+          "colors": {
+            "status": "match"
+          },
+          "shapes": {
+            "status": "match"
+          },
+          "sizeMm": {
+            "status": "match"
+          },
+          "scoreValue": {
+            "status": "mismatch",
+            "detail": {
+              "source": 2,
+              "target": 4
+            }
+          },
+          "strength": {
+            "status": "match"
+          },
+          "dosageForm": {
+            "status": "match"
+          }
+        },
+        "archived": {
+          "imprint": "Medrol;8",
+          "colors": "WHITE",
+          "shapes": "OVAL",
+          "sizeMm": 9,
+          "scoreValue": 2,
+          "strength": "METHYLPREDNISOLONE 8 mg;",
+          "dosageForm": "C42998"
+        },
+        "current": {
+          "imprint": "Medrol;8",
+          "colors": [
+            "WHITE"
+          ],
+          "shapes": [
+            "OVAL"
+          ],
+          "sizeMm": 9,
+          "scoreValue": 4,
+          "strength": "METHYLPREDNISOLONE 8 mg/1",
+          "dosageForm": "TABLET"
+        }
+      },
+      {
+        "id": "pillbox_nlm_0032_1206",
+        "productNdc": "0032-1206",
+        "name": "Creon",
+        "reasons": [
+          "color_mismatch"
+        ],
+        "fields": {
+          "ndc": {
+            "status": "match"
+          },
+          "imprint": {
+            "status": "match"
+          },
+          "colors": {
+            "status": "mismatch",
+            "detail": {
+              "source": "RED",
+              "target": [
+                "BLUE",
+                "ORANGE"
+              ]
+            }
+          },
+          "shapes": {
+            "status": "match"
+          },
+          "sizeMm": {
+            "status": "match"
+          },
+          "scoreValue": {
+            "status": "match"
+          },
+          "strength": {
+            "status": "missing"
+          },
+          "dosageForm": {
+            "status": "match"
+          }
+        },
+        "archived": {
+          "imprint": "CREON;1206",
+          "colors": "RED",
+          "shapes": "CAPSULE",
+          "sizeMm": 14,
+          "scoreValue": 1,
+          "strength": "PANCRELIPASE AMYLASE 30000 [USP'U];PANCRELIPASE LIPASE 6000 [USP'U];PANCRELIPASE PROTEASE 19000 [USP'U];",
+          "dosageForm": "C42904"
+        },
+        "current": {
+          "imprint": "CREON;1206",
+          "colors": [
+            "BLUE",
+            "ORANGE"
+          ],
+          "shapes": [
+            "CAPSULE"
+          ],
+          "sizeMm": 14,
+          "scoreValue": 1,
+          "strength": "PANCRELIPASE AMYLASE 30000 [USP'U]/1 + PANCRELIPASE LIPASE 6000 [USP'U]/1 + PANCRELIPASE PROTEASE 19000 [USP'U]/1",
+          "dosageForm": "CAPSULE, DELAYED RELEASE PELLETS"
+        }
+      },
+      {
+        "id": "pillbox_nlm_0037_0430",
+        "productNdc": "0037-0430",
+        "name": "Felbatol",
+        "reasons": [
+          "imprint_mismatch"
+        ],
+        "fields": {
+          "ndc": {
+            "status": "match"
+          },
+          "imprint": {
+            "status": "mismatch",
+            "detail": {
+              "source": "[or];FELBATOL;400;04;30",
+              "target": "0430;FELBATOL;400"
+            }
+          },
+          "colors": {
+            "status": "match"
+          },
+          "shapes": {
+            "status": "match"
+          },
+          "sizeMm": {
+            "status": "match"
+          },
+          "scoreValue": {
+            "status": "match"
+          },
+          "strength": {
+            "status": "match"
+          },
+          "dosageForm": {
+            "status": "match"
+          }
+        },
+        "archived": {
+          "imprint": "[or];FELBATOL;400;04;30",
+          "colors": "YELLOW",
+          "shapes": "OVAL",
+          "sizeMm": 16,
+          "scoreValue": 2,
+          "strength": "FELBAMATE 400 mg;",
+          "dosageForm": "C42998"
+        },
+        "current": {
+          "imprint": "0430;FELBATOL;400",
+          "colors": [
+            "YELLOW"
+          ],
+          "shapes": [
+            "OVAL"
+          ],
+          "sizeMm": 16,
+          "scoreValue": 2,
+          "strength": "FELBAMATE 400 mg/1",
+          "dosageForm": "TABLET"
+        }
+      },
+      {
+        "id": "pillbox_nlm_0037_0431",
+        "productNdc": "0037-0431",
+        "name": "Felbatol",
+        "reasons": [
+          "imprint_mismatch"
+        ],
+        "fields": {
+          "ndc": {
+            "status": "match"
+          },
+          "imprint": {
+            "status": "mismatch",
+            "detail": {
+              "source": "[or];FELBATOL;600;04;31",
+              "target": "0431;FELBATOL;600"
+            }
+          },
+          "colors": {
+            "status": "match"
+          },
+          "shapes": {
+            "status": "match"
+          },
+          "sizeMm": {
+            "status": "match"
+          },
+          "scoreValue": {
+            "status": "match"
+          },
+          "strength": {
+            "status": "match"
+          },
+          "dosageForm": {
+            "status": "match"
+          }
+        },
+        "archived": {
+          "imprint": "[or];FELBATOL;600;04;31",
+          "colors": "ORANGE",
+          "shapes": "OVAL",
+          "sizeMm": 19,
+          "scoreValue": 2,
+          "strength": "FELBAMATE 600 mg;",
+          "dosageForm": "C42998"
+        },
+        "current": {
+          "imprint": "0431;FELBATOL;600",
+          "colors": [
+            "ORANGE"
+          ],
+          "shapes": [
+            "OVAL"
+          ],
+          "sizeMm": 19,
+          "scoreValue": 2,
+          "strength": "FELBAMATE 600 mg/1",
+          "dosageForm": "TABLET"
+        }
+      },
+      {
+        "id": "pillbox_nlm_0054_0107",
+        "productNdc": "0054-0107",
+        "name": "Ramipril",
+        "reasons": [
+          "size_mismatch"
+        ],
+        "fields": {
+          "ndc": {
+            "status": "match"
+          },
+          "imprint": {
+            "status": "match"
+          },
+          "colors": {
+            "status": "match"
+          },
+          "shapes": {
+            "status": "match"
+          },
+          "sizeMm": {
+            "status": "mismatch",
+            "detail": {
+              "source": 14,
+              "target": 12,
+              "difference": 2
+            }
+          },
+          "scoreValue": {
+            "status": "match"
+          },
+          "strength": {
+            "status": "match"
+          },
+          "dosageForm": {
+            "status": "match"
+          }
+        },
+        "archived": {
+          "imprint": "54;794",
+          "colors": "ORANGE",
+          "shapes": "CAPSULE",
+          "sizeMm": 14,
+          "scoreValue": 1,
+          "strength": "RAMIPRIL 2.5 mg;",
+          "dosageForm": "C25158"
+        },
+        "current": {
+          "imprint": "54;794",
+          "colors": [
+            "ORANGE"
+          ],
+          "shapes": [
+            "CAPSULE"
+          ],
+          "sizeMm": 12,
+          "scoreValue": 1,
+          "strength": "RAMIPRIL 2.5 mg/1",
+          "dosageForm": "CAPSULE"
+        }
+      },
+      {
+        "id": "pillbox_nlm_0054_0108",
+        "productNdc": "0054-0108",
+        "name": "Ramipril",
+        "reasons": [
+          "size_mismatch"
+        ],
+        "fields": {
+          "ndc": {
+            "status": "match"
+          },
+          "imprint": {
+            "status": "match"
+          },
+          "colors": {
+            "status": "match"
+          },
+          "shapes": {
+            "status": "match"
+          },
+          "sizeMm": {
+            "status": "mismatch",
+            "detail": {
+              "source": 15,
+              "target": 12,
+              "difference": 3
+            }
+          },
+          "scoreValue": {
+            "status": "match"
+          },
+          "strength": {
+            "status": "match"
+          },
+          "dosageForm": {
+            "status": "match"
+          }
+        },
+        "archived": {
+          "imprint": "54;145",
+          "colors": "RED",
+          "shapes": "CAPSULE",
+          "sizeMm": 15,
+          "scoreValue": 1,
+          "strength": "RAMIPRIL 5 mg;",
+          "dosageForm": "C25158"
+        },
+        "current": {
+          "imprint": "54;145",
+          "colors": [
+            "RED"
+          ],
+          "shapes": [
+            "CAPSULE"
+          ],
+          "sizeMm": 12,
+          "scoreValue": 1,
+          "strength": "RAMIPRIL 5 mg/1",
+          "dosageForm": "CAPSULE"
+        }
+      },
+      {
+        "id": "pillbox_nlm_0054_0109",
+        "productNdc": "0054-0109",
+        "name": "Ramipril",
+        "reasons": [
+          "size_mismatch"
+        ],
+        "fields": {
+          "ndc": {
+            "status": "match"
+          },
+          "imprint": {
+            "status": "match"
+          },
+          "colors": {
+            "status": "match"
+          },
+          "shapes": {
+            "status": "match"
+          },
+          "sizeMm": {
+            "status": "mismatch",
+            "detail": {
+              "source": 14,
+              "target": 12,
+              "difference": 2
+            }
+          },
+          "scoreValue": {
+            "status": "match"
+          },
+          "strength": {
+            "status": "match"
+          },
+          "dosageForm": {
+            "status": "match"
+          }
+        },
+        "archived": {
+          "imprint": "54;602",
+          "colors": "BLUE",
+          "shapes": "CAPSULE",
+          "sizeMm": 14,
+          "scoreValue": 1,
+          "strength": "RAMIPRIL 10 mg;",
+          "dosageForm": "C25158"
+        },
+        "current": {
+          "imprint": "54;602",
+          "colors": [
+            "BLUE"
+          ],
+          "shapes": [
+            "CAPSULE"
+          ],
+          "sizeMm": 12,
+          "scoreValue": 1,
+          "strength": "RAMIPRIL 10 mg/1",
+          "dosageForm": "CAPSULE"
+        }
+      },
+      {
+        "id": "pillbox_nlm_0054_0279",
+        "productNdc": "0054-0279",
+        "name": "Naratriptan",
+        "reasons": [
+          "size_mismatch"
+        ],
+        "fields": {
+          "ndc": {
+            "status": "match"
+          },
+          "imprint": {
+            "status": "match"
+          },
+          "colors": {
+            "status": "match"
+          },
+          "shapes": {
+            "status": "match"
+          },
+          "sizeMm": {
+            "status": "mismatch",
+            "detail": {
+              "source": 8,
+              "target": 7,
+              "difference": 1
+            }
+          },
+          "scoreValue": {
+            "status": "match"
+          },
+          "strength": {
+            "status": "match"
+          },
+          "dosageForm": {
+            "status": "match"
+          }
+        },
+        "archived": {
+          "imprint": "54;351",
+          "colors": "WHITE",
+          "shapes": "ROUND",
+          "sizeMm": 8,
+          "scoreValue": 1,
+          "strength": "NARATRIPTAN HYDROCHLORIDE 2.5 mg;",
+          "dosageForm": "C42998"
+        },
+        "current": {
+          "imprint": "54;351",
+          "colors": [
+            "WHITE"
+          ],
+          "shapes": [
+            "ROUND"
+          ],
+          "sizeMm": 7,
+          "scoreValue": 1,
+          "strength": "NARATRIPTAN HYDROCHLORIDE 2.5 mg/1",
+          "dosageForm": "TABLET"
+        }
+      },
+      {
+        "id": "pillbox_nlm_0069_0770",
+        "productNdc": "0069-0770",
+        "name": "SUTENT",
+        "reasons": [
+          "color_mismatch"
+        ],
+        "fields": {
+          "ndc": {
+            "status": "match"
+          },
+          "imprint": {
+            "status": "match"
+          },
+          "colors": {
+            "status": "mismatch",
+            "detail": {
+              "source": "RED",
+              "target": [
+                "ORANGE",
+                "BROWN"
+              ]
+            }
+          },
+          "shapes": {
+            "status": "match"
+          },
+          "sizeMm": {
+            "status": "match"
+          },
+          "scoreValue": {
+            "status": "match"
+          },
+          "strength": {
+            "status": "match"
+          },
+          "dosageForm": {
+            "status": "match"
+          }
+        },
+        "archived": {
+          "imprint": "Pfizer;STN;25;mg",
+          "colors": "RED",
+          "shapes": "CAPSULE",
+          "sizeMm": 16,
+          "scoreValue": 1,
+          "strength": "SUNITINIB MALATE 25 mg;",
+          "dosageForm": "C25158"
+        },
+        "current": {
+          "imprint": "Pfizer;STN;25;mg",
+          "colors": [
+            "ORANGE",
+            "BROWN"
+          ],
+          "shapes": [
+            "CAPSULE"
+          ],
+          "sizeMm": 16,
+          "scoreValue": 1,
+          "strength": "SUNITINIB MALATE 25 mg/1",
+          "dosageForm": "CAPSULE"
+        }
+      },
+      {
+        "id": "pillbox_nlm_0078_0240",
+        "productNdc": "0078-0240",
+        "name": "Sandimmune",
+        "reasons": [
+          "imprint_mismatch"
+        ],
+        "fields": {
+          "ndc": {
+            "status": "match"
+          },
+          "imprint": {
+            "status": "mismatch",
+            "detail": {
+              "source": "S",
+              "target": "78;240"
+            }
+          },
+          "colors": {
+            "status": "match"
+          },
+          "shapes": {
+            "status": "match"
+          },
+          "sizeMm": {
+            "status": "match"
+          },
+          "scoreValue": {
+            "status": "match"
+          },
+          "strength": {
+            "status": "match"
+          },
+          "dosageForm": {
+            "status": "match"
+          }
+        },
+        "archived": {
+          "imprint": "S",
+          "colors": "PINK",
+          "shapes": "OVAL",
+          "sizeMm": 11,
+          "scoreValue": 1,
+          "strength": "CYCLOSPORINE 25 mg;",
+          "dosageForm": "C42954"
+        },
+        "current": {
+          "imprint": "78;240",
+          "colors": [
+            "PINK"
+          ],
+          "shapes": [
+            "OVAL"
+          ],
+          "sizeMm": 11,
+          "scoreValue": 1,
+          "strength": "CYCLOSPORINE 25 mg/1",
+          "dosageForm": "CAPSULE, LIQUID FILLED"
+        }
+      },
+      {
+        "id": "pillbox_nlm_0078_0241",
+        "productNdc": "0078-0241",
+        "name": "Sandimmune",
+        "reasons": [
+          "imprint_mismatch"
+        ],
+        "fields": {
+          "ndc": {
+            "status": "match"
+          },
+          "imprint": {
+            "status": "mismatch",
+            "detail": {
+              "source": "S",
+              "target": "78;241"
+            }
+          },
+          "colors": {
+            "status": "match"
+          },
+          "shapes": {
+            "status": "match"
+          },
+          "sizeMm": {
+            "status": "match"
+          },
+          "scoreValue": {
+            "status": "match"
+          },
+          "strength": {
+            "status": "match"
+          },
+          "dosageForm": {
+            "status": "match"
+          }
+        },
+        "archived": {
+          "imprint": "S",
+          "colors": "RED",
+          "shapes": "OVAL",
+          "sizeMm": 25,
+          "scoreValue": 1,
+          "strength": "CYCLOSPORINE 100 mg;",
+          "dosageForm": "C42954"
+        },
+        "current": {
+          "imprint": "78;241",
+          "colors": [
+            "RED"
+          ],
+          "shapes": [
+            "CAPSULE"
+          ],
+          "sizeMm": 25,
+          "scoreValue": 1,
+          "strength": "CYCLOSPORINE 100 mg/1",
+          "dosageForm": "CAPSULE, LIQUID FILLED"
+        }
+      },
+      {
+        "id": "pillbox_nlm_0078_0358",
+        "productNdc": "0078-0358",
+        "name": "Diovan",
+        "reasons": [
+          "shape_mismatch"
+        ],
+        "fields": {
+          "ndc": {
+            "status": "match"
+          },
+          "imprint": {
+            "status": "match"
+          },
+          "colors": {
+            "status": "match"
+          },
+          "shapes": {
+            "status": "mismatch",
+            "detail": {
+              "source": "TEAR",
+              "target": [
+                "OVAL"
+              ]
+            }
+          },
+          "sizeMm": {
+            "status": "match"
+          },
+          "scoreValue": {
+            "status": "match"
+          },
+          "strength": {
+            "status": "match"
+          },
+          "dosageForm": {
+            "status": "match"
+          }
+        },
+        "archived": {
+          "imprint": "NVR;DV",
+          "colors": "RED",
+          "shapes": "TEAR",
+          "sizeMm": 10,
+          "scoreValue": 1,
+          "strength": "VALSARTAN 80 mg;",
+          "dosageForm": "C42998"
+        },
+        "current": {
+          "imprint": "NVR;DV",
+          "colors": [
+            "RED"
+          ],
+          "shapes": [
+            "OVAL"
+          ],
+          "sizeMm": 10,
+          "scoreValue": 1,
+          "strength": "VALSARTAN 80 mg/1",
+          "dosageForm": "TABLET"
+        }
+      },
+      {
+        "id": "pillbox_nlm_0078_0359",
+        "productNdc": "0078-0359",
+        "name": "Diovan",
+        "reasons": [
+          "shape_mismatch"
+        ],
+        "fields": {
+          "ndc": {
+            "status": "match"
+          },
+          "imprint": {
+            "status": "match"
+          },
+          "colors": {
+            "status": "match"
+          },
+          "shapes": {
+            "status": "mismatch",
+            "detail": {
+              "source": "TEAR",
+              "target": [
+                "OVAL"
+              ]
+            }
+          },
+          "sizeMm": {
+            "status": "match"
+          },
+          "scoreValue": {
+            "status": "match"
+          },
+          "strength": {
+            "status": "match"
+          },
+          "dosageForm": {
+            "status": "match"
+          }
+        },
+        "archived": {
+          "imprint": "NVR;DX",
+          "colors": "GRAY;ORANGE",
+          "shapes": "TEAR",
+          "sizeMm": 13,
+          "scoreValue": 1,
+          "strength": "VALSARTAN 160 mg;",
+          "dosageForm": "C42998"
+        },
+        "current": {
+          "imprint": "NVR;DX",
+          "colors": [
+            "GRAY",
+            "ORANGE"
+          ],
+          "shapes": [
+            "OVAL"
+          ],
+          "sizeMm": 13,
+          "scoreValue": 1,
+          "strength": "VALSARTAN 160 mg/1",
+          "dosageForm": "TABLET"
+        }
+      },
+      {
+        "id": "pillbox_nlm_0078_0360",
+        "productNdc": "0078-0360",
+        "name": "Diovan",
+        "reasons": [
+          "color_mismatch",
+          "shape_mismatch"
+        ],
+        "fields": {
+          "ndc": {
+            "status": "match"
+          },
+          "imprint": {
+            "status": "match"
+          },
+          "colors": {
+            "status": "mismatch",
+            "detail": {
+              "source": "BROWN",
+              "target": [
+                "GRAY",
+                "PURPLE"
+              ]
+            }
+          },
+          "shapes": {
+            "status": "mismatch",
+            "detail": {
+              "source": "TEAR",
+              "target": [
+                "OVAL"
+              ]
+            }
+          },
+          "sizeMm": {
+            "status": "match"
+          },
+          "scoreValue": {
+            "status": "match"
+          },
+          "strength": {
+            "status": "match"
+          },
+          "dosageForm": {
+            "status": "match"
+          }
+        },
+        "archived": {
+          "imprint": "NVR;DXL",
+          "colors": "BROWN",
+          "shapes": "TEAR",
+          "sizeMm": 16,
+          "scoreValue": 1,
+          "strength": "VALSARTAN 320 mg;",
+          "dosageForm": "C42998"
+        },
+        "current": {
+          "imprint": "NVR;DXL",
+          "colors": [
+            "GRAY",
+            "PURPLE"
+          ],
+          "shapes": [
+            "OVAL"
+          ],
+          "sizeMm": 16,
+          "scoreValue": 1,
+          "strength": "VALSARTAN 320 mg/1",
+          "dosageForm": "TABLET"
+        }
+      },
+      {
+        "id": "pillbox_nlm_0085_1366",
+        "productNdc": "0085-1366",
+        "name": "TEMODAR",
+        "reasons": [
+          "imprint_mismatch"
+        ],
+        "fields": {
+          "ndc": {
+            "status": "match"
+          },
+          "imprint": {
+            "status": "mismatch",
+            "detail": {
+              "source": "dp",
+              "target": "TEMODAR;100;mg"
+            }
+          },
+          "colors": {
+            "status": "match"
+          },
+          "shapes": {
+            "status": "match"
+          },
+          "sizeMm": {
+            "status": "match"
+          },
+          "scoreValue": {
+            "status": "match"
+          },
+          "strength": {
+            "status": "match"
+          },
+          "dosageForm": {
+            "status": "match"
+          }
+        },
+        "archived": {
+          "imprint": "dp",
+          "colors": "PINK;WHITE",
+          "shapes": "CAPSULE",
+          "sizeMm": 19,
+          "scoreValue": 1,
+          "strength": "Temozolomide 100 mg;anhydrous lactose 175.7 mg;silicon dioxide 0.3 mg;sodium starch glycolate type A potato 15 mg;tartaric acid 3 mg;stearic acid 6 mg;",
+          "dosageForm": "C25158"
+        },
+        "current": {
+          "imprint": "TEMODAR;100;mg",
+          "colors": [
+            "PINK",
+            "WHITE"
+          ],
+          "shapes": [
+            "CAPSULE"
+          ],
+          "sizeMm": 19,
+          "scoreValue": 1,
+          "strength": "TEMOZOLOMIDE 100 mg/1",
+          "dosageForm": "CAPSULE"
+        }
+      },
+      {
+        "id": "pillbox_nlm_0085_1425",
+        "productNdc": "0085-1425",
+        "name": "TEMODAR",
+        "reasons": [
+          "imprint_mismatch"
+        ],
+        "fields": {
+          "ndc": {
+            "status": "match"
+          },
+          "imprint": {
+            "status": "mismatch",
+            "detail": {
+              "source": "dp",
+              "target": "TEMODAR;140;mg"
+            }
+          },
+          "colors": {
+            "status": "match"
+          },
+          "shapes": {
+            "status": "match"
+          },
+          "sizeMm": {
+            "status": "match"
+          },
+          "scoreValue": {
+            "status": "match"
+          },
+          "strength": {
+            "status": "match"
+          },
+          "dosageForm": {
+            "status": "match"
+          }
+        },
+        "archived": {
+          "imprint": "dp",
+          "colors": "BLUE;WHITE",
+          "shapes": "CAPSULE",
+          "sizeMm": 20,
+          "scoreValue": 1,
+          "strength": "Temozolomide 140 mg;anhydrous lactose 246 mg;silicon dioxide 0.4 mg;sodium starch glycolate type A potato 21 mg;tartaric acid 4.2 mg;stearic acid 8.4 mg;",
+          "dosageForm": "C25158"
+        },
+        "current": {
+          "imprint": "TEMODAR;140;mg",
+          "colors": [
+            "BLUE",
+            "WHITE"
+          ],
+          "shapes": [
+            "CAPSULE"
+          ],
+          "sizeMm": 20,
+          "scoreValue": 1,
+          "strength": "TEMOZOLOMIDE 140 mg/1",
+          "dosageForm": "CAPSULE"
+        }
+      },
+      {
+        "id": "pillbox_nlm_0085_1519",
+        "productNdc": "0085-1519",
+        "name": "TEMODAR",
+        "reasons": [
+          "imprint_mismatch"
+        ],
+        "fields": {
+          "ndc": {
+            "status": "match"
+          },
+          "imprint": {
+            "status": "mismatch",
+            "detail": {
+              "source": "dp",
+              "target": "TEMODAR;20;mg"
+            }
+          },
+          "colors": {
+            "status": "match"
+          },
+          "shapes": {
+            "status": "match"
+          },
+          "sizeMm": {
+            "status": "match"
+          },
+          "scoreValue": {
+            "status": "match"
+          },
+          "strength": {
+            "status": "match"
+          },
+          "dosageForm": {
+            "status": "match"
+          }
+        },
+        "archived": {
+          "imprint": "dp",
+          "colors": "YELLOW;WHITE",
+          "shapes": "CAPSULE",
+          "sizeMm": 17,
+          "scoreValue": 1,
+          "strength": "Temozolomide 20 mg;anhydrous lactose 182.2 mg;silicon dioxide 0.2 mg;sodium starch glycolate type A potato 11 mg;tartaric acid 2.2 mg;stearic acid 4.4 mg;",
+          "dosageForm": "C25158"
+        },
+        "current": {
+          "imprint": "TEMODAR;20;mg",
+          "colors": [
+            "YELLOW",
+            "WHITE"
+          ],
+          "shapes": [
+            "CAPSULE"
+          ],
+          "sizeMm": 17,
+          "scoreValue": 1,
+          "strength": "TEMOZOLOMIDE 20 mg/1",
+          "dosageForm": "CAPSULE"
+        }
+      },
+      {
+        "id": "pillbox_nlm_0085_3004",
+        "productNdc": "0085-3004",
+        "name": "TEMODAR",
+        "reasons": [
+          "imprint_mismatch"
+        ],
+        "fields": {
+          "ndc": {
+            "status": "match"
+          },
+          "imprint": {
+            "status": "mismatch",
+            "detail": {
+              "source": "dp",
+              "target": "TEMODAR;5;mg"
+            }
+          },
+          "colors": {
+            "status": "match"
+          },
+          "shapes": {
+            "status": "match"
+          },
+          "sizeMm": {
+            "status": "match"
+          },
+          "scoreValue": {
+            "status": "match"
+          },
+          "strength": {
+            "status": "match"
+          },
+          "dosageForm": {
+            "status": "match"
+          }
+        },
+        "archived": {
+          "imprint": "dp",
+          "colors": "GREEN;WHITE",
+          "shapes": "CAPSULE",
+          "sizeMm": 16,
+          "scoreValue": 1,
+          "strength": "Temozolomide 5 mg;anhydrous lactose 132.8 mg;silicon dioxide 0.2 mg;sodium starch glycolate type A potato 7.5 mg;tartaric acid 1.5 mg;stearic acid 3 mg;",
+          "dosageForm": "C25158"
+        },
+        "current": {
+          "imprint": "TEMODAR;5;mg",
+          "colors": [
+            "GREEN",
+            "WHITE"
+          ],
+          "shapes": [
+            "CAPSULE"
+          ],
+          "sizeMm": 16,
+          "scoreValue": 1,
+          "strength": "TEMOZOLOMIDE 5 mg/1",
+          "dosageForm": "CAPSULE"
+        }
+      },
+      {
+        "id": "pillbox_nlm_0093_9364",
+        "productNdc": "0093-9364",
+        "name": "Glyburide",
+        "reasons": [
+          "imprint_mismatch"
+        ],
+        "fields": {
+          "ndc": {
+            "status": "match"
+          },
+          "imprint": {
+            "status": "mismatch",
+            "detail": {
+              "source": "[or];GLYBUR;364;364",
+              "target": "GLYBUR"
+            }
+          },
+          "colors": {
+            "status": "match"
+          },
+          "shapes": {
+            "status": "match"
+          },
+          "sizeMm": {
+            "status": "match"
+          },
+          "scoreValue": {
+            "status": "match"
+          },
+          "strength": {
+            "status": "match"
+          },
+          "dosageForm": {
+            "status": "match"
+          }
+        },
+        "archived": {
+          "imprint": "[or];GLYBUR;364;364",
+          "colors": "BLUE",
+          "shapes": "OVAL",
+          "sizeMm": 13,
+          "scoreValue": 2,
+          "strength": "GLYBURIDE 5 mg;",
+          "dosageForm": "C42998"
+        },
+        "current": {
+          "imprint": "GLYBUR",
+          "colors": [
+            "BLUE"
+          ],
+          "shapes": [
+            "OVAL"
+          ],
+          "sizeMm": 13,
+          "scoreValue": 2,
+          "strength": "GLYBURIDE 5 mg/1",
+          "dosageForm": "TABLET"
+        }
+      },
+      {
+        "id": "pillbox_nlm_0093_9433",
+        "productNdc": "0093-9433",
+        "name": "Glyburide",
+        "reasons": [
+          "imprint_mismatch"
+        ],
+        "fields": {
+          "ndc": {
+            "status": "match"
+          },
+          "imprint": {
+            "status": "mismatch",
+            "detail": {
+              "source": "[or];GLYBUR;433;433",
+              "target": "GLYBUR"
+            }
+          },
+          "colors": {
+            "status": "match"
+          },
+          "shapes": {
+            "status": "match"
+          },
+          "sizeMm": {
+            "status": "match"
+          },
+          "scoreValue": {
+            "status": "match"
+          },
+          "strength": {
+            "status": "match"
+          },
+          "dosageForm": {
+            "status": "match"
+          }
+        },
+        "archived": {
+          "imprint": "[or];GLYBUR;433;433",
+          "colors": "PINK",
+          "shapes": "OVAL",
+          "sizeMm": 13,
+          "scoreValue": 2,
+          "strength": "GLYBURIDE 2.5 mg;",
+          "dosageForm": "C42998"
+        },
+        "current": {
+          "imprint": "GLYBUR",
+          "colors": [
+            "PINK"
+          ],
+          "shapes": [
+            "OVAL"
+          ],
+          "sizeMm": 13,
+          "scoreValue": 2,
+          "strength": "GLYBURIDE 2.5 mg/1",
+          "dosageForm": "TABLET"
+        }
+      },
+      {
+        "id": "pillbox_nlm_0115_1072",
+        "productNdc": "0115-1072",
+        "name": "Dipyridamole",
+        "reasons": [
+          "size_mismatch"
+        ],
+        "fields": {
+          "ndc": {
+            "status": "match"
+          },
+          "imprint": {
+            "status": "match"
+          },
+          "colors": {
+            "status": "match"
+          },
+          "shapes": {
+            "status": "match"
+          },
+          "sizeMm": {
+            "status": "mismatch",
+            "detail": {
+              "source": 9,
+              "target": 6,
+              "difference": 3
+            }
+          },
+          "scoreValue": {
+            "status": "match"
+          },
+          "strength": {
+            "status": "match"
+          },
+          "dosageForm": {
+            "status": "match"
+          }
+        },
+        "archived": {
+          "imprint": "C83",
+          "colors": "WHITE",
+          "shapes": "ROUND",
+          "sizeMm": 9,
+          "scoreValue": 1,
+          "strength": "DIPYRIDAMOLE 75 mg;",
+          "dosageForm": "C42998"
+        },
+        "current": {
+          "imprint": "C83",
+          "colors": [
+            "WHITE"
+          ],
+          "shapes": [
+            "ROUND"
+          ],
+          "sizeMm": 6,
+          "scoreValue": 1,
+          "strength": "DIPYRIDAMOLE 75 mg/1",
+          "dosageForm": "TABLET"
+        }
+      },
+      {
+        "id": "pillbox_nlm_0115_4411",
+        "productNdc": "0115-4411",
+        "name": "Dantrolene Sodium",
+        "reasons": [
+          "imprint_mismatch"
+        ],
+        "fields": {
+          "ndc": {
+            "status": "match"
+          },
+          "imprint": {
+            "status": "mismatch",
+            "detail": {
+              "source": "G441",
+              "target": "G441;G441"
+            }
+          },
+          "colors": {
+            "status": "match"
+          },
+          "shapes": {
+            "status": "match"
+          },
+          "sizeMm": {
+            "status": "match"
+          },
+          "scoreValue": {
+            "status": "match"
+          },
+          "strength": {
+            "status": "match"
+          },
+          "dosageForm": {
+            "status": "match"
+          }
+        },
+        "archived": {
+          "imprint": "G441",
+          "colors": "YELLOW;GREEN",
+          "shapes": "CAPSULE",
+          "sizeMm": 16,
+          "scoreValue": 1,
+          "strength": "DANTROLENE SODIUM 25 mg;",
+          "dosageForm": "C25158"
+        },
+        "current": {
+          "imprint": "G441;G441",
+          "colors": [
+            "YELLOW",
+            "GREEN"
+          ],
+          "shapes": [
+            "CAPSULE"
+          ],
+          "sizeMm": 16,
+          "scoreValue": 1,
+          "strength": "DANTROLENE SODIUM 25 mg/1",
+          "dosageForm": "CAPSULE"
+        }
+      },
+      {
+        "id": "pillbox_nlm_0115_4422",
+        "productNdc": "0115-4422",
+        "name": "Dantrolene Sodium",
+        "reasons": [
+          "imprint_mismatch"
+        ],
+        "fields": {
+          "ndc": {
+            "status": "match"
+          },
+          "imprint": {
+            "status": "mismatch",
+            "detail": {
+              "source": "G442",
+              "target": "G442;G442"
+            }
+          },
+          "colors": {
+            "status": "match"
+          },
+          "shapes": {
+            "status": "match"
+          },
+          "sizeMm": {
+            "status": "match"
+          },
+          "scoreValue": {
+            "status": "match"
+          },
+          "strength": {
+            "status": "match"
+          },
+          "dosageForm": {
+            "status": "match"
+          }
+        },
+        "archived": {
+          "imprint": "G442",
+          "colors": "YELLOW;BLUE",
+          "shapes": "CAPSULE",
+          "sizeMm": 18,
+          "scoreValue": 1,
+          "strength": "DANTROLENE SODIUM 50 mg;",
+          "dosageForm": "C25158"
+        },
+        "current": {
+          "imprint": "G442;G442",
+          "colors": [
+            "YELLOW",
+            "BLUE"
+          ],
+          "shapes": [
+            "CAPSULE"
+          ],
+          "sizeMm": 18,
+          "scoreValue": 1,
+          "strength": "DANTROLENE SODIUM 50 mg/1",
+          "dosageForm": "CAPSULE"
+        }
+      },
+      {
+        "id": "pillbox_nlm_0135_0098",
+        "productNdc": "0135-0098",
+        "name": "Gaviscon Extra Strength",
+        "reasons": [
+          "imprint_mismatch"
+        ],
+        "fields": {
+          "ndc": {
+            "status": "match"
+          },
+          "imprint": {
+            "status": "mismatch",
+            "detail": {
+              "source": "ESR;1174",
+              "target": "GAVISCON"
+            }
+          },
+          "colors": {
+            "status": "match"
+          },
+          "shapes": {
+            "status": "match"
+          },
+          "sizeMm": {
+            "status": "match"
+          },
+          "scoreValue": {
+            "status": "match"
+          },
+          "strength": {
+            "status": "match"
+          },
+          "dosageForm": {
+            "status": "match"
+          }
+        },
+        "archived": {
+          "imprint": "ESR;1174",
+          "colors": "WHITE",
+          "shapes": "ROUND",
+          "sizeMm": 13,
+          "scoreValue": 1,
+          "strength": "ALUMINUM HYDROXIDE 160 mg;MAGNESIUM CARBONATE 105 mg;",
+          "dosageForm": "C42893"
+        },
+        "current": {
+          "imprint": "GAVISCON",
+          "colors": [
+            "WHITE"
+          ],
+          "shapes": [
+            "ROUND"
+          ],
+          "sizeMm": 13,
+          "scoreValue": 1,
+          "strength": "ALUMINUM HYDROXIDE 160 mg/1 + MAGNESIUM CARBONATE 105 mg/1",
+          "dosageForm": "TABLET, CHEWABLE"
+        }
+      },
+      {
+        "id": "pillbox_nlm_0135_0430",
+        "productNdc": "0135-0430",
+        "name": "Gaviscon Extra Strength",
+        "reasons": [
+          "imprint_mismatch"
+        ],
+        "fields": {
+          "ndc": {
+            "status": "match"
+          },
+          "imprint": {
+            "status": "mismatch",
+            "detail": {
+              "source": "ESR;CHERRY",
+              "target": "GAVISCON"
+            }
+          },
+          "colors": {
+            "status": "match"
+          },
+          "shapes": {
+            "status": "match"
+          },
+          "sizeMm": {
+            "status": "match"
+          },
+          "scoreValue": {
+            "status": "match"
+          },
+          "strength": {
+            "status": "match"
+          },
+          "dosageForm": {
+            "status": "match"
+          }
+        },
+        "archived": {
+          "imprint": "ESR;CHERRY",
+          "colors": "WHITE",
+          "shapes": "ROUND",
+          "sizeMm": 13,
+          "scoreValue": 1,
+          "strength": "ALUMINUM HYDROXIDE 160 mg;MAGNESIUM CARBONATE 105 mg;",
+          "dosageForm": "C42893"
+        },
+        "current": {
+          "imprint": "GAVISCON",
+          "colors": [
+            "WHITE"
+          ],
+          "shapes": [
+            "ROUND"
+          ],
+          "sizeMm": 13,
+          "scoreValue": 1,
+          "strength": "ALUMINUM HYDROXIDE 160 mg/1 + MAGNESIUM CARBONATE 105 mg/1",
+          "dosageForm": "TABLET, CHEWABLE"
+        }
+      },
+      {
+        "id": "pillbox_nlm_0172_3927",
+        "productNdc": "0172-3927",
+        "name": "Diazepam",
+        "reasons": [
+          "imprint_mismatch"
+        ],
+        "fields": {
+          "ndc": {
+            "status": "match"
+          },
+          "imprint": {
+            "status": "mismatch",
+            "detail": {
+              "source": "[or];Z;3927;10",
+              "target": "3927;TEVA"
+            }
+          },
+          "colors": {
+            "status": "match"
+          },
+          "shapes": {
+            "status": "match"
+          },
+          "sizeMm": {
+            "status": "match"
+          },
+          "scoreValue": {
+            "status": "match"
+          },
+          "strength": {
+            "status": "match"
+          },
+          "dosageForm": {
+            "status": "match"
+          }
+        },
+        "archived": {
+          "imprint": "[or];Z;3927;10",
+          "colors": "BLUE",
+          "shapes": "ROUND",
+          "sizeMm": 8,
+          "scoreValue": 2,
+          "strength": "DIAZEPAM 10 mg;",
+          "dosageForm": "C42998"
+        },
+        "current": {
+          "imprint": "3927;TEVA",
+          "colors": [
+            "BLUE"
+          ],
+          "shapes": [
+            "ROUND"
+          ],
+          "sizeMm": 8,
+          "scoreValue": 2,
+          "strength": "DIAZEPAM 10 mg/1",
+          "dosageForm": "TABLET"
+        }
+      },
+      {
+        "id": "pillbox_nlm_0173_0755",
+        "productNdc": "0173-0755",
+        "name": "LAMICTAL XR",
+        "reasons": [
+          "color_mismatch"
+        ],
+        "fields": {
+          "ndc": {
+            "status": "match"
+          },
+          "imprint": {
+            "status": "match"
+          },
+          "colors": {
+            "status": "mismatch",
+            "detail": {
+              "source": "WHITE",
+              "target": [
+                "GREEN"
+              ]
+            }
+          },
+          "shapes": {
+            "status": "match"
+          },
+          "sizeMm": {
+            "status": "match"
+          },
+          "scoreValue": {
+            "status": "match"
+          },
+          "strength": {
+            "status": "match"
+          },
+          "dosageForm": {
+            "status": "match"
+          }
+        },
+        "archived": {
+          "imprint": "LAMICTAL;XR;50",
+          "colors": "WHITE",
+          "shapes": "ROUND",
+          "sizeMm": 9,
+          "scoreValue": 1,
+          "strength": "LAMOTRIGINE 50 mg;",
+          "dosageForm": "C42930"
+        },
+        "current": {
+          "imprint": "LAMICTAL;XR;50",
+          "colors": [
+            "GREEN"
+          ],
+          "shapes": [
+            "ROUND"
+          ],
+          "sizeMm": 9,
+          "scoreValue": 1,
+          "strength": "LAMOTRIGINE 50 mg/1",
+          "dosageForm": "TABLET, FILM COATED, EXTENDED RELEASE"
+        }
+      },
+      {
+        "id": "pillbox_nlm_0173_0761",
+        "productNdc": "0173-0761",
+        "name": "LAMICTAL XR",
+        "reasons": [
+          "color_mismatch"
+        ],
+        "fields": {
+          "ndc": {
+            "status": "match"
+          },
+          "imprint": {
+            "status": "match"
+          },
+          "colors": {
+            "status": "mismatch",
+            "detail": {
+              "source": "WHITE",
+              "target": [
+                "GRAY"
+              ]
+            }
+          },
+          "shapes": {
+            "status": "match"
+          },
+          "sizeMm": {
+            "status": "match"
+          },
+          "scoreValue": {
+            "status": "match"
+          },
+          "strength": {
+            "status": "match"
+          },
+          "dosageForm": {
+            "status": "match"
+          }
+        },
+        "archived": {
+          "imprint": "LAMICTAL;XR;300",
+          "colors": "WHITE",
+          "shapes": "OVAL",
+          "sizeMm": 15,
+          "scoreValue": 1,
+          "strength": "LAMOTRIGINE 300 mg;",
+          "dosageForm": "C42930"
+        },
+        "current": {
+          "imprint": "LAMICTAL;XR;300",
+          "colors": [
+            "GRAY"
+          ],
+          "shapes": [
+            "OVAL"
+          ],
+          "sizeMm": 15,
+          "scoreValue": 1,
+          "strength": "LAMOTRIGINE 300 mg/1",
+          "dosageForm": "TABLET, FILM COATED, EXTENDED RELEASE"
+        }
+      },
+      {
+        "id": "pillbox_nlm_0178_0610",
+        "productNdc": "0178-0610",
+        "name": "UROCIT-K",
+        "reasons": [
+          "imprint_mismatch"
+        ],
+        "fields": {
+          "ndc": {
+            "status": "match"
+          },
+          "imprint": {
+            "status": "mismatch",
+            "detail": {
+              "source": "[or];MISSION;610",
+              "target": "MPC;610;MISSION"
+            }
+          },
+          "colors": {
+            "status": "match"
+          },
+          "shapes": {
+            "status": "match"
+          },
+          "sizeMm": {
+            "status": "match"
+          },
+          "scoreValue": {
+            "status": "match"
+          },
+          "strength": {
+            "status": "match"
+          },
+          "dosageForm": {
+            "status": "match"
+          }
+        },
+        "archived": {
+          "imprint": "[or];MISSION;610",
+          "colors": "YELLOW",
+          "shapes": "OVAL",
+          "sizeMm": 19,
+          "scoreValue": 1,
+          "strength": "POTASSIUM CITRATE 10 meq;",
+          "dosageForm": "C42927"
+        },
+        "current": {
+          "imprint": "MPC;610;MISSION",
+          "colors": [
+            "YELLOW"
+          ],
+          "shapes": [
+            "OVAL"
+          ],
+          "sizeMm": 19,
+          "scoreValue": 1,
+          "strength": "POTASSIUM CITRATE 10 meq/1",
+          "dosageForm": "TABLET, EXTENDED RELEASE"
+        }
+      },
+      {
+        "id": "pillbox_nlm_0178_0615",
+        "productNdc": "0178-0615",
+        "name": "UROCIT-K",
+        "reasons": [
+          "shape_mismatch"
+        ],
+        "fields": {
+          "ndc": {
+            "status": "match"
+          },
+          "imprint": {
+            "status": "match"
+          },
+          "colors": {
+            "status": "match"
+          },
+          "shapes": {
+            "status": "mismatch",
+            "detail": {
+              "source": "OVAL",
+              "target": [
+                "RECTANGLE"
+              ]
+            }
+          },
+          "sizeMm": {
+            "status": "match"
+          },
+          "scoreValue": {
+            "status": "match"
+          },
+          "strength": {
+            "status": "match"
+          },
+          "dosageForm": {
+            "status": "match"
+          }
+        },
+        "archived": {
+          "imprint": "M15",
+          "colors": "YELLOW",
+          "shapes": "OVAL",
+          "sizeMm": 20,
+          "scoreValue": 1,
+          "strength": "POTASSIUM CITRATE 15 meq;",
+          "dosageForm": "C42927"
+        },
+        "current": {
+          "imprint": "M15",
+          "colors": [
+            "YELLOW"
+          ],
+          "shapes": [
+            "RECTANGLE"
+          ],
+          "sizeMm": 20,
+          "scoreValue": 1,
+          "strength": "POTASSIUM CITRATE 15 meq/1",
+          "dosageForm": "TABLET, EXTENDED RELEASE"
+        }
+      },
+      {
+        "id": "pillbox_nlm_0186_5040",
+        "productNdc": "0186-5040",
+        "name": "NEXIUM",
+        "reasons": [
+          "size_mismatch"
+        ],
+        "fields": {
+          "ndc": {
+            "status": "match"
+          },
+          "imprint": {
+            "status": "match"
+          },
+          "colors": {
+            "status": "match"
+          },
+          "shapes": {
+            "status": "match"
+          },
+          "sizeMm": {
+            "status": "mismatch",
+            "detail": {
+              "source": 16,
+              "target": 14,
+              "difference": 2
+            }
+          },
+          "scoreValue": {
+            "status": "match"
+          },
+          "strength": {
+            "status": "match"
+          },
+          "dosageForm": {
+            "status": "match"
+          }
+        },
+        "archived": {
+          "imprint": "NEXIUM40mg",
+          "colors": "PURPLE",
+          "shapes": "CAPSULE",
+          "sizeMm": 16,
+          "scoreValue": 1,
+          "strength": "ESOMEPRAZOLE MAGNESIUM 40 mg;",
+          "dosageForm": "C42902"
+        },
+        "current": {
+          "imprint": "NEXIUM40mg",
+          "colors": [
+            "PURPLE"
+          ],
+          "shapes": [
+            "CAPSULE"
+          ],
+          "sizeMm": 14,
+          "scoreValue": 1,
+          "strength": "ESOMEPRAZOLE MAGNESIUM TRIHYDRATE 40 mg/1",
+          "dosageForm": "CAPSULE, DELAYED RELEASE"
+        }
+      },
+      {
+        "id": "pillbox_nlm_0187_3013",
+        "productNdc": "0187-3013",
+        "name": "Mestinon",
+        "reasons": [
+          "score_mismatch"
+        ],
+        "fields": {
+          "ndc": {
+            "status": "match"
+          },
+          "imprint": {
+            "status": "match"
+          },
+          "colors": {
+            "status": "match"
+          },
+          "shapes": {
+            "status": "match"
+          },
+          "sizeMm": {
+            "status": "match"
+          },
+          "scoreValue": {
+            "status": "mismatch",
+            "detail": {
+              "source": 2,
+              "target": 1
+            }
+          },
+          "strength": {
+            "status": "match"
+          },
+          "dosageForm": {
+            "status": "match"
+          }
+        },
+        "archived": {
+          "imprint": "MES;V;180",
+          "colors": "YELLOW",
+          "shapes": "OVAL",
+          "sizeMm": 19,
+          "scoreValue": 2,
+          "strength": "pyridostigmine bromide 180 mg;",
+          "dosageForm": "C42927"
+        },
+        "current": {
+          "imprint": "MES;V;180",
+          "colors": [
+            "YELLOW"
+          ],
+          "shapes": [
+            "OVAL"
+          ],
+          "sizeMm": 19,
+          "scoreValue": 1,
+          "strength": "PYRIDOSTIGMINE BROMIDE 180 mg/1",
+          "dosageForm": "TABLET, EXTENDED RELEASE"
+        }
+      },
+      {
+        "id": "pillbox_nlm_0378_2046",
+        "productNdc": "0378-2046",
+        "name": "Tacrolimus",
+        "reasons": [
+          "color_mismatch"
+        ],
+        "fields": {
+          "ndc": {
+            "status": "match"
+          },
+          "imprint": {
+            "status": "match"
+          },
+          "colors": {
+            "status": "mismatch",
+            "detail": {
+              "source": "BROWN",
+              "target": [
+                "BLUE",
+                "GRAY"
+              ]
+            }
+          },
+          "shapes": {
+            "status": "match"
+          },
+          "sizeMm": {
+            "status": "match"
+          },
+          "scoreValue": {
+            "status": "match"
+          },
+          "strength": {
+            "status": "match"
+          },
+          "dosageForm": {
+            "status": "match"
+          }
+        },
+        "archived": {
+          "imprint": "MYLAN;2046",
+          "colors": "BROWN",
+          "shapes": "CAPSULE",
+          "sizeMm": 14,
+          "scoreValue": 1,
+          "strength": "TACROLIMUS 1 mg;",
+          "dosageForm": "C25158"
+        },
+        "current": {
+          "imprint": "MYLAN;2046",
+          "colors": [
+            "BLUE",
+            "GRAY"
+          ],
+          "shapes": [
+            "CAPSULE"
+          ],
+          "sizeMm": 14,
+          "scoreValue": 1,
+          "strength": "TACROLIMUS 1 mg/1",
+          "dosageForm": "CAPSULE"
+        }
+      },
+      {
+        "id": "pillbox_nlm_0378_2670",
+        "productNdc": "0378-2670",
+        "name": "Phenytek",
+        "reasons": [
+          "color_mismatch"
+        ],
+        "fields": {
+          "ndc": {
+            "status": "match"
+          },
+          "imprint": {
+            "status": "match"
+          },
+          "colors": {
+            "status": "mismatch",
+            "detail": {
+              "source": "TURQUOISE",
+              "target": [
+                "BLUE"
+              ]
+            }
+          },
+          "shapes": {
+            "status": "match"
+          },
+          "sizeMm": {
+            "status": "match"
+          },
+          "scoreValue": {
+            "status": "match"
+          },
+          "strength": {
+            "status": "match"
+          },
+          "dosageForm": {
+            "status": "match"
+          }
+        },
+        "archived": {
+          "imprint": "BERTEK;670",
+          "colors": "TURQUOISE",
+          "shapes": "CAPSULE",
+          "sizeMm": 18,
+          "scoreValue": 1,
+          "strength": "PHENYTOIN SODIUM 200 mg;",
+          "dosageForm": "C42916"
+        },
+        "current": {
+          "imprint": "BERTEK;670",
+          "colors": [
+            "BLUE"
+          ],
+          "shapes": [
+            "CAPSULE"
+          ],
+          "sizeMm": 18,
+          "scoreValue": 1,
+          "strength": "PHENYTOIN SODIUM 200 mg/1",
+          "dosageForm": "CAPSULE, EXTENDED RELEASE"
+        }
+      },
+      {
+        "id": "pillbox_nlm_0378_3125",
+        "productNdc": "0378-3125",
+        "name": "Doxepin Hydrochloride",
+        "reasons": [
+          "color_mismatch"
+        ],
+        "fields": {
+          "ndc": {
+            "status": "match"
+          },
+          "imprint": {
+            "status": "match"
+          },
+          "colors": {
+            "status": "mismatch",
+            "detail": {
+              "source": "YELLOW",
+              "target": [
+                "WHITE"
+              ]
+            }
+          },
+          "shapes": {
+            "status": "match"
+          },
+          "sizeMm": {
+            "status": "match"
+          },
+          "scoreValue": {
+            "status": "match"
+          },
+          "strength": {
+            "status": "match"
+          },
+          "dosageForm": {
+            "status": "match"
+          }
+        },
+        "archived": {
+          "imprint": "MYLAN;3125",
+          "colors": "YELLOW",
+          "shapes": "CAPSULE",
+          "sizeMm": 16,
+          "scoreValue": 1,
+          "strength": "DOXEPIN HYDROCHLORIDE 25 mg;",
+          "dosageForm": "C25158"
+        },
+        "current": {
+          "imprint": "MYLAN;3125",
+          "colors": [
+            "WHITE"
+          ],
+          "shapes": [
+            "CAPSULE"
+          ],
+          "sizeMm": 16,
+          "scoreValue": 1,
+          "strength": "DOXEPIN HYDROCHLORIDE 25 mg/1",
+          "dosageForm": "CAPSULE"
+        }
+      },
+      {
+        "id": "pillbox_nlm_0378_3750",
+        "productNdc": "0378-3750",
+        "name": "Phenytek",
+        "reasons": [
+          "color_mismatch"
+        ],
+        "fields": {
+          "ndc": {
+            "status": "match"
+          },
+          "imprint": {
+            "status": "match"
+          },
+          "colors": {
+            "status": "mismatch",
+            "detail": {
+              "source": "TURQUOISE",
+              "target": [
+                "BLUE"
+              ]
+            }
+          },
+          "shapes": {
+            "status": "match"
+          },
+          "sizeMm": {
+            "status": "match"
+          },
+          "scoreValue": {
+            "status": "match"
+          },
+          "strength": {
+            "status": "match"
+          },
+          "dosageForm": {
+            "status": "match"
+          }
+        },
+        "archived": {
+          "imprint": "BERTEK;750",
+          "colors": "TURQUOISE",
+          "shapes": "CAPSULE",
+          "sizeMm": 18,
+          "scoreValue": 1,
+          "strength": "PHENYTOIN SODIUM 300 mg;",
+          "dosageForm": "C42916"
+        },
+        "current": {
+          "imprint": "BERTEK;750",
+          "colors": [
+            "BLUE"
+          ],
+          "shapes": [
+            "CAPSULE"
+          ],
+          "sizeMm": 18,
+          "scoreValue": 1,
+          "strength": "PHENYTOIN SODIUM 300 mg/1",
+          "dosageForm": "CAPSULE, EXTENDED RELEASE"
+        }
+      },
+      {
+        "id": "pillbox_nlm_0378_4250",
+        "productNdc": "0378-4250",
+        "name": "Doxepin Hydrochloride",
+        "reasons": [
+          "color_mismatch"
+        ],
+        "fields": {
+          "ndc": {
+            "status": "match"
+          },
+          "imprint": {
+            "status": "match"
+          },
+          "colors": {
+            "status": "mismatch",
+            "detail": {
+              "source": "YELLOW",
+              "target": [
+                "WHITE"
+              ]
+            }
+          },
+          "shapes": {
+            "status": "match"
+          },
+          "sizeMm": {
+            "status": "match"
+          },
+          "scoreValue": {
+            "status": "match"
+          },
+          "strength": {
+            "status": "match"
+          },
+          "dosageForm": {
+            "status": "match"
+          }
+        },
+        "archived": {
+          "imprint": "MYLAN;4250",
+          "colors": "YELLOW",
+          "shapes": "CAPSULE",
+          "sizeMm": 18,
+          "scoreValue": 1,
+          "strength": "DOXEPIN HYDROCHLORIDE 50 mg;",
+          "dosageForm": "C25158"
+        },
+        "current": {
+          "imprint": "MYLAN;4250",
+          "colors": [
+            "WHITE"
+          ],
+          "shapes": [
+            "CAPSULE"
+          ],
+          "sizeMm": 18,
+          "scoreValue": 1,
+          "strength": "DOXEPIN HYDROCHLORIDE 50 mg/1",
+          "dosageForm": "CAPSULE"
+        }
+      },
+      {
+        "id": "pillbox_nlm_0378_6440",
+        "productNdc": "0378-6440",
+        "name": "Verapamil Hydrochloride",
+        "reasons": [
+          "color_mismatch"
+        ],
+        "fields": {
+          "ndc": {
+            "status": "match"
+          },
+          "imprint": {
+            "status": "match"
+          },
+          "colors": {
+            "status": "mismatch",
+            "detail": {
+              "source": "GREEN",
+              "target": [
+                "BLUE"
+              ]
+            }
+          },
+          "shapes": {
+            "status": "match"
+          },
+          "sizeMm": {
+            "status": "match"
+          },
+          "scoreValue": {
+            "status": "match"
+          },
+          "strength": {
+            "status": "match"
+          },
+          "dosageForm": {
+            "status": "match"
+          }
+        },
+        "archived": {
+          "imprint": "MYLAN;6440",
+          "colors": "GREEN",
+          "shapes": "CAPSULE",
+          "sizeMm": 22,
+          "scoreValue": 1,
+          "strength": "VERAPAMIL HYDROCHLORIDE 240 mg;",
+          "dosageForm": "C42916"
+        },
+        "current": {
+          "imprint": "MYLAN;6440",
+          "colors": [
+            "BLUE"
+          ],
+          "shapes": [
+            "CAPSULE"
+          ],
+          "sizeMm": 22,
+          "scoreValue": 1,
+          "strength": "VERAPAMIL HYDROCHLORIDE 240 mg/1",
+          "dosageForm": "CAPSULE, EXTENDED RELEASE"
+        }
+      },
+      {
+        "id": "pillbox_nlm_0456_0462",
+        "productNdc": "0456-0462",
+        "name": "Armour Thyroid",
+        "reasons": [
+          "score_mismatch"
+        ],
+        "fields": {
+          "ndc": {
+            "status": "match"
+          },
+          "imprint": {
+            "status": "match"
+          },
+          "colors": {
+            "status": "match"
+          },
+          "shapes": {
+            "status": "match"
+          },
+          "sizeMm": {
+            "status": "match"
+          },
+          "scoreValue": {
+            "status": "mismatch",
+            "detail": {
+              "source": 2,
+              "target": 1
+            }
+          },
+          "strength": {
+            "status": "match"
+          },
+          "dosageForm": {
+            "status": "match"
+          }
+        },
+        "archived": {
+          "imprint": "A;TG",
+          "colors": "BROWN",
+          "shapes": "ROUND",
+          "sizeMm": 10,
+          "scoreValue": 2,
+          "strength": "THYROID, PORCINE 180 mg;",
+          "dosageForm": "C42998"
+        },
+        "current": {
+          "imprint": "A;TG",
+          "colors": [
+            "BROWN"
+          ],
+          "shapes": [
+            "ROUND"
+          ],
+          "sizeMm": 10,
+          "scoreValue": 1,
+          "strength": "SUS SCROFA THYROID 180 mg/1",
+          "dosageForm": "TABLET"
+        }
+      },
+      {
+        "id": "pillbox_nlm_0591_0453",
+        "productNdc": "0591-0453",
+        "name": "Guanfacine",
+        "reasons": [
+          "color_mismatch"
+        ],
+        "fields": {
+          "ndc": {
+            "status": "match"
+          },
+          "imprint": {
+            "status": "match"
+          },
+          "colors": {
+            "status": "mismatch",
+            "detail": {
+              "source": "ORANGE",
+              "target": [
+                "RED"
+              ]
+            }
+          },
+          "shapes": {
+            "status": "match"
+          },
+          "sizeMm": {
+            "status": "match"
+          },
+          "scoreValue": {
+            "status": "match"
+          },
+          "strength": {
+            "status": "match"
+          },
+          "dosageForm": {
+            "status": "match"
+          }
+        },
+        "archived": {
+          "imprint": "WATSON;453",
+          "colors": "ORANGE",
+          "shapes": "ROUND",
+          "sizeMm": 8,
+          "scoreValue": 1,
+          "strength": "GUANFACINE HYDROCHLORIDE 2 mg;",
+          "dosageForm": "C42998"
+        },
+        "current": {
+          "imprint": "WATSON;453",
+          "colors": [
+            "RED"
+          ],
+          "shapes": [
+            "ROUND"
+          ],
+          "sizeMm": 8,
+          "scoreValue": 1,
+          "strength": "GUANFACINE HYDROCHLORIDE 2 mg/1",
+          "dosageForm": "TABLET"
+        }
+      },
+      {
+        "id": "pillbox_nlm_0904_5307",
+        "productNdc": "0904-5307",
+        "name": "Banophen",
+        "reasons": [
+          "color_mismatch"
+        ],
+        "fields": {
+          "ndc": {
+            "status": "match"
+          },
+          "imprint": {
+            "status": "match"
+          },
+          "colors": {
+            "status": "mismatch",
+            "detail": {
+              "source": "RED",
+              "target": [
+                "PINK"
+              ]
+            }
+          },
+          "shapes": {
+            "status": "match"
+          },
+          "sizeMm": {
+            "status": "match"
+          },
+          "scoreValue": {
+            "status": "match"
+          },
+          "strength": {
+            "status": "match"
+          },
+          "dosageForm": {
+            "status": "match"
+          }
+        },
+        "archived": {
+          "imprint": "CPC;836",
+          "colors": "RED",
+          "shapes": "CAPSULE",
+          "sizeMm": 14,
+          "scoreValue": 1,
+          "strength": "DIPHENHYDRAMINE HYDROCHLORIDE 50 mg;",
+          "dosageForm": "C25158"
+        },
+        "current": {
+          "imprint": "CPC;836",
+          "colors": [
+            "PINK"
+          ],
+          "shapes": [
+            "CAPSULE"
+          ],
+          "sizeMm": 14,
+          "scoreValue": 1,
+          "strength": "DIPHENHYDRAMINE HYDROCHLORIDE 50 mg/1",
+          "dosageForm": "CAPSULE"
+        }
+      },
+      {
+        "id": "pillbox_nlm_13107_156",
+        "productNdc": "13107-156",
+        "name": "Paroxetine",
+        "reasons": [
+          "size_mismatch"
+        ],
+        "fields": {
+          "ndc": {
+            "status": "match"
+          },
+          "imprint": {
+            "status": "match"
+          },
+          "colors": {
+            "status": "match"
+          },
+          "shapes": {
+            "status": "match"
+          },
+          "sizeMm": {
+            "status": "mismatch",
+            "detail": {
+              "source": 12,
+              "target": 11,
+              "difference": 1
+            }
+          },
+          "scoreValue": {
+            "status": "match"
+          },
+          "strength": {
+            "status": "match"
+          },
+          "dosageForm": {
+            "status": "match"
+          }
+        },
+        "archived": {
+          "imprint": "F;12",
+          "colors": "BLUE",
+          "shapes": "OVAL",
+          "sizeMm": 12,
+          "scoreValue": 1,
+          "strength": "PAROXETINE HYDROCHLORIDE HEMIHYDRATE 30 mg;",
+          "dosageForm": "C42931"
+        },
+        "current": {
+          "imprint": "F;12",
+          "colors": [
+            "BLUE"
+          ],
+          "shapes": [
+            "CAPSULE"
+          ],
+          "sizeMm": 11,
+          "scoreValue": 1,
+          "strength": "PAROXETINE HYDROCHLORIDE HEMIHYDRATE 30 mg/1",
+          "dosageForm": "TABLET, FILM COATED"
+        }
+      },
+      {
+        "id": "pillbox_nlm_24338_100",
+        "productNdc": "24338-100",
+        "name": "E.E.S 400",
+        "reasons": [
+          "imprint_mismatch"
+        ],
+        "fields": {
+          "ndc": {
+            "status": "match"
+          },
+          "imprint": {
+            "status": "mismatch",
+            "detail": {
+              "source": "a",
+              "target": "EE"
+            }
+          },
+          "colors": {
+            "status": "match"
+          },
+          "shapes": {
+            "status": "match"
+          },
+          "sizeMm": {
+            "status": "match"
+          },
+          "scoreValue": {
+            "status": "match"
+          },
+          "strength": {
+            "status": "match"
+          },
+          "dosageForm": {
+            "status": "match"
+          }
+        },
+        "archived": {
+          "imprint": "a",
+          "colors": "PINK",
+          "shapes": "OVAL",
+          "sizeMm": 19,
+          "scoreValue": 1,
+          "strength": "Erythromycin Ethylsuccinate 400 mg;",
+          "dosageForm": "C42998"
+        },
+        "current": {
+          "imprint": "EE",
+          "colors": [
+            "PINK"
+          ],
+          "shapes": [
+            "OVAL"
+          ],
+          "sizeMm": 19,
+          "scoreValue": 1,
+          "strength": "ERYTHROMYCIN ETHYLSUCCINATE 400 mg/1",
+          "dosageForm": "TABLET"
+        }
+      },
+      {
+        "id": "pillbox_nlm_24338_102",
+        "productNdc": "24338-102",
+        "name": "Erythromycin",
+        "reasons": [
+          "imprint_mismatch"
+        ],
+        "fields": {
+          "ndc": {
+            "status": "match"
+          },
+          "imprint": {
+            "status": "mismatch",
+            "detail": {
+              "source": "a",
+              "target": "EB"
+            }
+          },
+          "colors": {
+            "status": "match"
+          },
+          "shapes": {
+            "status": "match"
+          },
+          "sizeMm": {
+            "status": "match"
+          },
+          "scoreValue": {
+            "status": "match"
+          },
+          "strength": {
+            "status": "match"
+          },
+          "dosageForm": {
+            "status": "match"
+          }
+        },
+        "archived": {
+          "imprint": "a",
+          "colors": "PINK",
+          "shapes": "OVAL",
+          "sizeMm": 15,
+          "scoreValue": 1,
+          "strength": "Erythromycin 250 mg;",
+          "dosageForm": "C42931"
+        },
+        "current": {
+          "imprint": "EB",
+          "colors": [
+            "PINK"
+          ],
+          "shapes": [
+            "OVAL"
+          ],
+          "sizeMm": 15,
+          "scoreValue": 1,
+          "strength": "ERYTHROMYCIN 250 mg/1",
+          "dosageForm": "TABLET, FILM COATED"
+        }
+      },
+      {
+        "id": "pillbox_nlm_25010_711",
+        "productNdc": "25010-711",
+        "name": "Lodosyn",
+        "reasons": [
+          "imprint_mismatch"
+        ],
+        "fields": {
+          "ndc": {
+            "status": "match"
+          },
+          "imprint": {
+            "status": "mismatch",
+            "detail": {
+              "source": "LODOSYN;711",
+              "target": "711"
+            }
+          },
+          "colors": {
+            "status": "match"
+          },
+          "shapes": {
+            "status": "match"
+          },
+          "sizeMm": {
+            "status": "match"
+          },
+          "scoreValue": {
+            "status": "match"
+          },
+          "strength": {
+            "status": "match"
+          },
+          "dosageForm": {
+            "status": "match"
+          }
+        },
+        "archived": {
+          "imprint": "LODOSYN;711",
+          "colors": "ORANGE",
+          "shapes": "ROUND",
+          "sizeMm": 8,
+          "scoreValue": 2,
+          "strength": "carbidopa 25 mg;",
+          "dosageForm": "C42998"
+        },
+        "current": {
+          "imprint": "711",
+          "colors": [
+            "ORANGE"
+          ],
+          "shapes": [
+            "ROUND"
+          ],
+          "sizeMm": 8,
+          "scoreValue": 2,
+          "strength": "CARBIDOPA 25 mg/1",
+          "dosageForm": "TABLET"
+        }
+      },
+      {
+        "id": "pillbox_nlm_42858_301",
+        "productNdc": "42858-301",
+        "name": "Hydromorphone Hydrochloride",
+        "reasons": [
+          "score_mismatch"
+        ],
+        "fields": {
+          "ndc": {
+            "status": "match"
+          },
+          "imprint": {
+            "status": "match"
+          },
+          "colors": {
+            "status": "match"
+          },
+          "shapes": {
+            "status": "match"
+          },
+          "sizeMm": {
+            "status": "match"
+          },
+          "scoreValue": {
+            "status": "mismatch",
+            "detail": {
+              "source": 1,
+              "target": 2
+            }
+          },
+          "strength": {
+            "status": "match"
+          },
+          "dosageForm": {
+            "status": "match"
+          }
+        },
+        "archived": {
+          "imprint": "P;2",
+          "colors": "ORANGE",
+          "shapes": "ROUND",
+          "sizeMm": 5,
+          "scoreValue": 1,
+          "strength": "HYDROMORPHONE HYDROCHLORIDE 2 mg;",
+          "dosageForm": "C42998"
+        },
+        "current": {
+          "imprint": "P;2",
+          "colors": [
+            "ORANGE"
+          ],
+          "shapes": [
+            "ROUND"
+          ],
+          "sizeMm": 5,
+          "scoreValue": 2,
+          "strength": "HYDROMORPHONE HYDROCHLORIDE 2 mg/1",
+          "dosageForm": "TABLET"
+        }
+      },
+      {
+        "id": "pillbox_nlm_43386_480",
+        "productNdc": "43386-480",
+        "name": "ORPHENADRINE CITRATE",
+        "reasons": [
+          "imprint_mismatch"
+        ],
+        "fields": {
+          "ndc": {
+            "status": "match"
+          },
+          "imprint": {
+            "status": "mismatch",
+            "detail": {
+              "source": "[or];GG931",
+              "target": "NL4"
+            }
+          },
+          "colors": {
+            "status": "match"
+          },
+          "shapes": {
+            "status": "match"
+          },
+          "sizeMm": {
+            "status": "match"
+          },
+          "scoreValue": {
+            "status": "match"
+          },
+          "strength": {
+            "status": "match"
+          },
+          "dosageForm": {
+            "status": "match"
+          }
+        },
+        "archived": {
+          "imprint": "[or];GG931",
+          "colors": "WHITE",
+          "shapes": "ROUND",
+          "sizeMm": 10,
+          "scoreValue": 1,
+          "strength": "ORPHENADRINE CITRATE 100 mg;",
+          "dosageForm": "C42927"
+        },
+        "current": {
+          "imprint": "NL4",
+          "colors": [
+            "WHITE"
+          ],
+          "shapes": [
+            "ROUND"
+          ],
+          "sizeMm": 10,
+          "scoreValue": 1,
+          "strength": "ORPHENADRINE CITRATE 100 mg/1",
+          "dosageForm": "TABLET, EXTENDED RELEASE"
+        }
+      },
+      {
+        "id": "pillbox_nlm_43386_660",
+        "productNdc": "43386-660",
+        "name": "Trimethobenzamide Hydrochloride",
+        "reasons": [
+          "size_mismatch"
+        ],
+        "fields": {
+          "ndc": {
+            "status": "match"
+          },
+          "imprint": {
+            "status": "match"
+          },
+          "colors": {
+            "status": "match"
+          },
+          "shapes": {
+            "status": "match"
+          },
+          "sizeMm": {
+            "status": "mismatch",
+            "detail": {
+              "source": 19,
+              "target": 14,
+              "difference": 5
+            }
+          },
+          "scoreValue": {
+            "status": "match"
+          },
+          "strength": {
+            "status": "match"
+          },
+          "dosageForm": {
+            "status": "match"
+          }
+        },
+        "archived": {
+          "imprint": "Novel660;300mg",
+          "colors": "PURPLE",
+          "shapes": "CAPSULE",
+          "sizeMm": 19,
+          "scoreValue": 1,
+          "strength": "TRIMETHOBENZAMIDE HYDROCHLORIDE 300 mg;",
+          "dosageForm": "C25158"
+        },
+        "current": {
+          "imprint": "Novel660;300mg",
+          "colors": [
+            "PURPLE"
+          ],
+          "shapes": [
+            "CAPSULE"
+          ],
+          "sizeMm": 14,
+          "scoreValue": 1,
+          "strength": "TRIMETHOBENZAMIDE HYDROCHLORIDE 300 mg/1",
+          "dosageForm": "CAPSULE"
+        }
+      },
+      {
+        "id": "pillbox_nlm_49884_256",
+        "productNdc": "49884-256",
+        "name": "Minoxidil",
+        "reasons": [
+          "imprint_mismatch"
+        ],
+        "fields": {
+          "ndc": {
+            "status": "match"
+          },
+          "imprint": {
+            "status": "mismatch",
+            "detail": {
+              "source": "[or];Par256;Minoxidil;2;1;2",
+              "target": "Par256;Minoxidil;2;5"
+            }
+          },
+          "colors": {
+            "status": "match"
+          },
+          "shapes": {
+            "status": "match"
+          },
+          "sizeMm": {
+            "status": "match"
+          },
+          "scoreValue": {
+            "status": "match"
+          },
+          "strength": {
+            "status": "match"
+          },
+          "dosageForm": {
+            "status": "match"
+          }
+        },
+        "archived": {
+          "imprint": "[or];Par256;Minoxidil;2;1;2",
+          "colors": "WHITE",
+          "shapes": "ROUND",
+          "sizeMm": 7,
+          "scoreValue": 2,
+          "strength": "MINOXIDIL 2.5 mg;",
+          "dosageForm": "C42998"
+        },
+        "current": {
+          "imprint": "Par256;Minoxidil;2;5",
+          "colors": [
+            "WHITE"
+          ],
+          "shapes": [
+            "ROUND"
+          ],
+          "sizeMm": 7,
+          "scoreValue": 2,
+          "strength": "MINOXIDIL 2.5 mg/1",
+          "dosageForm": "TABLET"
+        }
+      },
+      {
+        "id": "pillbox_nlm_50419_488",
+        "productNdc": "50419-488",
+        "name": "Nexavar",
+        "reasons": [
+          "imprint_mismatch"
+        ],
+        "fields": {
+          "ndc": {
+            "status": "match"
+          },
+          "imprint": {
+            "status": "mismatch",
+            "detail": {
+              "source": "BAYER",
+              "target": "200"
+            }
+          },
+          "colors": {
+            "status": "match"
+          },
+          "shapes": {
+            "status": "match"
+          },
+          "sizeMm": {
+            "status": "match"
+          },
+          "scoreValue": {
+            "status": "match"
+          },
+          "strength": {
+            "status": "match"
+          },
+          "dosageForm": {
+            "status": "match"
+          }
+        },
+        "archived": {
+          "imprint": "BAYER",
+          "colors": "RED",
+          "shapes": "ROUND",
+          "sizeMm": 10,
+          "scoreValue": 1,
+          "strength": "SORAFENIB 200 mg;",
+          "dosageForm": "C42931"
+        },
+        "current": {
+          "imprint": "200",
+          "colors": [
+            "RED"
+          ],
+          "shapes": [
+            "ROUND"
+          ],
+          "sizeMm": 10,
+          "scoreValue": 1,
+          "strength": "SORAFENIB 200 mg/1",
+          "dosageForm": "TABLET, FILM COATED"
+        }
+      },
+      {
+        "id": "pillbox_nlm_50419_758",
+        "productNdc": "50419-758",
+        "name": "Cipro",
+        "reasons": [
+          "score_mismatch"
+        ],
+        "fields": {
+          "ndc": {
+            "status": "match"
+          },
+          "imprint": {
+            "status": "match"
+          },
+          "colors": {
+            "status": "match"
+          },
+          "shapes": {
+            "status": "match"
+          },
+          "sizeMm": {
+            "status": "match"
+          },
+          "scoreValue": {
+            "status": "mismatch",
+            "detail": {
+              "source": 2,
+              "target": 1
+            }
+          },
+          "strength": {
+            "status": "match"
+          },
+          "dosageForm": {
+            "status": "match"
+          }
+        },
+        "archived": {
+          "imprint": "BAYER;CIP;250",
+          "colors": "WHITE",
+          "shapes": "ROUND",
+          "sizeMm": 11,
+          "scoreValue": 2,
+          "strength": "CIPROFLOXACIN HYDROCHLORIDE 250 mg;",
+          "dosageForm": "C42931"
+        },
+        "current": {
+          "imprint": "BAYER;CIP;250",
+          "colors": [
+            "WHITE"
+          ],
+          "shapes": [
+            "ROUND"
+          ],
+          "sizeMm": 11,
+          "scoreValue": 1,
+          "strength": "CIPROFLOXACIN HYDROCHLORIDE 250 mg/1",
+          "dosageForm": "TABLET, FILM COATED"
+        }
+      },
+      {
+        "id": "pillbox_nlm_50458_554",
+        "productNdc": "50458-554",
+        "name": "INVEGA",
+        "reasons": [
+          "imprint_mismatch",
+          "size_mismatch"
+        ],
+        "fields": {
+          "ndc": {
+            "status": "match"
+          },
+          "imprint": {
+            "status": "mismatch",
+            "detail": {
+              "source": "[or];PALI;1;5",
+              "target": "PAL;1;5"
+            }
+          },
+          "colors": {
+            "status": "match"
+          },
+          "shapes": {
+            "status": "match"
+          },
+          "sizeMm": {
+            "status": "mismatch",
+            "detail": {
+              "source": 11,
+              "target": 5,
+              "difference": 6
+            }
+          },
+          "scoreValue": {
+            "status": "match"
+          },
+          "strength": {
+            "status": "match"
+          },
+          "dosageForm": {
+            "status": "match"
+          }
+        },
+        "archived": {
+          "imprint": "[or];PALI;1;5",
+          "colors": "ORANGE",
+          "shapes": "OVAL",
+          "sizeMm": 11,
+          "scoreValue": 1,
+          "strength": "paliperidone 1.5 mg;",
+          "dosageForm": "C42927"
+        },
+        "current": {
+          "imprint": "PAL;1;5",
+          "colors": [
+            "ORANGE"
+          ],
+          "shapes": [
+            "OVAL"
+          ],
+          "sizeMm": 5,
+          "scoreValue": 1,
+          "strength": "PALIPERIDONE 1.5 mg/1",
+          "dosageForm": "TABLET, EXTENDED RELEASE"
+        }
+      },
+      {
+        "id": "pillbox_nlm_50580_496",
+        "productNdc": "50580-496",
+        "name": "TYLENOL Regular Strength",
+        "reasons": [
+          "score_mismatch"
+        ],
+        "fields": {
+          "ndc": {
+            "status": "match"
+          },
+          "imprint": {
+            "status": "match"
+          },
+          "colors": {
+            "status": "match"
+          },
+          "shapes": {
+            "status": "match"
+          },
+          "sizeMm": {
+            "status": "match"
+          },
+          "scoreValue": {
+            "status": "mismatch",
+            "detail": {
+              "source": 2,
+              "target": 1
+            }
+          },
+          "strength": {
+            "status": "match"
+          },
+          "dosageForm": {
+            "status": "match"
+          }
+        },
+        "archived": {
+          "imprint": "TYLENOL;325",
+          "colors": "WHITE",
+          "shapes": "ROUND",
+          "sizeMm": 10,
+          "scoreValue": 2,
+          "strength": "Acetaminophen 325 mg;",
+          "dosageForm": "C42998"
+        },
+        "current": {
+          "imprint": "TYLENOL;325",
+          "colors": [
+            "WHITE"
+          ],
+          "shapes": [
+            "ROUND"
+          ],
+          "sizeMm": 10,
+          "scoreValue": 1,
+          "strength": "ACETAMINOPHEN 325 mg/1",
+          "dosageForm": "TABLET"
+        }
+      },
+      {
+        "id": "pillbox_nlm_51079_437",
+        "productNdc": "51079-437",
+        "name": "Doxepin Hydrochloride",
+        "reasons": [
+          "color_mismatch"
+        ],
+        "fields": {
+          "ndc": {
+            "status": "match"
+          },
+          "imprint": {
+            "status": "match"
+          },
+          "colors": {
+            "status": "mismatch",
+            "detail": {
+              "source": "YELLOW",
+              "target": [
+                "WHITE"
+              ]
+            }
+          },
+          "shapes": {
+            "status": "match"
+          },
+          "sizeMm": {
+            "status": "match"
+          },
+          "scoreValue": {
+            "status": "match"
+          },
+          "strength": {
+            "status": "match"
+          },
+          "dosageForm": {
+            "status": "match"
+          }
+        },
+        "archived": {
+          "imprint": "MYLAN;3125",
+          "colors": "YELLOW",
+          "shapes": "CAPSULE",
+          "sizeMm": 16,
+          "scoreValue": 1,
+          "strength": "DOXEPIN HYDROCHLORIDE 25 mg;",
+          "dosageForm": "C25158"
+        },
+        "current": {
+          "imprint": "MYLAN;3125",
+          "colors": [
+            "WHITE"
+          ],
+          "shapes": [
+            "CAPSULE"
+          ],
+          "sizeMm": 16,
+          "scoreValue": 1,
+          "strength": "DOXEPIN HYDROCHLORIDE 25 mg/1",
+          "dosageForm": "CAPSULE"
+        }
+      },
+      {
+        "id": "pillbox_nlm_51079_438",
+        "productNdc": "51079-438",
+        "name": "Doxepin Hydrochloride",
+        "reasons": [
+          "color_mismatch"
+        ],
+        "fields": {
+          "ndc": {
+            "status": "match"
+          },
+          "imprint": {
+            "status": "match"
+          },
+          "colors": {
+            "status": "mismatch",
+            "detail": {
+              "source": "YELLOW",
+              "target": [
+                "WHITE"
+              ]
+            }
+          },
+          "shapes": {
+            "status": "match"
+          },
+          "sizeMm": {
+            "status": "match"
+          },
+          "scoreValue": {
+            "status": "match"
+          },
+          "strength": {
+            "status": "match"
+          },
+          "dosageForm": {
+            "status": "match"
+          }
+        },
+        "archived": {
+          "imprint": "MYLAN;4250",
+          "colors": "YELLOW",
+          "shapes": "CAPSULE",
+          "sizeMm": 18,
+          "scoreValue": 1,
+          "strength": "DOXEPIN HYDROCHLORIDE 50 mg;",
+          "dosageForm": "C25158"
+        },
+        "current": {
+          "imprint": "MYLAN;4250",
+          "colors": [
+            "WHITE"
+          ],
+          "shapes": [
+            "CAPSULE"
+          ],
+          "sizeMm": 18,
+          "scoreValue": 1,
+          "strength": "DOXEPIN HYDROCHLORIDE 50 mg/1",
+          "dosageForm": "CAPSULE"
+        }
+      },
+      {
+        "id": "pillbox_nlm_51672_4011",
+        "productNdc": "51672-4011",
+        "name": "CLOMIPRAMINE HYDROCHLORIDE",
+        "reasons": [
+          "imprint_mismatch",
+          "color_mismatch"
+        ],
+        "fields": {
+          "ndc": {
+            "status": "match"
+          },
+          "imprint": {
+            "status": "mismatch",
+            "detail": {
+              "source": "CLOM25",
+              "target": "CLOM;25;CLOM;25"
+            }
+          },
+          "colors": {
+            "status": "mismatch",
+            "detail": {
+              "source": "TURQUOISE",
+              "target": [
+                "BLUE"
+              ]
+            }
+          },
+          "shapes": {
+            "status": "match"
+          },
+          "sizeMm": {
+            "status": "match"
+          },
+          "scoreValue": {
+            "status": "match"
+          },
+          "strength": {
+            "status": "match"
+          },
+          "dosageForm": {
+            "status": "match"
+          }
+        },
+        "archived": {
+          "imprint": "CLOM25",
+          "colors": "TURQUOISE",
+          "shapes": "CAPSULE",
+          "sizeMm": 18,
+          "scoreValue": 1,
+          "strength": "Clomipramine Hydrochloride 25 mg;",
+          "dosageForm": "C25158"
+        },
+        "current": {
+          "imprint": "CLOM;25;CLOM;25",
+          "colors": [
+            "BLUE"
+          ],
+          "shapes": [
+            "CAPSULE"
+          ],
+          "sizeMm": 18,
+          "scoreValue": 1,
+          "strength": "CLOMIPRAMINE HYDROCHLORIDE 25 mg/1",
+          "dosageForm": "CAPSULE"
+        }
+      },
+      {
+        "id": "pillbox_nlm_51672_4012",
+        "productNdc": "51672-4012",
+        "name": "CLOMIPRAMINE HYDROCHLORIDE",
+        "reasons": [
+          "imprint_mismatch"
+        ],
+        "fields": {
+          "ndc": {
+            "status": "match"
+          },
+          "imprint": {
+            "status": "mismatch",
+            "detail": {
+              "source": "CLOM50",
+              "target": "CLOM;50;CLOM;50"
+            }
+          },
+          "colors": {
+            "status": "match"
+          },
+          "shapes": {
+            "status": "match"
+          },
+          "sizeMm": {
+            "status": "match"
+          },
+          "scoreValue": {
+            "status": "match"
+          },
+          "strength": {
+            "status": "match"
+          },
+          "dosageForm": {
+            "status": "match"
+          }
+        },
+        "archived": {
+          "imprint": "CLOM50",
+          "colors": "YELLOW",
+          "shapes": "CAPSULE",
+          "sizeMm": 20,
+          "scoreValue": 1,
+          "strength": "Clomipramine Hydrochloride 50 mg;",
+          "dosageForm": "C25158"
+        },
+        "current": {
+          "imprint": "CLOM;50;CLOM;50",
+          "colors": [
+            "YELLOW"
+          ],
+          "shapes": [
+            "CAPSULE"
+          ],
+          "sizeMm": 20,
+          "scoreValue": 1,
+          "strength": "CLOMIPRAMINE HYDROCHLORIDE 50 mg/1",
+          "dosageForm": "CAPSULE"
+        }
+      },
+      {
+        "id": "pillbox_nlm_51672_4013",
+        "productNdc": "51672-4013",
+        "name": "CLOMIPRAMINE HYDROCHLORIDE",
+        "reasons": [
+          "imprint_mismatch"
+        ],
+        "fields": {
+          "ndc": {
+            "status": "match"
+          },
+          "imprint": {
+            "status": "mismatch",
+            "detail": {
+              "source": "CLOM75",
+              "target": "CLOM;75;CLOM;75"
+            }
+          },
+          "colors": {
+            "status": "match"
+          },
+          "shapes": {
+            "status": "match"
+          },
+          "sizeMm": {
+            "status": "match"
+          },
+          "scoreValue": {
+            "status": "match"
+          },
+          "strength": {
+            "status": "match"
+          },
+          "dosageForm": {
+            "status": "match"
+          }
+        },
+        "archived": {
+          "imprint": "CLOM75",
+          "colors": "WHITE",
+          "shapes": "CAPSULE",
+          "sizeMm": 20,
+          "scoreValue": 1,
+          "strength": "Clomipramine Hydrochloride 75 mg;",
+          "dosageForm": "C25158"
+        },
+        "current": {
+          "imprint": "CLOM;75;CLOM;75",
+          "colors": [
+            "WHITE"
+          ],
+          "shapes": [
+            "CAPSULE"
+          ],
+          "sizeMm": 20,
+          "scoreValue": 1,
+          "strength": "CLOMIPRAMINE HYDROCHLORIDE 75 mg/1",
+          "dosageForm": "CAPSULE"
+        }
+      },
+      {
+        "id": "pillbox_nlm_51672_4041",
+        "productNdc": "51672-4041",
+        "name": "Carbamazepine",
+        "reasons": [
+          "color_mismatch"
+        ],
+        "fields": {
+          "ndc": {
+            "status": "match"
+          },
+          "imprint": {
+            "status": "match"
+          },
+          "colors": {
+            "status": "mismatch",
+            "detail": {
+              "source": "PINK",
+              "target": [
+                "WHITE"
+              ]
+            }
+          },
+          "shapes": {
+            "status": "match"
+          },
+          "sizeMm": {
+            "status": "match"
+          },
+          "scoreValue": {
+            "status": "match"
+          },
+          "strength": {
+            "status": "match"
+          },
+          "dosageForm": {
+            "status": "match"
+          }
+        },
+        "archived": {
+          "imprint": "TARO;16",
+          "colors": "PINK",
+          "shapes": "ROUND",
+          "sizeMm": 11,
+          "scoreValue": 2,
+          "strength": "Carbamazepine 100 mg;",
+          "dosageForm": "C42893"
+        },
+        "current": {
+          "imprint": "TARO;16",
+          "colors": [
+            "WHITE"
+          ],
+          "shapes": [
+            "ROUND"
+          ],
+          "sizeMm": 11,
+          "scoreValue": 2,
+          "strength": "CARBAMAZEPINE 100 mg/1",
+          "dosageForm": "TABLET, CHEWABLE"
+        }
+      },
+      {
+        "id": "pillbox_nlm_51672_4051",
+        "productNdc": "51672-4051",
+        "name": "Etodolac",
+        "reasons": [
+          "color_mismatch"
+        ],
+        "fields": {
+          "ndc": {
+            "status": "match"
+          },
+          "imprint": {
+            "status": "match"
+          },
+          "colors": {
+            "status": "mismatch",
+            "detail": {
+              "source": "RED",
+              "target": [
+                "PINK"
+              ]
+            }
+          },
+          "shapes": {
+            "status": "match"
+          },
+          "sizeMm": {
+            "status": "match"
+          },
+          "scoreValue": {
+            "status": "match"
+          },
+          "strength": {
+            "status": "match"
+          },
+          "dosageForm": {
+            "status": "match"
+          }
+        },
+        "archived": {
+          "imprint": "T400",
+          "colors": "RED",
+          "shapes": "ROUND",
+          "sizeMm": 11,
+          "scoreValue": 1,
+          "strength": "Etodolac 400 mg;",
+          "dosageForm": "C42927"
+        },
+        "current": {
+          "imprint": "T400",
+          "colors": [
+            "PINK"
+          ],
+          "shapes": [
+            "ROUND"
+          ],
+          "sizeMm": 11,
+          "scoreValue": 1,
+          "strength": "ETODOLAC 400 mg/1",
+          "dosageForm": "TABLET, EXTENDED RELEASE"
+        }
+      },
+      {
+        "id": "pillbox_nlm_53746_271",
+        "productNdc": "53746-271",
+        "name": "Sulfamethoxazole and Trimethoprim",
+        "reasons": [
+          "shape_mismatch"
+        ],
+        "fields": {
+          "ndc": {
+            "status": "match"
+          },
+          "imprint": {
+            "status": "match"
+          },
+          "colors": {
+            "status": "match"
+          },
+          "shapes": {
+            "status": "mismatch",
+            "detail": {
+              "source": "ROUND",
+              "target": [
+                "OVAL"
+              ]
+            }
+          },
+          "sizeMm": {
+            "status": "match"
+          },
+          "scoreValue": {
+            "status": "match"
+          },
+          "strength": {
+            "status": "match"
+          },
+          "dosageForm": {
+            "status": "match"
+          }
+        },
+        "archived": {
+          "imprint": "IP;271",
+          "colors": "WHITE",
+          "shapes": "ROUND",
+          "sizeMm": 13,
+          "scoreValue": 2,
+          "strength": "SULFAMETHOXAZOLE 400 mg;TRIMETHOPRIM 80 mg;",
+          "dosageForm": "C42998"
+        },
+        "current": {
+          "imprint": "IP;271",
+          "colors": [
+            "WHITE"
+          ],
+          "shapes": [
+            "OVAL"
+          ],
+          "sizeMm": 13,
+          "scoreValue": 2,
+          "strength": "SULFAMETHOXAZOLE 400 mg/1 + TRIMETHOPRIM 80 mg/1",
+          "dosageForm": "TABLET"
+        }
+      },
+      {
+        "id": "pillbox_nlm_54092_171",
+        "productNdc": "54092-171",
+        "name": "Carbatrol",
+        "reasons": [
+          "imprint_mismatch"
+        ],
+        "fields": {
+          "ndc": {
+            "status": "match"
+          },
+          "imprint": {
+            "status": "mismatch",
+            "detail": {
+              "source": "CARBATROL;100;mg",
+              "target": "shire"
+            }
+          },
+          "colors": {
+            "status": "match"
+          },
+          "shapes": {
+            "status": "match"
+          },
+          "sizeMm": {
+            "status": "match"
+          },
+          "scoreValue": {
+            "status": "match"
+          },
+          "strength": {
+            "status": "match"
+          },
+          "dosageForm": {
+            "status": "match"
+          }
+        },
+        "archived": {
+          "imprint": "CARBATROL;100;mg",
+          "colors": "GREEN",
+          "shapes": "CAPSULE",
+          "sizeMm": 16,
+          "scoreValue": 1,
+          "strength": "CARBAMAZEPINE 100 mg;",
+          "dosageForm": "C42916"
+        },
+        "current": {
+          "imprint": "shire",
+          "colors": [
+            "GREEN"
+          ],
+          "shapes": [
+            "CAPSULE"
+          ],
+          "sizeMm": 16,
+          "scoreValue": 1,
+          "strength": "CARBAMAZEPINE 100 mg/1",
+          "dosageForm": "CAPSULE, EXTENDED RELEASE"
+        }
+      },
+      {
+        "id": "pillbox_nlm_54092_172",
+        "productNdc": "54092-172",
+        "name": "Carbatrol",
+        "reasons": [
+          "imprint_mismatch"
+        ],
+        "fields": {
+          "ndc": {
+            "status": "match"
+          },
+          "imprint": {
+            "status": "mismatch",
+            "detail": {
+              "source": "CARBATROL;200;mg",
+              "target": "shire"
+            }
+          },
+          "colors": {
+            "status": "match"
+          },
+          "shapes": {
+            "status": "match"
+          },
+          "sizeMm": {
+            "status": "match"
+          },
+          "scoreValue": {
+            "status": "match"
+          },
+          "strength": {
+            "status": "match"
+          },
+          "dosageForm": {
+            "status": "match"
+          }
+        },
+        "archived": {
+          "imprint": "CARBATROL;200;mg",
+          "colors": "GRAY;GREEN",
+          "shapes": "CAPSULE",
+          "sizeMm": 20,
+          "scoreValue": 1,
+          "strength": "CARBAMAZEPINE 200 mg;",
+          "dosageForm": "C42916"
+        },
+        "current": {
+          "imprint": "shire",
+          "colors": [
+            "GRAY",
+            "GREEN"
+          ],
+          "shapes": [
+            "CAPSULE"
+          ],
+          "sizeMm": 20,
+          "scoreValue": 1,
+          "strength": "CARBAMAZEPINE 200 mg/1",
+          "dosageForm": "CAPSULE, EXTENDED RELEASE"
+        }
+      },
+      {
+        "id": "pillbox_nlm_54092_173",
+        "productNdc": "54092-173",
+        "name": "Carbatrol",
+        "reasons": [
+          "imprint_mismatch"
+        ],
+        "fields": {
+          "ndc": {
+            "status": "match"
+          },
+          "imprint": {
+            "status": "mismatch",
+            "detail": {
+              "source": "CARBATROL;300;mg",
+              "target": "shire"
+            }
+          },
+          "colors": {
+            "status": "match"
+          },
+          "shapes": {
+            "status": "match"
+          },
+          "sizeMm": {
+            "status": "match"
+          },
+          "scoreValue": {
+            "status": "match"
+          },
+          "strength": {
+            "status": "match"
+          },
+          "dosageForm": {
+            "status": "match"
+          }
+        },
+        "archived": {
+          "imprint": "CARBATROL;300;mg",
+          "colors": "BLACK;GREEN",
+          "shapes": "CAPSULE",
+          "sizeMm": 23,
+          "scoreValue": 1,
+          "strength": "CARBAMAZEPINE 300 mg;",
+          "dosageForm": "C42916"
+        },
+        "current": {
+          "imprint": "shire",
+          "colors": [
+            "BLACK",
+            "GREEN"
+          ],
+          "shapes": [
+            "CAPSULE"
+          ],
+          "sizeMm": 23,
+          "scoreValue": 1,
+          "strength": "CARBAMAZEPINE 300 mg/1",
+          "dosageForm": "CAPSULE, EXTENDED RELEASE"
+        }
+      },
+      {
+        "id": "pillbox_nlm_54092_189",
+        "productNdc": "54092-189",
+        "name": "Pentasa",
+        "reasons": [
+          "imprint_mismatch",
+          "size_mismatch"
+        ],
+        "fields": {
+          "ndc": {
+            "status": "match"
+          },
+          "imprint": {
+            "status": "mismatch",
+            "detail": {
+              "source": "[or];S429;250;mg;2010",
+              "target": "2010;S429;250;mg"
+            }
+          },
+          "colors": {
+            "status": "match"
+          },
+          "shapes": {
+            "status": "match"
+          },
+          "sizeMm": {
+            "status": "mismatch",
+            "detail": {
+              "source": 21,
+              "target": 22,
+              "difference": 1
+            }
+          },
+          "scoreValue": {
+            "status": "match"
+          },
+          "strength": {
+            "status": "match"
+          },
+          "dosageForm": {
+            "status": "match"
+          }
+        },
+        "archived": {
+          "imprint": "[or];S429;250;mg;2010",
+          "colors": "GREEN;BLUE",
+          "shapes": "CAPSULE",
+          "sizeMm": 21,
+          "scoreValue": 1,
+          "strength": "MESALAMINE 250 mg;",
+          "dosageForm": "C25158"
+        },
+        "current": {
+          "imprint": "2010;S429;250;mg",
+          "colors": [
+            "GREEN",
+            "BLUE"
+          ],
+          "shapes": [
+            "CAPSULE"
+          ],
+          "sizeMm": 22,
+          "scoreValue": 1,
+          "strength": "MESALAMINE 250 mg/1",
+          "dosageForm": "CAPSULE"
+        }
+      },
+      {
+        "id": "pillbox_nlm_54092_191",
+        "productNdc": "54092-191",
+        "name": "Pentasa",
+        "reasons": [
+          "imprint_mismatch"
+        ],
+        "fields": {
+          "ndc": {
+            "status": "match"
+          },
+          "imprint": {
+            "status": "mismatch",
+            "detail": {
+              "source": "[or];S429;500;mg",
+              "target": "S429;500;mg"
+            }
+          },
+          "colors": {
+            "status": "match"
+          },
+          "shapes": {
+            "status": "match"
+          },
+          "sizeMm": {
+            "status": "match"
+          },
+          "scoreValue": {
+            "status": "match"
+          },
+          "strength": {
+            "status": "match"
+          },
+          "dosageForm": {
+            "status": "match"
+          }
+        },
+        "archived": {
+          "imprint": "[or];S429;500;mg",
+          "colors": "BLUE",
+          "shapes": "CAPSULE",
+          "sizeMm": 25,
+          "scoreValue": 1,
+          "strength": "MESALAMINE 500 mg;",
+          "dosageForm": "C25158"
+        },
+        "current": {
+          "imprint": "S429;500;mg",
+          "colors": [
+            "BLUE"
+          ],
+          "shapes": [
+            "CAPSULE"
+          ],
+          "sizeMm": 25,
+          "scoreValue": 1,
+          "strength": "MESALAMINE 500 mg/1",
+          "dosageForm": "CAPSULE"
+        }
+      },
+      {
+        "id": "pillbox_nlm_55111_322",
+        "productNdc": "55111-322",
+        "name": "Glimepiride",
+        "reasons": [
+          "color_mismatch"
+        ],
+        "fields": {
+          "ndc": {
+            "status": "match"
+          },
+          "imprint": {
+            "status": "match"
+          },
+          "colors": {
+            "status": "mismatch",
+            "detail": {
+              "source": "TURQUOISE",
+              "target": [
+                "BLUE"
+              ]
+            }
+          },
+          "shapes": {
+            "status": "match"
+          },
+          "sizeMm": {
+            "status": "match"
+          },
+          "scoreValue": {
+            "status": "match"
+          },
+          "strength": {
+            "status": "match"
+          },
+          "dosageForm": {
+            "status": "match"
+          }
+        },
+        "archived": {
+          "imprint": "RDY;322",
+          "colors": "TURQUOISE",
+          "shapes": "OVAL",
+          "sizeMm": 8,
+          "scoreValue": 2,
+          "strength": "GLIMEPIRIDE 4 mg;",
+          "dosageForm": "C42998"
+        },
+        "current": {
+          "imprint": "RDY;322",
+          "colors": [
+            "BLUE"
+          ],
+          "shapes": [
+            "OVAL"
+          ],
+          "sizeMm": 8,
+          "scoreValue": 2,
+          "strength": "GLIMEPIRIDE 4 mg/1",
+          "dosageForm": "TABLET"
+        }
+      },
+      {
+        "id": "pillbox_nlm_59746_115",
+        "productNdc": "59746-115",
+        "name": "PROCHLORPERAZINE MALEATE",
+        "reasons": [
+          "color_mismatch"
+        ],
+        "fields": {
+          "ndc": {
+            "status": "match"
+          },
+          "imprint": {
+            "status": "match"
+          },
+          "colors": {
+            "status": "mismatch",
+            "detail": {
+              "source": "YELLOW",
+              "target": [
+                "GREEN"
+              ]
+            }
+          },
+          "shapes": {
+            "status": "match"
+          },
+          "sizeMm": {
+            "status": "match"
+          },
+          "scoreValue": {
+            "status": "match"
+          },
+          "strength": {
+            "status": "match"
+          },
+          "dosageForm": {
+            "status": "match"
+          }
+        },
+        "archived": {
+          "imprint": "TL115",
+          "colors": "YELLOW",
+          "shapes": "ROUND",
+          "sizeMm": 9,
+          "scoreValue": 2,
+          "strength": "Prochlorperazine Maleate 10 mg;",
+          "dosageForm": "C42998"
+        },
+        "current": {
+          "imprint": "TL115",
+          "colors": [
+            "GREEN"
+          ],
+          "shapes": [
+            "ROUND"
+          ],
+          "sizeMm": 9,
+          "scoreValue": 2,
+          "strength": "PROCHLORPERAZINE MALEATE 10 mg/1",
+          "dosageForm": "TABLET"
+        }
+      },
+      {
+        "id": "pillbox_nlm_59762_3722",
+        "productNdc": "59762-3722",
+        "name": "Alprazolam",
+        "reasons": [
+          "shape_mismatch"
+        ],
+        "fields": {
+          "ndc": {
+            "status": "match"
+          },
+          "imprint": {
+            "status": "match"
+          },
+          "colors": {
+            "status": "match"
+          },
+          "shapes": {
+            "status": "mismatch",
+            "detail": {
+              "source": "RECTANGLE",
+              "target": [
+                "OVAL"
+              ]
+            }
+          },
+          "sizeMm": {
+            "status": "match"
+          },
+          "scoreValue": {
+            "status": "match"
+          },
+          "strength": {
+            "status": "match"
+          },
+          "dosageForm": {
+            "status": "match"
+          }
+        },
+        "archived": {
+          "imprint": "G3722",
+          "colors": "WHITE",
+          "shapes": "RECTANGLE",
+          "sizeMm": 15,
+          "scoreValue": 4,
+          "strength": "ALPRAZOLAM 2 mg;",
+          "dosageForm": "C42998"
+        },
+        "current": {
+          "imprint": "G3722",
+          "colors": [
+            "WHITE"
+          ],
+          "shapes": [
+            "OVAL"
+          ],
+          "sizeMm": 15,
+          "scoreValue": 4,
+          "strength": "ALPRAZOLAM 2 mg/1",
+          "dosageForm": "TABLET"
+        }
+      },
+      {
+        "id": "pillbox_nlm_60429_175",
+        "productNdc": "60429-175",
+        "name": "CITALOPRAM",
+        "reasons": [
+          "score_mismatch"
+        ],
+        "fields": {
+          "ndc": {
+            "status": "match"
+          },
+          "imprint": {
+            "status": "match"
+          },
+          "colors": {
+            "status": "match"
+          },
+          "shapes": {
+            "status": "match"
+          },
+          "sizeMm": {
+            "status": "match"
+          },
+          "scoreValue": {
+            "status": "mismatch",
+            "detail": {
+              "source": 2,
+              "target": 1
+            }
+          },
+          "strength": {
+            "status": "match"
+          },
+          "dosageForm": {
+            "status": "match"
+          }
+        },
+        "archived": {
+          "imprint": "E21",
+          "colors": "WHITE",
+          "shapes": "OVAL",
+          "sizeMm": 6,
+          "scoreValue": 2,
+          "strength": "CITALOPRAM HYDROBROMIDE 40 mg;",
+          "dosageForm": "C42931"
+        },
+        "current": {
+          "imprint": "E21",
+          "colors": [
+            "WHITE"
+          ],
+          "shapes": [
+            "CAPSULE"
+          ],
+          "sizeMm": 6,
+          "scoreValue": 1,
+          "strength": "CITALOPRAM HYDROBROMIDE 40 mg/1",
+          "dosageForm": "TABLET, FILM COATED"
+        }
+      },
+      {
+        "id": "pillbox_nlm_60505_0065",
+        "productNdc": "60505-0065",
+        "name": "Omeprazole",
+        "reasons": [
+          "color_mismatch"
+        ],
+        "fields": {
+          "ndc": {
+            "status": "match"
+          },
+          "imprint": {
+            "status": "match"
+          },
+          "colors": {
+            "status": "mismatch",
+            "detail": {
+              "source": "RED",
+              "target": [
+                "PINK",
+                "BROWN"
+              ]
+            }
+          },
+          "shapes": {
+            "status": "match"
+          },
+          "sizeMm": {
+            "status": "match"
+          },
+          "scoreValue": {
+            "status": "match"
+          },
+          "strength": {
+            "status": "match"
+          },
+          "dosageForm": {
+            "status": "match"
+          }
+        },
+        "archived": {
+          "imprint": "APO;020",
+          "colors": "RED",
+          "shapes": "CAPSULE",
+          "sizeMm": 18,
+          "scoreValue": 1,
+          "strength": "OMEPRAZOLE 20 mg;",
+          "dosageForm": "C42902"
+        },
+        "current": {
+          "imprint": "APO;020",
+          "colors": [
+            "PINK",
+            "BROWN"
+          ],
+          "shapes": [
+            "CAPSULE"
+          ],
+          "sizeMm": 18,
+          "scoreValue": 1,
+          "strength": "OMEPRAZOLE 20 mg/1",
+          "dosageForm": "CAPSULE, DELAYED RELEASE"
+        }
+      },
+      {
+        "id": "pillbox_nlm_60505_0145",
+        "productNdc": "60505-0145",
+        "name": "Omeprazole",
+        "reasons": [
+          "color_mismatch"
+        ],
+        "fields": {
+          "ndc": {
+            "status": "match"
+          },
+          "imprint": {
+            "status": "match"
+          },
+          "colors": {
+            "status": "mismatch",
+            "detail": {
+              "source": "RED",
+              "target": [
+                "PINK",
+                "BROWN"
+              ]
+            }
+          },
+          "shapes": {
+            "status": "match"
+          },
+          "sizeMm": {
+            "status": "match"
+          },
+          "scoreValue": {
+            "status": "match"
+          },
+          "strength": {
+            "status": "match"
+          },
+          "dosageForm": {
+            "status": "match"
+          }
+        },
+        "archived": {
+          "imprint": "APO;010",
+          "colors": "RED",
+          "shapes": "CAPSULE",
+          "sizeMm": 14,
+          "scoreValue": 1,
+          "strength": "OMEPRAZOLE 10 mg;",
+          "dosageForm": "C42902"
+        },
+        "current": {
+          "imprint": "APO;010",
+          "colors": [
+            "PINK",
+            "BROWN"
+          ],
+          "shapes": [
+            "CAPSULE"
+          ],
+          "sizeMm": 14,
+          "scoreValue": 1,
+          "strength": "OMEPRAZOLE 10 mg/1",
+          "dosageForm": "CAPSULE, DELAYED RELEASE"
+        }
+      },
+      {
+        "id": "pillbox_nlm_60505_0146",
+        "productNdc": "60505-0146",
+        "name": "Omeprazole",
+        "reasons": [
+          "color_mismatch"
+        ],
+        "fields": {
+          "ndc": {
+            "status": "match"
+          },
+          "imprint": {
+            "status": "match"
+          },
+          "colors": {
+            "status": "mismatch",
+            "detail": {
+              "source": "RED",
+              "target": [
+                "PINK",
+                "BROWN"
+              ]
+            }
+          },
+          "shapes": {
+            "status": "match"
+          },
+          "sizeMm": {
+            "status": "match"
+          },
+          "scoreValue": {
+            "status": "match"
+          },
+          "strength": {
+            "status": "match"
+          },
+          "dosageForm": {
+            "status": "match"
+          }
+        },
+        "archived": {
+          "imprint": "APO;040",
+          "colors": "RED",
+          "shapes": "CAPSULE",
+          "sizeMm": 21,
+          "scoreValue": 1,
+          "strength": "Omeprazole 40 mg;",
+          "dosageForm": "C42902"
+        },
+        "current": {
+          "imprint": "APO;040",
+          "colors": [
+            "PINK",
+            "BROWN"
+          ],
+          "shapes": [
+            "CAPSULE"
+          ],
+          "sizeMm": 21,
+          "scoreValue": 1,
+          "strength": "OMEPRAZOLE 40 mg/1",
+          "dosageForm": "CAPSULE, DELAYED RELEASE"
+        }
+      },
+      {
+        "id": "pillbox_nlm_60505_5306",
+        "productNdc": "60505-5306",
+        "name": "acyclovir",
+        "reasons": [
+          "imprint_mismatch"
+        ],
+        "fields": {
+          "ndc": {
+            "status": "match"
+          },
+          "imprint": {
+            "status": "mismatch",
+            "detail": {
+              "source": "[or];Ax;5306",
+              "target": "Apotex;5306"
+            }
+          },
+          "colors": {
+            "status": "match"
+          },
+          "shapes": {
+            "status": "match"
+          },
+          "sizeMm": {
+            "status": "match"
+          },
+          "scoreValue": {
+            "status": "match"
+          },
+          "strength": {
+            "status": "match"
+          },
+          "dosageForm": {
+            "status": "match"
+          }
+        },
+        "archived": {
+          "imprint": "[or];Ax;5306",
+          "colors": "WHITE",
+          "shapes": "OVAL",
+          "sizeMm": 15,
+          "scoreValue": 1,
+          "strength": "ACYCLOVIR 400 mg;",
+          "dosageForm": "C42998"
+        },
+        "current": {
+          "imprint": "Apotex;5306",
+          "colors": [
+            "WHITE"
+          ],
+          "shapes": [
+            "OVAL"
+          ],
+          "sizeMm": 15,
+          "scoreValue": 1,
+          "strength": "ACYCLOVIR 400 mg/1",
+          "dosageForm": "TABLET"
+        }
+      },
+      {
+        "id": "pillbox_nlm_60505_5307",
+        "productNdc": "60505-5307",
+        "name": "acyclovir",
+        "reasons": [
+          "imprint_mismatch"
+        ],
+        "fields": {
+          "ndc": {
+            "status": "match"
+          },
+          "imprint": {
+            "status": "mismatch",
+            "detail": {
+              "source": "[or];Ax;5307",
+              "target": "Apotex;5307"
+            }
+          },
+          "colors": {
+            "status": "match"
+          },
+          "shapes": {
+            "status": "match"
+          },
+          "sizeMm": {
+            "status": "match"
+          },
+          "scoreValue": {
+            "status": "match"
+          },
+          "strength": {
+            "status": "match"
+          },
+          "dosageForm": {
+            "status": "match"
+          }
+        },
+        "archived": {
+          "imprint": "[or];Ax;5307",
+          "colors": "WHITE",
+          "shapes": "OVAL",
+          "sizeMm": 19,
+          "scoreValue": 1,
+          "strength": "ACYCLOVIR 800 mg;",
+          "dosageForm": "C42998"
+        },
+        "current": {
+          "imprint": "Apotex;5307",
+          "colors": [
+            "WHITE"
+          ],
+          "shapes": [
+            "OVAL"
+          ],
+          "sizeMm": 19,
+          "scoreValue": 1,
+          "strength": "ACYCLOVIR 800 mg/1",
+          "dosageForm": "TABLET"
+        }
+      },
+      {
+        "id": "pillbox_nlm_61442_142",
+        "productNdc": "61442-142",
+        "name": "Lovastatin",
+        "reasons": [
+          "imprint_mismatch"
+        ],
+        "fields": {
+          "ndc": {
+            "status": "match"
+          },
+          "imprint": {
+            "status": "mismatch",
+            "detail": {
+              "source": "[or];792",
+              "target": "CTI;142"
+            }
+          },
+          "colors": {
+            "status": "match"
+          },
+          "shapes": {
+            "status": "match"
+          },
+          "sizeMm": {
+            "status": "match"
+          },
+          "scoreValue": {
+            "status": "match"
+          },
+          "strength": {
+            "status": "match"
+          },
+          "dosageForm": {
+            "status": "match"
+          }
+        },
+        "archived": {
+          "imprint": "[or];792",
+          "colors": "WHITE",
+          "shapes": "ROUND",
+          "sizeMm": 8,
+          "scoreValue": 1,
+          "strength": "LOVASTATIN 20 mg;",
+          "dosageForm": "C42998"
+        },
+        "current": {
+          "imprint": "CTI;142",
+          "colors": [
+            "WHITE"
+          ],
+          "shapes": [
+            "ROUND"
+          ],
+          "sizeMm": 8,
+          "scoreValue": 1,
+          "strength": "LOVASTATIN 20 mg/1",
+          "dosageForm": "TABLET"
+        }
+      },
+      {
+        "id": "pillbox_nlm_61442_143",
+        "productNdc": "61442-143",
+        "name": "Lovastatin",
+        "reasons": [
+          "imprint_mismatch"
+        ],
+        "fields": {
+          "ndc": {
+            "status": "match"
+          },
+          "imprint": {
+            "status": "mismatch",
+            "detail": {
+              "source": "[or];793",
+              "target": "CTI;143"
+            }
+          },
+          "colors": {
+            "status": "match"
+          },
+          "shapes": {
+            "status": "match"
+          },
+          "sizeMm": {
+            "status": "match"
+          },
+          "scoreValue": {
+            "status": "match"
+          },
+          "strength": {
+            "status": "match"
+          },
+          "dosageForm": {
+            "status": "match"
+          }
+        },
+        "archived": {
+          "imprint": "[or];793",
+          "colors": "WHITE",
+          "shapes": "ROUND",
+          "sizeMm": 10,
+          "scoreValue": 1,
+          "strength": "LOVASTATIN 40 mg;",
+          "dosageForm": "C42998"
+        },
+        "current": {
+          "imprint": "CTI;143",
+          "colors": [
+            "WHITE"
+          ],
+          "shapes": [
+            "ROUND"
+          ],
+          "sizeMm": 10,
+          "scoreValue": 1,
+          "strength": "LOVASTATIN 40 mg/1",
+          "dosageForm": "TABLET"
+        }
+      },
+      {
+        "id": "pillbox_nlm_62856_247",
+        "productNdc": "62856-247",
+        "name": "Aricept",
+        "reasons": [
+          "size_mismatch"
+        ],
+        "fields": {
+          "ndc": {
+            "status": "match"
+          },
+          "imprint": {
+            "status": "match"
+          },
+          "colors": {
+            "status": "match"
+          },
+          "shapes": {
+            "status": "match"
+          },
+          "sizeMm": {
+            "status": "mismatch",
+            "detail": {
+              "source": 8,
+              "target": 4,
+              "difference": 4
+            }
+          },
+          "scoreValue": {
+            "status": "match"
+          },
+          "strength": {
+            "status": "match"
+          },
+          "dosageForm": {
+            "status": "match"
+          }
+        },
+        "archived": {
+          "imprint": "23;ARICEPT",
+          "colors": "RED",
+          "shapes": "ROUND",
+          "sizeMm": 8,
+          "scoreValue": 1,
+          "strength": "DONEPEZIL HYDROCHLORIDE 23 mg;",
+          "dosageForm": "C42931"
+        },
+        "current": {
+          "imprint": "23;ARICEPT",
+          "colors": [
+            "RED"
+          ],
+          "shapes": [
+            "ROUND"
+          ],
+          "sizeMm": 4,
+          "scoreValue": 1,
+          "strength": "DONEPEZIL HYDROCHLORIDE 23 mg/1",
+          "dosageForm": "TABLET, FILM COATED"
+        }
+      },
+      {
+        "id": "pillbox_nlm_62856_583",
+        "productNdc": "62856-583",
+        "name": "Banzel",
+        "reasons": [
+          "imprint_mismatch"
+        ],
+        "fields": {
+          "ndc": {
+            "status": "match"
+          },
+          "imprint": {
+            "status": "mismatch",
+            "detail": {
+              "source": "E",
+              "target": "263"
+            }
+          },
+          "colors": {
+            "status": "match"
+          },
+          "shapes": {
+            "status": "match"
+          },
+          "sizeMm": {
+            "status": "match"
+          },
+          "scoreValue": {
+            "status": "match"
+          },
+          "strength": {
+            "status": "match"
+          },
+          "dosageForm": {
+            "status": "match"
+          }
+        },
+        "archived": {
+          "imprint": "E",
+          "colors": "PINK",
+          "shapes": "OVAL",
+          "sizeMm": 18,
+          "scoreValue": 2,
+          "strength": "RUFINAMIDE 400 mg;",
+          "dosageForm": "C42931"
+        },
+        "current": {
+          "imprint": "263",
+          "colors": [
+            "PINK"
+          ],
+          "shapes": [
+            "OVAL"
+          ],
+          "sizeMm": 18,
+          "scoreValue": 2,
+          "strength": "RUFINAMIDE 400 mg/1",
+          "dosageForm": "TABLET, FILM COATED"
+        }
+      },
+      {
+        "id": "pillbox_nlm_63010_027",
+        "productNdc": "63010-027",
+        "name": "VIRACEPT",
+        "reasons": [
+          "size_mismatch"
+        ],
+        "fields": {
+          "ndc": {
+            "status": "match"
+          },
+          "imprint": {
+            "status": "match"
+          },
+          "colors": {
+            "status": "match"
+          },
+          "shapes": {
+            "status": "match"
+          },
+          "sizeMm": {
+            "status": "mismatch",
+            "detail": {
+              "source": 19,
+              "target": 26,
+              "difference": 7
+            }
+          },
+          "scoreValue": {
+            "status": "match"
+          },
+          "strength": {
+            "status": "match"
+          },
+          "dosageForm": {
+            "status": "match"
+          }
+        },
+        "archived": {
+          "imprint": "V;625",
+          "colors": "WHITE",
+          "shapes": "OVAL",
+          "sizeMm": 19,
+          "scoreValue": 1,
+          "strength": "NELFINAVIR MESYLATE 625 mg;",
+          "dosageForm": "C42931"
+        },
+        "current": {
+          "imprint": "V;625",
+          "colors": [
+            "WHITE"
+          ],
+          "shapes": [
+            "OVAL"
+          ],
+          "sizeMm": 26,
+          "scoreValue": 1,
+          "strength": "NELFINAVIR MESYLATE 625 mg/1",
+          "dosageForm": "TABLET, FILM COATED"
+        }
+      },
+      {
+        "id": "pillbox_nlm_63304_692",
+        "productNdc": "63304-692",
+        "name": "Clindamycin hydrochloride",
+        "reasons": [
+          "imprint_mismatch"
+        ],
+        "fields": {
+          "ndc": {
+            "status": "match"
+          },
+          "imprint": {
+            "status": "mismatch",
+            "detail": {
+              "source": "RX692",
+              "target": "RX692;RX692"
+            }
+          },
+          "colors": {
+            "status": "match"
+          },
+          "shapes": {
+            "status": "match"
+          },
+          "sizeMm": {
+            "status": "match"
+          },
+          "scoreValue": {
+            "status": "match"
+          },
+          "strength": {
+            "status": "match"
+          },
+          "dosageForm": {
+            "status": "match"
+          }
+        },
+        "archived": {
+          "imprint": "RX692",
+          "colors": "BLUE;GREEN",
+          "shapes": "CAPSULE",
+          "sizeMm": 19,
+          "scoreValue": 1,
+          "strength": "CLINDAMYCIN HYDROCHLORIDE 150 mg;",
+          "dosageForm": "C25158"
+        },
+        "current": {
+          "imprint": "RX692;RX692",
+          "colors": [
+            "BLUE",
+            "GREEN"
+          ],
+          "shapes": [
+            "CAPSULE"
+          ],
+          "sizeMm": 19,
+          "scoreValue": 1,
+          "strength": "CLINDAMYCIN HYDROCHLORIDE 150 mg/1",
+          "dosageForm": "CAPSULE"
+        }
+      },
+      {
+        "id": "pillbox_nlm_63304_693",
+        "productNdc": "63304-693",
+        "name": "Clindamycin hydrochloride",
+        "reasons": [
+          "imprint_mismatch"
+        ],
+        "fields": {
+          "ndc": {
+            "status": "match"
+          },
+          "imprint": {
+            "status": "mismatch",
+            "detail": {
+              "source": "RX693",
+              "target": "RX693;RX693"
+            }
+          },
+          "colors": {
+            "status": "match"
+          },
+          "shapes": {
+            "status": "match"
+          },
+          "sizeMm": {
+            "status": "match"
+          },
+          "scoreValue": {
+            "status": "match"
+          },
+          "strength": {
+            "status": "match"
+          },
+          "dosageForm": {
+            "status": "match"
+          }
+        },
+        "archived": {
+          "imprint": "RX693",
+          "colors": "BLUE;BLUE",
+          "shapes": "CAPSULE",
+          "sizeMm": 22,
+          "scoreValue": 1,
+          "strength": "CLINDAMYCIN HYDROCHLORIDE 300 mg;",
+          "dosageForm": "C25158"
+        },
+        "current": {
+          "imprint": "RX693;RX693",
+          "colors": [
+            "BLUE"
+          ],
+          "shapes": [
+            "CAPSULE"
+          ],
+          "sizeMm": 22,
+          "scoreValue": 1,
+          "strength": "CLINDAMYCIN HYDROCHLORIDE 300 mg/1",
+          "dosageForm": "CAPSULE"
+        }
+      },
+      {
+        "id": "pillbox_nlm_65162_212",
+        "productNdc": "65162-212",
+        "name": "Extended Phenytoin Sodium",
+        "reasons": [
+          "color_mismatch"
+        ],
+        "fields": {
+          "ndc": {
+            "status": "match"
+          },
+          "imprint": {
+            "status": "match"
+          },
+          "colors": {
+            "status": "mismatch",
+            "detail": {
+              "source": "PURPLE",
+              "target": [
+                "WHITE"
+              ]
+            }
+          },
+          "shapes": {
+            "status": "match"
+          },
+          "sizeMm": {
+            "status": "match"
+          },
+          "scoreValue": {
+            "status": "match"
+          },
+          "strength": {
+            "status": "match"
+          },
+          "dosageForm": {
+            "status": "match"
+          }
+        },
+        "archived": {
+          "imprint": "IP;212",
+          "colors": "PURPLE",
+          "shapes": "CAPSULE",
+          "sizeMm": 16,
+          "scoreValue": 1,
+          "strength": "PHENYTOIN SODIUM 100 mg;",
+          "dosageForm": "C25158"
+        },
+        "current": {
+          "imprint": "IP;212",
+          "colors": [
+            "WHITE"
+          ],
+          "shapes": [
+            "CAPSULE"
+          ],
+          "sizeMm": 16,
+          "scoreValue": 1,
+          "strength": "PHENYTOIN SODIUM 100 mg/1",
+          "dosageForm": "CAPSULE"
+        }
+      },
+      {
+        "id": "pillbox_nlm_65862_098",
+        "productNdc": "65862-098",
+        "name": "Meloxicam",
+        "reasons": [
+          "shape_mismatch"
+        ],
+        "fields": {
+          "ndc": {
+            "status": "match"
+          },
+          "imprint": {
+            "status": "match"
+          },
+          "colors": {
+            "status": "match"
+          },
+          "shapes": {
+            "status": "mismatch",
+            "detail": {
+              "source": "OVAL",
+              "target": [
+                "RECTANGLE"
+              ]
+            }
+          },
+          "sizeMm": {
+            "status": "match"
+          },
+          "scoreValue": {
+            "status": "match"
+          },
+          "strength": {
+            "status": "match"
+          },
+          "dosageForm": {
+            "status": "match"
+          }
+        },
+        "archived": {
+          "imprint": "C;80",
+          "colors": "YELLOW",
+          "shapes": "OVAL",
+          "sizeMm": 11,
+          "scoreValue": 1,
+          "strength": "MELOXICAM 15 mg;",
+          "dosageForm": "C42998"
+        },
+        "current": {
+          "imprint": "C;80",
+          "colors": [
+            "YELLOW"
+          ],
+          "shapes": [
+            "RECTANGLE"
+          ],
+          "sizeMm": 11,
+          "scoreValue": 1,
+          "strength": "MELOXICAM 15 mg/1",
+          "dosageForm": "TABLET"
+        }
+      },
+      {
+        "id": "pillbox_nlm_66302_467",
+        "productNdc": "66302-467",
+        "name": "ADCIRCA",
+        "reasons": [
+          "shape_mismatch"
+        ],
+        "fields": {
+          "ndc": {
+            "status": "match"
+          },
+          "imprint": {
+            "status": "match"
+          },
+          "colors": {
+            "status": "match"
+          },
+          "shapes": {
+            "status": "mismatch",
+            "detail": {
+              "source": "TEAR",
+              "target": [
+                "OVAL"
+              ]
+            }
+          },
+          "sizeMm": {
+            "status": "match"
+          },
+          "scoreValue": {
+            "status": "match"
+          },
+          "strength": {
+            "status": "match"
+          },
+          "dosageForm": {
+            "status": "match"
+          }
+        },
+        "archived": {
+          "imprint": "4467",
+          "colors": "ORANGE",
+          "shapes": "TEAR",
+          "sizeMm": 12,
+          "scoreValue": 1,
+          "strength": "Tadalafil 20 mg;",
+          "dosageForm": "C42998"
+        },
+        "current": {
+          "imprint": "4467",
+          "colors": [
+            "ORANGE"
+          ],
+          "shapes": [
+            "OVAL"
+          ],
+          "sizeMm": 12,
+          "scoreValue": 1,
+          "strength": "TADALAFIL 20 mg/1",
+          "dosageForm": "TABLET"
+        }
+      },
+      {
+        "id": "pillbox_nlm_66424_021",
+        "productNdc": "66424-021",
+        "name": "Diphenhydramine HCL",
+        "reasons": [
+          "color_mismatch"
+        ],
+        "fields": {
+          "ndc": {
+            "status": "match"
+          },
+          "imprint": {
+            "status": "match"
+          },
+          "colors": {
+            "status": "mismatch",
+            "detail": {
+              "source": "RED",
+              "target": [
+                "PINK"
+              ]
+            }
+          },
+          "shapes": {
+            "status": "match"
+          },
+          "sizeMm": {
+            "status": "match"
+          },
+          "scoreValue": {
+            "status": "match"
+          },
+          "strength": {
+            "status": "match"
+          },
+          "dosageForm": {
+            "status": "match"
+          }
+        },
+        "archived": {
+          "imprint": "PH013",
+          "colors": "RED",
+          "shapes": "CAPSULE",
+          "sizeMm": 14,
+          "scoreValue": 1,
+          "strength": "DIPHENHYDRAMINE HYDROCHLORIDE 50 mg;",
+          "dosageForm": "C25158"
+        },
+        "current": {
+          "imprint": "PH013",
+          "colors": [
+            "PINK"
+          ],
+          "shapes": [
+            "CAPSULE"
+          ],
+          "sizeMm": 14,
+          "scoreValue": 1,
+          "strength": "DIPHENHYDRAMINE HYDROCHLORIDE 50 mg/1",
+          "dosageForm": "CAPSULE"
+        }
+      },
+      {
+        "id": "pillbox_nlm_67544_136",
+        "productNdc": "67544-136",
+        "name": "Temazepam",
+        "reasons": [
+          "imprint_mismatch"
+        ],
+        "fields": {
+          "ndc": {
+            "status": "match"
+          },
+          "imprint": {
+            "status": "mismatch",
+            "detail": {
+              "source": "R",
+              "target": "R;076"
+            }
+          },
+          "colors": {
+            "status": "match"
+          },
+          "shapes": {
+            "status": "match"
+          },
+          "sizeMm": {
+            "status": "match"
+          },
+          "scoreValue": {
+            "status": "match"
+          },
+          "strength": {
+            "status": "match"
+          },
+          "dosageForm": {
+            "status": "match"
+          }
+        },
+        "archived": {
+          "imprint": "R",
+          "colors": "WHITE;GREEN",
+          "shapes": "CAPSULE",
+          "sizeMm": 16,
+          "scoreValue": 1,
+          "strength": "TEMAZEPAM 15 mg;",
+          "dosageForm": "C25158"
+        },
+        "current": {
+          "imprint": "R;076",
+          "colors": [
+            "WHITE",
+            "GREEN"
+          ],
+          "shapes": [
+            "CAPSULE"
+          ],
+          "sizeMm": 16,
+          "scoreValue": 1,
+          "strength": "TEMAZEPAM 15 mg/1",
+          "dosageForm": "CAPSULE"
+        }
+      },
+      {
+        "id": "pillbox_nlm_68180_315",
+        "productNdc": "68180-315",
+        "name": "Imipramine Pamoate",
+        "reasons": [
+          "color_mismatch"
+        ],
+        "fields": {
+          "ndc": {
+            "status": "match"
+          },
+          "imprint": {
+            "status": "match"
+          },
+          "colors": {
+            "status": "mismatch",
+            "detail": {
+              "source": "ORANGE;YELLOW",
+              "target": [
+                "BROWN"
+              ]
+            }
+          },
+          "shapes": {
+            "status": "match"
+          },
+          "sizeMm": {
+            "status": "match"
+          },
+          "scoreValue": {
+            "status": "match"
+          },
+          "strength": {
+            "status": "match"
+          },
+          "dosageForm": {
+            "status": "match"
+          }
+        },
+        "archived": {
+          "imprint": "LU;U02",
+          "colors": "ORANGE;YELLOW",
+          "shapes": "CAPSULE",
+          "sizeMm": 19,
+          "scoreValue": 1,
+          "strength": "IMIPRAMINE PAMOATE 100 mg;",
+          "dosageForm": "C25158"
+        },
+        "current": {
+          "imprint": "LU;U02",
+          "colors": [
+            "BROWN"
+          ],
+          "shapes": [
+            "CAPSULE"
+          ],
+          "sizeMm": 19,
+          "scoreValue": 1,
+          "strength": "IMIPRAMINE PAMOATE 100 mg/1",
+          "dosageForm": "CAPSULE"
+        }
+      },
+      {
+        "id": "pillbox_nlm_68180_591",
+        "productNdc": "68180-591",
+        "name": "Ramipril",
+        "reasons": [
+          "imprint_mismatch"
+        ],
+        "fields": {
+          "ndc": {
+            "status": "match"
+          },
+          "imprint": {
+            "status": "mismatch",
+            "detail": {
+              "source": "10mg",
+              "target": "LUPIN;RAMIPRIL;10;mg"
+            }
+          },
+          "colors": {
+            "status": "match"
+          },
+          "shapes": {
+            "status": "match"
+          },
+          "sizeMm": {
+            "status": "match"
+          },
+          "scoreValue": {
+            "status": "match"
+          },
+          "strength": {
+            "status": "match"
+          },
+          "dosageForm": {
+            "status": "match"
+          }
+        },
+        "archived": {
+          "imprint": "10mg",
+          "colors": "BLUE",
+          "shapes": "CAPSULE",
+          "sizeMm": 14,
+          "scoreValue": 1,
+          "strength": "RAMIPRIL 10 mg;",
+          "dosageForm": "C25158"
+        },
+        "current": {
+          "imprint": "LUPIN;RAMIPRIL;10;mg",
+          "colors": [
+            "BLUE"
+          ],
+          "shapes": [
+            "CAPSULE"
+          ],
+          "sizeMm": 14,
+          "scoreValue": 1,
+          "strength": "RAMIPRIL 10 mg/1",
+          "dosageForm": "CAPSULE"
+        }
+      },
+      {
+        "id": "pillbox_nlm_68382_136",
+        "productNdc": "68382-136",
+        "name": "Losartan Potassium",
+        "reasons": [
+          "score_mismatch"
+        ],
+        "fields": {
+          "ndc": {
+            "status": "match"
+          },
+          "imprint": {
+            "status": "match"
+          },
+          "colors": {
+            "status": "match"
+          },
+          "shapes": {
+            "status": "match"
+          },
+          "sizeMm": {
+            "status": "match"
+          },
+          "scoreValue": {
+            "status": "mismatch",
+            "detail": {
+              "source": 1,
+              "target": 2
+            }
+          },
+          "strength": {
+            "status": "match"
+          },
+          "dosageForm": {
+            "status": "match"
+          }
+        },
+        "archived": {
+          "imprint": "Z16",
+          "colors": "WHITE",
+          "shapes": "OVAL",
+          "sizeMm": 11,
+          "scoreValue": 1,
+          "strength": "LOSARTAN POTASSIUM 50 mg;",
+          "dosageForm": "C42931"
+        },
+        "current": {
+          "imprint": "Z16",
+          "colors": [
+            "WHITE"
+          ],
+          "shapes": [
+            "CAPSULE"
+          ],
+          "sizeMm": 11,
+          "scoreValue": 2,
+          "strength": "LOSARTAN POTASSIUM 50 mg/1",
+          "dosageForm": "TABLET, FILM COATED"
+        }
+      },
+      {
+        "id": "pillbox_nlm_68382_182",
+        "productNdc": "68382-182",
+        "name": "Buspirone hydrochloride",
+        "reasons": [
+          "imprint_mismatch"
+        ],
+        "fields": {
+          "ndc": {
+            "status": "match"
+          },
+          "imprint": {
+            "status": "mismatch",
+            "detail": {
+              "source": "5;ZE;38",
+              "target": "5;5;5;ZE;38"
+            }
+          },
+          "colors": {
+            "status": "match"
+          },
+          "shapes": {
+            "status": "match"
+          },
+          "sizeMm": {
+            "status": "match"
+          },
+          "scoreValue": {
+            "status": "match"
+          },
+          "strength": {
+            "status": "match"
+          },
+          "dosageForm": {
+            "status": "match"
+          }
+        },
+        "archived": {
+          "imprint": "5;ZE;38",
+          "colors": "WHITE",
+          "shapes": "CAPSULE",
+          "sizeMm": 12,
+          "scoreValue": 3,
+          "strength": "BUSPIRONE HYDROCHLORIDE 15 mg;",
+          "dosageForm": "C42998"
+        },
+        "current": {
+          "imprint": "5;5;5;ZE;38",
+          "colors": [
+            "WHITE"
+          ],
+          "shapes": [
+            "CAPSULE"
+          ],
+          "sizeMm": 12,
+          "scoreValue": 3,
+          "strength": "BUSPIRONE HYDROCHLORIDE 15 mg/1",
+          "dosageForm": "TABLET"
+        }
+      },
+      {
+        "id": "pillbox_nlm_68382_183",
+        "productNdc": "68382-183",
+        "name": "Buspirone hydrochloride",
+        "reasons": [
+          "imprint_mismatch"
+        ],
+        "fields": {
+          "ndc": {
+            "status": "match"
+          },
+          "imprint": {
+            "status": "mismatch",
+            "detail": {
+              "source": "10;ZE;39",
+              "target": "10;10;10;ZE;39"
+            }
+          },
+          "colors": {
+            "status": "match"
+          },
+          "shapes": {
+            "status": "match"
+          },
+          "sizeMm": {
+            "status": "match"
+          },
+          "scoreValue": {
+            "status": "match"
+          },
+          "strength": {
+            "status": "match"
+          },
+          "dosageForm": {
+            "status": "match"
+          }
+        },
+        "archived": {
+          "imprint": "10;ZE;39",
+          "colors": "WHITE",
+          "shapes": "CAPSULE",
+          "sizeMm": 17,
+          "scoreValue": 3,
+          "strength": "BUSPIRONE HYDROCHLORIDE 30 mg;",
+          "dosageForm": "C42998"
+        },
+        "current": {
+          "imprint": "10;10;10;ZE;39",
+          "colors": [
+            "WHITE"
+          ],
+          "shapes": [
+            "CAPSULE"
+          ],
+          "sizeMm": 17,
+          "scoreValue": 3,
+          "strength": "BUSPIRONE HYDROCHLORIDE 30 mg/1",
+          "dosageForm": "TABLET"
+        }
+      },
+      {
+        "id": "pillbox_nlm_68682_705",
+        "productNdc": "68682-705",
+        "name": "Diltiazem Hydrochloride",
+        "reasons": [
+          "imprint_mismatch"
+        ],
+        "fields": {
+          "ndc": {
+            "status": "match"
+          },
+          "imprint": {
+            "status": "mismatch",
+            "detail": {
+              "source": "B;180;mg",
+              "target": "B;180"
+            }
+          },
+          "colors": {
+            "status": "match"
+          },
+          "shapes": {
+            "status": "match"
+          },
+          "sizeMm": {
+            "status": "match"
+          },
+          "scoreValue": {
+            "status": "match"
+          },
+          "strength": {
+            "status": "match"
+          },
+          "dosageForm": {
+            "status": "match"
+          }
+        },
+        "archived": {
+          "imprint": "B;180;mg",
+          "colors": "WHITE",
+          "shapes": "OVAL",
+          "sizeMm": 15,
+          "scoreValue": 1,
+          "strength": "Diltiazem Hydrochloride 180 mg;",
+          "dosageForm": "C42927"
+        },
+        "current": {
+          "imprint": "B;180",
+          "colors": [
+            "WHITE"
+          ],
+          "shapes": [
+            "OVAL"
+          ],
+          "sizeMm": 15,
+          "scoreValue": 1,
+          "strength": "DILTIAZEM HYDROCHLORIDE 180 mg/1",
+          "dosageForm": "TABLET, EXTENDED RELEASE"
+        }
+      },
+      {
+        "id": "pillbox_nlm_68682_706",
+        "productNdc": "68682-706",
+        "name": "Diltiazem Hydrochloride",
+        "reasons": [
+          "imprint_mismatch"
+        ],
+        "fields": {
+          "ndc": {
+            "status": "match"
+          },
+          "imprint": {
+            "status": "mismatch",
+            "detail": {
+              "source": "B;240;mg",
+              "target": "B;240"
+            }
+          },
+          "colors": {
+            "status": "match"
+          },
+          "shapes": {
+            "status": "match"
+          },
+          "sizeMm": {
+            "status": "match"
+          },
+          "scoreValue": {
+            "status": "match"
+          },
+          "strength": {
+            "status": "match"
+          },
+          "dosageForm": {
+            "status": "match"
+          }
+        },
+        "archived": {
+          "imprint": "B;240;mg",
+          "colors": "WHITE",
+          "shapes": "OVAL",
+          "sizeMm": 17,
+          "scoreValue": 1,
+          "strength": "Diltiazem Hydrochloride 240 mg;",
+          "dosageForm": "C42927"
+        },
+        "current": {
+          "imprint": "B;240",
+          "colors": [
+            "WHITE"
+          ],
+          "shapes": [
+            "OVAL"
+          ],
+          "sizeMm": 17,
+          "scoreValue": 1,
+          "strength": "DILTIAZEM HYDROCHLORIDE 240 mg/1",
+          "dosageForm": "TABLET, EXTENDED RELEASE"
+        }
+      },
+      {
+        "id": "pillbox_nlm_68682_707",
+        "productNdc": "68682-707",
+        "name": "Diltiazem Hydrochloride",
+        "reasons": [
+          "imprint_mismatch"
+        ],
+        "fields": {
+          "ndc": {
+            "status": "match"
+          },
+          "imprint": {
+            "status": "mismatch",
+            "detail": {
+              "source": "B;300;mg",
+              "target": "B;300"
+            }
+          },
+          "colors": {
+            "status": "match"
+          },
+          "shapes": {
+            "status": "match"
+          },
+          "sizeMm": {
+            "status": "match"
+          },
+          "scoreValue": {
+            "status": "match"
+          },
+          "strength": {
+            "status": "match"
+          },
+          "dosageForm": {
+            "status": "match"
+          }
+        },
+        "archived": {
+          "imprint": "B;300;mg",
+          "colors": "WHITE",
+          "shapes": "OVAL",
+          "sizeMm": 18,
+          "scoreValue": 1,
+          "strength": "Diltiazem Hydrochloride 300 mg;",
+          "dosageForm": "C42927"
+        },
+        "current": {
+          "imprint": "B;300",
+          "colors": [
+            "WHITE"
+          ],
+          "shapes": [
+            "OVAL"
+          ],
+          "sizeMm": 18,
+          "scoreValue": 1,
+          "strength": "DILTIAZEM HYDROCHLORIDE 300 mg/1",
+          "dosageForm": "TABLET, EXTENDED RELEASE"
+        }
+      },
+      {
+        "id": "pillbox_nlm_68682_709",
+        "productNdc": "68682-709",
+        "name": "Diltiazem Hydrochloride",
+        "reasons": [
+          "imprint_mismatch"
+        ],
+        "fields": {
+          "ndc": {
+            "status": "match"
+          },
+          "imprint": {
+            "status": "mismatch",
+            "detail": {
+              "source": "B;420;mg",
+              "target": "B;420"
+            }
+          },
+          "colors": {
+            "status": "match"
+          },
+          "shapes": {
+            "status": "match"
+          },
+          "sizeMm": {
+            "status": "match"
+          },
+          "scoreValue": {
+            "status": "match"
+          },
+          "strength": {
+            "status": "match"
+          },
+          "dosageForm": {
+            "status": "match"
+          }
+        },
+        "archived": {
+          "imprint": "B;420;mg",
+          "colors": "WHITE",
+          "shapes": "OVAL",
+          "sizeMm": 19,
+          "scoreValue": 1,
+          "strength": "Diltiazem Hydrochloride 420 mg;",
+          "dosageForm": "C42927"
+        },
+        "current": {
+          "imprint": "B;420",
+          "colors": [
+            "WHITE"
+          ],
+          "shapes": [
+            "OVAL"
+          ],
+          "sizeMm": 19,
+          "scoreValue": 1,
+          "strength": "DILTIAZEM HYDROCHLORIDE 420 mg/1",
+          "dosageForm": "TABLET, EXTENDED RELEASE"
+        }
+      },
+      {
+        "id": "pillbox_nlm_76282_201",
+        "productNdc": "76282-201",
+        "name": "Fosinopril sodium",
+        "reasons": [
+          "score_mismatch"
+        ],
+        "fields": {
+          "ndc": {
+            "status": "match"
+          },
+          "imprint": {
+            "status": "match"
+          },
+          "colors": {
+            "status": "match"
+          },
+          "shapes": {
+            "status": "match"
+          },
+          "sizeMm": {
+            "status": "match"
+          },
+          "scoreValue": {
+            "status": "mismatch",
+            "detail": {
+              "source": 1,
+              "target": 2
+            }
+          },
+          "strength": {
+            "status": "match"
+          },
+          "dosageForm": {
+            "status": "match"
+          }
+        },
+        "archived": {
+          "imprint": "IG;201",
+          "colors": "WHITE",
+          "shapes": "ROUND",
+          "sizeMm": 7,
+          "scoreValue": 1,
+          "strength": "FOSINOPRIL SODIUM 20 mg;",
+          "dosageForm": "C42998"
+        },
+        "current": {
+          "imprint": "IG;201",
+          "colors": [
+            "WHITE"
+          ],
+          "shapes": [
+            "ROUND"
+          ],
+          "sizeMm": 7,
+          "scoreValue": 2,
+          "strength": "FOSINOPRIL SODIUM 20 mg/1",
+          "dosageForm": "TABLET"
+        }
+      },
+      {
+        "id": "pillbox_nlm_76282_202",
+        "productNdc": "76282-202",
+        "name": "Fosinopril sodium",
+        "reasons": [
+          "score_mismatch"
+        ],
+        "fields": {
+          "ndc": {
+            "status": "match"
+          },
+          "imprint": {
+            "status": "match"
+          },
+          "colors": {
+            "status": "match"
+          },
+          "shapes": {
+            "status": "match"
+          },
+          "sizeMm": {
+            "status": "match"
+          },
+          "scoreValue": {
+            "status": "mismatch",
+            "detail": {
+              "source": 1,
+              "target": 2
+            }
+          },
+          "strength": {
+            "status": "match"
+          },
+          "dosageForm": {
+            "status": "match"
+          }
+        },
+        "archived": {
+          "imprint": "IG;202",
+          "colors": "WHITE",
+          "shapes": "ROUND",
+          "sizeMm": 10,
+          "scoreValue": 1,
+          "strength": "FOSINOPRIL SODIUM 40 mg;",
+          "dosageForm": "C42998"
+        },
+        "current": {
+          "imprint": "IG;202",
+          "colors": [
+            "WHITE"
+          ],
+          "shapes": [
+            "ROUND"
+          ],
+          "sizeMm": 10,
+          "scoreValue": 2,
+          "strength": "FOSINOPRIL SODIUM 40 mg/1",
+          "dosageForm": "TABLET"
+        }
+      }
+    ],
+    "finalCoveragePct": 4.428
   },
   "sourcesReviewed": {
     "nlmPillboxArchive": "Official NLM data: Pillbox archived data Socrata crzr-uvwg (has_image=true rows) + final ZIP pillbox_production_images_full_202008.zip (8,693 JPEGs). Originally NLM-sourced image rows are U.S. Government works; SPL rows are labeler-contributed and excluded.",

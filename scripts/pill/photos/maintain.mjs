@@ -14,6 +14,7 @@ const args = process.argv.slice(2)
 const SOURCE_INDEX = path.join(ROOT, 'public', 'pill-identifier', 'search-index.json')
 const MANIFEST = path.join(ROOT, 'public', 'pill-identifier', 'manifest.json')
 const SOURCE_PHOTOS = path.join(ROOT, 'data', 'pill-identifier', 'photo-catalog-source.json')
+const HASH_MANIFEST = path.join(ROOT, 'data', 'pill-identifier', 'pillbox-archive-hashes.json')
 const OUT_CATALOG = path.join(ROOT, 'public', 'pill-identifier', 'photos', 'catalog.json')
 const MAINTENANCE = path.join(ROOT, 'data', 'pill-identifier', 'photo-maintenance.json')
 const REMOTE_DUE_MS = Number(process.env.PILL_PHOTO_REMOTE_DUE_HOURS || '168') * 3600 * 1000
@@ -88,6 +89,21 @@ function mirrorImageFile(url) {
   } catch { return null }
 }
 
+async function fetchMirrorRawHash(url) {
+  try {
+    const ctrl = new AbortController()
+    const timer = setTimeout(() => ctrl.abort(), 20000)
+    const res = await fetch(url, { headers: { 'User-Agent': USER_AGENT, Accept: 'image/jpeg' }, signal: ctrl.signal })
+    clearTimeout(timer)
+    if (res.status === 404 || res.status === 410) return { removed: true, status: res.status }
+    if (!res.ok) return { error: `HTTP ${res.status}`, status: res.status }
+    const bytes = Buffer.from(await res.arrayBuffer())
+    return { sha256: crypto.createHash('sha256').update(bytes).digest('hex'), bytes: bytes.length }
+  } catch (err) {
+    return { error: err?.message || 'network_error' }
+  }
+}
+
 async function fetchGithubMirrorTree() {
   let lastError = ''
   for (let attempt = 0; attempt < 3; attempt++) {
@@ -131,14 +147,17 @@ async function main() {
   const now = new Date().toISOString()
   const sourcePhotos = Array.isArray(source?.photos) ? source.photos : []
 
+  const archiveHashes = fs.existsSync(HASH_MANIFEST) ? readJson(HASH_MANIFEST) : null
+  if (!archiveHashes?.files || archiveHashes.count !== Object.keys(archiveHashes.files).length) throw new Error(`Archive hash manifest missing or malformed: ${path.relative(ROOT, HASH_MANIFEST)}`)
+  const archiveByName = new Map(Object.entries(archiveHashes.files))
   let remoteResults = null
-  let remoteCheck = { performed: false, dueAfterHours: Math.round(REMOTE_DUE_MS / 3600000), checkedAt: previousMaintenance?.lastRemoteCheckAt || null, reason: 'not_due', results: {} }
+  let remoteCheck = { performed: false, dueAfterHours: Math.round(REMOTE_DUE_MS / 3600000), checkedAt: previousMaintenance?.lastRemoteCheckAt || null, reason: 'not_due', results: {}, hashSample: null }
   const lastRemoteMs = previousMaintenance?.lastRemoteCheckAt ? Date.parse(previousMaintenance.lastRemoteCheckAt) : 0
   const due = FORCE_REMOTE || !lastRemoteMs || (Date.now() - lastRemoteMs) >= REMOTE_DUE_MS
   const remotePerformedNow = CHECK_REMOTE && due
   if (CHECK_REMOTE && due) {
     remoteResults = {}
-    remoteCheck = { performed: true, dueAfterHours: Math.round(REMOTE_DUE_MS / 3600000), checkedAt: now, reason: 'due', results: {} }
+    remoteCheck = { performed: true, dueAfterHours: Math.round(REMOTE_DUE_MS / 3600000), checkedAt: now, reason: 'due', results: {}, hashSample: null }
     const titles = [...new Set(sourcePhotos.filter((p) => p.provider === 'wikimedia_nlm').map((p) => p.sourceTitle).filter(Boolean))]
     for (let i = 0; i < titles.length; i++) {
       if (i) await sleep(1250) // respectful spacing: ~1 metadata request/second, no image downloads
@@ -162,7 +181,7 @@ async function main() {
       } else {
         const byName = new Map(tree.tree
           .filter((x) => x.type === 'blob' && /^images\/[^/]+\.jpg$/.test(x.path))
-          .map((x) => [x.path.slice('images/'.length), x.size]))
+          .map((x) => [x.path.slice('images/'.length), { size: x.size, sha: x.sha }]))
         for (const p of mirrorPhotos) {
           const viewFiles = (Array.isArray(p.views) ? p.views : []).map((v) => ({
             file: mirrorImageFile(v?.url || v?.pageUrl),
@@ -181,9 +200,12 @@ async function main() {
           let missing = null
           let changed = null
           for (const view of viewFiles) {
-            const size = byName.get(view.file)
-            if (size === undefined) { missing = view.file; break }
-            if (view.bytes != null && size !== view.bytes) { changed = view.file; break }
+            const entry = byName.get(view.file)
+            const expected = archiveByName.get(view.file)
+            if (entry === undefined) { missing = view.file; break }
+            if (view.bytes != null && entry.size !== view.bytes) { changed = view.file; break }
+            if (!expected) { changed = view.file; break }
+            if (expected.size !== entry.size || expected.gitSha1 !== entry.sha) { changed = view.file; break }
           }
           if (missing) {
             remoteResults[p.id] = { removed: true }
@@ -193,8 +215,53 @@ async function main() {
             remoteCheck.results[p.id] = { status: 'changed', file: changed }
           } else {
             remoteResults[p.id] = { metadata: {} }
-            remoteCheck.results[p.id] = { status: 'ok', files: viewFiles.length }
+            remoteCheck.results[p.id] = { status: 'ok', files: viewFiles.length, contentSha1Verified: true }
           }
+        }
+        // Incremental raw-byte verification: a small deterministic rotating
+        // sample is fetched into memory only (never stored) and hashed against
+        // the official archive manifest. Avoids recurring bulk downloads.
+        const sampleCount = Math.max(0, Number(process.env.PILL_PHOTO_HASH_SAMPLE || '8'))
+        if (sampleCount > 0 && mirrorPhotos.length) {
+          const sorted = [...mirrorPhotos].sort((a, b) => String(a.id).localeCompare(String(b.id)))
+          const week = Math.floor(Date.now() / (7 * 86400000))
+          const selected = []
+          const step = Math.max(1, Math.floor(sorted.length / sampleCount))
+          const seen = new Set()
+          for (let i = 0; i < sampleCount; i++) {
+            const idx = (week * 17 + i * step) % sorted.length
+            const p = sorted[idx]
+            if (!p || seen.has(p.id)) continue
+            seen.add(p.id)
+            selected.push(p)
+          }
+          let verified = 0
+          let mismatches = 0
+          let outages = 0
+          for (const p of selected) {
+            const firstView = Array.isArray(p.views) ? p.views[0] : null
+            const file = mirrorImageFile(firstView?.url || firstView?.pageUrl)
+            const expected = file ? archiveByName.get(file) : null
+            if (!file || !expected || !firstView?.url) { outages++; continue }
+            const result = await fetchMirrorRawHash(firstView.url)
+            if (result.removed) {
+              remoteResults[p.id] = { removed: true }
+              remoteCheck.results[p.id] = { status: 'removed', file }
+              mismatches++
+              continue
+            }
+            if (result.error) { outages++; continue }
+            if (result.sha256 === expected.sha256 && result.bytes === expected.size) {
+              verified++
+              remoteCheck.results[p.id] = { ...(remoteCheck.results[p.id] || { status: 'ok' }), rawSha256Verified: true }
+            } else {
+              mismatches++
+              remoteResults[p.id] = { changed: true }
+              remoteCheck.results[p.id] = { status: 'changed', file, rawSha256Verified: false }
+            }
+            await sleep(250)
+          }
+          remoteCheck.hashSample = { requested: sampleCount, selected: selected.length, rawSha256Verified: verified, mismatches, outages, manifestVerifiedAt: archiveHashes.verifiedAt || null }
         }
       }
     }

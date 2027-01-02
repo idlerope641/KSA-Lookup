@@ -1,6 +1,7 @@
 'use client'
 
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent, type PointerEvent as ReactPointerEvent } from 'react'
+import { adminPhotoImprint, adminPhotoLabelerChanged, filterAdminPhotos, paginateAdminPhotos, PHOTO_ADMIN_PAGE_SIZE } from '../lib/pill/photo-admin.mjs'
 import {
   adminAuditLog,
   adminApproveLegalDocument,
@@ -67,7 +68,16 @@ import {
 } from '../lib/department-provisioning'
 
 type AdminSection = 'statistics' | 'overview' | 'invitations' | 'requests' | 'users' | 'devices' | 'security' | 'legal' | 'states' | 'health' | 'pill-photos'
-type AdminPhotoCatalog = { generatedAt?: string; verifiedAt?: string; photos?: Array<{ id: string; productNdc?: string; name?: string; provider?: string; views?: unknown[]; matchMethod?: string; verifiedAt?: string }>; stats?: Record<string, unknown> }
+type AdminPhotoCatalog = {
+  generatedAt?: string; verifiedAt?: string
+  photos?: Array<{
+    id: string; productNdc?: string; name?: string; provider?: string; views?: unknown[]; matchMethod?: string; verifiedAt?: string;
+    imprint?: string; imprintCompact?: string; labelerName?: string; archivedLabeler?: string;
+    federalSchedule?: string | null; kansasSchedule?: string | null;
+    continuityStatus?: string; labelerChanged?: boolean; sourceDate?: string; archiveDate?: string; historical?: boolean;
+  }>
+  stats?: Record<string, unknown>
+}
 type StateRow = { state_id: string; availability: string; enabled: boolean; legal_database_version: string | null; notes: string | null }
 type AuditRow = { id: number; action: string; target_id: string | null; created_at: string; metadata: Record<string, unknown> }
 
@@ -271,6 +281,20 @@ export function AdminPanel({ session }: { session: CloudSession | null }) {
   const [photoDraftGithubProvider, setPhotoDraftGithubProvider] = useState(false)
   const [photoDraftDisabledIds, setPhotoDraftDisabledIds] = useState<string[]>([])
   const [photoDraftReason, setPhotoDraftReason] = useState('')
+  const [photoAdminQuery, setPhotoAdminQuery] = useState('')
+  const [photoAdminProvider, setPhotoAdminProvider] = useState('all')
+  const [photoAdminSchedule, setPhotoAdminSchedule] = useState('all')
+  const [photoAdminStatus, setPhotoAdminStatus] = useState('all')
+  const [photoAdminPage, setPhotoAdminPage] = useState(0)
+  const photoAdminFiltered = useMemo(
+    () => filterAdminPhotos(photoCatalog?.photos || [], { query: photoAdminQuery, provider: photoAdminProvider, schedule: photoAdminSchedule, status: photoAdminStatus }),
+    [photoCatalog, photoAdminQuery, photoAdminProvider, photoAdminSchedule, photoAdminStatus],
+  )
+  const photoAdminPageData = useMemo(
+    () => paginateAdminPhotos(photoAdminFiltered, photoAdminPage, PHOTO_ADMIN_PAGE_SIZE),
+    [photoAdminFiltered, photoAdminPage],
+  )
+  useEffect(() => { setPhotoAdminPage(0) }, [photoAdminQuery, photoAdminProvider, photoAdminSchedule, photoAdminStatus, photoCatalog])
   const [photoCatalogError, setPhotoCatalogError] = useState('')
   const [stats, setStats] = useState<AdminStats | null>(null)
   const [invitations, setInvitations] = useState<InvitationRow[]>([])
@@ -1603,28 +1627,80 @@ export function AdminPanel({ session }: { session: CloudSession | null }) {
 
           <div className="admin-card" data-photo-references-card>
             <p className="admin-card-title">Verified photograph references</p>
-            <p className="admin-note">Disable individual problematic references without redeployment. Disabled references are excluded from the public catalog lookup on the next request immediately.</p>
-            {photoCatalog?.photos?.length ? photoCatalog.photos.map((photo) => {
-              const disabled = photoDraftDisabledIds.includes(photo.id)
-              return (
-                <label key={photo.id} className="admin-check-row" data-photo-ref={photo.id}>
-                  <input
-                    type="checkbox"
-                    checked={!disabled}
-                    disabled={!photoConfig || photoSaving}
-                    onChange={(e) => {
-                      const enable = e.target.checked
-                      setPhotoDraftDisabledIds((prev) => enable ? prev.filter((x) => x !== photo.id) : [...new Set([...prev, photo.id])])
-                    }}
-                    data-photo-ref-toggle={photo.id}
-                  />
-                  <span>
-                    <b>{photo.name || 'Medication'} · NDC {photo.productNdc}</b>
-                    <small>{photo.provider} · {photo.views?.length || 0} view(s) · {photo.matchMethod || 'verified association'} · verified {photo.verifiedAt ? fmt(photo.verifiedAt) : '—'} · {disabled ? 'DISABLED' : 'available on request'}</small>
+            <p className="admin-note">Disable individual problematic references without redeployment. Disabled references are excluded from the public catalog lookup on the next request immediately. Search and filter the catalog by medication, NDC, imprint, labeler, provider, controlled-substance schedule or verification status.</p>
+            {photoCatalog?.photos?.length ? (
+              <>
+                <div className="grid grid-cols-1 gap-2 sm:grid-cols-2" data-photo-admin-filters>
+                  <label className="admin-field sm:col-span-2">Search name, NDC, imprint, labeler, provider or schedule
+                    <input
+                      className="admin-input"
+                      value={photoAdminQuery}
+                      onChange={(e) => setPhotoAdminQuery(e.target.value)}
+                      placeholder="e.g., oxycodone, 0603-5339, 5092V, Teva, NLM, CII"
+                      data-photo-admin-search
+                      aria-label="Search photograph references"
+                    />
+                  </label>
+                  <label className="admin-field">Provider
+                    <select className="admin-input" value={photoAdminProvider} onChange={(e) => setPhotoAdminProvider(e.target.value)} data-photo-admin-provider-filter>
+                      <option value="all">All providers</option>
+                      {PHOTO_PROVIDERS.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
+                    </select>
+                  </label>
+                  <label className="admin-field">Controlled-substance schedule
+                    <select className="admin-input" value={photoAdminSchedule} onChange={(e) => setPhotoAdminSchedule(e.target.value)} data-photo-admin-schedule-filter>
+                      <option value="all">All schedules</option>
+                      <option value="federal:CII">Federal CII</option>
+                      <option value="federal:CIII">Federal CIII</option>
+                      <option value="federal:CIV">Federal CIV</option>
+                      <option value="federal:CV">Federal CV</option>
+                      <option value="kansas:CII">Kansas CII</option>
+                      <option value="kansas:CIII">Kansas CIII</option>
+                      <option value="kansas:CIV">Kansas CIV</option>
+                      <option value="kansas:CV">Kansas CV</option>
+                      <option value="controlled">Any verified federal or Kansas schedule</option>
+                      <option value="none">No verified federal or Kansas schedule</option>
+                    </select>
+                  </label>
+                  <label className="admin-field">Verification status
+                    <select className="admin-input" value={photoAdminStatus} onChange={(e) => setPhotoAdminStatus(e.target.value)} data-photo-admin-status-filter>
+                      <option value="all">All verification statuses</option>
+                      <option value="current">Verified current product association</option>
+                      <option value="historical">Verified historical/discontinued association</option>
+                      <option value="labeler_changed">Archived/current labeler differs</option>
+                    </select>
+                  </label>
+                </div>
+                <div className="admin-btn-row" data-photo-admin-pagination>
+                  <button type="button" className="admin-secondary admin-btn-sm" disabled={photoAdminPageData.page <= 0} onClick={() => setPhotoAdminPage((p) => Math.max(0, p - 1))} data-photo-admin-page-prev>Previous 50</button>
+                  <span className="admin-row-meta" data-photo-admin-page-info>
+                    Showing {photoAdminPageData.total ? photoAdminPageData.start + 1 : 0}–{photoAdminPageData.end} of {photoAdminPageData.total} matching references · page {photoAdminPageData.page + 1} of {photoAdminPageData.pages} · {photoDraftDisabledIds.length} disabled selected
                   </span>
-                </label>
-              )
-            }) : <p className="admin-note">No verified approved photograph references are present in the catalog.</p>}
+                  <button type="button" className="admin-secondary admin-btn-sm" disabled={photoAdminPageData.page + 1 >= photoAdminPageData.pages} onClick={() => setPhotoAdminPage((p) => p + 1)} data-photo-admin-page-next>Next 50</button>
+                </div>
+                {photoAdminPageData.items.length ? photoAdminPageData.items.map((photo) => {
+                  const disabled = photoDraftDisabledIds.includes(photo.id)
+                  return (
+                    <label key={photo.id} className="admin-check-row" data-photo-ref={photo.id}>
+                      <input
+                        type="checkbox"
+                        checked={!disabled}
+                        disabled={!photoConfig || photoSaving}
+                        onChange={(e) => {
+                          const enable = e.target.checked
+                          setPhotoDraftDisabledIds((prev) => enable ? prev.filter((x) => x !== photo.id) : [...new Set([...prev, photo.id])])
+                        }}
+                        data-photo-ref-toggle={photo.id}
+                      />
+                      <span>
+                        <b>{photo.name || 'Medication'} · NDC {photo.productNdc}{adminPhotoImprint(photo) ? ` · imprint ${adminPhotoImprint(photo)}` : ''}</b>
+                        <small>{photo.provider} · {photo.labelerName || photo.archivedLabeler || 'labeler unknown'} · {photo.federalSchedule ? `federal ${photo.federalSchedule}` : (photo.kansasSchedule ? `Kansas ${photo.kansasSchedule}` : 'no verified schedule')} · {photo.continuityStatus === 'verified_historical_product' ? 'historical/discontinued association' : 'current product verified'}{adminPhotoLabelerChanged(photo) ? ' · labeler changed' : ''} · {photo.views?.length || 0} view(s) · {photo.matchMethod || 'verified association'} · verified {photo.verifiedAt ? fmt(photo.verifiedAt) : '—'} · {disabled ? 'DISABLED' : 'available on request'}</small>
+                      </span>
+                    </label>
+                  )
+                }) : <p className="admin-note">No approved photograph references match these filters.</p>}
+              </>
+            ) : <p className="admin-note">No verified approved photograph references are present in the catalog.</p>}
           </div>
 
           <div className="admin-card" data-photo-save-card>
