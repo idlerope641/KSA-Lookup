@@ -476,8 +476,17 @@ html[data-theme='dark'] { --nav-selected-bg: #2c2c2e; --nav-selected-border: rgb
   transform: none;
   visibility: hidden;
 }
-.app-shell:has(.citation-dock) > .app-main {
-  padding-bottom: calc(330px + env(safe-area-inset-bottom, 0px)) !important;
+.app-shell[data-citation-dock-active='true'] > .app-main {
+  padding-bottom: calc(var(--citation-dock-height, 170px) + 20px) !important;
+}
+.app-shell[data-keyboard-open='true'] {
+  grid-template-rows: minmax(0, 1fr);
+}
+.app-shell[data-keyboard-open='true'] > .nav-tabs.app-tabbar {
+  display: none !important;
+}
+.app-shell[data-keyboard-open='true'] > .app-main {
+  scroll-padding-bottom: 140px;
 }
 @media (display-mode: standalone) {
   html:has(.app-shell), html:has(.app-shell) body {

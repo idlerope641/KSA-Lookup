@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
+import { useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { APP_ENV } from '../lib/app-env'
 import {
   centralDateInput,
@@ -12,10 +12,13 @@ import {
   infractionsFromCharges,
   loadCitationDraft,
   saveCitationDraft,
+  totalsForCharges,
   type CitationCharge,
   type CitationFields,
   type CitationRecord,
 } from '../lib/citations'
+import { caseNumberPlaceholderForYear } from '../lib/calendar-year.mjs'
+import { useLocalCalendarYear } from '../lib/use-local-calendar-year'
 import {
   CITATIONS_BACKUP_MIN_PASSWORD,
   decryptCitationsBackup,
@@ -232,13 +235,17 @@ function CitationFieldsInputs({
   onChange,
   idPrefix,
   chargesLink,
+  afterCharges,
 }: {
   values: CitationFields
   onChange: (next: CitationFields) => void
   idPrefix: string
   chargesLink?: { label: string; onClick: () => void }
+  afterCharges?: ReactNode
 }) {
   const set = (key: keyof CitationFields, value: string) => onChange({ ...values, [key]: value })
+  const localYear = useLocalCalendarYear()
+  const caseNumberPlaceholder = localYear == null ? 'e.g. YYYY-0001' : caseNumberPlaceholderForYear(localYear)
   return (
     <div className="space-y-3">
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -248,7 +255,8 @@ function CitationFieldsInputs({
             id={`${idPrefix}-case-number`}
             value={values.caseNumber}
             onChange={(e) => set('caseNumber', e.target.value)}
-            placeholder="e.g. 2026-0001"
+            placeholder={caseNumberPlaceholder}
+            data-case-number-placeholder="local-calendar-year"
             autoComplete="off"
             className={fieldClass}
           />
@@ -293,12 +301,13 @@ function CitationFieldsInputs({
         </label>
         {chargesLink && (
           <div className="mt-1.5 flex justify-end">
-            <button type="button" onClick={chargesLink.onClick} className="cit-link-btn">
+            <button type="button" onClick={chargesLink.onClick} className="cit-link-btn" data-edit-charges-link>
               {chargesLink.label}
             </button>
           </div>
         )}
       </div>
+      {afterCharges}
       <label className="block min-w-0">
         <span className="cit-field-label">Officer notes</span>
         <textarea
@@ -316,11 +325,13 @@ function CitationFieldsInputs({
 
 function CitationTemplateForm({
   charges,
+  courtCost,
   onSave,
   onBasket,
   onViewHistory,
 }: {
   charges: CitationCharge[]
+  courtCost: number
   onSave: (fields: CitationFields) => Promise<void>
   onBasket: () => void
   onViewHistory?: () => void
@@ -473,6 +484,31 @@ function CitationTemplateForm({
           label: charges.length ? 'Edit charges in Lookup' : 'Add charges in Lookup',
           onClick: onBasket,
         }}
+        afterCharges={charges.length > 0 ? (() => {
+          const totals = totalsForCharges(charges, courtCost)
+          return (
+            <section className="cit-inline-summary" data-citation-inline-summary aria-label="Linked charges summary">
+              <div className="cit-inline-summary-head">
+                <span className="cit-inline-summary-title">
+                  Linked charges · {charges.length}/4
+                </span>
+                <span className="cit-inline-summary-total" data-inline-total>
+                  {totals.total === 0 ? 'Reference' : `$${totals.total.toFixed(2)}`}
+                </span>
+              </div>
+              <p className="cit-inline-summary-meta">
+                Fines ${totals.sum.toFixed(2)}
+                {totals.surcharge ? ` + surcharge $${totals.surcharge.toFixed(2)}` : ''}
+                {' · '}{totals.court ? `court $${totals.court.toFixed(2)}` : 'no court cost'}
+                {totals.appear ? ` · ${totals.appear} must appear` : ''}
+                {totals.hard ? ' · must-appear/reference' : ''}
+              </p>
+              <p className="cit-inline-summary-note">
+                Inline summary only — no floating basket appears over this form. Select Edit charges in Lookup to change linked violations.
+              </p>
+            </section>
+          )
+        })() : null}
       />
 
       {error && (
@@ -1079,6 +1115,7 @@ export function CitationsPanel({
       <div id="cit-panel-new" role="tabpanel" aria-labelledby="cit-tab-new" hidden={view !== 'new'}>
         <CitationTemplateForm
           charges={charges}
+          courtCost={courtCost}
           onSave={onSave}
           onBasket={onBasket}
           onViewHistory={() => setView('history')}

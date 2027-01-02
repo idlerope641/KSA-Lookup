@@ -10,12 +10,20 @@ on:
       - 'app/pill-identifier.css'
       - 'app/page.tsx'
       - 'app/layout.tsx'
+      - 'app/citation-ui.tsx'
+      - 'app/brand.css'
+      - 'app/globals.css'
       - 'lib/pill/**'
+      - 'lib/citations.ts'
+      - 'lib/calendar-year.*'
+      - 'lib/use-local-calendar-year.ts'
+      - 'lib/citation-workflow.*'
       - 'public/pill-identifier/**'
       - 'public/sw.js'
       - 'data/pill-identifier/**'
       - 'docs/pill-identifier/**'
       - 'scripts/pill/**'
+      - 'scripts/ui/**'
       - 'scripts/audit-security.mjs'
       - 'supabase/migrations/**'
       - '.github/workflows/pill-identifier-validation.yml'
@@ -27,12 +35,20 @@ on:
       - 'app/pill-identifier.css'
       - 'app/page.tsx'
       - 'app/layout.tsx'
+      - 'app/citation-ui.tsx'
+      - 'app/brand.css'
+      - 'app/globals.css'
       - 'lib/pill/**'
+      - 'lib/citations.ts'
+      - 'lib/calendar-year.*'
+      - 'lib/use-local-calendar-year.ts'
+      - 'lib/citation-workflow.*'
       - 'public/pill-identifier/**'
       - 'public/sw.js'
       - 'data/pill-identifier/**'
       - 'docs/pill-identifier/**'
       - 'scripts/pill/**'
+      - 'scripts/ui/**'
       - 'scripts/audit-security.mjs'
       - 'supabase/migrations/**'
   workflow_dispatch: {}
@@ -64,6 +80,8 @@ jobs:
         run: node scripts/audit-security.mjs
       - name: Lookup redesign, navigation and administrator security gates
         run: node scripts/ui/test-lookup-redesign.mjs
+      - name: Citation year-placeholder, basket visibility, workflow and keyboard gates
+        run: node scripts/ui/test-citation-workflow.mjs
       - name: Online-only Pill Photograph provider/permission/catalog/security gates
         run: node scripts/pill/photos/test.mjs
       - name: Existing search reliability regression gates

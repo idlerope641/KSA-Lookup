@@ -50,7 +50,9 @@
     "pill:benchmark": "node scripts/pill/benchmark.mjs",
     "test:ui": "node scripts/ui/test-lookup-redesign.mjs",
     "pill:photos": "node scripts/pill/photos/maintain.mjs",
-    "pill:photos:test": "node scripts/pill/photos/test.mjs"
+    "pill:photos:test": "node scripts/pill/photos/test.mjs",
+    "test:citation": "node scripts/ui/test-citation-workflow.mjs",
+    "test:citation:browser": "node scripts/ui/test-citation-browser.cjs"
   },
   "dependencies": {
     "@tesseract.js-data/eng": "^1.0.0",

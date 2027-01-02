@@ -81,6 +81,7 @@ jobs:
         run: |
           npm run security:audit
           node scripts/ui/test-lookup-redesign.mjs
+          node scripts/ui/test-citation-workflow.mjs
           node scripts/pill/photos/test.mjs
           node scripts/smart/test.mjs
           node scripts/smart/eval.mjs

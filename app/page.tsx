@@ -1,6 +1,6 @@
 'use client'
 
-import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { memo, useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import { search, keyOf, offenses, offenseCards, legalReferences, suggestions } from '../lib/search'
 import { isLegalReference, caseLawReferences, legalReferenceCounts } from '../lib/references'
 import { referenceNews } from '../lib/reference-news'
@@ -65,6 +65,7 @@ import { LookupAccuracyNotice, ReportInaccuracyButton } from './feature-notice'
 import PillIdentifier from './pill-identifier'
 import { LookupDashboard } from './lookup-dashboard'
 import { categoryById, categoryResultFilter, filterForCategory, isDashboardVisible, navTabs, shouldRestoreDashboardOnQueryChange, tabLabel, type LookupCategoryId } from '../lib/lookup-ui.mjs'
+import { chooseChargeGroupIndex, findChargeLocation, scrollDeltaForVisibility, shouldShowCitationBasket, shouldShowInstallBanner } from '../lib/citation-workflow.mjs'
 
 const FAV_KEY = 'kslaw.favorites'
 const EXACT_STATUTE_RE = /^(?:k\.?\s*s\.?\s*a\.?\s*)?\d{1,3}[a-z]?\s*[-\u2010-\u2015]\s*\d[\d,]*(?:[a-z]?)(?:\s*\([a-z0-9]+\))*\s*\.?$/i
@@ -121,6 +122,9 @@ function PageInner() {
   const [entitlementChecked, setEntitlementChecked] = useState(false)
   const [proNotice, setProNotice] = useState('')
   const [navHidden, setNavHidden] = useState(false)
+  const [keyboardOpen, setKeyboardOpen] = useState(false)
+  const [citationDockHeight, setCitationDockHeight] = useState(0)
+  const citationDockRef = useRef<HTMLDivElement | null>(null)
   const lastEntitlementRefreshRef = useRef(0)
   const proAccess = TEST_PRO_ACCESS || (entitlementChecked && isPremiumTier(effectiveTierFromClaims(entitlementClaims)))
   const requirePro = useCallback((feature: string) => {
@@ -461,7 +465,17 @@ function PageInner() {
     }
   }, [])
 
-  useEffect(() => { setNavHidden(false); document.querySelector('.app-shell > .app-main')?.scrollTo(0, 0) }, [tab])
+  useEffect(() => {
+    // Dismiss an on-screen keyboard when changing primary tabs so the next
+    // screen starts from the correct viewport/layout and never retains focus
+    // inside a hidden panel.
+    const active = document.activeElement
+    if (active instanceof HTMLElement && /^(INPUT|TEXTAREA|SELECT)$/.test(active.tagName)) {
+      try { active.blur() } catch {}
+    }
+    setNavHidden(false)
+    document.querySelector('.app-shell > .app-main')?.scrollTo(0, 0)
+  }, [tab])
 
   useEffect(() => {
     let lastY = 0
@@ -488,14 +502,66 @@ function PageInner() {
     let maxH = Math.max(window.innerHeight, vv.height)
     let lastW = window.innerWidth
     const onResize = () => {
-      if (Math.abs(window.innerWidth - lastW) > 80) { lastW = window.innerWidth; maxH = Math.max(window.innerHeight, vv.height); setNavHidden(false); return }
+      if (Math.abs(window.innerWidth - lastW) > 80) {
+        lastW = window.innerWidth
+        maxH = Math.max(window.innerHeight, vv.height)
+        setKeyboardOpen(false)
+        setNavHidden(false)
+        return
+      }
       if (vv.height > maxH * 0.9) maxH = Math.max(window.innerHeight, vv.height)
-      const keyboardOpen = vv.height < maxH * 0.72
-      if (keyboardOpen) setNavHidden(true)
+      const open = vv.height < maxH * 0.72
+      setKeyboardOpen(open)
+      if (open) setNavHidden(true)
       else setNavHidden(false)
     }
+    onResize()
     vv.addEventListener('resize', onResize)
     return () => vv.removeEventListener('resize', onResize)
+  }, [])
+
+  useEffect(() => {
+    // Keep the focused form control inside the visual viewport when the mobile
+    // keyboard opens or changes size (iOS Safari/standalone and Android Chrome).
+    // Scroll only the .app-main container by the exact amount needed so the
+    // element clears the keyboard, without shifting unrelated chrome or relying
+    // on scrollIntoView centering inside the taller layout viewport.
+    let timers: number[] = []
+    const clearTimers = () => { for (const t of timers) window.clearTimeout(t); timers = [] }
+    const ensureVisible = () => {
+      const el = document.activeElement
+      if (!(el instanceof HTMLElement) || !el.closest('.app-main')) return
+      if (!/^(INPUT|TEXTAREA|SELECT|BUTTON)$/.test(el.tagName)) return
+      const container = el.closest('.app-main')
+      if (!(container instanceof HTMLElement)) return
+      const vv = window.visualViewport
+      const rect = el.getBoundingClientRect()
+      const viewportHeight = vv ? vv.height : window.innerHeight
+      const viewportOffsetTop = vv ? vv.offsetTop : 0
+      const delta = scrollDeltaForVisibility({ elementTop: rect.top, elementBottom: rect.bottom, viewportOffsetTop, viewportHeight })
+      if (delta) {
+        const maxScroll = Math.max(0, container.scrollHeight - container.clientHeight)
+        container.scrollTop = Math.max(0, Math.min(maxScroll, container.scrollTop + delta))
+      }
+    }
+    const schedule = (delays: number[]) => {
+      clearTimers()
+      timers = delays.map((delay) => window.setTimeout(ensureVisible, delay))
+    }
+    const onFocusIn = (event: FocusEvent) => {
+      const target = event.target
+      if (target instanceof HTMLElement && /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName) && target.closest('.app-main')) {
+        schedule([320, 650])
+      }
+    }
+    const onViewportResize = () => schedule([80, 300, 600])
+    document.addEventListener('focusin', onFocusIn)
+    window.visualViewport?.addEventListener('resize', onViewportResize)
+    return () => {
+      clearTimers()
+      document.removeEventListener('focusin', onFocusIn)
+      window.visualViewport?.removeEventListener('resize', onViewportResize)
+    }
   }, [])
 
   useEffect(() => {
@@ -911,6 +977,10 @@ function PageInner() {
   }
 
   const charged = citations.some((c) => c.length)
+  const hasCharges = charged
+  const showCitationDock = shouldShowCitationBasket({ tab, screen, hasCharges, keyboardOpen })
+  const showInstallBanner = shouldShowInstallBanner({ standalone, dismissed: installDismissed, keyboardOpen, showCitationBasket: showCitationDock })
+  const citationDockStyle = { '--citation-dock-height': `${Math.max(0, citationDockHeight || 170)}px` } as CSSProperties
   const inBasketEverywhere = (o: Offense) => citations.some((g) => g.some((b) => keyOf(b) === keyOf(o)))
   const importedOffenseCards = useMemo(() => (proAccess ? importedOffensesFromFines(activeFines) : []), [activeFines, proAccess])
   // Favorites match both the base offense key and the department-enriched card
@@ -960,12 +1030,31 @@ function PageInner() {
   const templateCharges =
     activeTemplateGroup >= 0 ? citations[activeTemplateGroup].map((o) => chargeFromOffense(o)) : []
 
+  useEffect(() => {
+    // Measure the Lookup-only floating basket so its scroll clearance matches
+    // the actual content instead of reserving a fixed 330px on every screen.
+    const el = citationDockRef.current
+    if (!showCitationDock || !el) {
+      setCitationDockHeight(0)
+      return
+    }
+    const measure = () => setCitationDockHeight(Math.ceil(el.getBoundingClientRect().height))
+    measure()
+    const observer = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(measure) : null
+    observer?.observe(el)
+    window.addEventListener('resize', measure)
+    return () => {
+      observer?.disconnect()
+      window.removeEventListener('resize', measure)
+    }
+  }, [showCitationDock, citations])
+
   /** Add to the current citation, opening a new one when it holds four. */
   function addCharge(o: Offense, fine?: string, tier?: FineTier) {
     if (!proAccess) { requirePro('citation creation and fine calculations'); return }
     if (o.state_law) return
     setCitations((groups) => {
-      const next = groups.map((g) => [...g])
+      const next = groups.length ? groups.map((g) => [...g]) : [[]]
       const tierPatch = (base: Offense): Offense => tier ? {
         ...base,
         fine: fine ?? tier.fine,
@@ -974,17 +1063,15 @@ function PageInner() {
         no_court_cost: !!tier.noCourtCost,
         court_cost_override: tier.noCourtCost ? undefined : tier.courtCost,
       } : { ...base, ...(fine ? { fine } : {}) }
-      const existing = next.findIndex((g) => g.some((b) => keyOf(b) === keyOf(o)))
-      if (existing >= 0) {
-        const at = next[existing].findIndex((b) => keyOf(b) === keyOf(o))
-        next[existing][at] = tierPatch({ ...next[existing][at], ...o })
+      const key = keyOf(o)
+      const existing = findChargeLocation(next, key, keyOf)
+      if (existing) {
+        const base = next[existing.groupIndex][existing.chargeIndex]
+        next[existing.groupIndex][existing.chargeIndex] = tierPatch({ ...base, ...o })
         return next
       }
-      let target = next.length - 1
-      while (next[target].length >= 4) {
-        if (target === next.length - 1) next.push([])
-        target = next.length - 1
-      }
+      const target = chooseChargeGroupIndex(next.map((g) => g.length), saveGroup, 4)
+      if (target >= next.length) next.push([])
       next[target].push(tierPatch(o))
       return next
     })
@@ -1009,6 +1096,36 @@ function PageInner() {
         }
       })),
     )
+  }
+
+  function blurActiveEditable() {
+    const active = document.activeElement
+    if (active instanceof HTMLElement && /^(INPUT|TEXTAREA|SELECT)$/.test(active.tagName)) {
+      try { active.blur() } catch {}
+    }
+  }
+
+  /** Transfer one selected violation group to the New Citation form. The group
+   * stays in citations state (so returning to Lookup restores it), while the
+   * Citation tab hides the floating Lookup basket. */
+  function useCitationGroupInTemplate(groupIndex: number) {
+    if (!citations[groupIndex]?.length) return
+    setSaveGroup(groupIndex)
+    setSelectedCitationId(null)
+    setNewCitationRequest((n) => n + 1)
+    setCitationView('citations')
+    blurActiveEditable()
+    setTab('citation')
+    scrollMainTop()
+  }
+
+  /** Edit charges / Add charges in Lookup: return to the retained Lookup
+   * selection workflow without clearing the basket or resetting search state. */
+  function returnToLookupForCharges() {
+    blurActiveEditable()
+    setScreen('main')
+    setTab('lookup')
+    scrollMainTop()
   }
 
   async function saveTemplateCitation(fields: CitationFields) {
@@ -1312,8 +1429,8 @@ function PageInner() {
   }
 
   return withLegalGate(
-    <div className="app-shell" data-nav-hidden={navHidden ? 'true' : 'false'}>
-      <div className={`app-main mx-auto flex min-h-dvh max-w-2xl flex-col px-4 pt-[calc(env(safe-area-inset-top)+14px)] ${charged ? "pb-[calc(env(safe-area-inset-bottom)+330px)]" : "pb-[calc(env(safe-area-inset-bottom)+16px)]"}`}>
+    <div className="app-shell" data-nav-hidden={navHidden ? 'true' : 'false'} data-keyboard-open={keyboardOpen ? 'true' : 'false'} data-citation-dock-active={showCitationDock ? 'true' : 'false'} style={citationDockStyle}>
+      <div className="app-main mx-auto flex min-h-dvh max-w-2xl flex-col px-4 pt-[calc(env(safe-area-inset-top)+14px)]">
       <header className="brand-header app-header mb-2 flex items-center justify-between gap-2 pr-1">
         <div className="brand-lockup">
           <img src="./icons/cophub-emblem.svg" alt="" className="brand-mark" width={42} height={46} />
@@ -1620,7 +1737,7 @@ function PageInner() {
             selectedId={selectedCitationId}
             charges={templateCharges}
             onSave={saveTemplateCitation}
-            onBasket={() => setTab('lookup')}
+            onBasket={returnToLookupForCharges}
             onSelect={setSelectedCitationId}
             onBack={() => setSelectedCitationId(null)}
             onUpdate={updateSavedCitation}
@@ -1774,11 +1891,11 @@ function PageInner() {
         </dialog>
       )}
 
-      {!standalone && !installDismissed && (
+      {showInstallBanner && (
         <div
           className="install-banner"
           role="status"
-          style={{ bottom: charged ? 'calc(env(safe-area-inset-bottom) + 300px)' : undefined }}
+          data-install-banner
         >
           <div className="grow">
             <p className="text-[13.5px] font-bold tracking-[-0.01em]">Add {BRAND.productName} to your Home Screen</p>
@@ -1895,7 +2012,7 @@ function PageInner() {
 
       </div>
 
-      <nav className="nav-tabs app-tabbar" aria-label="Main navigation" data-tabbar data-tab-count={navTabs(adminVerified).length} data-hidden={navHidden ? 'true' : 'false'}>
+      <nav className="nav-tabs app-tabbar" aria-label="Main navigation" data-tabbar data-tab-count={navTabs(adminVerified).length} data-hidden={(navHidden || keyboardOpen) ? 'true' : 'false'}>
         {(navTabs(adminVerified) as Tab[]).map((t) => (
           <button
             key={t}
@@ -1927,13 +2044,13 @@ function PageInner() {
         </div>
       )}
 
-      {charged &&
+      {showCitationDock &&
         (() => {
           const totals = citations.map((g) => totalsForCharges(g, department?.courtCost ?? 0))
           const grand = totals.reduce((n, t) => n + t.total, 0)
           const hardCount = totals.filter((t) => t.hard).length
           return (
-            <div className="citation-dock fixed inset-x-0 bottom-0 z-30 mx-auto max-w-2xl px-3 pb-[calc(env(safe-area-inset-bottom)+10px)]">
+            <div ref={citationDockRef} className="citation-dock fixed inset-x-0 bottom-0 z-30 mx-auto max-w-2xl px-3 pb-[calc(env(safe-area-inset-bottom)+10px)]" data-citation-dock aria-label="Citation basket" role="region">
               <div className="rounded-2xl border border-blue-500/40 bg-slate-900/95 p-2.5 shadow-[0_10px_30px_rgba(0,0,0,0.6)] backdrop-blur">
                 {citations.map((group, gi) => {
                   if (!group.length) return null
@@ -1958,13 +2075,9 @@ function PageInner() {
                           {group.length} / 4
                           <button
                             type="button"
-                            onClick={() => {
-                              setSaveGroup(gi)
-                              setSelectedCitationId(null)
-                              setNewCitationRequest((n) => n + 1)
-                              setTab('citation')
-                            }}
+                            onClick={() => useCitationGroupInTemplate(gi)}
                             aria-label={`Use citation ${gi + 1} in Citation template`}
+                            data-use-in-citation={gi}
                             className="rounded-full border border-blue-500/60 bg-blue-600/20 px-2 py-0.5 text-[10.5px] font-semibold text-blue-200"
                           >
                             Use in Citation
